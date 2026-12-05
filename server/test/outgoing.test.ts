@@ -8,6 +8,7 @@ import {
   SIGNAL_ONLY, signal,
 } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
+import { guildResult } from '../src/handlers/guild.ts';
 
 test('id 30 chat payload is u16 count + count str16 lines', () => {
   const r = new Reader(chatLines(['a', 'bb']), true);
@@ -351,4 +352,16 @@ test('market replies never report success 0 as "connected"', () => {
   expect(sb.remaining).toBe(1);
   expect(sb.u8()).toBe(0);        // exactly one byte, nothing else
   expect(sb.remaining).toBe(0);
+});
+
+test('guild result uses the 3-field shape and never claims success', () => {
+  // sub_596A60/sub_596D8D read exactly u8, u32, u8.  Status 0 is rendered by
+  // the client as "NotGuildMember", so 0 can never be a success value.
+  const p = guildResult(1, 0, 0);
+  const r = new Reader(p, true);
+  expect(r.u8()).toBe(1);
+  expect(r.u32()).toBe(0);
+  expect(r.u8()).toBe(0);
+  expect(r.remaining).toBe(0);
+  expect(p.length).toBe(6);
 });

@@ -48,6 +48,20 @@
         "u32"
       ],
       "why": "sub_59F41B: sub_720A40 (u8 = session slot at this+304), then two sub_720A80 (u32 each). The generator only saw the u8."
+    },
+    "357": {
+      "writes": [
+        "u8",
+        "str16",
+        "str16"
+      ],
+      "why": "sub_4E0571 sends 357 in the accept branch: sub_720A40(v16,1) then the guild name and the inviter name echoed back. The 12-field list in the table came from a different construction site of the same id, not from the invite reply."
+    },
+    "359": {
+      "writes": [
+        "u32"
+      ],
+      "why": "Handler sub_5D0728 (CLoginStageChina) reads u8,u8,str16,u32,u8,u8,str16 then answers 359 itself; sender sub_4DC9E8 writes exactly one u32 (sub_4DA9B9)."
     }
   },
   "incoming": {

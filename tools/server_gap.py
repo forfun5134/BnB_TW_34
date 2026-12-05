@@ -21,6 +21,7 @@ def registered() -> list[int]:
         "import './src/handlers/login.ts';"
         "import './src/handlers/misc.ts';"
         "import './src/handlers/market.ts';"
+        "import './src/handlers/guild.ts';"
         "console.log(JSON.stringify(sendableIds()));"
     )
     bun = os.environ.get('BUN', '/tmp/node_modules/.bin/bun')

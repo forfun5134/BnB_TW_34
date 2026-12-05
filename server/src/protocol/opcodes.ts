@@ -221,8 +221,10 @@ export const OUTGOING: Record<number, ClientToServer> = {
   354: { at: '0x5c173b', writes: ['str16', 'str16', 'u32', 'u32'] },
   355: { at: '0x5bfed0', writes: ['str16'] },
   356: { at: '0x5b1fcb', writes: ['u32', 'str16', 'u32', 'u32'] },
-  357: { at: '0x4e0571', writes: ['u8', 'str16', 'str16', 'u8', 'str16', 'str16', 'u8', 'str16', 'str16', 'u8', 'str16', 'str16'] },
+  // sub_4E0571 sends 357 in the accept branch: sub_720A40(v16,1) then the guild name and the inviter name echoed back. The 12-field list in the table came from a different construction site of the same id, not from the invite reply.
+  357: { at: '0x4e0571', writes: ['u8', 'str16', 'str16'] },
   358: { at: '0x4dbf28', writes: ['u32'] },
+  // Handler sub_5D0728 (CLoginStageChina) reads u8,u8,str16,u32,u8,u8,str16 then answers 359 itself; sender sub_4DC9E8 writes exactly one u32 (sub_4DA9B9).
   359: { at: '0x4dc9e8', writes: ['u32'] },
   363: { at: '0x4e1393', writes: ['u32', 'bytes'] },
   364: { at: '0x488713', writes: ['str16', 'str16', 'str16', 'str16', 'str16', 'str16'] },

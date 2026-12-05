@@ -5,6 +5,7 @@ import { Session } from './session.ts';
 import './handlers/login.ts';
 import './handlers/misc.ts';
 import './handlers/market.ts';
+import './handlers/guild.ts';
 import { INCOMING } from './protocol/opcodes.ts';
 
 const obs = new Observers();

@@ -49,7 +49,11 @@ test('no handler throws on a truncated or garbage payload', () => {
 
 test('a handler only ever answers with its own id or a known reply', () => {
   // Replies are either the same id (ack) or a documented push (4/7/30/39/43/44).
-  const allowed = new Set([4, 7, 30, 39, 43, 44]);
+  // Each entry is a relationship read out of CA.exe.c, not a guess:
+  //   284/285/286/288 -> 328   user-market result (UMSuccess… strings)
+  //   280            -> 98    market status byte
+  //   293            -> 336   NoSearchResult
+  const allowed = new Set([4, 7, 30, 39, 43, 44, 98, 328, 336]);
   const bad: string[] = [];
   for (const pid of registry.keys()) {
     const sent: number[] = [];

@@ -417,7 +417,7 @@ reply and will receive nothing further.
 | 354 |  |  | str16, str16, u32, u32 | on send: str `SquareCannotGuildInvite`, `ConfirmInviteToGuild` |
 | 355 |  |  | str16 | on send: str `WannaCancelGuildJoinWait` |
 | 356 | u8, u32, u8 | fixed | u32, str16, u32, u32 | on receive: str `NotGuildMember`, `NotGuildMaster` — on send: str `MyInfo/MP_Back_GuildControl-entry`, `MyInfo/MP_BtGuildControl-approval` |
-| 357 | u8, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, str16, str16, u8, str16, str16 | on send: str `ReceiveGuildInvite` |
+| 357 | u8, u8 | fixed | u8, str16, str16 | on send: str `ReceiveGuildInvite` |
 | 358 | u8 | fixed | u32 | One u8 gate; if set, three u8 card slots follow. |
 | 359 | u8, n*{u8}, u8, str16, u32, u8 | fixed | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
