@@ -111,32 +111,32 @@ but it does need one for the ids listed above.
 | 1 | u16, n*{u16}, u16 |  |  |  |
 | 2 | u16, n*{u16}, u16 |  |  |  |
 | 3 | u16, n*{u16}, u16 |  | str16, u8, str16 | on send: str `ErrWrongId`, `DescID` |
-| 4 | u8, str16, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16, str16, str16, str16, str16, str16, u8 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; version gate 5/30 — on send: str `DescID`, `ErrWrongId`; version gate 4 |
-| 5 | u8, u8 | fixed | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: version gate 5 |
+| 4 | u8, str16, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16, str16, str16, str16, str16, str16, u8 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
+| 5 | u8, u8 | fixed | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
 | 6 | u8 | fixed | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
 | 7 | u8, str16, u8, u32, u32, u16 | fixed | str16, str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |
 | 8 | u16, n*{u16}, u16 |  | u8, u32, bytes | on send: str `%s\\%s`, `Crash_CA.dmp` |
-| 9 | u32 | fixed | u32, u32 | on send: version gate 25 |
-| 10 | u8, stream | fixed | str16, u32 | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. — on send: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; version gate 5/30 |
+| 9 | u32 | fixed | u32, u32 | on send: config key 25 |
+| 10 | u8, stream | fixed | str16, u32 | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. — on send: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 |
 | 11 | stream | fixed | u8, str16, str16, str16, str16, str16, u32, u32, u8 | on send: str `%s%s%s%s%s` |
 | 12 | u16, n*{u16}, u16 | fixed | — | on send: str `CannotWithSquareUser`, `/go %s`; vtable +284 |
-| 13 | — | fixed | u32, u32, u32, u32 | on send: version gate 36/53 |
+| 13 | — | fixed | u32, u32, u32, u32 | on send: config key 36/53 |
 | 14 | — | fixed |  |  |
 | 15 | — | fixed |  | signal-only — on receive: str `GuildUserOnly` |
-| 16 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 | fixed |  | on receive: version gate 18 |
+| 16 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 | fixed |  | on receive: config key 18 |
 | 17 | str16, str16, u32, u8 | fixed |  | on receive: str ` : `, `      ` |
 | 18 | — | fixed |  |  |
 | 19 | — | fixed |  |  |
 | 20 | str16, str16, u8 | fixed | str16, str16 | on receive: str ` : `, `      `; vtable +340 — on send: str `NotValidCommand`, `CantChat30Sec`; vtable +340 |
 | 21 | — | fixed | u16, u32, str16, u8, u16, u32, str16, u16, u32, str16, u8, u16, u32, str16 | on send: str `NotValidUserId`, `CantInviteSelf` |
 | 22 | str16 | fixed | u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16 | on receive: str `\n      ` — on send: vtable +304,+308 |
-| 23 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: version gate 18 |
-| 24 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: version gate 18 |
-| 25 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: version gate 18 |
+| 23 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
+| 24 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
+| 25 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
 | 26 | u8, str16 | fixed |  | on receive: str `eventGoldFlag`, `eventCoupon` |
 | 27 | str16 | fixed |  |  |
-| 28 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: version gate 18 |
-| 29 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  | str16, str16, str16 | on receive: version gate 18 |
+| 28 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
+| 29 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  | str16, str16, str16 | on receive: config key 18 |
 | 30 | u16, n*{str16}, str16 | fixed |  | on receive: str `, (int)&Buf1);
         LOBYTE(v15) = 1;
         v5 = sub_40274F(v10, `, `    --- end of events ---\n` |
@@ -158,9 +158,9 @@ but it does need one for the ids listed above.
 | 48 | u32, u8, n*{u32, u8} | fixed |  |  |
 | 50 | u32, u32 | fixed |  |  |
 | 55 | u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32 | fixed |  | on receive: str `OPEN  = Not defined\n`, `OPEN  = %02d:%02d\n` |
-| 56 | u32, u32, str16, str16 | fixed |  | on receive: str `BasketItemPrize%d`, `GachaponItemPrize%d`; version gate 4 |
+| 56 | u32, u32, str16, str16 | fixed |  | on receive: str `BasketItemPrize%d`, `GachaponItemPrize%d`; config key 4 |
 | 57 | u8, str16 | fixed |  |  |
-| 59 | u8, str16, str16 | fixed |  | on receive: str `NCFailed`, `NCPWNotMatch`; version gate 11 |
+| 59 | u8, str16, str16 | fixed |  | on receive: str `NCFailed`, `NCPWNotMatch`; config key 11 |
 | 64 | — | fixed | u16 |  |
 | 65 | stream | fixed | u8, str16, str16, u8, str16, u8, str16, str16, u8, u8, str16 | on send: str `IsModifyInfo` |
 | 66 | stream | fixed | str16, u8, str16, u8, str16, u8, str16, u8, u8, str16, u8, u8, str16, u8, str16, u8, str16, u8, str16, u8 |  |
@@ -173,13 +173,13 @@ but it does need one for the ids listed above.
 | 73 |  |  | u8, u8, u8, u8 |  |
 | 74 | u8, str16, u8, u32, str16, u16, str16, u8 | fixed | u8, u8 | on receive: str `CannotWithSquareUser`, `/go %s`; vtable +284 |
 | 75 |  |  | u8, str16, str16, u8, u8, u8, u8, u8, str16, u8, u8, u8, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32 |  |
-| 76 | — | fixed | u16, u32, u8, str16, u8, u8, u16, u32, u8, u8, u8, u16, u32, u8, str16, u8, u8, u8 | on send: str `InvalidGradeJoin`; version gate 25; vtable +252 |
-| 77 |  |  | u8, u8, u8 | on send: str `InvalidGradeJoin`; version gate 25/61; vtable +252 |
-| 78 | u32 | fixed | — | u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1. — on receive: version gate 25 |
+| 76 | — | fixed | u16, u32, u8, str16, u8, u8, u16, u32, u8, u8, u8, u16, u32, u8, str16, u8, u8, u8 | on send: str `InvalidGradeJoin`; config key 25; vtable +252 |
+| 77 |  |  | u8, u8, u8 | on send: str `InvalidGradeJoin`; config key 25/61; vtable +252 |
+| 78 | u32 | fixed | — | u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1. — on receive: config key 25 |
 | 79 | u32 | fixed | u16 |  |
 | 80 | u8, u8, str16 | fixed | u8, u8, u8, u32 |  |
 | 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | u16, u32, u16, u32 | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
-| 82 |  |  | — | on send: version gate 25 |
+| 82 |  |  | — | on send: config key 25 |
 | 83 |  |  | str16, str16, u8, u8, str16, str16 |  |
 | 85 |  |  | u8, u8, u32 |  |
 | 86 |  |  | u16, u16, u32 |  |
@@ -198,9 +198,9 @@ but it does need one for the ids listed above.
 | 99 |  |  | u8, u16, u32, u32, u32 | on send: vtable +12,+16 |
 | 100 | u16 | fixed | u8 |  |
 | 101 |  |  | str16 |  |
-| 103 | — | fixed | u8, u8 | on send: str `caavatar.nexon.com`, `/avatar_upload.aspx`; version gate 0/1 |
+| 103 | — | fixed | u8, u8 | on send: str `caavatar.nexon.com`, `/avatar_upload.aspx`; config key 0/1 |
 | 104 | u8, u32 | fixed | u16, u32, u8 |  |
-| 105 | — | fixed | str16, u16, u8, str16, u8 | on send: str `ChoosePeriod`, `ChoosePermission`; version gate 32 |
+| 105 | — | fixed | str16, u16, u8, str16, u8 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
 | 106 | u16, u8, u16, u16 | fixed | — |  |
 | 107 | u8 | fixed |  |  |
 | 108 | — | fixed |  |  |
@@ -250,7 +250,7 @@ but it does need one for the ids listed above.
 | 155 | — | fixed | u16, u8, u8, u8, u8, u8, u8, u8, u8, u32 | on send: vtable +164 |
 | 156 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
 | 157 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
-| 158 |  |  | — | on send: version gate 56 |
+| 158 |  |  | — | on send: config key 56 |
 | 159 |  |  | u8, u16, u16 |  |
 | 162 | — | fixed |  |  |
 | 163 | u8, u8, u32 | fixed |  | on receive: str `SomeoneResurecction` |
@@ -266,13 +266,13 @@ but it does need one for the ids listed above.
 | 196 | str16, u32 |  |  |  |
 | 197 | str16, u32 |  |  |  |
 | 198 | str16, u32 |  |  |  |
-| 199 | u32, u8, str16, u8 | fixed |  | u32, then a branch: u8+str16 or one u8. Unconditional prefix is just the u32. — on receive: version gate 4 |
+| 199 | u32, u8, str16, u8 | fixed |  | u32, then a branch: u8+str16 or one u8. Unconditional prefix is just the u32. — on receive: config key 4 |
 | 200 | u16, u16, u8 | fixed |  | on receive: str `BuyItem` |
 | 201 | str16, u32 |  |  |  |
-| 202 | u8, u32, u32 | fixed |  | on receive: str `%s?NXID=%s&CHID=CABB`, `open`; version gate 1/2/4 |
+| 202 | u8, u32, u32 | fixed |  | on receive: str `%s?NXID=%s&CHID=CABB`, `open`; config key 1/2/4 |
 | 203 | u8, u32, u32 | fixed |  | on receive: str `SSNMismatched`, `NexonPassMismatched` |
 | 204 | str16, u32 |  |  |  |
-| 205 | u8, n*{u32}, u32, bytes, n*{u32}, u32, n*{u32, u32, u32, u32}, u32, u32, u32, u16 | fixed |  | on receive: str `UseItemCoupon`, `ValidFor`; version gate 8 |
+| 205 | u8, n*{u32}, u32, bytes, n*{u32}, u32, n*{u32, u32, u32, u32}, u32, u32, u32, u16 | fixed |  | on receive: str `UseItemCoupon`, `ValidFor`; config key 8 |
 | 206 | str16, u32 |  |  |  |
 | 207 | str16, u32 |  |  |  |
 | 208 | str16, u32 |  |  |  |
@@ -325,7 +325,7 @@ but it does need one for the ids listed above.
 | 261 | u8 | fixed |  | one u8 connect result; sub_5DEC5A -> sub_4DBF05 -> sub_577CA3. |
 | 262 | u32, n*{u32, u32, str16, u32, u16} | fixed |  | u32 n then n*{u32,u32,str16,u32,u16}; sub_593DF2 forwards to sub_617874. |
 | 263 | — | fixed |  |  |
-| 264 | str16, u8 | fixed | — | on send: str `Lobby/LB_Bt_All`, `AllTab`; version gate 1/4/5/14/30/36/48/52/61 |
+| 264 | str16, u8 | fixed | — | on send: str `Lobby/LB_Bt_All`, `AllTab`; config key 1/4/5/14/30/36/48/52/61 |
 | 265 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 266 | u8, u32, n*{str16} | fixed |  | u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D. |
 | 267 | u8 | fixed |  |  |
@@ -335,7 +335,7 @@ but it does need one for the ids listed above.
 | 271 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 272 | u16, u16, u16 | fixed | u8, u8, u8 | on receive: str `AIBattleNpcName%02d`, ` : ` |
 | 273 | u8, u8 | fixed |  |  |
-| 274 | str16, u8, u8 | fixed | u32, str16, u32 | on receive: str `AIBattleNpcName%02d`, `OpenHiddenMonster` — on send: str `SureToBoundEkey`, `Item/AdvMotionBlur`; version gate 4/21 |
+| 274 | str16, u8, u8 | fixed | u32, str16, u32 | on receive: str `AIBattleNpcName%02d`, `OpenHiddenMonster` — on send: str `SureToBoundEkey`, `Item/AdvMotionBlur`; config key 4/21 |
 | 275 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u16, u32, u32 | on send: str `PresentLucci`, `PresentLucci` |
 | 276 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 277 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8 |  |
@@ -344,7 +344,7 @@ but it does need one for the ids listed above.
 | 280 | u8 | fixed | — | on receive: str `UMCannotConnectToUserMarket` — on send: str `fxstock.ini` |
 | 281 | u32 | fixed | — |  |
 | 282 | u32 | fixed | — | on send: str `stringtable.ini` |
-| 283 | u8, u8, u16, n*{u32, u32, str16, u32, u16} | fixed | u32, str16, str16, str16, str16, u8, u32, str16, str16, str16, u8 | u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6. — on send: str `ProcessOther`, `CantPresentPCRoom`; version gate 1/4 |
+| 283 | u8, u8, u16, n*{u32, u32, str16, u32, u16} | fixed | u32, str16, str16, str16, str16, u8, u32, str16, str16, str16, u8 | u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6. — on send: str `ProcessOther`, `CantPresentPCRoom`; config key 1/4 |
 | 284 | u16, u32 | fixed | str16, str16, str16, str16 | on receive: str `UMSuccessRegisterItemToMarket` — on send: str `NoEmptyItemSlotForCoupon` |
 | 285 | u16, u32 | fixed | — | on receive: str `UMSuccessStopSelling` |
 | 286 | u16, n*{u32, u32, str16, u32, u16} | fixed | u32, u32 | u16 n then n*{u32,u32,str16,u32,u16}; sub_5DE1D7 -> sub_5DD92F. — on send: str `SureToSellThis`, `CantSellOverLucci` |
@@ -353,11 +353,11 @@ but it does need one for the ids listed above.
 | 289 | str16, u32, n*{u32}, u32 | fixed | u32 | on receive: str `%s[%s] `, `UMItemExpired1` — on send: str `DeleteDC`, `DeleteDC` |
 | 290 | str16, u32, n*{u32}, u32 | fixed |  | on receive: str `[%s] `, `UMItemSold1` |
 | 291 | str16, u32, n*{u32}, u32 | fixed | u32, u32, u32, u32, u32 | on send: str `/sc`, `UpdateFxItem` |
-| 292 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16 | on send: str `Female`, `Male`; version gate 4/30 |
+| 292 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16 | on send: str `Female`, `Male`; config key 4/30 |
 | 293 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16, str16, str16 | on receive: str `NoSearchResult` |
 | 294 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 295 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 296 | u8, str16, u32 | fixed |  | on receive: str `MakeGuildSuccess`, `GuildCreatFail`; version gate 4/41; vtable +152 |
+| 296 | u8, str16, u32 | fixed |  | on receive: str `MakeGuildSuccess`, `GuildCreatFail`; config key 4/41; vtable +152 |
 | 297 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
 | 298 | u8, u8, str16, u32, u32 | fixed |  | u8 ok, u8, str16. Trailing u32,u32 are the success branch. — on receive: str `CannotJoinGuild`, `GuildJoinSuccess` |
 | 299 | — | fixed | — |  |
@@ -365,15 +365,15 @@ but it does need one for the ids listed above.
 | 301 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u8, str16, u8, str16, u8 |  |
 | 302 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u32 |  |
 | 303 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16 |  |
-| 304 | u8 | fixed | — | on receive: str `IsExistGuild`, `GuildNameEnable` — on send: str `Lobby/LB_Bt_All`, `AllTab`; version gate 1/4/5/14/30/36/48/52/61 |
+| 304 | u8 | fixed | — | on receive: str `IsExistGuild`, `GuildNameEnable` — on send: str `Lobby/LB_Bt_All`, `AllTab`; config key 1/4/5/14/30/36/48/52/61 |
 | 305 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 306 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 | fixed | u8, u8, u8 | on send: str `GlobalUI/Glob_EventToolTip`; version gate 1; vtable +272 |
+| 306 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 | fixed | u8, u8, u8 | on send: str `GlobalUI/Glob_EventToolTip`; config key 1; vtable +272 |
 | 307 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, str16, str16 |  |
 | 308 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8 |  |
 | 309 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8 | on send: str `LeaveCouple` |
 | 310 | str16, str16, u32 | fixed | u32 | on send: str `GachaponCouponNotFound`, `ItemBagLimitOver` |
 | 311 |  |  | — | on send: vtable +152 |
-| 313 | — | fixed | u8 | on send: str `ErrorBuying`, `ErrorBuying2`; version gate 1 |
+| 313 | — | fixed | u8 | on send: str `ErrorBuying`, `ErrorBuying2`; config key 1 |
 | 314 |  |  | — |  |
 | 315 |  |  | u8, u32, u32, u32, u32 | on send: str `BasketDlgBreakingEgg`, `BasketDlgBagIsFull` |
 | 316 | — | fixed | u8 | on send: str `Shop/S_DlgBasketBtLeft`, `Left Button`; vtable +104 |
@@ -386,7 +386,7 @@ but it does need one for the ids listed above.
 | 323 | — | fixed |  |  |
 | 324 | — | fixed | u8, u8 | on send: vtable +252 |
 | 325 |  |  | str16, str16 | on send: str `ToggleItemUnlimited %s`, `NoSearchResult`; vtable +344 |
-| 326 |  |  | u8, u8 | on send: str `CannotUseTournamentShop`; version gate 52 |
+| 326 |  |  | u8, u8 | on send: str `CannotUseTournamentShop`; config key 52 |
 | 327 |  |  | u8 | on send: vtable +120 |
 | 328 |  |  | u8, u8, u16, u8 |  |
 | 329 |  |  | u32, u32 | on send: str `UserMarketTicket`, `GoToShopToBuy`; vtable +152 |
@@ -401,7 +401,7 @@ but it does need one for the ids listed above.
 | 339 |  |  | u8, u32, u16, str16, u8, u32, u16, str16, u8, u32, str16, u8, u32, str16, u16 |  |
 | 340 |  |  | str16, u32, str16, u32 | on send: str `SquareCannotGuildJoin`, `AlreadyInGuild` |
 | 341 |  |  | str16, u32 | on send: str `SquareCannotGuildQuit`, `ConfirmQuit` |
-| 342 | u8, n*{u32}, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 | fixed | str16, str16, str16, str16, str16, u32 | on send: str `TooShortName`, `InvalidGuildName`; version gate 4/12/41 |
+| 342 | u8, n*{u32}, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 | fixed | str16, str16, str16, str16, str16, u32 | on send: str `TooShortName`, `InvalidGuildName`; config key 4/12/41 |
 | 343 |  |  | str16, str16, str16 | on send: str `NeedLongerSearchKeyword` |
 | 344 |  |  | u32, str16 | on send: str `NeedLongerSearchKeyword` |
 | 345 |  |  | u32, u32, u32, u32, u32, u32 |  |
@@ -420,9 +420,9 @@ but it does need one for the ids listed above.
 | 359 | u8, n*{u8}, u8, str16, u32, u8 | fixed | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
 | 362 | — | fixed |  |  |
-| 363 | — | fixed | u32, bytes | signal-only — on send: str `TimeGiftYouSelectedWiningUser`; version gate 17/25; vtable +192,+196,+200,+212 |
-| 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | str16, str16, str16, str16, str16, str16 | on send: str `ChoosePeriod`, `ChoosePermission`; version gate 32 |
-| 365 | — | fixed | — | signal-only — on send: version gate 25 |
+| 363 | — | fixed | u32, bytes | signal-only — on send: str `TimeGiftYouSelectedWiningUser`; config key 17/25; vtable +192,+196,+200,+212 |
+| 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | str16, str16, str16, str16, str16, str16 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
+| 365 | — | fixed | — | signal-only — on send: config key 25 |
 | 366 | — | fixed | — | signal-only — on receive: vtable +296 — on send: str `Square/SQ_LoadingBg`, `Square/SQ_Loading` |
 | 367 | — | fixed | — | signal-only — on send: vtable +12,+104,+108 |
 | 368 |  |  | — |  |
@@ -432,13 +432,13 @@ but it does need one for the ids listed above.
 | 374 | — | fixed | u16, u8 |  |
 | 375 |  |  | u16, u8, u8 | on send: str `DominoAlreadyIgnite`, `DominoNotInit` |
 | 376 |  |  | u16, u32, u8, u8 | on send: str `DominoDisablePos`; vtable +60,+316 |
-| 377 |  |  | u32, u32 | on send: str `UseInvalidItem`; version gate 1/30; vtable +24,+32 |
-| 378 |  |  | u16 | on send: version gate 1 |
+| 377 |  |  | u32, u32 | on send: str `UseInvalidItem`; config key 1/30; vtable +24,+32 |
+| 378 |  |  | u16 | on send: config key 1 |
 | 379 |  |  | u16, u16 | on send: str `SquareOtherRequesting` |
 | 380 |  |  | u16, u16, u8 | on send: str `PlayWithYou` |
 | 381 | — | fixed |  |  |
 | 382 |  |  | u8, u8, u16, u8, u8 |  |
-| 383 |  |  | u32, u32 | on send: str `UseInvalidItem`; version gate 1/30; vtable +24,+32 |
+| 383 |  |  | u32, u32 | on send: str `UseInvalidItem`; config key 1/30; vtable +24,+32 |
 | 384 |  |  | u8, u32, u32, str16, str16, u8, u32, u32, str16, str16, u8, u32, u32, str16, str16 | on send: str `, *v5);
         sub_402236(v10, (int)v9);
         sub_402467(v10, ` |

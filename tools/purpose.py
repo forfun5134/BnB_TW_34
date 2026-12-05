@@ -9,7 +9,10 @@ callees.
 
 What counts as evidence:
   * a quoted literal in the function            -> dialog text, error key
-  * `sub_6550AD(n)` / `sub_655101(n)`           -> version gate n
+  * `sub_6550AD(n)` / `sub_655101(n)`           -> CNewConfig key / nation mask
+    NOT a data version: sub_6550AD(n) looks key n up in a map<int,int>, and
+    sub_655101(m) tests m against the nation bitmask from xml/init.
+    (korea 1, japan 2, china 4, taiwan 8, english 16, thailand 32, vietnam 64)
   * `sub_676ED8(..., n)`                        -> server "state" gate
   * a vtable slot call `(*...+N)`               -> which stage callback
 

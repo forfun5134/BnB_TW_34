@@ -84,7 +84,8 @@ def purpose(pid: str, pur: dict) -> str:
             # quote up to two, they are the strongest signal
             part.append('str ' + ', '.join('`%s`' % x for x in e['strs'][:2]))
         if e.get('ver'):
-            part.append('version gate ' + '/'.join(map(str, e['ver'])))
+            # sub_6550AD(n) indexes CNewConfig; it is NOT a data version.
+            part.append('config key ' + '/'.join(map(str, e['ver'])))
         if e.get('state'):
             part.append('state gate ' + '/'.join(map(str, e['state'])))
         if e.get('slots'):
