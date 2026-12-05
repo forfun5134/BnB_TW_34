@@ -253,6 +253,70 @@ export function userInfoEmpty(): Uint8Array {
   return new Writer(true).u32(0).finish();
 }
 
+/** Everything one character selection needs. Optional fields default to 0. */
+export interface UserInfoEntry {
+  name: string;
+  level: number;
+  /** slot / class-ish index the client stores at offset 32 */
+  index: number;
+  guild: string;
+  title: string;
+  partner: string;
+}
+
+/**
+ * id 73 with `count = 1` and one full record — the layout from `sub_4374A5`
+ * (docs/02 §3.1.2), in wire order.
+ *
+ * Version gates are exercised the "closed" way: the string at #9 is omitted
+ * (`sub_655101(4)` false), the 10-entry block at #20 is omitted (version < 8)
+ * and the trailing u32 pair (#35) is omitted (version < 30).  That makes the
+ * record 175 bytes instead of 604.  A *shorter* record is safe — the reader
+ * stops when the payload ends — while a longer one would leave the client
+ * reading bytes we never sent.
+ *
+ * Order below follows the table exactly; do not "tidy" it into struct order —
+ * the offsets jump around because the reader writes into named fields.
+ */
+export function userInfoSingle(e: UserInfoEntry): Uint8Array {
+  const w = new Writer(true);
+  w.u32(1);            // #1 count
+  w.u32(0);            // #2 status (0 = not the #3 variant)
+  w.str(e.name);       // #4  a1+17
+  w.u8(0);             // #5  a1+35
+  w.str(e.guild);      // #6  a1+109
+  w.str(e.partner);    // #7  a1+103
+  w.u8(e.index);       // #8  a1+102
+  for (let i = 0; i < 6; i++) w.u32(0);  // #10
+  w.u8(0);             // #11
+  w.u32(0);            // #12
+  w.str(e.title);      // #13
+  w.u16(0);            // #14
+  w.str('');           // #15
+  w.u32(0);            // #16
+  w.u32(0);            // #17
+  w.u8(0);             // #18
+  for (let i = 0; i < 7; i++) w.u32(0);  // #19
+  w.u32(0);            // #21
+  w.u32(0);            // #22
+  w.str('');           // #23
+  w.u16(0);            // #24
+  w.str('').str('').str('');  // #25
+  w.u32(0).u32(0);     // #26
+  w.u32(0).u32(Math.max(1, e.level)).u8(0); // #27 (middle u32 carries the level)
+  w.u32(0);            // #28 (0 -> the extra four u32 are not read)
+  w.u32(0);            // #29
+  w.u32(0);            // #30
+  w.u8(0);             // #31
+  w.str('');           // #32
+  w.u32(0);            // #33
+  w.str('').str('');   // #34
+  // #35 is version >= 30 only, and it is a u32 PAIR - not a level field. The
+  // level reaches the client through #27's middle u32; inventing a trailing
+  // u32 here would be one field too many.
+  return w.finish();
+}
+
 /**
  * id 186 — `PTimebombServer` (typed packet, reader `sub_43852F`):
  * `u32 kind`, plus a second `u32` only when kind is 2 or 3.

@@ -81,7 +81,7 @@ server/
 
 ```bash
 $ bun test
- 99 pass
+ 101 pass
  0 fail
 ```
 
@@ -169,8 +169,9 @@ status 0 時再讀一個 `u8`（`sub_5CD8C8` 用它選 `player+3*slot+1304` 的�
 `--- end of events ---`。所以**要讓文字出現在聊天框，送的是 id 30，不是 id 10**
 （id 10 / 11 在 `CStage::sub_4E1393` 裡只被當成數值列表）。
 
-`id 73` 刻意只送 `count = 0`：它的完整欄位受版本閘門（`sub_6550AD(n)`）控制，
-欄位順序未定案前送空的使用者資訊是唯一安全解（見 `00-README.md` §3）。
+`id 73` 現在有兩條路徑：帳號有角色時送**完整單筆記錄**（`userInfoSingle()`，153 bytes，
+三個版本閘門全關），沒有角色時仍送 `u32 0`。兩者都是完整合法的封包——讀取器在 payload
+用完時就停，所以短是安全的、長才會讀過頭。欄位順序見 `02-packet-structures.md` §3.1.2。
 
 ### 4.1 登入期的 id 42–46 子協定（新增帳號／檢查帳號）
 
@@ -260,7 +261,7 @@ status 語意（`sub_5CE66D` 的字串表直接給出）：
 
 | 項目 | 說明 |
 |---|---|
-| id 73 完整欄位 | `count = 0` 已可安全使用；`count != 0` 的欄位表見 `02-packet-structures.md` §3.1。閘門值由 `init.xml` 提供（資料驅動），需要實機封包才能定案 |
+| id 73 完整欄位 | 已實作 `userInfoSingle()`（153 bytes，閘門全關）並以自洽走訪驗證；`count=0` 仍可用。**未驗證**的是真客戶端是否接受短記錄——這要實機封包才能定案 |
 | 角色 / 大廳 / 房間 | handler 與 DB schema 都還沒有；`Session.state` 已預留 `lobby` / `room` |
 | 送出封包的欄位表 | 180 個 id 的**型別序列**已有，但每個欄位的語意（哪個是房號、哪個是道具 id）尚未標註 |
 | 收到封包的欄位表 | 239 個 id 全都有 stage/handler（177 個精確命中；其餘為範圍推定或沿用前版）；`vtbl+N` 表示由 stage 物件的 vtable 轉呼叫、`inline` 表示該 id 的 payload 確定為空 |

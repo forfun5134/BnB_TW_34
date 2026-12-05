@@ -4,7 +4,7 @@ import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
-  checkIdResult, registerResult, serverListAbsent,
+  checkIdResult, registerResult, serverListAbsent, userInfoSingle,
 } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
 
@@ -216,4 +216,40 @@ test('id 12 carries the count the client compares against', () => {
   expect(r.u16()).toBe(3);
   expect([r.u16(), r.u16(), r.u16()]).toEqual([1, 0, 3]);
   expect(r.remaining).toBe(0);
+});
+
+test('id 73 single record is a self-consistent 153-byte walk', () => {
+  // The layout is the 34-field order from sub_4374A5 (docs/02 §3.1.2) with the
+  // three version gates closed.  A wrong field ORDER still yields plausible
+  // looking bytes, so the check here is that an independent walk of the same
+  // order consumes the payload exactly.
+  const p = userInfoSingle({ name: 'Hana', level: 7, index: 2, guild: 'G',
+                             title: 'T', partner: 'P' });
+  expect(p.length).toBe(153);
+  const r = new Reader(p, true);
+  expect(r.u32()).toBe(1);                    // #1 count
+  expect(r.u32()).toBe(0);                    // #2
+  expect(r.str()).toBe('Hana');               // #4
+  expect(r.u8()).toBe(0);                     // #5
+  expect(r.str()).toBe('G');                  // #6
+  expect(r.str()).toBe('P');                  // #7
+  expect(r.u8()).toBe(2);                     // #8
+  for (let i = 0; i < 6; i++) expect(r.u32()).toBe(0);   // #10
+  r.u8(); r.u32();
+  expect(r.str()).toBe('T');                  // #13
+  r.u16(); r.str(); r.u32(); r.u32(); r.u8();
+  for (let i = 0; i < 7; i++) r.u32();        // #19
+  r.u32(); r.u32(); r.str(); r.u16();         // #21-#24
+  r.str(); r.str(); r.str();                  // #25
+  r.u32(); r.u32();                           // #26
+  expect([r.u32(), r.u32(), r.u8()]).toEqual([0, 7, 0]);  // #27 carries the level
+  r.u32(); r.u32(); r.u32(); r.u8(); r.str(); r.u32();    // #28-#33
+  r.str(); r.str();                           // #34
+  expect(r.remaining).toBe(0);
+});
+
+test('id 73 with no character stays the 4-byte empty list', () => {
+  const p = userInfoEmpty();
+  expect(p.length).toBe(4);
+  expect(new Reader(p, true).u32()).toBe(0);
 });

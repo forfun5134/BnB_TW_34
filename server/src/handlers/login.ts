@@ -3,7 +3,7 @@ import type { Session } from '../session.ts';
 import { Writer } from '../protocol/table.ts';
 import {
   loginResult, LOGIN_STATUS, loginForbidden, loginSuccess, userInfoEmpty, chat, notice,
-  serverStatus, SERVER_STATUS_OK,
+  serverStatus, SERVER_STATUS_OK, userInfoSingle,
 } from '../protocol/outgoing.ts';
 
 /** Client -> server login request (id 4: `u8 mode, str16 account, str16 password, …`). */
@@ -58,7 +58,24 @@ on(4, (f, ctx) => {
       })),
     ),
   );
-  s.send(73, userInfoEmpty());
+  // id 73: send the real record when the account has a character, otherwise the
+  // empty list.  The full-record path is the one that exercises the 34-field
+  // layout; without a character there is nothing to describe, and `u32 0` is a
+  // complete, valid packet (docs/02 §3.1.1).
+  const char0 = chars[0];
+  s.send(
+    73,
+    char0
+      ? userInfoSingle({
+          name: char0.name,
+          level: char0.level,
+          index: 0,
+          guild: char0.guild,
+          title: char0.title,
+          partner: char0.partner,
+        })
+      : userInfoEmpty(),
+  );
   s.send(39, notice('Welcome to BnB TW 3.4 dev server'));
 });
 
