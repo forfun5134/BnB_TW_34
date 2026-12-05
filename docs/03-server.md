@@ -70,11 +70,12 @@ server/
 | pcap 重組 + 線上封包解碼 | `pcap.test.ts` | ✅ |
 | 重要送出封包的長度（id 4/30/12/50/7/73/186） | `outgoing.test.ts` | ✅ |
 | `CISmartStream` 容器（原樣 / zlib / 壞 magic） | `outgoing.test.ts` | ✅ |
+| 原樣容器的 byte 佈局與 `sub_7238D0` 一致 | `outgoing.test.ts` | ✅ |
 | header byte 的交叉 salt（檢查 192 / 送出 102） | `packetSocket.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 62 pass
+ 63 pass
  0 fail
 ```
 

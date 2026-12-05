@@ -72,6 +72,22 @@ test('deflated smart stream round-trips', () => {
   expect(new TextDecoder().decode(s.bytes(s.remaining))).toBe(text);
 });
 
+test('stored smart stream has exactly the bytes sub_7238D0 memcpy()s', () => {
+  // sub_724640 checks only `body[0] == 0x18` and passes `body + 5` with
+  // `rest` bytes to sub_7238D0; for flag 0 that function does
+  // `len = rest - 1; memcpy(dst, p + 1, len)`.  So one flag byte, then the
+  // payload verbatim — no compression, no extra header.
+  const text = 'plain notice';
+  const data = new TextEncoder().encode(text);
+  const r = new Reader(notice(text), true);
+  const body = r.bytes(r.u32());
+  const rest = ((body[1] << 24) | (body[2] << 16) | (body[3] << 8) | body[4]) >>> 0;
+  expect(body.length).toBe(5 + rest);
+  expect(body[5]).toBe(0);
+  expect(rest - 1).toBe(data.length);
+  expect(new TextDecoder().decode(body.subarray(6, 6 + rest - 1))).toBe(text);
+});
+
 test('smart stream rejects a wrong magic byte the way the client does', () => {
   const bad = new Writer(true).u32(3).bytes(new Uint8Array([0x19, 1, 2])).finish();
   expect(() => openSmartStream(bad, true)).toThrow('wrong magic number');

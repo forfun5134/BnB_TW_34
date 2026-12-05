@@ -248,6 +248,8 @@ export function timebomb(kind: number, extra = 0): Uint8Array {
  * throw "[CISmartStream::SetBuffer] wrong magic number".
  */
 export function notice(text: string, deflate = false): Uint8Array {
+  // Stored (flag 0) is valid: sub_7238D0 memcpy()s `rest - 1` bytes verbatim
+  // when the flag is 0 and never calls inflate.  Compression only buys size.
   const body = deflate
     ? smartBodyDeflated(new TextEncoder().encode(text))
     : smartBody(new TextEncoder().encode(text));

@@ -401,10 +401,14 @@ sub_724C30(&stream, &str);  // 之後才從裡面取字串
 u32 bodyLen          ← 一般欄位遮罩（^0x96CA5395）
 bodyLen bytes        ← 當成一段 byte run 遮罩（sub_6F2AB0）
   [0]     0x18       magic（sub_724640 檢查，錯就丟例外）
-  [1..4]  u32 rest   = 1 + dataLen（"ssd 內部"的大端序，**不再遮罩**）
+  [1..4]  u32 rest   = 旗標 bytes + data（"ssd 內部"的大端序，**不再遮罩**）
   [5]     u8 flag    0 = 原樣存放，1 = zlib（"1.1.4", windowBits 56）
-  [6..]   data       flag=1 時是 zlib 串流（前 4 bytes 為原始長度）
+  [6..]   data       flag=0：原始 bytes；flag=1：u32 原始長度 + zlib 串流
 ```
+
+`rest` 的定義**隨 flag 改變**：`flag=0` 時 `rest = 1 + dataLen`（只有旗標 byte），
+`flag=1` 時 `rest = 5 + compLen`（旗標 byte + u32 原始長度 + 壓縮資料）。
+兩者都以 `rest` 的第一個 byte 為旗標，所以 `sub_7238D0` 的 `a3 - 1` 就是 data 長度。
 
 要點：
 
@@ -416,6 +420,29 @@ bodyLen bytes        ← 當成一段 byte run 遮罩（sub_6F2AB0）
   `sub_7245A0`，字串長度是 **u32**（不是 `str16` 的 u16）。
 * 落盤時（`sub_723DD0`）會另外加 `"ssi1"` + u32 檢查碼，那是客戶端快取用的
   `channel2_??.ssd`，不會出現在網路上。
+
+### 6.1.1 客戶端解壓（`sub_724640` → `sub_7238D0`）
+
+```c
+if (*buf != 0x18) throw "wrong magic number";          // 只驗 magic
+if (rest != 0) sub_7238D0(this, buf + 5, rest);        // rest 已含旗標 byte
+...
+void sub_7238D0(int this, u8 *p, u32 n) {              // p[0] 就是旗標
+  if (p[0] == 0) {                                     // 原樣
+    len = n - 1; malloc(len); memcpy(dst, p + 1, len);
+  } else if (p[0] == 1) {                              // zlib
+    outLen = *(u32 *)(p + 1);                          // 只用來配置輸出緩衝
+    inflate(dst, &n2 /* n2 初值 = outLen */, p + 5, n - 5);
+  } else return p[0] - 1;                              // 其他值什麼都不做
+}
+```
+
+兩個實作結論：
+
+1. **旗標 0 不需要壓縮器**，就是 `memcpy`。伺服器送原樣資料（`notice(text)` 的預設）
+   是合法的，客戶端不會嘗試 inflate。`flag=1` 只是省頻寬。
+2. 容器內的 `rest` 尾巴（`p + 5 + compLen` 之後）會被 inflate 忽略，
+   所以上表兩處長度的差異不會造成讀取偏移。
 
 ### 6.2 實作
 
