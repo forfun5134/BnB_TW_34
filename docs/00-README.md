@@ -8,6 +8,7 @@
 | [`01-wire-protocol.md`](01-wire-protocol.md) | 位元組級線路格式（**已驗證**，可直接實作） |
 | [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（180 送出 / 181 收到） |
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
+| [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表 |
 
 可執行的驗證物：
 
@@ -20,7 +21,8 @@
 * `tools/incoming2.py` / `tools/incoming2.json` — 181 個收到封包的 stage + handler + 欄位。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 41 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 49 個測試全綠）。
+* `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
 
