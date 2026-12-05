@@ -433,3 +433,19 @@ stream；不得因 wrapper 本體沒有 reader 就改成空 payload。
 稽核仍有明確限制：以呼叫頻次選主變數不是 alias analysis；`reads_after` 是
 第一個 gate 後所有文字讀取點，並非控制流程支配分析，且可包含不同變數及互斥
 分支，因此可大於 `reads`（僅最常用參數名的出現次數）。工具說明已同步釐清。
+
+### 9.11 條件稽核的 reader 型別與證據漂移
+
+繼續核對其他稽核器後，發現 `cond_audit.py` 把 `sub_722A50` 標為 u64，且未
+列入 `sub_722A70` stream reader。前者本體呼叫 `sub_721B80` 複製 Size bytes；
+205 與 332 都明確使用 Size=8，應保留為 bytes，不能僅因長度為八就宣稱為 u64。
+後者會呼叫 `sub_721BE0` 讀 stream；255 的 nested 證據原先因此漏記 stream。
+
+修正後 conditional id 集合仍是 52、loop 集合仍是 32；但 205 的 nested、255
+的 nested、332 的 in_loop 證據改變。舊稽核僅比較 schema 摘要，因此這些變化
+仍會顯示通過。現比較 handler/flat/nested/schema 與 loop/in_loop 證據，並對
+新增、消失或內容變更的 loop 回傳失敗；先觀察到三項預期差異後才更新基準。
+
+新增測試檢查 bytes/stream reader、呼叫邊界，及逐欄修改證據的 mutation，
+確保不是只有輸出文字改了。這仍是文字與 brace-depth 啟發式，不是完整 C
+控制流程分析：無大括號分支、callee、指標 alias 與不同 packet 的讀取仍有侷限。

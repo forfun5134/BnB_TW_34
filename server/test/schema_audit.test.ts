@@ -201,6 +201,30 @@ for va in ['72990','729F0','72A50','720A40','720A80']:
     { cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe' },
   );
   expect(readers.exitCode, readers.stderr.toString()).toBe(0);
+  const conditional = Bun.spawnSync(
+    ['python3', '-c', `import sys, copy
+sys.path.insert(0, 'tools')
+from cond_audit import READERS, PAT, evidence_changes
+assert READERS['sub_722A50'] == 'bytes'
+assert READERS['sub_722A70'] == 'stream'
+assert PAT.findall('sub_722A50(p,x,8); sub_722A70(p,s)') == ['sub_722A50','sub_722A70']
+assert not PAT.search('sub_722A50_suffix(p)')
+base = {'1': {'handler':'sub_1', 'flat':['u8'], 'nested':['stream'], 'schema':['u8','stream']}}
+keys = ('handler','flat','nested','schema')
+assert evidence_changes(base, base, keys) == []
+for key, value in [('handler','sub_2'),('flat',['u16']),('nested',['bytes']),('schema',['u8'])]:
+    changed = copy.deepcopy(base)
+    changed['1'][key] = value
+    assert evidence_changes(changed, base, keys) == ['1'], key
+loops = {'1': {'handler':'sub_1','loop':'for','in_loop':['bytes'],'schema':['u16','bytes']}}
+changed = copy.deepcopy(loops)
+changed['1']['in_loop'] = ['u64']
+assert evidence_changes(changed, loops, ('handler','loop','in_loop','schema')) == ['1']
+`],
+    { cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe' },
+  );
+  expect(conditional.exitCode, conditional.stderr.toString()).toBe(0);
+
   for (const seed of ['1', '2', '3']) {
     const tie = Bun.spawnSync(
       ['python3', '-c', "import sys; sys.path.insert(0, 'tools'); from schema_audit import packet_var; print(packet_var('sub_7228C0(a2); sub_7228C0(v42);'))"],

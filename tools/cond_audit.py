@@ -15,7 +15,8 @@ conditional by construction.
 Usage:
   python3 tools/cond_audit.py            # report + compare against baseline
   python3 tools/cond_audit.py --write    # rewrite tools/cond_baseline.json
-Exit code 1 if an id appears that the baseline does not know about.
+Exit code 1 on conditional/loop membership or extracted-evidence drift, or a
+new loop without lists metadata. Existing missing-list exceptions remain reported.
 """
 import json, os, re, sys
 
@@ -24,12 +25,12 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from annot import FUNCS, LINES  # noqa: E402
 
 READERS = {'sub_7228C0': 'u8', 'sub_722920': 'u16', 'sub_722990': 'u32',
-           'sub_7229F0': 'u64', 'sub_722A50': 'u64', 'sub_7231A0': 'str16',
+           'sub_7229F0': 'u64', 'sub_722A50': 'bytes', 'sub_722A70': 'stream', 'sub_7231A0': 'str16',
            # 7236A0 reads a str16 into a caller-supplied string; missing it here
            # (and in incoming2.py) is what hid whole fields from whole families
            # of handlers.
            'sub_723680': 'str16', 'sub_7236A0': 'str16'}
-PAT = re.compile(r'sub_722(?:8C0|920|990|9F0|A50)|sub_723(?:1A0|680|6A0)')
+PAT = re.compile(r'\b(?:' + '|'.join(READERS) + r')(?=\s*\()')
 BASE = 'tools/cond_baseline.json'
 
 
@@ -135,6 +136,12 @@ def scan():
     return rows
 
 
+def evidence_changes(current, baseline, keys):
+    """Compare extracted evidence too, not just the stored schema summary."""
+    return [p for p in sorted(set(current) & set(baseline), key=int)
+            if any(current[p].get(k) != baseline[p].get(k) for k in keys)]
+
+
 def main():
     rows = scan()
     inc = merged_incoming()
@@ -169,8 +176,10 @@ def main():
     base = json.load(open(BASE))['ids'] if os.path.exists(BASE) else {}
     new = sorted(set(rows) - set(base), key=int)
     gone = sorted(set(base) - set(rows), key=int)
-    changed = [p for p in sorted(set(rows) & set(base), key=int)
-               if rows[p]['schema'] != base[p]['schema']]
+    changed = evidence_changes(rows, base, ('handler', 'flat', 'nested', 'schema'))
+    changed_loops = evidence_changes(loops, base_lists,
+                                     ('handler', 'loop', 'in_loop', 'schema'))
+    gone_loops = sorted(set(base_lists) - set(loops), key=int)
     unreviewed = sorted([p for p in rows if base.get(p, {}).get('status') != 'verified'], key=int)
 
     print(f'conditional readers: {len(rows)}  baseline: {len(base)}')
@@ -182,7 +191,11 @@ def main():
     for p in gone:
         print(f'  GONE {p} {base[p]["handler"]} (handler no longer reads a field?)')
     for p in changed:
-        print(f'  CHANGED {p} {rows[p]["schema"]} (baseline {base[p]["schema"]})')
+        print(f'  CHANGED {p} evidence={rows[p]} (baseline {base[p]})')
+    for p in changed_loops:
+        print(f'  CHANGED LOOP {p} evidence={loops[p]} (baseline {base_lists[p]})')
+    for p in gone_loops:
+        print(f'  GONE LOOP {p}')
     print(f'\ncount-driven loops: {len(loops)}  recorded in schema: {len(loops) - len(missing)}')
     if missing:
         # Say "id" - this used to read "no lists[] (known backlog): 4", which
@@ -191,9 +204,9 @@ def main():
               + ', '.join(missing))
     for p in new_lists:
         print(f'  NEW LOOP {p} {loops[p]["handler"]} {loops[p]["loop"]} body={loops[p]["in_loop"]} schema={loops[p]["schema"]}')
-    # Only a *new* offender fails the audit; the existing backlog is recorded so
-    # it cannot silently grow.
-    if new or gone or changed or newly_missing:
+    # Known missing-list exceptions remain visible; extracted evidence and
+    # loop membership must not drift silently even when schema stays unchanged.
+    if new or gone or changed or newly_missing or new_lists or changed_loops or gone_loops:
         print('\nre-run with --write after checking, or update the baseline by hand')
         return 1
     return 0

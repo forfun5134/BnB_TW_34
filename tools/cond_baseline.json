@@ -549,7 +549,7 @@
    ],
    "nested": [
     "u32",
-    "u64",
+    "bytes",
     "u32",
     "u32",
     "u32",
@@ -650,6 +650,7 @@
    "nested": [
     "u32",
     "str16",
+    "stream",
     "u32",
     "u32"
    ],
@@ -1486,7 +1487,7 @@
    "handler": "sub_5E9763",
    "loop": "for",
    "in_loop": [
-    "u64"
+    "bytes"
    ],
    "schema": [
     "u16",
