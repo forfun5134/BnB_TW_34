@@ -1166,6 +1166,15 @@
         }
       ],
       "why": "CChatStage sub_4CBCAD: u16 n then `for (i=n;i;--i) sub_7236A0` - n event-log lines. The strings are joined with a leading '    ' and the stage ends with a literal '    --- end of events ---' line that is NOT on the wire."
+    },
+    "20": {
+      "fields": [
+        "str16",
+        "str16",
+        "u8"
+      ],
+      "require": 2,
+      "why": "Dispatch names sub_4D91B3, which is a thunk (E9 5D 7F FF FF -> jmp 0x4D1115); the CChatStage table lists sub_4D1115 for id 20 itself, so the resolution is confirmed twice. sub_4D1115: str16 text; if the text starts with '//' AND more bytes remain, a SECOND str16 replaces it; then one u8. So the second str16 is conditional on the text, not on a flag - require=2 covers text+flag."
     }
   }
 }

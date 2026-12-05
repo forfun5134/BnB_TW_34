@@ -25,6 +25,46 @@ from collections import deque
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from annot import FUNCS, LINES  # noqa: E402
+from pe import PE  # noqa: E402
+
+_PE = PE()
+_EXE = None
+
+
+def _bytes(va: int, n: int = 8) -> bytes:
+    global _EXE
+    if _EXE is None:
+        _EXE = open('CA.exe', 'rb').read()
+    off = _PE.va2off(va)
+    return _EXE[off:off + n] if off is not None else b''
+
+
+def resolve(addr: int, depth: int = 0) -> int:
+    """Follow a jump thunk to the function it actually enters.
+
+    A dispatch table sometimes names an address that is not a function start
+    because the target is a one-instruction thunk: id 20's handler is
+    sub_4D91B3 = `E9 5D 7F FF FF` (jmp 0x4D1115), which Hex-Rays never emits as
+    a function of its own - the address simply lands inside the neighbouring
+    body.  Reading the thunk's bytes recovers the real handler, and for id 20
+    that name (sub_4D1115) is independently confirmed by the CChatStage
+    dispatcher listing it for the same id.
+    """
+    seen = set()
+    while addr not in FUNCS and depth < 5 and addr not in seen:
+        seen.add(addr)
+        code = _bytes(addr, 5)
+        if len(code) < 5:
+            return addr
+        if code[0] == 0xE9:                       # jmp rel32
+            rel = int.from_bytes(code[1:5], 'little', signed=True)
+            addr, depth = (addr + 5 + rel) & 0xFFFFFFFF, depth + 1
+        elif code[0] == 0xEB:                     # jmp rel8
+            rel = int.from_bytes(code[1:2], 'little', signed=True)
+            addr, depth = (addr + 2 + rel) & 0xFFFFFFFF, depth + 1
+        else:
+            return addr
+    return addr
 
 READ = {'7228C0': 'u8', '722920': 'u16', '722990': 'u32', '7229F0': 'u64',
         '722A50': 'bytes', '7231A0': 'str16', '723680': 'str16',

@@ -208,8 +208,14 @@
   "handler": "sub_4D91B3",
   "stage": "CSessionStage",
   "dispatcher": "0x4d9538",
-  "fields": [],
-  "strs": [],
+  "fields": [
+   "str16",
+   "str16",
+   "u8"
+  ],
+  "strs": [
+   "      "
+  ],
   "exact": true
  },
  "21": {

@@ -248,7 +248,7 @@ export const INCOMING: Record<number, ServerToClient> = {
   17: { handler: 'sub_4D146C', stage: 'CChatStage', fields: ['str16', 'str16', 'u32', 'u8'], strs: ["      "], exact: true, require: 1 },
   18: { handler: 'vtbl+196', stage: 'CStage', fields: [], strs: [], exact: true },
   19: { handler: 'vtbl+220', stage: 'CStage', fields: [], strs: [], exact: true },
-  20: { handler: 'sub_4D91B3', stage: 'CSessionStage', fields: [], strs: [], exact: true },
+  20: { handler: 'sub_4D91B3', stage: 'CSessionStage', fields: ['str16', 'str16', 'u8'], strs: ["      "], exact: true, require: 2 },
   21: { handler: 'vtbl+212', stage: 'CStage', fields: [], strs: [], exact: true },
   22: { handler: 'sub_4C81EB', stage: 'CChatStage', fields: ['str16'], strs: [], exact: true },
   23: { handler: 'sub_4DD3B1', stage: 'CStage', fields: ['u8', 'u8', 'u32', 'u32', 'u32', 'u32', 'u32', 'str16', 'u8'], strs: [], exact: false, lists: [{ after: 0, of: ['u32', 'u32', 'u32', 'str16'], slots: 'count' }, { after: 9, of: ['u8', 'u32', 'str16'], slots: 'count', inner: true }] },

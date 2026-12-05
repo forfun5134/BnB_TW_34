@@ -19,7 +19,7 @@ nothing. Status column:
 | `CALLEE-READS` | **body is silent but a callee does read — schema missing** |
 | `MISMATCH` | **stored schema disagrees with the code — schema wrong** |
 | `n/a` | no handler body (inline / dispatch by vtable slot) |
-| `BAD-ADDR` | **dispatch named an address that is not a function start** |
+| `BAD-ADDR` | dispatch address is not a function start and is not a jump thunk either |
 | `reviewed` | schema read by hand from the code, reason recorded in `tools/atlas_review.json` |
 
 A row is only trustworthy when it is `ok`/`list` *and* its id appears in
@@ -33,10 +33,9 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | `—` | 90 |
 | `n/a` | 31 |
 | `list` | 30 |
-| `cond` | 22 |
+| `cond` | 23 |
 | `reviewed` | 12 |
 | `signal` | 7 |
-| `BAD-ADDR` | 1 |
 
 ## All packets
 
@@ -61,7 +60,7 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | 17 | str16, str16, u32, u8 | fixed |  |  |
 | 18 | — | fixed |  |  |
 | 19 | — | fixed |  |  |
-| 20 | — | fixed | str16, str16 |  |
+| 20 | str16, str16, u8 | fixed | str16, str16 |  |
 | 21 | — | fixed | u16, u32, str16, u8, u16, u32, str16, u16, u32, str16, u8, u16, u32, str16 |  |
 | 22 | str16 | fixed | u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16 |  |
 | 23 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  |  |

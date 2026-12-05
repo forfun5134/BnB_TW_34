@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { Reader, Writer } from '../src/protocol/table.ts';
 import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
-  chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
+  chatLines, chatLineRaw, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
   checkIdResult, registerResult, serverListAbsent, userInfoSingle,
   SIGNAL_ONLY, signal,
@@ -312,6 +312,20 @@ test('no id on the signal-only list has a callee that reads the payload', async 
     expect(raw[pid]?.handler.startsWith('sub_')).toBe(true);
   }
 }, 120_000);
+
+test('id 20 is one chat line plus a flag, and refuses a // command line', () => {
+  // The independent walk: the payload must be consumed exactly, with nothing
+  // left over, by the reader sequence sub_4D1115 performs.
+  const p = chatLineRaw('hello there', 1);
+  const r = new Reader(p, true);
+  expect(r.str()).toBe('hello there');
+  expect(r.u8()).toBe(1);
+  expect(r.remaining).toBe(0);
+
+  // sub_44CEC8(Str, "//") && more-bytes-buffered -> the client reads a SECOND
+  // str16 that we would not have sent, so the builder must refuse.
+  expect(() => chatLineRaw('//who')).toThrow();
+});
 
 test('signal() refuses an id whose reader expects fields', () => {
   // This is the id-7 failure mode in one line: an empty payload where the

@@ -200,6 +200,35 @@ export function chat(message: string): Uint8Array {
 }
 
 /**
+ * id 20 — one chat line, the CSessionStage form (`sub_4D1115`).
+ *
+ * Not to be confused with id 30 (above), which is the CChatStage batch form.
+ * This one carries a single line plus a per-line flag:
+ *
+ *   str16 text, u8 flag
+ *
+ * and a *second* `str16` only when `text` starts with `//` **and** the client
+ * has more bytes buffered (`sub_44CEC8(Str, "//") && a2[6] > a2[7]`). The
+ * second string replaces the first, so it is not an extra field to always send
+ * — a line that begins with `//` is a client-side command, and sending one with
+ * trailing bytes would silently change what the client displays.
+ *
+ * Flags seen: `sub_6F4FD0(0xFF,0xD8,0)` is picked when the flag is non-zero,
+ * i.e. the flag selects a different text colour.
+ *
+ * The dispatch address is a thunk (`sub_4D91B3` = `jmp 0x4D1115`); the
+ * CChatStage table names `sub_4D1115` for the same id, which is how the
+ * resolution was confirmed twice over.
+ */
+export function chatLineRaw(text: string, flag = 0): Uint8Array {
+  if (text.startsWith('//')) {
+    // A command line would make the client read a second str16 we did not send.
+    throw new Error('id 20: a line starting with // makes the client read a second str16');
+  }
+  return new Writer(true).str(text).u8(flag).finish();
+}
+
+/**
  * id 12 — per-server status list (`sub_5CDCEE`).
  *
  * `CMultiServer` compares its own entry count against `u16 count` and, only on

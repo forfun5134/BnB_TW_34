@@ -84,7 +84,7 @@ def audit(pid: str, v: dict, rev=None) -> str:
     h = v.get('handler') or ''
     if not h.startswith('sub_'):
         return 'n/a'
-    st = int(h[4:], 16)
+    st = R.resolve(int(h[4:], 16))
     if st not in R.FUNCS:
         # The dispatch table named an address that is not a function start
         # (id 20 -> sub_4D91B3 lands inside sub_4D9185).  There is no body to
@@ -138,7 +138,7 @@ def main():
     w('| `CALLEE-READS` | **body is silent but a callee does read — schema missing** |')
     w('| `MISMATCH` | **stored schema disagrees with the code — schema wrong** |')
     w('| `n/a` | no handler body (inline / dispatch by vtable slot) |')
-    w('| `BAD-ADDR` | **dispatch named an address that is not a function start** |')
+    w('| `BAD-ADDR` | dispatch address is not a function start and is not a jump thunk either |')
     w('| `reviewed` | schema read by hand from the code, reason recorded in `tools/atlas_review.json` |')
     w('')
     w('A row is only trustworthy when it is `ok`/`list` *and* its id appears in')

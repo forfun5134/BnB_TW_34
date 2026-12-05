@@ -23,6 +23,10 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 from annot import FUNCS, LINES  # noqa: E402
+# A dispatch leaf can name a jump thunk rather than a function start (id 20 ->
+# sub_4D91B3 = jmp 0x4D1115).  Without resolving it the body looks empty, which
+# is exactly how id 20 was mistaken for signal-only.
+from reach_reads import resolve  # noqa: E402
 import stage_dispatch as SD  # noqa: E402
 
 READ = {
@@ -120,8 +124,8 @@ def main():
         if handler.startswith('vtbl+') or handler.startswith('inline'):
             seq, strs = [], []
         else:
-            addr = int(handler.split('_')[1], 16)
-            seq, strs = handler_info(addr) if addr in FUNCS else ([], [])
+            real = resolve(int(handler.split('_')[1], 16))
+            seq, strs = handler_info(real) if real in FUNCS else ([], [])
         out[str(pid)] = {
             'handler': handler,
             'stage': cls,
