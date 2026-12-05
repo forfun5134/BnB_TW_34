@@ -1,5 +1,6 @@
-// 由 docs/_c2s.json 生成的 opcode 清单（仅用于校验/日志，不含字段解析）。
-// 完整字段序列见 docs/_c2s_table.md。
+// 由 tools/gen_c2s.py 从 CA.exe.c 机械生成（勿手改）：
+//   站点 = CSendPacket*/CSendPacketUDP 的构造点，字段序 = 写端虚表 0x8279B4 的槽位。
+// 完整候选形状见 docs/_c2s_table.md（同一 opcode 的 if/else 分支是互斥形状）。
 
 export const C2S_OPCODES: readonly number[] = [
   0, 2, 3, 4, 5, 6, 7, 8, 9, 10,
@@ -238,9 +239,8 @@ export const C2S_DEGREE: ReadonlyMap<number, readonly number[]> = new Map([
   [394, [2]],
 ]);
 
-/** 只有 opcode、没有字段的"纯信号"包（docs/06 §4） */
-export const C2S_SIGNAL_ONLY: readonly number[] = [12, 78, 82, 106, 151, 158, 258, 264, 280, 281, 282, 285, 288, 297, 299, 304, 305, 311, 314, 321, 366, 367, 368, 388];
-
+/** 只有 opcode、没有字段的「纯信号」包（由 docs/_c2s.json 里形状全空判定） */
+export const C2S_SIGNAL_ONLY: readonly number[] = [12, 78, 82, 106, 151, 158, 258, 264, 280, 281, 282, 285, 288, 297, 299, 304, 305, 311, 314, 321, 365, 366, 367, 368, 385, 387, 388];
 
 export function isKnownC2S(opcode: number): boolean {
   return C2S_OPCODE_SET.has(opcode);
