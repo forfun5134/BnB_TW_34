@@ -39,7 +39,7 @@ export class Session implements PacketContext {
   constructor(
     socket: Socket<unknown>,
     readonly store: Store,
-    private readonly obs: Observers,
+    readonly obs: Observers,
     remote: string,
   ) {
     this.remote = remote;
@@ -84,6 +84,10 @@ export class Session implements PacketContext {
     this.obs.warn(`#${this.id} protocol error: ${err.message}`);
     this.obs.record({ direction: 'error', session: this.id, message: err.message, state: this.state });
     this.close();
+  }
+
+  unknown(pid: number): void {
+    this.obs.trace(`#${this.id} id ${pid} has no handler yet`);
   }
 
   /** Send a server -> client packet.  `payload` is everything after the u16 id. */

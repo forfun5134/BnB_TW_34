@@ -1,0 +1,162 @@
+import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { buildPacket, parsePacket, DEGREE, type Parsed } from '../src/protocol/wire.ts';
+import { Writer } from '../src/protocol/table.ts';
+import type { Subprocess } from 'bun';
+
+const PORT = 7801;
+let proc: Subprocess;
+let log = '';
+
+beforeAll(async () => {
+  proc = Bun.spawn([process.execPath, 'run', 'src/main.ts'], {
+    cwd: new URL('..', import.meta.url).pathname,
+    env: { ...process.env, BNB_PORT: String(PORT), BNB_DB: '', BNB_TRACE: '0' },
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const dec = new TextDecoder();
+  const pump = async (stream: ReadableStream<Uint8Array>) => {
+    const reader = stream.getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      log += dec.decode(value);
+    }
+  };
+  void pump(proc.stdout as ReadableStream<Uint8Array>);
+  void pump(proc.stderr as ReadableStream<Uint8Array>);
+  const deadline = Date.now() + 8000;
+  while (!log.includes('listening')) {
+    if (Date.now() > deadline) throw new Error('server did not start: ' + log);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+});
+
+afterAll(() => {
+  proc?.kill();
+});
+
+/** Minimal retail-client stand-in: own key state, reads id/payload pairs. */
+class TestClient {
+  private sock!: import('bun').Socket<{ buf: Uint8Array; pkts: Parsed[] }>;
+  private sendKeyState = 40;
+  private recvKeyState = 40;
+  private keyIdx = 0;
+  readonly packets: Parsed[] = [];
+  private waiters: (() => void)[] = [];
+
+  async connect() {
+    let resolveReady!: () => void;
+    const ready = new Promise<void>((r) => (resolveReady = r));
+    this.sock = await Bun.connect({
+      hostname: '127.0.0.1',
+      port: PORT,
+      socket: {
+        data: (_s, chunk) => {
+          this.buf = concat(this.buf, new Uint8Array(chunk));
+          for (;;) {
+            if (this.buf.length < 5) break;
+            let pkt: Parsed | null;
+            try {
+              pkt = parsePacket(this.buf, DEGREE.CRC8, this.recvKeyState);
+            } catch {
+              break;
+            }
+            if (!pkt) break;
+            if (!this.handshakeDone) {
+              this.keyIdx = ((this.buf[0] ^ (102 + this.recvKeyState)) - 231) & 0xff;
+              this.handshakeDone = true;
+            }
+            this.recvKeyState = (this.recvKeyState + 3) & 0xff;
+            this.packets.push(pkt);
+            this.buf = this.buf.subarray(pkt.consumed);
+            this.waiters.splice(0).forEach((w) => w());
+          }
+        },
+        open: () => resolveReady(),
+        close: () => {},
+        error: () => {},
+      },
+    });
+    await ready;
+  }
+
+  private buf = new Uint8Array(0);
+  private handshakeDone = false;
+
+  send(pid: number, payload = new Uint8Array(0)) {
+    const b0 = ((this.keyIdx + 231) ^ (192 + this.sendKeyState)) & 0xff;
+    const wire = buildPacket(pid, payload, { degree: DEGREE.CRC8, keystate: this.sendKeyState, headerByte: b0 });
+    this.sendKeyState = (this.sendKeyState + 3) & 0xff;
+    this.sock.write(wire);
+  }
+
+  async waitFor(pid: number, timeoutMs = 3000): Promise<Parsed> {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const hit = this.packets.find((p) => p.pid === pid);
+      if (hit) return hit;
+      if (Date.now() > deadline) throw new Error(`timeout waiting for id ${pid}; got ${this.packets.map((p) => p.pid)}`);
+      await new Promise<void>((resolve) => {
+        const t = setTimeout(resolve, 50);
+        this.waiters.push(() => {
+          clearTimeout(t);
+          resolve();
+        });
+      });
+    }
+  }
+
+  close() {
+    this.sock.end();
+  }
+}
+
+function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
+  const out = new Uint8Array(a.length + b.length);
+  out.set(a);
+  out.set(b, a.length);
+  return out;
+}
+
+test('client can connect, log in and receive user info', async () => {
+  const c = new TestClient();
+  await c.connect();
+
+  // id 4: u8 mode, str16 account, str16 password, then trailing zeroed fields
+  const payload = new Writer().u8(0).str('alice').str('secret').finish();
+  c.send(4, payload);
+
+  const login = await c.waitFor(4);
+  expect(login.payload[0]).toBe(0); // status ok
+
+  const userInfo = await c.waitFor(73);
+  expect([...userInfo.payload.subarray(0, 4)]).toEqual([0, 0, 0, 0]); // count = 0
+
+  // chat round-trip: id 20 in, id 10 out
+  c.send(20, new Writer().str('hello').finish());
+  const chat = await c.waitFor(10);
+  expect(new TextDecoder().decode(chat.payload.subarray(2))).toContain('hello');
+
+  // keepalive answers with the same id
+  c.send(64);
+  await c.waitFor(64);
+
+  c.close();
+});
+
+test('wrong password is rejected without closing the connection', async () => {
+  const c = new TestClient();
+  await c.connect();
+  // create the account first with a good login
+  c.send(4, new Writer().u8(0).str('bob').str('right').finish());
+  expect((await c.waitFor(4)).payload[0]).toBe(0);
+
+  const c2 = new TestClient();
+  await c2.connect();
+  c2.send(4, new Writer().u8(0).str('bob').str('wrong').finish());
+  const res = await c2.waitFor(4);
+  expect(res.payload[0]).toBe(1); // ErrLoginUnknown
+  c.close();
+  c2.close();
+});

@@ -1,0 +1,78 @@
+import { on, num, str } from './index.ts';
+import type { Session } from '../session.ts';
+import { loginResult, userInfoEmpty, chat, notice, versionCheck } from '../protocol/outgoing.ts';
+
+/** Client -> server login request (id 4: `u8 mode, str16 account, str16 password, …`). */
+on(4, (f, ctx) => {
+  // The exact payload varies by client build; accept the two common shapes:
+  //   u8 mode, str16 id, str16 pw          (China build)
+  //   str16 id, str16 pw                   (international build)
+  const first = f[0];
+  const base = first && typeof first.value === 'number' ? 1 : 0;
+  const username = str(f, base);
+  const password = str(f, base + 1);
+  const s = ctx as Session;
+
+  if (!username) {
+    s.send(4, loginResult(0xff)); // malformed
+    return;
+  }
+
+  let account = s.store.findAccount(username);
+  const autoCreate = process.env.BNB_AUTOCREATE !== '0';
+  if (!account && autoCreate && password) {
+    account = s.store.createAccount(username, password);
+    s.obs.info(`auto-created account ${username}`);
+  }
+  if (!account || account.password !== password) {
+    s.send(4, loginResult(1)); // ErrLoginUnknown
+    return;
+  }
+  if (account.banned) {
+    s.send(4, loginResult(2)); // ErrLoginConnectionForbidden
+    return;
+  }
+
+  s.accountId = account.id;
+  s.accountName = account.username;
+  s.sessionRowId = s.store.openSession(account.id, s.remote);
+  s.state = 'authed';
+
+  // id 4 status 0 = ok, then the empty user-info packet so the client can
+  // advance past the character list stage.
+  s.send(4, loginResult(0));
+  s.send(73, userInfoEmpty());
+  s.send(39, notice('Welcome to BnB TW 3.4 dev server'));
+});
+
+/** Client -> server chat (id 20: str16 text). */
+on(20, (f, ctx) => {
+  const s = ctx as Session;
+  const text = str(f, 0) || str(f, 1);
+  s.obs.trace(`#${s.id} chat: ${text}`);
+  s.send(10, chat(`<${s.accountName || 'guest'}> ${text}`));
+});
+
+/** Ping-ish keepalive: ids 61/64 come in pairs, answer with the same id. */
+for (const pid of [61, 64]) {
+  on(pid, (_f, ctx) => {
+    (ctx as Session).send(pid);
+  });
+}
+
+/** Version check request (id 7).  We always claim compatibility. */
+on(7, (f, ctx) => {
+  const s = ctx as Session;
+  void f;
+  s.send(7, versionCheck(0, 0x03040000, 7000));
+});
+
+/** Logout / disconnect request. */
+for (const pid of [5, 6, 9]) {
+  on(pid, (_f, ctx) => {
+    const s = ctx as Session;
+    s.state = 'connected';
+    s.accountId = null;
+    s.close();
+  });
+}

@@ -118,6 +118,18 @@ def parse_block(lines, pos, stop_on_brace=True):
     return nodes, pos
 
 
+def flatten(nodes, out=None):
+    """Lift the leading declaration statements of a Hex-Rays body."""
+    out = [] if out is None else out
+    for nd in nodes:
+        out.append(nd)
+        if isinstance(nd, If):
+            flatten(nd.body, out)
+            if nd.orelse:
+                flatten(nd.orelse, out)
+    return out
+
+
 def parse_if_from_chain(lines, pos):
     """Parse `if (...) A else if (...) B else C` as *one* If node whose orelse
     is again a single If node (not a list), so the else-branch of an id test can
@@ -179,11 +191,13 @@ def parse_body(lines, pos):
 
 # --------------------------------------------------------------- constraints
 
-CMP = re.compile(r'^\s*' + re.escape(U16) + r'\s*v(\d+)\s*(==|!=|>=|<=|>|<)\s*(0x[0-9A-Fa-f]+|\d+)\s*$')
-CMP2 = re.compile(r'^\s*v(\d+)\s*(==|!=|>=|<=|>|<)\s*(0x[0-9A-Fa-f]+|\d+)\s*$')
+CMP = re.compile(r'^\s*' + re.escape(U16) + r'\s*v(\d+)\s*(==|!=|>=|<=|>|<)\s*(0x[0-9A-Fa-f]+|\d+)[uUlL]*\s*$')
+CMP2 = re.compile(r'^\s*v(\d+)\s*(==|!=|>=|<=|>|<)\s*(0x[0-9A-Fa-f]+|\d+)[uUlL]*\s*$')
 
 # id assignment shapes
-ASSIGN_SUB = re.compile(r'^v(\d+) = \(unsigned __int16\)sub_722920\(a2\)(?: - (0x[0-9A-Fa-f]+|\d+))?;$')
+ASSIGN_SUB = re.compile(
+    r'^v(\d+) = (?:\(unsigned __int16\)|\(__int16\))?\s*sub_722920\(a2\)'
+    r'(?:\s*-\s*(0x[0-9A-Fa-f]+|\d+))?;$')
 ASSIGN_CHAIN = re.compile(r'^v(\d+) = v(\d+) - (0x[0-9A-Fa-f]+|\d+);$')
 
 

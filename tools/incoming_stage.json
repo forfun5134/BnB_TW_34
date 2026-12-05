@@ -47,85 +47,85 @@
   "sig": "void __thiscall CChatStage::sub_4D27EA(_DWORD *this, int *a2)",
   "leaves": [
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4C811E",
     "cond": "v22 == 1"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4CA8CA",
     "cond": "!v22 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4C7DAE",
     "cond": "!v21 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4C7BDC",
     "cond": "!v20 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4C7A0A",
     "cond": "!v19 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4C7909",
     "cond": "!v18 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 195,
+    "hi": 249,
     "excl": [],
     "handler": "sub_4C801D",
     "cond": "!v17 != 0"
    },
    {
-    "lo": 0,
+    "lo": 195,
     "hi": 65535,
     "excl": [],
     "handler": "sub_4D025E",
     "cond": "v27 == 36"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 31,
+    "hi": 194,
     "excl": [],
     "handler": "sub_4CD97D",
     "cond": "v16 == 42"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 31,
+    "hi": 194,
     "excl": [],
     "handler": "sub_4CAE54",
     "cond": "!v16 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 31,
+    "hi": 194,
     "excl": [],
     "handler": "sub_4CDD43",
     "cond": "dword_8D89E8 == 0 && dword_8D89EC == 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 31,
+    "hi": 194,
     "excl": [],
     "handler": "sub_4CD513",
     "cond": "!v13 != 0"
@@ -139,7 +139,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 194,
     "excl": [
      30
     ],
@@ -148,7 +148,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 194,
     "excl": [
      30
     ],
@@ -157,7 +157,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 194,
     "excl": [
      30
     ],
@@ -166,7 +166,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 194,
     "excl": [
      30
     ],
@@ -175,7 +175,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 194,
     "excl": [
      30
     ],
@@ -196,8 +196,8 @@
     "cond": "(unsigned __int16)v3 == 113"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 108,
+    "hi": 113,
     "excl": [
      113
     ],
@@ -205,8 +205,8 @@
     "cond": "v9 == 1"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 108,
+    "hi": 113,
     "excl": [
      113
     ],
@@ -214,8 +214,8 @@
     "cond": "!v9 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 108,
+    "hi": 113,
     "excl": [
      113
     ],
@@ -233,7 +233,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 107,
     "excl": [
      107,
      113
@@ -250,7 +250,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 123,
     "excl": [
      123
     ],
@@ -259,7 +259,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 123,
     "excl": [
      123
     ],
@@ -268,7 +268,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 123,
     "excl": [
      123
     ],
@@ -277,7 +277,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 123,
     "excl": [
      123
     ],
@@ -311,8 +311,8 @@
   "sig": "void __thiscall CStage::sub_4E1393(_DWORD *this, int *a2)",
   "leaves": [
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 15,
+    "hi": 31,
     "excl": [
      31
     ],
@@ -321,7 +321,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 14,
     "excl": [
      14,
      31
@@ -331,7 +331,7 @@
    },
    {
     "lo": 0,
-    "hi": 65535,
+    "hi": 14,
     "excl": [
      14,
      31
@@ -340,22 +340,22 @@
     "cond": "!v4 != 0"
    },
    {
-    "lo": 0,
+    "lo": 363,
     "hi": 65535,
     "excl": [],
     "handler": "sub_4DF80E",
     "cond": "!v39 != 0"
    },
    {
-    "lo": 0,
+    "lo": 363,
     "hi": 65535,
     "excl": [],
     "handler": "sub_4DBFD2",
     "cond": "!v38 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 261,
+    "hi": 311,
     "excl": [
      311
     ],
@@ -363,8 +363,8 @@
     "cond": "v26 == 8 && dword_8D8EB4 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 261,
+    "hi": 311,
     "excl": [
      311
     ],
@@ -372,8 +372,8 @@
     "cond": "!v26 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 261,
+    "hi": 311,
     "excl": [
      311
     ],
@@ -381,8 +381,8 @@
     "cond": "!v25 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 261,
+    "hi": 311,
     "excl": [
      311
     ],
@@ -390,8 +390,8 @@
     "cond": "!v23 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 261,
+    "hi": 311,
     "excl": [
      311
     ],
@@ -399,43 +399,43 @@
     "cond": "!v22 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 73,
+    "hi": 188,
     "excl": [],
     "handler": "sub_4DB54F",
     "cond": "v18 == 1"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 73,
+    "hi": 188,
     "excl": [],
     "handler": "sub_4DCE4B",
     "cond": "!v18 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 73,
+    "hi": 188,
     "excl": [],
     "handler": "sub_4DB9A9",
     "cond": "!v16 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 73,
+    "hi": 188,
     "excl": [],
     "handler": "sub_4DB987",
     "cond": "!v15 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 73,
+    "hi": 188,
     "excl": [],
     "handler": "sub_4DB449",
     "cond": "!v14 != 0"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 73,
+    "hi": 188,
     "excl": [],
     "handler": "sub_4DB48D",
     "cond": "!v13 != 0"
@@ -448,8 +448,8 @@
     "cond": "v3 == 72"
    },
    {
-    "lo": 0,
-    "hi": 65535,
+    "lo": 65,
+    "hi": 72,
     "excl": [
      72
     ],
@@ -565,6 +565,111 @@
     "excl": [],
     "handler": "sub_554915",
     "cond": "!v6 == 3"
+   }
+  ]
+ },
+ "0x562bf4": {
+  "class": "CAIBattleComponent",
+  "sig": "void __thiscall CAIBattleComponent::sub_562BF4(int *this, int *a2)",
+  "leaves": [
+   {
+    "lo": 279,
+    "hi": 279,
+    "excl": [
+     145,
+     174,
+     272
+    ],
+    "handler": "sub_562191",
+    "cond": "v10 == 7"
+   },
+   {
+    "lo": 272,
+    "hi": 272,
+    "excl": [
+     145,
+     174
+    ],
+    "handler": "sub_56299E",
+    "cond": "!v10 != 0"
+   },
+   {
+    "lo": 174,
+    "hi": 174,
+    "excl": [
+     145
+    ],
+    "handler": "sub_561E1D",
+    "cond": "!v9 != 0"
+   },
+   {
+    "lo": 145,
+    "hi": 145,
+    "excl": [],
+    "handler": "sub_5616E2",
+    "cond": "!v8 != 0"
+   },
+   {
+    "lo": 144,
+    "hi": 144,
+    "excl": [],
+    "handler": "sub_561B10",
+    "cond": "v3 == 144"
+   },
+   {
+    "lo": 143,
+    "hi": 143,
+    "excl": [
+     106,
+     139,
+     140,
+     142,
+     144
+    ],
+    "handler": "sub_561828",
+    "cond": "v7 == 1"
+   },
+   {
+    "lo": 142,
+    "hi": 142,
+    "excl": [
+     106,
+     139,
+     140,
+     144
+    ],
+    "handler": "sub_561670",
+    "cond": "!v7 != 0"
+   },
+   {
+    "lo": 140,
+    "hi": 140,
+    "excl": [
+     106,
+     139,
+     144
+    ],
+    "handler": "sub_562712",
+    "cond": "!v6 != 0"
+   },
+   {
+    "lo": 139,
+    "hi": 139,
+    "excl": [
+     106,
+     144
+    ],
+    "handler": "sub_5627FF",
+    "cond": "!v5 != 0"
+   },
+   {
+    "lo": 106,
+    "hi": 106,
+    "excl": [
+     144
+    ],
+    "handler": "sub_5618D3",
+    "cond": "!v4 != 0"
    }
   ]
  },
@@ -847,6 +952,137 @@
    }
   ]
  },
+ "0x5d0e7a": {
+  "class": "CLoginStageChina",
+  "sig": "void __thiscall CLoginStageChina::sub_5D0E7A(int this, int *a2)",
+  "leaves": [
+   {
+    "lo": 359,
+    "hi": 359,
+    "excl": [
+     44,
+     45,
+     357,
+     358
+    ],
+    "handler": "sub_5D0728",
+    "cond": "v12 == 1"
+   },
+   {
+    "lo": 358,
+    "hi": 358,
+    "excl": [
+     44,
+     45,
+     357
+    ],
+    "handler": "sub_5CF44A",
+    "cond": "!v12 != 0"
+   },
+   {
+    "lo": 357,
+    "hi": 357,
+    "excl": [
+     44,
+     45
+    ],
+    "handler": "sub_5CF2CD",
+    "cond": "!v11 != 0"
+   },
+   {
+    "lo": 45,
+    "hi": 45,
+    "excl": [
+     44
+    ],
+    "handler": "sub_5CEC84",
+    "cond": "!v10 != 0"
+   },
+   {
+    "lo": 44,
+    "hi": 44,
+    "excl": [],
+    "handler": "sub_5CE8B9",
+    "cond": "!v9 != 0"
+   },
+   {
+    "lo": 43,
+    "hi": 43,
+    "excl": [],
+    "handler": "sub_5CE66D",
+    "cond": "v3 == 43"
+   },
+   {
+    "lo": 39,
+    "hi": 39,
+    "excl": [
+     4,
+     5,
+     6,
+     11,
+     12,
+     43
+    ],
+    "handler": "sub_5CF04C",
+    "cond": "v8 == 27"
+   },
+   {
+    "lo": 12,
+    "hi": 12,
+    "excl": [
+     4,
+     5,
+     6,
+     11,
+     43
+    ],
+    "handler": "sub_5CDCEE",
+    "cond": "!v8 != 0"
+   },
+   {
+    "lo": 11,
+    "hi": 11,
+    "excl": [
+     4,
+     5,
+     6,
+     43
+    ],
+    "handler": "sub_5CF0D6",
+    "cond": "!v7 != 0"
+   },
+   {
+    "lo": 6,
+    "hi": 6,
+    "excl": [
+     4,
+     5,
+     43
+    ],
+    "handler": "sub_5CE457",
+    "cond": "!v6 != 0"
+   },
+   {
+    "lo": 5,
+    "hi": 5,
+    "excl": [
+     4,
+     43
+    ],
+    "handler": "sub_5CE20D",
+    "cond": "!v5 != 0"
+   },
+   {
+    "lo": 4,
+    "hi": 4,
+    "excl": [
+     43
+    ],
+    "handler": "sub_5CFA34",
+    "cond": "!v4 != 0"
+   }
+  ]
+ },
  "0x5d5d83": {
   "class": "CLoginStage",
   "sig": "void __thiscall CLoginStage::sub_5D5D83(_DWORD *this, int *a2)",
@@ -970,6 +1206,61 @@
     "excl": [],
     "handler": "sub_5D7652",
     "cond": "!v3 != 0"
+   }
+  ]
+ },
+ "0x5e140a": {
+  "class": "CUserMarketStage",
+  "sig": "void __thiscall CUserMarketStage::sub_5E140A(_DWORD *this, int *a2)",
+  "leaves": [
+   {
+    "lo": 291,
+    "hi": 291,
+    "excl": [
+     287,
+     288,
+     289,
+     290
+    ],
+    "handler": "sub_5DEC81",
+    "cond": "!v15 != 0"
+   },
+   {
+    "lo": 290,
+    "hi": 290,
+    "excl": [
+     287,
+     288,
+     289
+    ],
+    "handler": "sub_589F59",
+    "cond": "!v14 != 0"
+   },
+   {
+    "lo": 289,
+    "hi": 289,
+    "excl": [
+     287,
+     288
+    ],
+    "handler": "sub_589C86",
+    "cond": "!v13 != 0"
+   },
+   {
+    "lo": 288,
+    "hi": 288,
+    "excl": [
+     287
+    ],
+    "handler": "sub_5E0DBC",
+    "cond": "!v12 != 0"
+   },
+   {
+    "lo": 287,
+    "hi": 287,
+    "excl": [],
+    "handler": "sub_5E0CBA",
+    "cond": "!v11 != 0"
    }
   ]
  },
