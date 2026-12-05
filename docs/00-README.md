@@ -19,6 +19,8 @@
 * `tools/outgoing3.py` / `tools/outgoing3.json` — 自動抽取的 180 個送出封包欄位序列（已修正 forwarder 型別）。
 * `tools/stage_dispatch.py` / `tools/incoming_stage.json` — 解析每個 stage 的 id 鏈。
 * `tools/incoming2.py` / `tools/incoming2.json` — 206 個收到封包的 stage + handler + 欄位。
+* `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
+* `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
 * `server/` — Bun + TypeScript 伺服器（`bun test` 62 個測試全綠）。
