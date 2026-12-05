@@ -38,28 +38,63 @@ for ln,line in enumerate(LINES,1):
     for m in wre.finditer(line):
         events.setdefault(a,[]).append((ln,'write',m.group(2),SLOT.get(m.group(1)[4:],'?')))
 
-out={}
+# Collect every construction site separately, then choose one.
+#
+# This used to write straight into a global `out`, so the same id built in two
+# different functions had the writers of BOTH concatenated into one entry.  That
+# is not a small bookkeeping error: id 113 is written as `u8,u32,u32,u8,u16` in
+# sub_453F3B but the table claimed 66 fields, and 69 of 208 ids are constructed
+# in more than one function.  Any server that trusted those lengths would send
+# garbage for every id with two sites.
+#
+# A site is identified by (function, construction line), and its `writes` are
+# only the writers that target the SAME packet variable between that ctor and
+# that variable's flush/dtor.
+sites=[]   # dicts: id, at, line, writes
 for a,evs in events.items():
     evs.sort()
-    # track live packets: var -> current id, invalidated when the var is destructed
     live={}
+    per_var={}   # var -> site dict for the packet currently stored there
     for ln,kind,var,val in evs:
         if kind=='ctor':
+            if not (0<val<0x400):
+                live[var]=val
+                per_var[var]=None
+                continue
             # Register the id as soon as the packet is built, even if nothing is
-            # ever written to it.  Eight ids are built and sent with an EMPTY
-            # payload (82 151 158 311 314 321 368 388) and were absent from the
-            # table entirely, because an id only got an entry once a write
-            # followed.  A server has to accept those, so their writes[] is [].
-            if 0<val<0x400:
-                out.setdefault(val,{'at':hex(a),'writes':[]})
+            # ever written to it: eight ids are built and sent with an EMPTY
+            # payload (82 151 158 311 314 321 368 388).  A server must accept
+            # those, so their writes[] is [].
+            site={'id':val,'at':hex(a),'line':ln,'writes':[]}
+            sites.append(site)
             live[var]=val
+            per_var[var]=site
         else:
             pid=live.get(var)
             if pid is None or pid==0 or pid>0x400: continue
-            cur=out.setdefault(pid,{'at':hex(a),'writes':[]})
-            cur['writes'].append((val,ln))
-json.dump({str(k):{'at':v['at'],'writes':[w[0] for w in v['writes']]}
-           for k,v in sorted(out.items())},open('tools/outgoing3.json','w'),indent=0)
+            site=per_var.get(var)
+            if site is None: continue
+            site['writes'].append((val,ln))
+
+# One record per id, chosen from its sites.  Prefer the site with writes over an
+# empty one, then the earliest.  When several sites disagree the id genuinely has
+# more than one shape and `variants` records how many - see docs/02 §4-B1.
+by_id={}
+for s in sites:
+    by_id.setdefault(s['id'],[]).append(s)
+out={}
+for pid,ss in by_id.items():
+    ss.sort(key=lambda s:(not s['writes'], s['line']))
+    best=ss[0]
+    shapes={tuple(w[0] for w in s['writes']) for s in ss}
+    out[pid]={
+        'at':best['at'],
+        'writes':[w[0] for w in best['writes']],
+        'sites':len(ss),
+        **({'variants':len(shapes)} if len(shapes)>1 else {}),
+    }
+json.dump({str(k):v for k,v in sorted(out.items())},
+          open('tools/outgoing3.json','w'),indent=0)
 print('ids:',len(out))
 for k in sorted(out)[:40]:
     print(k,out[k]['at'],' '.join(w[0] for w in out[k]['writes']))

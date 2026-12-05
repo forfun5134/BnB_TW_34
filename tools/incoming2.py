@@ -117,10 +117,18 @@ def main():
                                    STAGE_ORDER.index(o[0]) if o[0] in STAGE_ORDER else 99))
         cls, handler, disp, exact = owners[0]
         # `vtbl+N`: the base stage routes this id through its own vtable, so the
-        # concrete handler depends on the stage instance and cannot be read off
-        # the dispatcher.  `inline[+..]`: the branch handles the id without
-        # touching the payload at all.  In both cases the client stops after the
-        # u16 opcode, so the payload layout is [] (not "unknown").
+        # handler depends on the stage INSTANCE and cannot be read off the
+        # dispatcher alone.  Resolving it to [] was wrong: several of these do
+        # read the payload (id 21 in CLobbyStage reads 4 bytes, in CSquareStage
+        # 2), so claiming an empty schema was a false `exact`.  The real answer
+        # is per-stage, which tools/vtbl_dispatch.py recovers; here we mark the
+        # entry non-exact and record the slot so nothing downstream assumes [].
+        #
+        # `inline[+..]`: the branch genuinely handles the id without touching the
+        # payload, so [] is correct there.
+        vtbl_slot = None
+        if handler.startswith('vtbl+'):
+            vtbl_slot = int(handler.split('+')[1])
         if handler.startswith('vtbl+') or handler.startswith('inline'):
             seq, strs = [], []
         else:
@@ -132,7 +140,10 @@ def main():
             'dispatcher': disp,
             'fields': seq,
             'strs': strs[:4],
-            'exact': exact,
+            # A vtable-routed id has no single schema: it depends on which stage
+            # the client is in.  Never advertise it as exact.
+            'exact': False if vtbl_slot is not None else exact,
+            **({'vtbl_slot': vtbl_slot, 'per_stage': True} if vtbl_slot is not None else {}),
         }
     # Reconciliation.  The constraint-domain parser only resolves a leaf when a
     # branch narrows the id down; paths it cannot follow (a handler reached

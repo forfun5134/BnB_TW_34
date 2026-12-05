@@ -112,26 +112,26 @@ reply and will receive nothing further.
 |---:|---|---:|---|---|
 | 1 | u16, n*{u16}, u16 |  |  |  |
 | 2 | u16, n*{u16}, u16 |  |  |  |
-| 3 | u16, n*{u16}, u16 |  | str16, u8, str16 | on send: str `ErrWrongId`, `DescID` |
-| 4 | u8, str16, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16, str16, str16, str16, str16, str16, u8 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
+| 3 | u16, n*{u16}, u16 |  | str16, u8 | on send: str `ErrWrongId`, `DescID` |
+| 4 | u8, str16, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
 | 5 | u8, u8 | fixed | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
 | 6 | u8 | fixed | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
-| 7 | u8, str16, u8, u32, u32, u16 | fixed | str16, str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |
+| 7 | u8, str16, u8, u32, u32, u16 | fixed | str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |
 | 8 | u16, n*{u16}, u16 |  | u8, u32, bytes | on send: str `%s\\%s`, `Crash_CA.dmp` |
-| 9 | u32 | fixed | u32, u32 | on send: config key 25 |
+| 9 | u32 | fixed | u32 | on send: config key 25 |
 | 10 | u8, stream | fixed | str16, u32 | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. — on send: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 |
 | 11 | stream | fixed | u8, str16, str16, str16, str16, str16, u32, u32, u8 | on send: str `%s%s%s%s%s` |
 | 12 | u16, n*{u16}, u16 | fixed | — | on send: str `CannotWithSquareUser`, `/go %s`; vtable +284 |
-| 13 | — | fixed | u32, u32, u32, u32 | on send: config key 36/53 |
-| 14 | — | fixed |  |  |
+| 13 | — |  | u32, u32, u32, u32 | on send: config key 36/53 |
+| 14 | — |  |  |  |
 | 15 | — | fixed |  | signal-only — on receive: str `GuildUserOnly` |
 | 16 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 | fixed |  | on receive: config key 18 |
 | 17 | str16, str16, u32, u8 | fixed |  | on receive: str ` : `, `      ` |
-| 18 | — | fixed |  |  |
-| 19 | — | fixed |  |  |
+| 18 | — |  |  |  |
+| 19 | — |  |  |  |
 | 20 | str16, str16, u8 | fixed | str16, str16 | on receive: str ` : `, `      `; vtable +340 — on send: str `NotValidCommand`, `CantChat30Sec`; vtable +340 |
-| 21 | — | fixed | u16, u32, str16, u8, u16, u32, str16, u16, u32, str16, u8, u16, u32, str16 | on send: str `NotValidUserId`, `CantInviteSelf` |
-| 22 | str16 | fixed | u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16 | on receive: str `\n      ` — on send: vtable +304,+308 |
+| 21 | — |  | u16, u32, str16, u8 | on send: str `NotValidUserId`, `CantInviteSelf` |
+| 22 | str16 | fixed | u8, str16 | on receive: str `\n      ` — on send: vtable +304,+308 |
 | 23 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
 | 24 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
 | 25 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  | on receive: config key 18 |
@@ -142,10 +142,10 @@ reply and will receive nothing further.
 | 30 | u16, n*{str16}, str16 | fixed |  | on receive: str `, (int)&Buf1);
         LOBYTE(v15) = 1;
         v5 = sub_40274F(v10, `, `    --- end of events ---\n` |
-| 31 | — | fixed |  |  |
+| 31 | — |  |  |  |
 | 32 |  |  | u8, str16, str16, u8, u32 | on send: str `000000` |
 | 33 |  |  | u8, u8, str16, str16, str16, str16, u8 | on send: str `000000` |
-| 34 |  |  | u8, str16, u8, str16 | on send: str `ErrWrongId`, `DescID` |
+| 34 |  |  | u8, str16 | on send: str `ErrWrongId`, `DescID` |
 | 35 |  |  | str16, str16, str16, str16, str16, u8, str16, str16 |  |
 | 36 |  |  | str16, str16, u8 | on send: str `ErrWrongId`, `DescPwdConfirm` |
 | 37 |  |  | u8, u8, str16, u32, u8, u32 |  |
@@ -165,57 +165,57 @@ reply and will receive nothing further.
 | 59 | u8, str16, str16 | fixed |  | on receive: str `NCFailed`, `NCPWNotMatch`; config key 11 |
 | 64 | — | fixed | u16 |  |
 | 65 | stream | fixed | u8, str16, str16, u8, str16, u8, str16, str16, u8, u8, str16 | on send: str `IsModifyInfo` |
-| 66 | stream | fixed | str16, u8, str16, u8, str16, u8, str16, u8, u8, str16, u8, u8, str16, u8, str16, u8, str16, u8, str16, u8 |  |
-| 67 | u16, u8 |  | u16, u32, u16, u32 | on send: vtable +252 |
-| 68 | u16, u8 |  | str16, str16, str16, str16 | on send: str `WaitPlease` |
+| 66 | stream | fixed | str16, u8 |  |
+| 67 | u16, u8 |  | u16, u32 | on send: vtable +252 |
+| 68 | u16, u8 |  | str16 | on send: str `WaitPlease` |
 | 69 | u16, u8 | fixed |  |  |
-| 70 | u16, u8 |  | u8, str16, u8, str16, u8, str16, u8, str16, u8, str16 | on send: str `AskExWaitPlease`, `ProcessOther` |
+| 70 | u16, u8 |  | u8, str16 | on send: str `AskExWaitPlease`, `ProcessOther` |
 | 71 | u16, u8 |  | u8 |  |
 | 72 | u16, u8 | fixed | u8, u8, u8, str16, u8, str16 |  |
-| 73 |  |  | u8, u8, u8, u8 |  |
+| 73 |  |  | u8, u8 |  |
 | 74 | u8, str16, u8, u32, str16, u16, str16, u8 | fixed | u8, u8 | on receive: str `CannotWithSquareUser`, `/go %s`; vtable +284 |
-| 75 |  |  | u8, str16, str16, u8, u8, u8, u8, u8, str16, u8, u8, u8, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32 |  |
-| 76 | — | fixed | u16, u32, u8, str16, u8, u8, u16, u32, u8, u8, u8, u16, u32, u8, str16, u8, u8, u8 | on send: str `InvalidGradeJoin`; config key 25; vtable +252 |
+| 75 |  |  | u8, str16, str16, u8, u8, u8, u8 |  |
+| 76 | — |  | u16, u32, u8, str16, u8, u8 | on send: str `InvalidGradeJoin`; config key 25; vtable +252 |
 | 77 |  |  | u8, u8, u8 | on send: str `InvalidGradeJoin`; config key 25/61; vtable +252 |
 | 78 | u32 | fixed | — | u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1. — on receive: config key 25 |
 | 79 | u32 | fixed | u16 |  |
 | 80 | u8, u8, str16 | fixed | u8, u8, u8, u32 |  |
-| 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | u16, u32, u16, u32 | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
+| 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | u16, u32 | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
 | 82 |  |  | — | on send: config key 25 |
-| 83 |  |  | str16, str16, u8, u8, str16, str16 |  |
-| 85 |  |  | u8, u8, u32 |  |
-| 86 |  |  | u16, u16, u32 |  |
-| 87 |  |  | u8, u8 |  |
-| 88 |  |  | u8, u8, u8, u8, u8, u8 |  |
-| 89 |  |  | u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8 |  |
-| 90 |  |  | u8, u8 |  |
-| 91 | u8, u32 | fixed | u32, u8, u32, u8 | on send: str `SureToBan`, `ProcessOther` |
-| 92 |  |  | u32, u8, u32, u8 | on send: str `BanAgree` |
+| 83 |  |  | str16, str16, u8, u8 |  |
+| 85 |  |  | u8 |  |
+| 86 |  |  | u16 |  |
+| 87 |  |  | u8 |  |
+| 88 |  |  | u8, u8 |  |
+| 89 |  |  | u8, u8, u8, u8 |  |
+| 90 |  |  | u8 |  |
+| 91 | u8, u32 | fixed | u32, u8 | on send: str `SureToBan`, `ProcessOther` |
+| 92 |  |  | u32, u8 | on send: str `BanAgree` |
 | 93 |  |  | u32 | on send: str `InvalidGradeToStart` |
-| 94 |  |  | str16, str16, str16 | on send: str `NotValidUserId`, `CantInviteSelf` |
-| 95 |  |  | u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16 |  |
+| 94 |  |  | str16 | on send: str `NotValidUserId`, `CantInviteSelf` |
+| 95 |  |  | u8, u8, u8, u16 |  |
 | 96 |  |  | u8, u8 |  |
 | 97 |  |  | str16, u32, u8, str16 | on send: str `NotValidCommand`, `CantChat30Sec`; vtable +340 |
 | 98 |  |  | u8 |  |
 | 99 |  |  | u8, u16, u32, u32, u32 | on send: vtable +12,+16 |
 | 100 | u16 | fixed | u8 |  |
 | 101 |  |  | str16 |  |
-| 103 | — | fixed | u8, u8 | on send: str `caavatar.nexon.com`, `/avatar_upload.aspx`; config key 0/1 |
+| 103 | — |  | u8, u8 | on send: str `caavatar.nexon.com`, `/avatar_upload.aspx`; config key 0/1 |
 | 104 | u8, u32 | fixed | u16, u32, u8 |  |
-| 105 | — | fixed | str16, u16, u8, str16, u8 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
+| 105 | — |  | str16, u16, u8, str16, u8 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
 | 106 | u16, u8, u16, u16 | fixed | — |  |
 | 107 | u8 | fixed |  |  |
-| 108 | — | fixed |  |  |
-| 109 | u8 | fixed | u16, u8, u8, u16, u16, u8, u8, u16, u16, u8, u8, u16, u16, u16, u32, u16, u8, u8, u16, u16, u8, u8, u16 |  |
+| 108 | — |  |  |  |
+| 109 | u8 | fixed | u16, u8, u8, u16 |  |
 | 110 | u32, str16 |  |  | on receive: str `BanAgree` |
 | 111 | u16 | fixed |  |  |
 | 112 | u32, str16 | fixed |  | on receive: str `BanAgree` |
-| 113 | u8, str16, str16, str16 | fixed | u8, u16, u16, u8, u16, u16, u8, u8, u8, u32, u8, u16, u16, u8, u8, u8, u16, u16, u8, u8, u8, u8, u16, u16, u8, u32, u8, u16, u16, u8, u8, u8, u32, u8, str16, u8, u8, u16, u16, u8, u16, u16, u8, u16, u16, u32, u32, u8, u16, u16, u32, u32, u8, u16, u16, u8, u8, u8, u16, u16, u8, u8, u8, u16, u16, u32, u32 | on receive: str `SendBanMsg`, `ProcessBanMsg` |
+| 113 | u8, str16, str16, str16 | fixed | u8, u16, u16 | on receive: str `SendBanMsg`, `ProcessBanMsg` |
 | 114 |  |  | u16, u16, u16, u8, u8 |  |
-| 115 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16, u16 | on send: vtable +148,+164,+232 |
+| 115 |  |  | u16, u16 | on send: vtable +148,+164,+232 |
 | 116 | str16 | fixed | u16, u16 |  |
-| 117 | u8, u8, u8, u8, u16 | fixed | u16, u16, str16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u32, u16, u16, u16, u16, u16, u8, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u8, u8, u16, u16, u8, u8, u16, u16, u8, u8, u16, u16, u16, u16, u16, u16, u16, u8, u16, u16, u16, u16, u8, u16, u16, u16, u16, u16, u16, str16 |  |
-| 118 | u8, u16, u16 | fixed | u16, u8, u8, u8, u8, u8, u16, u8, u8, u8, u8, u16, u8, u8, u8, u8, u16, u8, u8, u8, u8, u8, u16, u8, u8, u16, u8, u8, u8, u8 | on receive: str `BanChiefWarning`, `BanChiefOddSlotWarning` |
+| 117 | u8, u8, u8, u8, u16 | fixed | u16, u16, str16 |  |
+| 118 | u8, u16, u16 | fixed | u16, u8, u8, u8, u8, u8 | on receive: str `BanChiefWarning`, `BanChiefOddSlotWarning` |
 | 119 | u8 | fixed |  | on receive: str `BanCauseNoPlayerInPlayWith`, `BanCauseNoChief` |
 | 122 | u8, str16, u16, u16, u8 | fixed | u8, u8, u8, u8 | on receive: str `ImperialUpgradeRoom`, `EventNiceWinUp`; vtable +280 |
 | 123 | u8 | fixed | u8, str16 |  |
@@ -224,10 +224,10 @@ reply and will receive nothing further.
 | 126 |  |  | u8, u8, u8, u8 |  |
 | 127 |  |  | u8 |  |
 | 128 |  |  | u8 |  |
-| 129 |  |  | u8, u8, u8, u8, u8, u8, u8, u8, u8 | on send: vtable +380 |
+| 129 |  |  | u8, u8, u8 | on send: vtable +380 |
 | 130 |  |  | u8 |  |
 | 131 |  |  | u8 | on send: vtable +376,+380 |
-| 132 |  |  | u16, u16, u8, u8, u8, u8, u16, u16, u8, u8, u8, u8 |  |
+| 132 |  |  | u16, u16, u8, u8, u8, u8 |  |
 | 133 |  |  | u8, u16, u16, u8, u16, u8, u8 |  |
 | 134 |  |  | u8, u32, u32, u8, u8 | on send: vtable +88,+92,+104,+108 |
 | 135 | u8, u8, n*{u8, u8} | fixed |  |  |
@@ -240,18 +240,18 @@ reply and will receive nothing further.
 | 142 | u8, u16, u8, u8, u8, u8 | fixed | u8, u8, u8 |  |
 | 143 | u8, u8, u8, u8, u8, u8 | fixed |  |  |
 | 144 | u8, u8, u8, u8, u8 | fixed | str16, u8, u8 |  |
-| 145 | u8, u8, u8 | fixed | u8, u8, u8 |  |
+| 145 | u8, u8, u8 | fixed | u8 |  |
 | 146 |  |  | u8 |  |
-| 147 | — | fixed | u8, u8, u8, str16, u8, u8, u8, u32, u8, u8 |  |
+| 147 | — | fixed | u8, u8 |  |
 | 148 |  |  | u8, u32, u8 |  |
-| 149 | — | fixed | u8, u8, u32, u8, u32, u8, u32, u8, u32 | on send: vtable +36,+44 |
+| 149 | — | fixed | u8 | on send: vtable +36,+44 |
 | 150 |  |  | u8 |  |
 | 151 |  |  | — |  |
 | 153 | — | fixed |  | signal-only |
-| 154 |  |  | u16, u16, u16, u16 |  |
+| 154 |  |  | u16, u16 |  |
 | 155 | — | fixed | u16, u8, u8, u8, u8, u8, u8, u8, u8, u32 | on send: vtable +164 |
-| 156 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
-| 157 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
+| 156 |  |  | u16, u16, u16 |  |
+| 157 |  |  | u16, u16, u16 |  |
 | 158 |  |  | — | on send: config key 56 |
 | 159 |  |  | u8, u16, u16 |  |
 | 162 | — | fixed |  |  |
@@ -261,7 +261,7 @@ reply and will receive nothing further.
 | 181 | u8, n*{u8, u8, u8}, u8, u8, u8 | fixed |  |  |
 | 182 | u8, n*{u8, u8}, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8, u8, u8, u8, u8 | fixed |  |  |
 | 187 | u8 | fixed |  | on receive: str `AdminControlRoom%d` |
-| 188 | — | fixed |  |  |
+| 188 | — |  |  |  |
 | 190 | u8 | fixed |  |  |
 | 194 | u16, u8 | fixed |  | on receive: str `BannedByHack2`, `BannedByHack` |
 | 195 | str16, u32 |  |  |  |
@@ -335,22 +335,22 @@ reply and will receive nothing further.
 | 269 | u16 | fixed |  |  |
 | 270 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 271 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 272 | u16, u16, u16 | fixed | u8, u8, u8 | on receive: str `AIBattleNpcName%02d`, ` : ` |
+| 272 | u16, u16, u16 | fixed | u8 | on receive: str `AIBattleNpcName%02d`, ` : ` |
 | 273 | u8, u8 | fixed |  |  |
 | 274 | str16, u8, u8 | fixed | u32, str16, u32 | on receive: str `AIBattleNpcName%02d`, `OpenHiddenMonster` — on send: str `SureToBoundEkey`, `Item/AdvMotionBlur`; config key 4/21 |
 | 275 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u16, u32, u32 | on send: str `PresentLucci`, `PresentLucci` |
 | 276 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 277 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8 |  |
-| 278 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8, u32, str16, u8, u8, u32, str16, u8, u8, u32, str16, u8, u8, u32, str16 | on send: str `CurseWarnMsg` |
+| 277 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8 |  |
+| 278 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8, u32, str16 | on send: str `CurseWarnMsg` |
 | 279 | u8, u8, u16, u16, u32, u32, u32, str16 | fixed | u8, u8, u32, str16 | on receive: str `AIBattleEventNpcRewardForDate`, `AIBattleEventNpcReward` — on send: vtable +72 |
 | 280 | u8 | fixed | — | on receive: str `UMCannotConnectToUserMarket` — on send: str `fxstock.ini` |
 | 281 | u32 | fixed | — |  |
 | 282 | u32 | fixed | — | on send: str `stringtable.ini` |
-| 283 | u8, u8, u16, n*{u32, u32, str16, u32, u16} | fixed | u32, str16, str16, str16, str16, u8, u32, str16, str16, str16, u8 | u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6. — on send: str `ProcessOther`, `CantPresentPCRoom`; config key 1/4 |
-| 284 | u16, u32 | fixed | str16, str16, str16, str16 | on receive: str `UMSuccessRegisterItemToMarket` — on send: str `NoEmptyItemSlotForCoupon` |
+| 283 | u8, u8, u16, n*{u32, u32, str16, u32, u16} | fixed | u32, str16, str16, str16, str16, u8 | u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6. — on send: str `ProcessOther`, `CantPresentPCRoom`; config key 1/4 |
+| 284 | u16, u32 | fixed | str16, str16 | on receive: str `UMSuccessRegisterItemToMarket` — on send: str `NoEmptyItemSlotForCoupon` |
 | 285 | u16, u32 | fixed | — | on receive: str `UMSuccessStopSelling` |
 | 286 | u16, n*{u32, u32, str16, u32, u16} | fixed | u32, u32 | u16 n then n*{u32,u32,str16,u32,u16}; sub_5DE1D7 -> sub_5DD92F. — on send: str `SureToSellThis`, `CantSellOverLucci` |
-| 287 | u16, u32, u32 | fixed | u8, str16, str16, u8, str16, str16, u8, str16, str16 | on receive: str `UMSuccessChageLucci` — on send: str `VinaIDRegUrl`, `http://www.boom.com.vn` |
+| 287 | u16, u32, u32 | fixed | u8, str16, str16 | on receive: str `UMSuccessChageLucci` — on send: str `VinaIDRegUrl`, `http://www.boom.com.vn` |
 | 288 | u16, u32, u32, bytes | fixed | — | on receive: str `UMSuccessBuyItem` — on send: str `Shop/S_BtStopAni` |
 | 289 | str16, u32, n*{u32}, u32 | fixed | u32 | on receive: str `%s[%s] `, `UMItemExpired1` — on send: str `DeleteDC`, `DeleteDC` |
 | 290 | str16, u32, n*{u32}, u32 | fixed |  | on receive: str `[%s] `, `UMItemSold1` |
@@ -364,12 +364,12 @@ reply and will receive nothing further.
 | 298 | u8, u8, str16, u32, u32 | fixed |  | u8 ok, u8, str16. Trailing u32,u32 are the success branch. — on receive: str `CannotJoinGuild`, `GuildJoinSuccess` |
 | 299 | — | fixed | — |  |
 | 300 | — | fixed | str16, str16, str16 | on send: str `DonotHaveMsg`, `CurseWarnMsg` |
-| 301 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u8, str16, u8, str16, u8 |  |
+| 301 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u8 |  |
 | 302 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u32 |  |
 | 303 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16 |  |
 | 304 | u8 | fixed | — | on receive: str `IsExistGuild`, `GuildNameEnable` — on send: str `Lobby/LB_Bt_All`, `AllTab`; config key 1/4/5/14/30/36/48/52/61 |
 | 305 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 306 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 | fixed | u8, u8, u8 | on send: str `GlobalUI/Glob_EventToolTip`; config key 1; vtable +272 |
+| 306 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 | fixed | u8 | on send: str `GlobalUI/Glob_EventToolTip`; config key 1; vtable +272 |
 | 307 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, str16, str16 |  |
 | 308 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8 |  |
 | 309 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8 | on send: str `LeaveCouple` |
@@ -378,7 +378,7 @@ reply and will receive nothing further.
 | 313 | — | fixed | u8 | on send: str `ErrorBuying`, `ErrorBuying2`; config key 1 |
 | 314 |  |  | — |  |
 | 315 |  |  | u8, u32, u32, u32, u32 | on send: str `BasketDlgBreakingEgg`, `BasketDlgBagIsFull` |
-| 316 | — | fixed | u8 | on send: str `Shop/S_DlgBasketBtLeft`, `Left Button`; vtable +104 |
+| 316 | — |  | u8 | on send: str `Shop/S_DlgBasketBtLeft`, `Left Button`; vtable +104 |
 | 317 | — | fixed |  |  |
 | 318 | u16, n*{u32}, u32, n*{u32}, u32 | fixed | u32, u8 |  |
 | 319 | u16, n*{u32}, u32, n*{u32}, u32, n*{u32}, u32 | fixed |  |  |
@@ -399,19 +399,19 @@ reply and will receive nothing further.
 | 335 |  |  | u8, u32 | on send: str `MyInfo/MP_Back_Guild` |
 | 336 |  |  | str16, u32, u8, u8 |  |
 | 337 |  |  | u32, u16 |  |
-| 338 |  |  | u8, u32, str16, u8, u32, u32, u8, u32, u32, u8, u32, str16, str16, u8, u32, u32 | on send: str `CurseWarnMsg`, `GuildNoticeContentShort` |
-| 339 |  |  | u8, u32, u16, str16, u8, u32, u16, str16, u8, u32, str16, u8, u32, str16, u16 |  |
-| 340 |  |  | str16, u32, str16, u32 | on send: str `SquareCannotGuildJoin`, `AlreadyInGuild` |
+| 338 |  |  | u8, u32, str16 | on send: str `CurseWarnMsg`, `GuildNoticeContentShort` |
+| 339 |  |  | u8, u32, u16, str16 |  |
+| 340 |  |  | str16, u32 | on send: str `SquareCannotGuildJoin`, `AlreadyInGuild` |
 | 341 |  |  | str16, u32 | on send: str `SquareCannotGuildQuit`, `ConfirmQuit` |
 | 342 | u8, n*{u32}, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 | fixed | str16, str16, str16, str16, str16, u32 | on send: str `TooShortName`, `InvalidGuildName`; config key 4/12/41 |
-| 343 |  |  | str16, str16, str16 | on send: str `NeedLongerSearchKeyword` |
+| 343 |  |  | str16, str16 | on send: str `NeedLongerSearchKeyword` |
 | 344 |  |  | u32, str16 | on send: str `NeedLongerSearchKeyword` |
-| 345 |  |  | u32, u32, u32, u32, u32, u32 |  |
-| 346 |  |  | u32, u32, u32, u32, u32, u32 |  |
+| 345 |  |  | u32, u32, u32 |  |
+| 346 |  |  | u32, u32, u32 |  |
 | 347 |  |  | str16, u32, u32 |  |
-| 348 |  |  | str16, u32, str16, u32 |  |
+| 348 |  |  | str16, u32 |  |
 | 349 |  |  | str16, str16 | on send: str `CurseWarnMsg`, `InvalidGuildName` |
-| 350 |  |  | str16, u32, str16, u32, str16, u32 |  |
+| 350 |  |  | str16, u32 |  |
 | 352 |  |  | u32, u8, str16, u32, str16 | on send: str `FailShortPwd`, `FailConfirmPwd` |
 | 353 | u8, u32, u8 | fixed | str16, str16 | on receive: str `NotGuildMember`, `NotGuildMaster` — on send: str `GuildWaitMessage`, `GuildPageTip4` |
 | 354 |  |  | str16, str16, u32, u32 | on send: str `SquareCannotGuildInvite`, `ConfirmInviteToGuild` |
@@ -423,25 +423,25 @@ reply and will receive nothing further.
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
 | 362 | — | fixed |  |  |
 | 363 | — | fixed | u32, bytes | signal-only — on send: str `TimeGiftYouSelectedWiningUser`; config key 17/25; vtable +192,+196,+200,+212 |
-| 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | str16, str16, str16, str16, str16, str16 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
+| 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | str16, str16 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
 | 365 | — | fixed | — | signal-only — on send: config key 25 |
 | 366 | — | fixed | — | signal-only — on receive: vtable +296 — on send: str `Square/SQ_LoadingBg`, `Square/SQ_Loading` |
 | 367 | — | fixed | — | signal-only — on send: vtable +12,+104,+108 |
 | 368 |  |  | — |  |
 | 371 |  |  | u8, str16 |  |
 | 372 | u8 | fixed |  |  |
-| 373 |  |  | u16, u8, u16, u16, u8, u16 |  |
-| 374 | — | fixed | u16, u8 |  |
+| 373 |  |  | u16, u8, u16 |  |
+| 374 | — |  | u16, u8 |  |
 | 375 |  |  | u16, u8, u8 | on send: str `DominoAlreadyIgnite`, `DominoNotInit` |
 | 376 |  |  | u16, u32, u8, u8 | on send: str `DominoDisablePos`; vtable +60,+316 |
-| 377 |  |  | u32, u32 | on send: str `UseInvalidItem`; config key 1/30; vtable +24,+32 |
+| 377 |  |  | u32 | on send: str `UseInvalidItem`; config key 1/30; vtable +24,+32 |
 | 378 |  |  | u16 | on send: config key 1 |
 | 379 |  |  | u16, u16 | on send: str `SquareOtherRequesting` |
 | 380 |  |  | u16, u16, u8 | on send: str `PlayWithYou` |
 | 381 | — | fixed |  |  |
 | 382 |  |  | u8, u8, u16, u8, u8 |  |
-| 383 |  |  | u32, u32 | on send: str `UseInvalidItem`; config key 1/30; vtable +24,+32 |
-| 384 |  |  | u8, u32, u32, str16, str16, u8, u32, u32, str16, str16, u8, u32, u32, str16, str16 | on send: str `, *v5);
+| 383 |  |  | u32 | on send: str `UseInvalidItem`; config key 1/30; vtable +24,+32 |
+| 384 |  |  | u8, u32, u32, str16, str16 | on send: str `, *v5);
         sub_402236(v10, (int)v9);
         sub_402467(v10, ` |
 | 385 |  |  | u8 |  |
@@ -451,5 +451,5 @@ reply and will receive nothing further.
 | 389 |  |  | u32 |  |
 | 391 |  |  | u8 |  |
 | 392 |  |  | u16, u8 | on send: vtable +20,+68,+88,+92 |
-| 394 |  |  | u16, u16 |  |
+| 394 |  |  | u16 |  |
 

@@ -314,6 +314,28 @@ TW 上這三個鍵（17、23、52）都存在，所以 TW 的大廳 id 21 走完
 `sub_4EF2D0` 是 slot 45（on-enter / UI 更新），本來就不該讀封包；
 我把 slot 45 誤當成 slot 46，才得出「大廳沒有收包槽」。
 
+**13 個 id 曾被記成「0 欄位、exact」——那是錯的**
+
+`tools/incoming2.py` 原本對 `vtbl+N` 的 id 一律寫 `fields: []`、`exact: true`，
+理由是「客戶端讀完 opcode 就停」。這個理由對 `inline` 成立，對 `vtbl` 不成立：
+
+| id | slot | CChatStage | CLobbyStage | CSquareStage | CLoginStageChina |
+|---|---|---|---|---|---|
+| 21 | `+212` | `ret 4` stub | **讀 4** | **讀 2** | `ret 4` stub |
+| 31 | `+224` | 讀 1 | `ret 4` stub | 讀 1 | 讀 1 |
+| 19 | `+220` | 讀 1 | `ret 4` stub | 讀 1 | 讀 1 |
+| 12 | `+192` | `ret 8` stub | 讀 0 | `ret 8` stub | `ret 8` stub |
+| 232 | `+244` | 讀 0 | **讀 2** | 讀 0 | 讀 0 |
+
+（`ret 4` / `ret 8` 是共用 thunk `0x4DAAC3` / `0x4D0AF1` 的機器碼，代表「什麼都不做」。）
+
+所以「這個 id 有沒有 payload」**必須按 stage 回答**，而 `incoming2.json` 只有一條
+攤平記錄。修正方式：`vtbl+N` 的項目現在標 `per_stage: true`、`exact: false`，
+並保留 `vtbl_slot`；真正的 per-stage 答案在 `tools/vtbl_dispatch.json`。
+
+> 這是**資料正確性**問題，不只是標註：13 個 id 的 `fields: []` 會讓任何依賴它的人
+> 以為「送空 payload 就對」。實際上送給 `CLobbyStage` 的 id 21 少 4 個 byte 就會錯位。
+
 **對伺服器的意義**：這 9 個 id 目前**沒有、也不該有**單一 handler。伺服器不知道
 客戶端在哪個 stage，送錯 stage 的解讀方式比不回更糟。`server/src/protocol/stages.ts`
 的 `STAGE_DEPENDENT` 把這件事明文化，`unknown()` 的日誌也會標成
@@ -932,15 +954,15 @@ int sub_4DA9B9() {
 | 10 | `CStage` | `sub_65D2A1` | `（空）` |
 | 11 | `CLoginStageChina` | `sub_5CF0D6` | `stream` |
 | 12 | `CLoginStageChina` | `sub_5CDCEE` | `u16 u16` |
-| 13 | `CStage` | `vtbl+192` | `（空）` |
-| 14 | `CStage` | `vtbl+200` | `（空）` |
+| 13 ✱ | `CStage` | `vtbl+192` | `（空）` |
+| 14 ✱ | `CStage` | `vtbl+200` | `（空）` |
 | 15 | `CSelectServerStage` | `sub_5D81AD` | `（空）` |
 | 16 | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
 | 17 | `CChatStage` | `sub_4D146C` | `str16 str16 u32 u8` |
-| 18 | `CStage` | `vtbl+196` | `（空）` |
-| 19 | `CStage` | `vtbl+220` | `（空）` |
+| 18 ✱ | `CStage` | `vtbl+196` | `（空）` |
+| 19 ✱ | `CStage` | `vtbl+220` | `（空）` |
 | 20 | `CSessionStage` | `sub_4D91B3` | `str16 str16 u8` |
-| 21 | `CStage` | `vtbl+212` | `（空）` |
+| 21 ✱ | `CStage` | `vtbl+212` | `（空）` |
 | 22 | `CChatStage` | `sub_4C81EB` | `str16` |
 | 23 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
 | 24 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
@@ -950,7 +972,7 @@ int sub_4DA9B9() {
 | 28 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
 | 29 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
 | 30 | `CChatStage` | `sub_4CBCAD` | `u16 str16` |
-| 31 | `CStage` | `vtbl+224` | `（空）` |
+| 31 ✱ | `CStage` | `vtbl+224` | `（空）` |
 | 39 | `CLoginStageChina` | `sub_5CF04C` | `stream` |
 | 40 | （未命名） | `sub_5CB203` | `u8 u8 u32` |
 | 41 | （未命名） | `sub_5CCB9B` | `u8 u16 u8` |
@@ -975,19 +997,19 @@ int sub_4DA9B9() {
 | 71 ◦ | `CStage` | `sub_4C50F2` | `u16 u8` |
 | 72 | `CStage` | `sub_4C5051` | `u16 u8` |
 | 74 | `CChatStage` | `sub_4CE82E` | `u8 str16 u8 u32 str16 u16 str16 u8` |
-| 76 | `CChatStage` | `vtbl+344` | `（空）` |
+| 76 ✱ | `CChatStage` | `vtbl+344` | `（空）` |
 | 78 | `CStage` | `sub_4DB48D` | `（空）` |
 | 79 | `CStage` | `sub_4DB449` | `u32` |
 | 80 | `CChatStage` | `sub_4CAE54` | `u8 u8 str16` |
 | 81 | `CStage` | `sub_4DB987` | `（空）` |
 | 91 | `CStage` | `sub_4DB9A9` | `u8 u32` |
 | 100 | `CUserMarketStage` | `sub_5DEEF0` | `u16` |
-| 103 | `CSessionStage` | `vtbl+364` | `（空）` |
+| 103 ✱ | `CSessionStage` | `vtbl+364` | `（空）` |
 | 104 | `CShopStageNew` | `sub_5845A7` | `u8 u32` |
-| 105 | `CChattingStage` | `vtbl+388` | `（空）` |
+| 105 ✱ | `CChattingStage` | `vtbl+388` | `（空）` |
 | 106 | `CAIBattleComponent` | `sub_5618D3` | `u16 u8 u16 u16` |
 | 107 | `CChattingStage` | `sub_4D37FF` | `u8` |
-| 108 | `CChattingStage` | `vtbl+376` | `（空）` |
+| 108 ✱ | `CChattingStage` | `vtbl+376` | `（空）` |
 | 109 | `CChattingStage` | `sub_4D3975` | `u8` |
 | 110 ◦ | `CChattingStage` | `sub_4D6180` | `u32 str16` |
 | 111 | `CChattingStage` | `sub_4D37C3` | `u16` |
@@ -1020,7 +1042,7 @@ int sub_4DA9B9() {
 | 181 | `CBulaComponent` | `sub_5310DF` | `u8 u8 u8 u8` |
 | 182 | `CBulaComponent` | `sub_531842` | `u8 u8 u8 u8 u8 u8 u8 u8 u8 u8` |
 | 187 | `CChattingStage` | `sub_4D4679` | `u8` |
-| 188 | `CChattingStage` | `vtbl+304` | `（空）` |
+| 188 ✱ | `CChattingStage` | `vtbl+304` | `（空）` |
 | 190 | `CSessionStage` | `sub_4D9264` | `u8` |
 | 194 | `CChatStage` | `sub_4CED17` | `u16 u8` |
 | 195 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
@@ -1134,7 +1156,7 @@ int sub_4DA9B9() {
 | 309 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 310 | （未命名） | `sub_5BFE59` | `str16 str16 u32` |
 | 313 | （未命名） | `inline` | `（空）` |
-| 316 | （未命名） | `vtbl+152` | `（空）` |
+| 316 ✱ | （未命名） | `vtbl+152` | `（空）` |
 | 317 | `CStage` | `inline` | `（空）` |
 | 318 | `CStage` | `sub_4DC913` | `u16 u32 u32` |
 | 319 | `CStage` | `sub_4E11B6` | `u16 u32 u32 u32` |
@@ -1157,7 +1179,7 @@ int sub_4DA9B9() {
 | 366 | `CShopStageNew` | `sub_584719` | `（空）` |
 | 367 | `CStage` | `sub_4DC06A` | `（空）` |
 | 372 | `CShopStageNew` | `sub_618B11` | `u8` |
-| 374 | `CStage` | `vtbl+216` | `（空）` |
+| 374 ✱ | `CStage` | `vtbl+216` | `（空）` |
 | 381 | `CStage` | `inline` | `（空）` |
 
 > 完整機器可讀版本：`tools/incoming2.json`。
@@ -1183,6 +1205,61 @@ int sub_4DA9B9() {
 * `sub_7213F0` 依封包的 degree 選 `sub_6F2610`（原樣）或 `sub_6F2830`（遮罩），
   和 `table.ts` 的 `Writer(masked)` 一一對應。
 * 長度為 0 的 `str16` 仍然佔 2 bytes（寫入 0），不是「省略」。
+
+### 4-B1 出向 schema 曾被跨函式串接（已修正，影響 63/206 個 id）
+
+`tools/outgoing3.py` 原本把**每個 id 的寫入直接 append 到全域的一筆記錄**。但 208 個 id 中
+有 **69 個在多個函式裡各自建構一次**（id 117 有 21 處、id 113 有 13 處），於是所有建構點的
+寫入被串接成一個超長 schema。
+
+實測（`sub_44D5A7`，id 113 的其中一處）：
+
+```c
+CSendPacket::possible_ctor_or_dtor_3(v6, 113);
+v3 = sub_438F32((int)this + 1196);
+CSendPacketBase::sub_720A40(v6, v3 & 0xFFFFFF0F | 0x70);   // u8
+v4 = (*(...)(*this + 104))(this);
+CSendPacketBase::sub_720A60(v6, v4);                        // u16
+v5 = (*(...)(*this + 108))(this);
+CSendPacketBase::sub_720A60(v6, v5);                        // u16
+CSendPacket::sub_5FDCA3(v6);
+```
+
+3 個欄位。舊表記 **67 個**。
+
+**寫入順序等於封包順序**，因為 `sub_720A40` 會推進位置：
+
+```c
+result = (*(...)(*this + 64))(this, *(this + 6), a2);
+*(this + 6) += result;     // 位置前進
+```
+
+所以「同一個封包變數、從 ctor 到 flush 之間」的寫入才屬於該封包；跨越 flush 或
+跨函式都會污染。
+
+修正後 63 個 id 的 schema 全部**變短**（沒有任何一個變長——這符合「只可能高估」的預期），
+最嚴重者：
+
+| id | 舊 | 新 | 建構點數 |
+|---|---|---|---|
+| 113 | 67 | 3 | 13 |
+| 117 | 64 | 3 | 21 |
+| 75 | 48 | 7 | 6 |
+| 118 | 30 | 6 | 5 |
+| 95 | 24 | 4 | — |
+| 66 | 20 | 2 | — |
+| 22 | 18 | 2 | 9 |
+
+**仍存在的限制**：一個 id 若真的有多種形狀（不同建構點寫不同欄位），一筆記錄無法表達。
+`tools/outgoing3.json` 現在多了兩個欄位：`sites`（建構點數）與 `variants`（不同形狀數）。
+24 個 id 有 `variants > 1`：
+
+```
+3 4 8 10 21 66 70 75 76 83 85 86 109 113 117 118 147 149 157 277 283 338 339 343
+```
+
+這些 id 目前只記錄「有寫入的最早那個建構點」，**不代表其他建構點也長這樣**。
+伺服器若要送這些 id，必須先確認是哪個情境觸發——這是尚未完成的工作。
 
 ### 4-B. 客戶端 → 伺服器（outgoing）
 

@@ -155,21 +155,23 @@ test('decodePayload reports how well the recovered schema fits', () => {
   // An id with an empty body: schema [] and payload [] -> exact.
   expect(decodePayload(16, new Uint8Array(0)).quality).toBe('no-schema');
 
-  // id 9 is u32 u32 (sub_4DB48D): build it from the schema and read it back.
-  const w = new Writer(true).u32(0).u32(4096).finish();
+  // id 9 is ONE u32.  sub_4DB48D builds it with a single sub_720A80 and flushes
+  // immediately; the second u32 this test used to expect came from id 82, whose
+  // writer was concatenated onto id 9's entry by the old extractor.
+  const w = new Writer(true).u32(4096).finish();
   const d = decodePayload(9, w);
   expect(d.quality).toBe('exact');
-  expect(d.fields.map((f) => f.value)).toEqual([0, 4096]);
+  expect(d.fields.map((f) => f.value)).toEqual([4096]);
 
-  // Same bytes with one extra field's worth of payload -> 'trailing'.
-  const long = new Writer(true).u32(0).u32(4096).u32(1).finish();
+  // One extra field's worth of payload -> 'trailing'.
+  const long = new Writer(true).u32(4096).u32(1).finish();
   const t = decodePayload(9, long);
   expect(t.quality).toBe('trailing');
   expect(t.leftover).toBe(4);
 
   // Half a payload -> 'ran-out' (the client would behave like this too).
-  const half = new Writer(true).u32(0).finish();
-  expect(decodePayload(9, half).quality).toBe('ran-out');
+  // id 9 is a single u32 now, so "half" has to be shorter than 4 bytes.
+  expect(decodePayload(9, new Uint8Array([1, 2])).quality).toBe('ran-out');
 });
 
 test('id 43 check-id reply only carries the extra u8 on success', () => {

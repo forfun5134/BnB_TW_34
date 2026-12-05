@@ -33,3 +33,40 @@ test('aliased packet reads are still the same pointer, not a new source', () => 
   const ids = (audit.aliased_reads as Array<{ id: number }>).map((e) => e.id);
   expect(ids.sort((a, b) => a - b)).toEqual([164, 205, 359]);
 });
+
+test('vtable-routed ids are never advertised as an empty exact schema', async () => {
+  // An `exact` empty payload means "the client reads nothing".  For an id routed
+  // through the stage vtable that is a lie: id 21 reads 4 bytes in CLobbyStage
+  // and 2 in CSquareStage while being a `ret 4` stub in the other seven stages.
+  // incoming2.json used to hard-code fields=[] + exact=true for all thirteen.
+  const inc = await Bun.file(
+    new URL('../../tools/incoming2.json', import.meta.url).pathname,
+  ).json() as Record<string, { handler: string; fields: string[]; exact: boolean; per_stage?: boolean }>;
+
+  const vtbl = Object.entries(inc).filter(([, v]) => v.handler.startsWith('vtbl+'));
+  expect(vtbl.length).toBeGreaterThan(0);
+  for (const [pid, v] of vtbl) {
+    expect(v.per_stage, `id ${pid} should be flagged per-stage`).toBe(true);
+    expect(v.exact, `id ${pid} must not claim to be exact`).toBe(false);
+  }
+});
+
+test('stage-dependent ids have a real per-stage handler somewhere', async () => {
+  // The set must be exactly the ids the dispatcher forwards through the vtable,
+  // and for at least one of them a concrete stage must actually read bytes -
+  // otherwise "stage-dependent" would just be a way of saying "unknown".
+  const raw = await Bun.file(
+    new URL('../../tools/vtbl_dispatch.json', import.meta.url).pathname,
+  ).json() as Record<string, { ids: Record<string, { va: number }> }>;
+
+  const byId = new Map<number, Set<number>>();
+  for (const stage of Object.values(raw)) {
+    for (const [pid, e] of Object.entries(stage.ids)) {
+      const set = byId.get(Number(pid)) ?? new Set<number>();
+      set.add(e.va);
+      byId.set(Number(pid), set);
+    }
+  }
+  // id 21 must resolve to more than one distinct target across stages.
+  expect((byId.get(21) ?? new Set()).size).toBeGreaterThan(1);
+});

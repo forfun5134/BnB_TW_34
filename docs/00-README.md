@@ -17,7 +17,7 @@
 * `ref/tbl_8CE480.bin` / `ref/tbl_8CF480.bin` — 16×256 封包 id 代換表（A = S⁻¹，4096/4096 驗證）。
 * `tools/pe.py` — PE 解析（`va2off` / `u32` / `vtable` …）。
 * `tools/annot.py` — 反編譯索引：`FUNCS`（位址 → 行範圍 + 簽名）、`show(addr)`。
-* `tools/outgoing3.py` / `tools/outgoing3.json` — 自動抽取的 180 個送出封包欄位序列（已修正 forwarder 型別）。
+* `tools/outgoing3.py` / `tools/outgoing3.json` — 206 個送出封包的欄位序列。每筆記錄以單一建構點為準，另記 `sites`／`variants`：一個 id 在多個函式建構時，只記錄其中一處，`variants > 1` 代表各處形狀不同（見 docs/02 §4-B1）。
 * `tools/stage_dispatch.py` / `tools/incoming_stage.json` — 解析每個 stage 的 id 鏈。
 * `tools/vtbl_dispatch.py` / `tools/vtbl_dispatch.json` — 解析 **vtable 分派**的 9 個 id
   （12/14/18/19/21/31/188/213/232）：同一個 id 在不同 stage 指向不同函式，
@@ -52,7 +52,7 @@
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 127 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 132 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---

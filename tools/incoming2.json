@@ -135,7 +135,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 192,
+  "per_stage": true
  },
  "14": {
   "handler": "vtbl+200",
@@ -143,7 +145,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 200,
+  "per_stage": true
  },
  "15": {
   "handler": "sub_5D81AD",
@@ -194,7 +198,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 196,
+  "per_stage": true
  },
  "19": {
   "handler": "vtbl+220",
@@ -202,7 +208,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 220,
+  "per_stage": true
  },
  "20": {
   "handler": "sub_4D91B3",
@@ -224,7 +232,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 212,
+  "per_stage": true
  },
  "22": {
   "handler": "sub_4C81EB",
@@ -279,7 +289,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 224,
+  "per_stage": true
  },
  "39": {
   "handler": "sub_5CF04C",
@@ -553,7 +565,9 @@
   "dispatcher": "0x4d27ea",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 344,
+  "per_stage": true
  },
  "78": {
   "handler": "sub_4DB48D",
@@ -620,7 +634,9 @@
   "dispatcher": "0x4d9538",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 364,
+  "per_stage": true
  },
  "104": {
   "handler": "sub_5845A7",
@@ -639,7 +655,9 @@
   "dispatcher": "0x4d846f",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 388,
+  "per_stage": true
  },
  "106": {
   "handler": "sub_5618D3",
@@ -670,7 +688,9 @@
   "dispatcher": "0x4d846f",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 376,
+  "per_stage": true
  },
  "109": {
   "handler": "sub_4D3975",
@@ -1075,7 +1095,9 @@
   "dispatcher": "0x4d846f",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 304,
+  "per_stage": true
  },
  "190": {
   "handler": "sub_4D9264",
@@ -2296,7 +2318,9 @@
   "dispatcher": "0x59a573",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 152,
+  "per_stage": true
  },
  "317": {
   "handler": "inline",
@@ -2554,7 +2578,9 @@
   "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
-  "exact": true
+  "exact": false,
+  "vtbl_slot": 216,
+  "per_stage": true
  },
  "381": {
   "handler": "inline",
