@@ -6,6 +6,20 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = json.load(open(os.path.join(ROOT, 'tools/outgoing3.json')))
 inc = json.load(open(os.path.join(ROOT, 'tools/incoming2.json')))
+# Hand-verified corrections (tools/overrides.json) win over the raw extraction.
+ovr = json.load(open(os.path.join(ROOT, 'tools/overrides.json')))
+for pid, patch in ovr.get('outgoing', {}).items():
+    if pid.startswith('_'):
+        continue
+    if pid not in out:
+        raise SystemExit(f'overrides.json: outgoing id {pid} is not in outgoing3.json')
+    out[pid] = {**out[pid], **{k: v for k, v in patch.items() if k != 'why'}}
+for pid, patch in ovr.get('incoming', {}).items():
+    if pid.startswith('_'):
+        continue
+    if pid not in inc:
+        raise SystemExit(f'overrides.json: incoming id {pid} is not in incoming2.json')
+    inc[pid] = {**inc[pid], **{k: v for k, v in patch.items() if k != 'why'}}
 
 HEADER = '''/**
  * Generated from tools/outgoing3.json and tools/incoming2.json — do not edit by hand.
@@ -22,6 +36,9 @@ lines = [HEADER]
 for k in sorted(out, key=int):
     v = out[k]
     writes = '[' + ', '.join(f"'{t}'" for t in v['writes']) + ']'
+    note = ovr.get('outgoing', {}).get(k, {}).get('why')
+    if note:
+        lines.append(f'  // {note}\n')
     lines.append(f"  {k}: {{ at: '{v['at']}', writes: {writes} }},\n")
 lines.append('};\n\n')
 lines.append('/** Server -> client ids and the handler that consumes them (docs/02 §4-A). */\n')

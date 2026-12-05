@@ -271,30 +271,54 @@ CALL = re.compile(r'^(?:([A-Za-z_][\w:]*?)::)?(sub_[0-9A-F]+)\(')
 # `(*(void (__thiscall **)(_DWORD *, int *))(*this + 224))(this, a2);`
 # The base stage routes several ids through its own vtable instead of naming a
 # handler, so these leaves used to disappear from the map entirely.
-CALL_VTBL = re.compile(r'^\(\*\(.*\)\(\*this \+ (\d+)\)\)\(this, a2\);$')
+CALL_VTBL = re.compile(r'^\(\*\(.*\)\(\*this \+ (\d+)\)\)\(this\s*,[^;]*\);$')
+
+
+# Packet *accessors*, never handlers: treating them as handlers invents entries
+# like `322 -> sub_722A50` (that is just "read n bytes").
+NOT_A_HANDLER = {
+    'sub_7228C0', 'sub_722920', 'sub_722990', 'sub_7229F0', 'sub_722A50',
+    'sub_722A70', 'sub_722A90', 'sub_722B00', 'sub_721B80', 'sub_721BE0',
+    'sub_723680', 'sub_7231A0', 'sub_7236A0',
+}
 
 
 def leaf_calls(nodes):
-    """If the block is just one `f(this, a2)` call, return f's name."""
-    calls = []
+    """If the block ends in exactly one handler call, return its name.
+
+    A leaf often has a few statements before the call (extra reads, a counter
+    update), e.g. CStage's id 18 branch:
+
+        v50 = (int *)sub_722990(a2);
+        sub_62EF15(dword_8D1AC0, v10);
+        (*(...)(*this + 196))(this, v50, v10);
+
+    So we accept a straight-line block whose *last* statement is the call and
+    whose other statements are plain assignments / reads.  Anything containing a
+    nested `if` is not a leaf (the walker recurses instead).
+    """
+    if not nodes:
+        return None
     for nd in nodes:
-        if isinstance(nd, If):
-            if not nd.cond:
-                continue
+        if isinstance(nd, If) and nd.cond:
             return None
-        t = nd.line
-        mv = CALL_VTBL.match(t.strip())
+    # A virtual dispatch through the stage's own vtable wins regardless of its
+    # extra arguments: `(... (*this + 196))(this, v50, v10)` still is the handler.
+    for nd in nodes:
+        mv = CALL_VTBL.match(nd.line.strip())
         if mv:
-            calls.append('vtbl+' + mv.group(1))
-            continue
+            return 'vtbl+' + mv.group(1)
+
+    # Otherwise the handler is the *only* sub_ call in the block that consumes
+    # the packet.  Blocks that touch the packet twice (id 19: sub_65D2A1 then
+    # sub_661200(dword_8D2760)) still have a single such call.
+    consuming = []
+    for nd in nodes:
+        t = nd.line.strip()
         m = CALL.match(t)
-        if not m:
-            return None
-        args = t[m.end(2):]
-        if 'a2' not in args or args.rstrip().rstrip(';').rstrip()[-1] != ')':
-            return None
-        calls.append(m.group(2))
-    return calls[0] if len(calls) == 1 else None
+        if m and m.group(2) not in NOT_A_HANDLER and 'a2' in t[m.end(2):]:
+            consuming.append(m.group(2))
+    return consuming[0] if len(consuming) == 1 else None
 
 
 def walk(nodes, domain, idvar, offsets, out):
@@ -312,7 +336,11 @@ def walk(nodes, domain, idvar, offsets, out):
         fn = leaf_calls(nd.body)
         if fn:
             lo, hi, ex = then_dom
-            out.append((lo, hi, sorted(ex), fn, cond))
+            # An unconstrained path (the whole 16-bit space) tells us nothing
+            # about which id reaches the handler, so recording it would invent
+            # a mapping.  incoming2.py applies the same 64-wide rule.
+            if hi - lo <= 64:
+                out.append((lo, hi, sorted(ex), fn, cond))
         else:
             walk(nd.body, then_dom, idvar, offsets, out)
 

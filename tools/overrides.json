@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "Hand-verified corrections applied on top of the generated tables.",
+    "gen_opcode_ts.py merges these into server/src/protocol/opcodes.ts, so a",
+    "regeneration never silently reverts them (it did: id 8/5/45 were fixed by",
+    "hand, then wiped when the generator was re-run).",
+    "Every entry needs a source in docs/ or CA.exe.c - see 'why'."
+  ],
+  "outgoing": {
+    "5": {
+      "writes": ["u8", "u32", "u16"],
+      "why": "sub_4C1124: u8, u32, then u16 only when sub_6550AD(5); the generator also saw the ctor's u16."
+    },
+    "8": {
+      "writes": ["u8", "u32", "bytes"],
+      "why": "sub_65879D: u8 1, u32 NumberOfBytesRead, then that many bytes."
+    },
+    "43": {
+      "at": "0x5a3b6a",
+      "writes": ["u8", "u32", "u32"],
+      "why": "constructed inline in CQuestWnd::sub_5A3B6A (a click dispatcher), not a dedicated sender."
+    },
+    "45": {
+      "writes": ["str16", "str16", "str16"],
+      "why": "sub_4B0BCB: three strings; the 2nd gains a 16-byte MD5 when sub_655101(64)."
+    }
+  },
+  "incoming": {
+    "_note": "Incoming entries come straight from incoming2.json; no hand edits yet."
+  }
+}

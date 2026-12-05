@@ -55,8 +55,9 @@ test('the incoming table has a handler for every id it lists', () => {
   // An empty `stage` is legitimate: those ids are dispatched from a function
   // that Hex-Rays could not attribute to a class, so all we know is the handler.
   const noStage = Object.entries(INCOMING).filter(([, v]) => !v.stage).map(([k]) => Number(k));
-  expect(noStage.length).toBeLessThan(30);
-  expect(noStage.every((k) => INCOMING[k].handler.startsWith('sub_'))).toBe(true);
+  expect(noStage.length).toBeLessThan(40);
+  // Either a concrete function or a vtable slot; nothing else is meaningful.
+  expect(noStage.every((k) => /^(sub_[0-9A-F]+|vtbl\+\d+)$/.test(INCOMING[k].handler))).toBe(true);
 });
 
 /**
@@ -94,5 +95,24 @@ test('every incoming schema id is a real dispatched id', () => {
   const bad = Object.entries(INCOMING)
     .filter(([, v]) => !/^(sub_[0-9A-F]+|vtbl\+\d+)$/.test(v.handler))
     .map(([k]) => k);
+  expect(bad).toEqual([]);
+});
+
+test('a regeneration keeps the hand-verified corrections', async () => {
+  // tools/gen_opcode_ts.py merges tools/overrides.json.  If someone fixes an
+  // entry only in the generated file, the next regeneration silently reverts
+  // it — that already happened to id 8 once.
+  const ovr = (await Bun.file(new URL('../../tools/overrides.json', import.meta.url)).json()) as {
+    outgoing: Record<string, { writes?: FieldType[]; at?: string }>;
+  };
+  const bad: string[] = [];
+  for (const [pid, patch] of Object.entries(ovr.outgoing)) {
+    if (pid.startsWith('_')) continue;
+    const live = OUTGOING[Number(pid)];
+    if (patch.writes && JSON.stringify(live.writes) !== JSON.stringify(patch.writes)) {
+      bad.push(`${pid}: writes ${JSON.stringify(live.writes)} != ${JSON.stringify(patch.writes)}`);
+    }
+    if (patch.at && live.at !== patch.at) bad.push(`${pid}: at ${live.at} != ${patch.at}`);
+  }
   expect(bad).toEqual([]);
 });

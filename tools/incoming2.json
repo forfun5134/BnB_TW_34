@@ -94,6 +94,14 @@
   "strs": [],
   "exact": true
  },
+ "10": {
+  "handler": "sub_65D2A1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "11": {
   "handler": "sub_5CF0D6",
   "stage": "CLoginStageChina",
@@ -174,18 +182,28 @@
   ],
   "exact": true
  },
+ "18": {
+  "handler": "vtbl+196",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "19": {
+  "handler": "vtbl+220",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "20": {
-  "handler": "sub_4D1115",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "str16",
-   "u8"
-  ],
-  "strs": [
-   "      "
-  ],
+  "handler": "sub_4D91B3",
+  "stage": "CSessionStage",
+  "dispatcher": "0x4d9538",
+  "fields": [],
+  "strs": [],
   "exact": true
  },
  "21": {
@@ -345,11 +363,55 @@
   ],
   "exact": true
  },
+ "47": {
+  "handler": "sub_4CC803",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "48": {
+  "handler": "sub_4BF108",
+  "stage": "CSelectServerStage",
+  "dispatcher": "0x5dae29",
+  "fields": [
+   "u32",
+   "u8"
+  ],
+  "strs": [],
+  "exact": true
+ },
  "50": {
   "handler": "sub_4DBDE4",
   "stage": "CSelectServerStage",
   "dispatcher": "0x5dae29",
   "fields": [
+   "u32",
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "55": {
+  "handler": "sub_4C89B0",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
    "u32",
    "u32"
   ],
@@ -397,6 +459,26 @@
   ],
   "exact": true
  },
+ "65": {
+  "handler": "sub_4DB594",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "stream"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "66": {
+  "handler": "sub_4DB677",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "stream"
+  ],
+  "strs": [],
+  "exact": true
+ },
  "69": {
   "handler": "sub_4C50F2",
   "stage": "CStage",
@@ -420,7 +502,7 @@
   "exact": true
  },
  "74": {
-  "handler": "sub_4CDD43",
+  "handler": "sub_4CE82E",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
@@ -432,10 +514,10 @@
    "u8"
   ],
   "strs": [
-   "LoggedToLoginServer2",
-   "LoggedToBnBShopServer2",
-   "UsingChannelSquare",
-   "UsingChannelWaitRoom"
+   "CannotWithSquareUser",
+   "/go %s",
+   "NeedJumpChannel",
+   "NotRegisteredId"
   ],
   "exact": true
  },
@@ -496,18 +578,28 @@
   "strs": [],
   "exact": true
  },
+ "100": {
+  "handler": "sub_5DEEF0",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
+  "fields": [
+   "u16"
+  ],
+  "strs": [],
+  "exact": true
+ },
  "103": {
   "handler": "vtbl+364",
-  "stage": "CChattingStage",
-  "dispatcher": "0x4d846f",
+  "stage": "CSessionStage",
+  "dispatcher": "0x4d9538",
   "fields": [],
   "strs": [],
   "exact": true
  },
  "104": {
   "handler": "vtbl+372",
-  "stage": "CChattingStage",
-  "dispatcher": "0x4d846f",
+  "stage": "CSessionStage",
+  "dispatcher": "0x4d9538",
   "fields": [],
   "strs": [],
   "exact": true
@@ -702,6 +794,17 @@
   "dispatcher": "0x4e1393",
   "fields": [
    "u8",
+   "u8",
+   "u8"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "135": {
+  "handler": "sub_4D921F",
+  "stage": "CSessionStage",
+  "dispatcher": "0x4d9538",
+  "fields": [
    "u8",
    "u8"
   ],
@@ -904,6 +1007,30 @@
   "strs": [],
   "exact": true
  },
+ "190": {
+  "handler": "sub_4D9264",
+  "stage": "CSessionStage",
+  "dispatcher": "0x4d9538",
+  "fields": [
+   "u8"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "194": {
+  "handler": "sub_4CED17",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [
+   "BannedByHack2",
+   "BannedByHack"
+  ],
+  "exact": true
+ },
  "199": {
   "handler": "sub_586535",
   "stage": "CShopStageNew",
@@ -927,6 +1054,95 @@
   ],
   "strs": [
    "BuyItem"
+  ],
+  "exact": true
+ },
+ "202": {
+  "handler": "sub_60F3F8",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u8",
+   "u32",
+   "u32"
+  ],
+  "strs": [
+   "%s?NXID=%s&CHID=CABB",
+   "open"
+  ],
+  "exact": true
+ },
+ "203": {
+  "handler": "sub_595DA6",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [
+   "u8",
+   "u32",
+   "u32"
+  ],
+  "strs": [
+   "SSNMismatched",
+   "NexonPassMismatched",
+   "ErrorWhileDeletingItems"
+  ],
+  "exact": true
+ },
+ "205": {
+  "handler": "sub_58A45C",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u8",
+   "u32",
+   "bytes",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u16"
+  ],
+  "strs": [
+   "UseItemCoupon",
+   "ValidFor",
+   "Each",
+   "ReceivePresent"
+  ],
+  "exact": true
+ },
+ "212": {
+  "handler": "sub_59967C",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [
+   "u8",
+   "str16",
+   "u32",
+   "u32",
+   "u32"
+  ],
+  "strs": [
+   "ResellItemClose",
+   "ResellItemFail",
+   "ResellItemSuccess"
+  ],
+  "exact": true
+ },
+ "214": {
+  "handler": "sub_58991E",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32"
+  ],
+  "strs": [
+   "QMarkSysMsgGetLucci",
+   "QMarkSysMsgResIdentifyQMarkError"
   ],
   "exact": true
  },
@@ -1055,6 +1271,31 @@
   "strs": [],
   "exact": true
  },
+ "237": {
+  "handler": "sub_4DC567",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u16",
+   "u16",
+   "u16",
+   "u16"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "238": {
+  "handler": "sub_58599C",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u32",
+   "bytes"
+  ],
+  "strs": [],
+  "exact": true
+ },
  "242": {
   "handler": "sub_49C1ED",
   "stage": "",
@@ -1112,6 +1353,34 @@
   "strs": [],
   "exact": true
  },
+ "249": {
+  "handler": "sub_4CC866",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u32",
+   "u32",
+   "u8"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "255": {
+  "handler": "sub_58739C",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u8",
+   "u32",
+   "stream",
+   "u32",
+   "u32"
+  ],
+  "strs": [
+   "ErrorBuying"
+  ],
+  "exact": true
+ },
  "258": {
   "handler": "sub_646C3A",
   "stage": "",
@@ -1140,38 +1409,20 @@
   "exact": true
  },
  "261": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "sub_5DEC5A",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "262": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "sub_593DF2",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "263": {
   "handler": "sub_5B78E7",
@@ -1191,21 +1442,15 @@
   "exact": false
  },
  "264": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_4CB8F4",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
+   "str16",
+   "u8"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "265": {
   "handler": "sub_5B78E7",
@@ -1225,21 +1470,12 @@
   "exact": false
  },
  "266": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "sub_46F88D",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "267": {
   "handler": "sub_4DBF1D",
@@ -1266,21 +1502,14 @@
   "exact": true
  },
  "269": {
-  "handler": "sub_5B78E7",
+  "handler": "sub_4DAAA7",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
+   "u16"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "270": {
   "handler": "sub_5B78E7",
@@ -1456,106 +1685,66 @@
   "exact": true
  },
  "281": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_5DF121",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
    "u32"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "282": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_5DF105",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
    "u32"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "283": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "sub_5DEC76",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "284": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_5E08D6",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
    "u16",
-   "u32",
-   "u16",
-   "u32",
    "u32"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "UMSuccessRegisterItemToMarket"
+  ],
+  "exact": true
  },
  "285": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_5E0AFE",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
    "u16",
-   "u32",
-   "u16",
-   "u32",
    "u32"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "UMSuccessStopSelling"
+  ],
+  "exact": true
  },
  "286": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "sub_5DE1D7",
+  "stage": "CUserMarketStage",
+  "dispatcher": "0x5e140a",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "287": {
   "handler": "sub_5E0CBA",
@@ -1940,6 +2129,47 @@
   "strs": [],
   "exact": true
  },
+ "316": {
+  "handler": "vtbl+152",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "318": {
+  "handler": "sub_4DC913",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u32",
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "319": {
+  "handler": "sub_4E11B6",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u32",
+   "u32",
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "320": {
+  "handler": "sub_4DC9E8",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "332": {
   "handler": "sub_5E9763",
   "stage": "CSquareStage",
@@ -1965,6 +2195,40 @@
    "u8"
   ],
   "strs": [],
+  "exact": true
+ },
+ "353": {
+  "handler": "sub_596A60",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [
+   "u8",
+   "u32",
+   "u8"
+  ],
+  "strs": [
+   "NotGuildMember",
+   "NotGuildMaster",
+   "UseInvalidItem",
+   "GuildMarkChanged"
+  ],
+  "exact": true
+ },
+ "356": {
+  "handler": "sub_596D8D",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [
+   "u8",
+   "u32",
+   "u8"
+  ],
+  "strs": [
+   "NotGuildMember",
+   "NotGuildMaster",
+   "UseInvalidItem",
+   "GuildMemberLimitChanged"
+  ],
   "exact": true
  },
  "357": {
@@ -2046,6 +2310,40 @@
   "strs": [],
   "exact": true
  },
+ "365": {
+  "handler": "sub_4DC058",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "366": {
+  "handler": "sub_584719",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "367": {
+  "handler": "sub_4DC06A",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "372": {
+  "handler": "sub_618B11",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u8"
+  ],
+  "strs": [],
+  "exact": true
+ },
  "374": {
   "handler": "vtbl+216",
   "stage": "CStage",
@@ -2097,56 +2395,6 @@
   "fields": [
    "u16",
    "u16"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "10": {
-  "handler": "sub_65D0EF",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "18": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "str16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "19": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "str16",
-   "u8"
   ],
   "strs": [],
   "exact": false,
@@ -2241,30 +2489,6 @@
    "u32",
    "u32",
    "str16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "65": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "66": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
    "u8"
   ],
   "strs": [],
@@ -2393,43 +2617,7 @@
   "exact": false,
   "carried": true
  },
- "202": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "203": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
  "204": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "205": {
   "handler": "sub_4C811E",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
@@ -2513,31 +2701,7 @@
   "exact": false,
   "carried": true
  },
- "212": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
  "213": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "214": {
   "handler": "sub_4C811E",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
@@ -2693,30 +2857,6 @@
   "exact": false,
   "carried": true
  },
- "237": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "238": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
  "239": {
   "handler": "sub_4C811E",
   "stage": "CChatStage",
@@ -2778,18 +2918,6 @@
   "carried": true
  },
  "248": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "str16",
-   "u32"
-  ],
-  "strs": [],
-  "exact": false,
-  "carried": true
- },
- "249": {
   "handler": "sub_4C811E",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
