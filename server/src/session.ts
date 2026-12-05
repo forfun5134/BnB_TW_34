@@ -4,7 +4,6 @@ import { DEGREE } from './protocol/wire.ts';
 import { config } from './config.ts';
 import { decodePayload, formatFields, type DecodedField } from './protocol/decode.ts';
 import { OUTGOING, INCOMING } from './protocol/opcodes.ts';
-import { needsStage } from './protocol/stages.ts';
 import { dispatch, type PacketContext } from './handlers/index.ts';
 import type { Store } from './db/store.ts';
 import type { Observers } from './obs/log.ts';
@@ -101,21 +100,15 @@ export class Session implements PacketContext {
     if (this.unhandled.has(pid)) return;
     this.unhandled.add(pid);
 
-    // `INCOMING` is the table of ids the SERVER is supposed to send.  Seeing one
-    // arrive from the client therefore means something more specific than "no
-    // handler yet": either the table has a phantom entry, or the two directions
-    // are confused for this id.  Worth a different word in the log, because it
-    // points at a different bug than a plain missing handler.
-    const reversed = INCOMING[pid] !== undefined;
-    // A stage-dependent id means the client's *current stage* decides how it is
-    // read, so "unhandled" here is expected until the server tracks stages.
-    // Saying so avoids the next reader hunting for a missing handler that cannot
-    // exist: there is no single correct one.
+    // An id may be valid in BOTH directions. Only a receive-only table entry
+    // is a direction warning; a known client sender without a handler is a
+    // missing implementation, not evidence that the client reversed direction.
+    const reversed = INCOMING[pid] !== undefined && OUTGOING[pid] === undefined;
+    // Client receive-stage metadata does not establish server handler state;
+    // do not use it to excuse a missing client->server implementation.
     const why = reversed
-      ? 'is a server->client id (table says we should send it)'
-      : needsStage(pid)
-        ? 'is stage-dependent (no server-side stage tracking yet)'
-        : 'has no handler (ignored)';
+      ? 'has only a recovered server->client site (no client sender recovered)'
+      : 'has no handler (ignored)';
     this.obs.warn(`#${this.id} client id ${pid} ${why}`);
     this.obs.record({
       direction: 'system',

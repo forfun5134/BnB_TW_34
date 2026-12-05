@@ -129,3 +129,18 @@ client→server 是 u16；server→client 的 `sub_4DB638 → sub_61D6AF` 讀 st
 另實際執行 `server/node_modules/.bin/tsc --noEmit`，找出既有 schema 測試的
 unknown[] 型別不相容；已改用產生表的 list 型別。這說明 `bun test` 綠燈並不
 代表已通過 TypeScript 靜態檢查。當前 150 項測試與 noEmit 檢查均已跑過。
+
+## 10. 後續診斷核對：雙向 id 不等於反向流量
+
+`Session.unknown` 原本只要 id 存在 INCOMING 就報 `server-client-id`，忽略同 id
+可能也存在 OUTGOING；例如 12 有真實 client sender，沒有 server handler 應報
+`no-handler`，不能誤導操作者去查方向矛盾。現僅 INCOMING 存在且 OUTGOING 不存在
+才報方向警示。50 確實是收向限定，既有測試保留，新增 12 的真實 socket 反例。
+
+亦撤除以 client receive-stage 依賴推斷 server handler 不存在屬正常的註解／分支；
+client 如何接收推送，不足以推論 server 如何處理 client request。報告一次/每 id/
+每 session 的去重行為不變。單元測試遍歷全表 id 分類，另驗證重複報告去重。
+
+這仍依賴 recovered tables：沒有 client sender **不代表已證明客戶端不可能發送**，
+只能表達目前缺乏該方向證據。分類不會封鎖、回覆或改寫封包。空 ACK、未證實市集
+回覆與前節的認證安全缺口，均未因診斷修正而解決。

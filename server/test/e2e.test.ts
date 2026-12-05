@@ -288,7 +288,10 @@ test('an unhandled client id shows up in the session stats', async () => {
   c.send(4, new Writer(true).u8(0).str('frank').str('pw').finish());
   await c.waitFor(4);
 
-  // id 50 is a real client-side id we have no handler for.
+  // 12 is a genuine bidirectional id with a recovered empty client sender;
+  // lacking a handler must not be mislabelled as wrong-direction traffic.
+  c.send(12);
+  // 50 is receive-only in the recovered tables: retain the direction warning.
   c.send(50, new Writer(true).u32(0).u32(1).finish());
   await new Promise((r) => setTimeout(r, 250));
 
@@ -297,6 +300,9 @@ test('an unhandled client id shows up in the session stats', async () => {
     unrouted: Record<string, number[]>;
   };
   expect(stats.unhandled).toContain(50);
+  expect(stats.unhandled).toContain(12);
+  expect(stats.unrouted['no-handler']).toContain(12);
+  expect(stats.unrouted['server-client-id'] ?? []).not.toContain(12);
   // id 50 is in the RECEIVE table, so the reason is the specific one: the
   // client sent an id the table says the server should be sending.
   expect(stats.unrouted['server-client-id']).toContain(50);

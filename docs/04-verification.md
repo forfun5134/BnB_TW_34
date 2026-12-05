@@ -599,3 +599,11 @@ function / dispatcher-only / unresolved / absent，另有 direct_site 軸。
 
 新增兩項測試後為 150 通過；另實際跑過 TypeScript noEmit，修正既有測試型別
 不相容。執行期測試與型別檢查應分開報告，不能互相替代。
+
+### 9.19 未路由診斷的方向判斷
+
+`Session.unknown` 先前把所有存在 INCOMING 的 id 都標為方向疑慮，漏看雙向 id。
+改成 INCOMING 有且 OUTGOING 無才報 `server-client-id`；12 這類雙向 id 應是
+缺失 handler。保留 50 的收向限定反例，並以真實 socket 驗證兩種原因分開統計。
+同時移除以 client receive-stage 推斷 server handler 狀態的無證據暗示。
+全表分類／去重測試新增兩項，目前共 152；詳見 docs/06 §10 的證據限制。
