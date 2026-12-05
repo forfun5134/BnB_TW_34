@@ -429,187 +429,192 @@ CClientSocket::sub_5FB141  (vtable slot 14)
 
 `payload 欄位序列` = **只計入同一封包物件**的寫入呼叫（依原始碼順序）。
 型別定義見 §1.2：`u8`、`u16`、`u32`、`str16`（u16 長度 + bytes）、`bytes`（固定長度）。
-共 180 個 id。
+`引數` 是呼叫點的實際運算式，可用來推測語意（變數名、`this+位移`、字串）。
 
-| id | 建構點 | payload 欄位序列 |
-|---|---|---|
-| 3 | `0x4b1a3f` | `str16 u8 str16` |
-| 4 | `0x4b1cae` | `u8 str16 str16 u8 str16 str16 u8 u8 str16 u8 str16 str16 u8 str16 u8 str16 u8 str16 str16 str16 str16 str16 str16 u8` |
-| 5 | `0x4c1124` | `u8 u32 u16 u16` |
-| 6 | `0x4e75e8` | `u8 str16 u32` |
-| 7 | `0x62d843` | `str16 str16` |
-| 8 | `0x65879d` | `u8 u32 bytes u8 u32` |
-| 9 | `0x4db48d` | `u32 u32` |
-| 10 | `0x5cfa34` | `str16 u32` |
-| 11 | `0x4e7e6a` | `u8 str16 str16 str16 str16 str16 u32 u32 u8` |
-| 13 | `0x62f4f7` | `u32 u32 u32 u32` |
-| 20 | `0x4cf61d` | `str16 str16` |
-| 21 | `0x4d6f47` | `u16 u32 str16 u8 u16 u32 str16 u16 u32 str16 u8 u16 u32 str16` |
-| 22 | `0x453f3b` | `u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16` |
-| 29 | `0x4778c7` | `str16 str16 str16` |
-| 32 | `0x5cb203` | `u8 str16 str16 u8 u32` |
-| 34 | `0x4b7eb9` | `u8 str16 u8 str16` |
-| 35 | `0x4b83f6` | `str16 str16 str16 str16 str16 u8 str16 str16` |
-| 36 | `0x4b8fd3` | `str16 str16 u8` |
-| 37 | `0x577b7d` | `u8 u8 str16 u32 u8 u32` |
-| 43 | `0x5a3b6a` | `u8 u32 u32` |
-| 44 | `0x59f41b` | `u8 u32 u32` |
-| 45 | `0x4b0bcb` | `str16 str16 str16 str16` |
-| 64 | `0x4c4798` | `u16` |
-| 65 | `0x598bb3` | `u8 str16 str16 u8 str16 u8 str16 str16 u8 u8 str16` |
-| 66 | `0x46f6df` | `str16 u8 str16 u8 str16 u8 str16 u8 u8 str16 u8 u8 str16 u8 str16 u8 str16 u8 str16 u8` |
-| 67 | `0x4e3eeb` | `u16 u32 u16 u32` |
-| 68 | `0x4cc4b0` | `str16 str16 str16 str16` |
-| 70 | `0x4d036a` | `u8 str16 u8 str16 u8 str16 u8 str16 u8 str16` |
-| 71 | `0x4c6177` | `u8` |
-| 72 | `0x4c2765` | `u8 u8 u8 str16 u8 str16` |
-| 73 | `0x4dbd68` | `u8 u8 u8 u8` |
-| 74 | `0x67698a` | `u8 u8` |
-| 75 | `0x4f0d01` | `u8 str16 str16 u8 u8 u8 u8 u8 str16 u8 u8 u8 str16 str16 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u32` |
-| 76 | `0x4e6c69` | `u16 u32 u8 str16 u8 u8 u16 u32 u8 u8 u8 u16 u32 u8 str16 u8 u8 u8` |
-| 77 | `0x4e86e4` | `u8 u8 u8` |
-| 79 | `0x4c4815` | `u16` |
-| 80 | `0x4f2d3a` | `u8 u8 u8 u32` |
-| 81 | `0x584602` | `u16 u32 u16 u32` |
-| 83 | `0x4fdddb` | `str16 str16 u8 u8 str16 str16` |
-| 85 | `0x4d3a76` | `u8 u8 u32` |
-| 86 | `0x4d3ba3` | `u16 u16 u32` |
-| 87 | `0x4d9fbe` | `u8 u8` |
-| 88 | `0x4da048` | `u8 u8 u8 u8 u8 u8` |
-| 89 | `0x505bd7` | `u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8` |
-| 90 | `0x4da0c5` | `u8 u8` |
-| 91 | `0x4d69c8` | `u32 u8 u32 u8` |
-| 92 | `0x4d6180` | `u32 u8 u32 u8` |
-| 93 | `0x4fd1c5` | `u32` |
-| 94 | `0x4d6f47` | `str16 str16 str16` |
-| 95 | `0x4d36ee` | `u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16` |
-| 96 | `0x4f7858` | `u8 u8` |
-| 97 | `0x4cf61d` | `str16 u32 u8 str16` |
-| 98 | `0x4dab2e` | `u8` |
-| 99 | `0x4d4213` | `u8 u16 u32 u32 u32` |
-| 100 | `0x5c37ad` | `u8` |
-| 101 | `0x5c42f1` | `str16` |
-| 103 | `0x593dfd` | `u8 u8` |
-| 104 | `0x4e1d7c` | `u16 u32 u8` |
-| 105 | `0x488713` | `str16 u16 u8 str16 u8` |
-| 109 | `0x44bdb6` | `u16 u8 u8 u16 u16 u8 u8 u16 u16 u8 u8 u16 u16 u16 u32 u16 u8 u8 u16 u16 u8 u8 u16` |
-| 113 | `0x44d5a7` | `u8 u16 u16 u8 u16 u16 u8 u8 u8 u32 u8 u16 u16 u8 u8 u8 u16 u16 u8 u8 u8 u8 u16 u16 u8 u32 u8 u16 u16 u8 u8 u8 u32 u8 str16 u8 u8 u16 u16 u8 u16 u16 u8 u16 u16 u32 u32 u8 u16 u16 u32 u32 u8 u16 u16 u8 u8 u8 u16 u16 u8 u8 u8 u16 u16 u32 u32` |
-| 114 | `0x548d82` | `u16 u16 u16 u8 u8` |
-| 115 | `0x552f46` | `u16 u16 u16 u16 u16 u16 u16 u16 u16 u16` |
-| 116 | `0x55217b` | `u16 u16` |
-| 117 | `0x462dcb` | `u16 u16 str16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u32 u16 u16 u16 u16 u16 u8 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u8 u8 u16 u16 u8 u8 u16 u16 u8 u8 u16 u16 u16 u16 u16 u16 u16 u8 u16 u16 u16 u16 u8 u16 u16 u16 u16 u16 u16 str16` |
-| 118 | `0x5169b1` | `u16 u8 u8 u8 u8 u8 u16 u8 u8 u8 u8 u16 u8 u8 u8 u8 u16 u8 u8 u8 u8 u8 u16 u8 u8 u16 u8 u8 u8 u8` |
-| 122 | `0x518caa` | `u8 u8 u8 u8` |
-| 123 | `0x452b11` | `u8 str16` |
-| 124 | `0x452fc9` | `u8 u8 u8` |
-| 126 | `0x51a70f` | `u8 u8 u8 u8` |
-| 127 | `0x548bf5` | `u8` |
-| 128 | `0x516906` | `u8` |
-| 129 | `0x450204` | `u8 u8 u8 u8 u8 u8 u8 u8 u8` |
-| 130 | `0x51a93e` | `u8` |
-| 131 | `0x51a83a` | `u8` |
-| 132 | `0x520b4f` | `u16 u16 u8 u8 u8 u8 u16 u16 u8 u8 u8 u8` |
-| 133 | `0x51d530` | `u8 u16 u16 u8 u16 u8 u8` |
-| 134 | `0x546dff` | `u8 u32 u32 u8 u8` |
-| 136 | `0x5176ea` | `u32 u32 u32 u32 u32` |
-| 137 | `0x5fb44c` | `u16 bytes` |
-| 138 | `0x5fc494` | `u16 u32` |
-| 139 | `0x514bc6` | `u8 u8 u8 u8` |
-| 140 | `0x533807` | `u8 u8 u8 u8 u8 u8 u8 u8` |
-| 141 | `0x53401d` | `u8` |
-| 142 | `0x608911` | `u8 u8 u8` |
-| 144 | `0x60a86f` | `str16 u8 u8` |
-| 145 | `0x53b635` | `u8 u8 u8` |
-| 146 | `0x5167ab` | `u8` |
-| 147 | `0x542671` | `u8 u8 u8 str16 u8 u8 u8 u32 u8 u8` |
-| 148 | `0x5fe581` | `u8 u32 u8` |
-| 149 | `0x439531` | `u8 u8 u32 u8 u32 u8 u32 u8 u32` |
-| 150 | `0x5fe581` | `u8` |
-| 154 | `0x45a05e` | `u16 u16 u16 u16` |
-| 155 | `0x55868c` | `u16 u8 u8 u8 u8 u8 u8 u8 u8 u32` |
-| 156 | `0x507a86` | `u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16` |
-| 157 | `0x50d681` | `u16 u16 u16 u16 u16 u16 u16 u16 u16` |
-| 159 | `0x561b10` | `u8 u16 u16` |
-| 272 | `0x5844f1` | `u8 u8 u8` |
-| 274 | `0x602373` | `u32 str16 u32` |
-| 275 | `0x619d29` | `u8 u16 u32 u32` |
-| 277 | `0x474790` | `u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8` |
-| 278 | `0x590677` | `u8 u8 u32 str16 u8 u8 u32 str16 u8 u8 u32 str16 u8 u8 u32 str16` |
-| 279 | `0x4a77dc` | `u8 u8 u32 str16` |
-| 283 | `0x57a0bb` | `u32 str16 str16 str16 str16 u8 u32 str16 str16 str16 u8` |
-| 284 | `0x4aa48d` | `str16 str16 str16 str16` |
-| 286 | `0x610886` | `u32 u32` |
-| 287 | `0x4df000` | `u8 str16 str16 u8 str16 str16 u8 str16 str16` |
-| 289 | `0x639d3a` | `u32` |
-| 291 | `0x585efa` | `u32 u32 u32 u32 u32` |
-| 292 | `0x598df5` | `str16` |
-| 293 | `0x58d1eb` | `str16 str16 str16` |
-| 300 | `0x499935` | `str16 str16 str16` |
-| 301 | `0x497d38` | `str16 u8 str16 u8 str16 u8` |
-| 302 | `0x498569` | `str16 u32` |
-| 303 | `0x497da0` | `str16` |
-| 306 | `0x4dcd28` | `u8 u8 u8` |
-| 307 | `0x63dcd3` | `u8 str16 str16` |
-| 308 | `0x63da1c` | `u8 u8` |
-| 309 | `0x63e8ac` | `u8` |
-| 310 | `0x647dc8` | `u32` |
-| 313 | `0x612c03` | `u8` |
-| 315 | `0x646201` | `u8 u32 u32 u32 u32` |
-| 316 | `0x6451e1` | `u8` |
-| 318 | `0x643138` | `u32 u8` |
-| 320 | `0x57780c` | `u8` |
-| 324 | `0x5dee00` | `u8 u8` |
-| 325 | `0x4d27ea` | `str16 str16` |
-| 326 | `0x4de6c3` | `u8 u8` |
-| 327 | `0x5decbd` | `u8` |
-| 328 | `0x5dd664` | `u8 u8 u16 u8` |
-| 329 | `0x5e2669` | `u32 u32` |
-| 330 | `0x5db948` | `u32` |
-| 331 | `0x5dba7a` | `str16 u16 u8` |
-| 332 | `0x5df3ea` | `u8 u32` |
-| 333 | `0x5e491f` | `u32` |
-| 335 | `0x5bccd0` | `u8 u32` |
-| 336 | `0x5aa269` | `str16 u32 u8 u8` |
-| 337 | `0x5b5b42` | `u32 u16` |
-| 338 | `0x5b62e8` | `u8 u32 str16 u8 u32 u32 u8 u32 u32 u8 u32 str16 str16 u8 u32 u32` |
-| 339 | `0x5b24d4` | `u8 u32 u16 str16 u8 u32 u16 str16 u8 u32 str16 u8 u32 str16 u16` |
-| 340 | `0x5b882f` | `str16 u32 str16 u32` |
-| 341 | `0x5ba0e0` | `str16 u32` |
-| 342 | `0x5adb8b` | `str16 str16 str16 str16 str16 u32` |
-| 343 | `0x5aa412` | `str16 str16 str16` |
-| 344 | `0x5b9fce` | `u32 str16` |
-| 345 | `0x5b9dd6` | `u32 u32 u32 u32 u32 u32` |
-| 346 | `0x5af6c2` | `u32 u32 u32 u32 u32 u32` |
-| 347 | `0x5b0e34` | `str16 u32 u32` |
-| 348 | `0x5bc7c1` | `str16 u32 str16 u32` |
-| 349 | `0x5acdc9` | `str16 str16` |
-| 350 | `0x5b7637` | `str16 u32 str16 u32 str16 u32` |
-| 352 | `0x5b0968` | `u32 u8 str16 u32 str16` |
-| 353 | `0x5c1ae2` | `str16 str16` |
-| 354 | `0x5c173b` | `str16 str16 u32 u32` |
-| 355 | `0x5bfed0` | `str16` |
-| 356 | `0x5b1fcb` | `u32 str16 u32 u32` |
-| 357 | `0x4e0571` | `u8 str16 str16 u8 str16 str16 u8 str16 str16 u8 str16 str16` |
-| 358 | `0x4dbf28` | `u32` |
-| 359 | `0x4dc9e8` | `u32` |
-| 363 | `0x4e1393` | `u32 bytes` |
-| 364 | `0x488713` | `str16 str16 str16 str16 str16 str16` |
-| 371 | `0x5e6595` | `u8 str16` |
-| 373 | `0x5ea44f` | `u16 u8 u16 u16 u8 u16` |
-| 374 | `0x5e9547` | `u16 u8` |
-| 375 | `0x5ebb42` | `u16 u8 u8` |
-| 376 | `0x5e632c` | `u16 u32 u8 u8` |
-| 377 | `0x60278f` | `u32 u32` |
-| 378 | `0x5ee11e` | `u16` |
-| 379 | `0x5eba2c` | `u16 u16` |
-| 380 | `0x5ef20b` | `u16 u16 u8` |
-| 382 | `0x5eb200` | `u8 u8 u16 u8 u8` |
-| 383 | `0x60278f` | `u32 u32` |
-| 384 | `0x436d08` | `u8 u32 u32 str16 str16 u8 u32 u32 str16 str16 u8 u32 u32 str16 str16` |
-| 385 | `0x5cf2cd` | `u8` |
-| 386 | `0x5cf44a` | `u8 u8 u8` |
-| 387 | `0x5d0728` | `u8 u8 str16` |
-| 389 | `0x630792` | `u32` |
-| 391 | `0x5e9a2e` | `u8` |
-| 392 | `0x5fa01b` | `u16 u8` |
-| 394 | `0x473b9d` | `u16 u16` |
+共 180 個 id，其中 180 個已附引數。
+
+| id | 建構點 | 擁有者 | payload 欄位序列 | 引數 |
+|---|---|---|---|---|
+| 3 | `0x4b1a3f` | — | `str16 u8 str16` | `(int)Str v16 v13` |
+| 4 | `0x4b1cae` | — | `u8 str16 str16 u8 str16 str16 u8 u8 str16 u8 str16 str16 u8 str16 u8 str16 u8 str16 str16 str16 str16 str16 str16 u8` | `2 v11 (int)v28 v13 v14 (int)v28 v16 1 v18 0 v20 (int)v28 2 v22 v23 v24 *(_DWORD *)(this + 5248) != 0 v25 v15 v16 v17 v18 (int)(this + 1179) v19` |
+| 5 | `0x4c1124` | — | `u8 u32 u16 u16` | `v2 v3 v4 0` |
+| 6 | `0x4e75e8` | — | `u8 str16 u32` | `v10 (int)v18 v12` |
+| 7 | `0x62d843` | — | `str16 str16` | `(int)v2 (int)v1` |
+| 8 | `0x65879d` | — | `u8 u32 bytes u8 u32` | `1 NumberOfBytesRead (int)v9, NumberOfBytesRead 0 v6` |
+| 9 | `0x4db48d` | — | `u32 u32` | `v1 v53` |
+| 10 | `0x5cfa34` | — | `str16 u32` | `(int)v74 v61` |
+| 11 | `0x4e7e6a` | — | `u8 str16 str16 str16 str16 str16 u32 u32 u8` | `1 (int)v14 (int)v19 (int)v20 (int)v18 (int)v17 v5 v2 0` |
+| 13 | `0x62f4f7` | — | `u32 u32 u32 u32` | `Time v2 v3 *(this + 58)` |
+| 20 | `0x4cf61d` | — | `str16 str16` | `(int)(v14 + 2517) (int)&Src` |
+| 21 | `0x4d6f47` | CChattingStage | `u16 u32 str16 u8 u16 u32 str16 u16 u32 str16 u8 u16 u32 str16` | `v31 v32 (int)Str1 1 v27 v28 (int)Str1 v17 v18 (int)Str1 0 v10 v11 (int)v50` |
+| 22 | `0x453f3b` | — | `u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16 u8 str16` | `v22 (int)v26 a2 (int)v13 v7 (int)Buf1 a2 (int)v13 v8 (int)Buf1 a2 (int)v23 v24 (int)v23 a1 (int)v18 a2 (int)v15` |
+| 29 | `0x4778c7` | — | `str16 str16 str16` | `v2 (int)v8 v4` |
+| 32 | `0x5cb203` | — | `u8 str16 str16 u8 u32` | `v3 v8 (int)v9 (unsigned __int8)v14[v5] v12[v5++]` |
+| 34 | `0x4b7eb9` | — | `u8 str16 u8 str16` | `0 (int)Str 1 (int)Str` |
+| 35 | `0x4b83f6` | — | `str16 str16 str16 str16 str16 u8 str16 str16` | `v14 v15 v16 (int)&a2 (int)&a8 v17 (int)v20 (int)v21` |
+| 36 | `0x4b8fd3` | — | `str16 str16 u8` | `v19 v20 v21` |
+| 37 | `0x577b7d` | — | `u8 u8 str16 u32 u8 u32` | `*(this + 8) v2 (int)v9 v5 *(this + 28) *(_DWORD *)(dword_8D2A24 + 8)` |
+| 43 | `0x5a3b6a` | CQuestWnd | `u8 u32 u32` | `*((unsigned __int8 *)this + 304) (int)a2 v8` |
+| 44 | `0x59f41b` | — | `u8 u32 u32` | `*((unsigned __int8 *)this + 304) a2 a3` |
+| 45 | `0x4b0bcb` | — | `str16 str16 str16 str16` | `v3 (int)v10 v5 v6` |
+| 64 | `0x4c4798` | — | `u16` | `v3` |
+| 65 | `0x598bb3` | — | `u8 str16 str16 u8 str16 u8 str16 str16 u8 u8 str16` | `*(unsigned __int8 *)(this + 123968) (int)v16 v7 v8 v9 *(unsigned __int8 *)(this + 4144) v10 v11 v12 *(unsigned __int8 *)(this + 123968) v13` |
+| 66 | `0x46f6df` | CGameIdListDlg | `str16 u8 str16 u8 str16 u8 str16 u8 u8 str16 u8 u8 str16 u8 str16 u8 str16 u8 str16 u8` | `(int)v7 0 (int)v7 0 (int)a1 a2 (int)v3 1 v0 (int)v8 1 v4 v8 0 v8 0 v10 0 *(_DWORD *)(this + 2860) + 8 0` |
+| 67 | `0x4e3eeb` | — | `u16 u32 u16 u32` | `v5 *(_DWORD *)(v4 + 68) v9 *(_DWORD *)(v8 + 68)` |
+| 68 | `0x4cc4b0` | CChatStage | `str16 str16 str16 str16` | `a2 (int)&a2 (int)(this + 3069) (int)(this + 1561)` |
+| 70 | `0x4d036a` | CChatStage | `u8 str16 u8 str16 u8 str16 u8 str16 u8 str16` | `0 (int)a2 2 (int)v67 1 (int)v61 2 (int)v71 2 (int)v53` |
+| 71 | `0x4c6177` | — | `u8` | `a1` |
+| 72 | `0x4c2765` | — | `u8 u8 u8 str16 u8 str16` | `a1 a3 v5 v17 v5 v19` |
+| 73 | `0x4dbd68` | — | `u8 u8 u8 u8` | `v0 v2 v4 v6` |
+| 74 | `0x67698a` | — | `u8 u8` | `a1 a2` |
+| 75 | `0x4f0d01` | — | `u8 str16 str16 u8 u8 u8 u8 u8 str16 u8 u8 u8 str16 str16 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u32 str16 str16 u8 u8 u8 u8 u32` | `a4 (int)v13 (int)a3 v6 12 v10 *(unsigned __int8 *)(this + 12) 0 (int)v13 v8 12 v11 (int)v12 (int)a3 a4 v6 12 v9 v8 (int)v10 (int)a3 a4 v6 12 v7 0 0 (int)v14 (int)a3 a4 v7 *(unsigned __int8 *)(v12 + i) a5 v9 (int)v11 (int` |
+| 76 | `0x4e6c69` | — | `u16 u32 u8 str16 u8 u8 u16 u32 u8 u8 u8 u16 u32 u8 str16 u8 u8 u8` | `v12 *(_DWORD *)(v6 + 68) 1 (int)v16 v11 v15 v26 v27 0 v25 v32 v1 v2 1 (int)v7 v3 12 v5` |
+| 77 | `0x4e86e4` | — | `u8 u8 u8` | `v13 *(unsigned __int8 *)(v11 + v3++) v7` |
+| 79 | `0x4c4815` | — | `u16` | `v3` |
+| 80 | `0x4f2d3a` | CNormalLobbyStrategy | `u8 u8 u8 u32` | `v3 12 v6 v5` |
+| 81 | `0x584602` | — | `u16 u32 u16 u32` | `v2 v3 v2 v3` |
+| 83 | `0x4fdddb` | — | `str16 str16 u8 u8 str16 str16` | `(int)v8 a2 a3 a4 (int)v6 a2` |
+| 85 | `0x4d3a76` | — | `u8 u8 u32` | `v9 v14 *(_DWORD *)(dword_9192AC + 136)` |
+| 86 | `0x4d3ba3` | — | `u16 u16 u32` | `a2 a2 v3` |
+| 87 | `0x4d9fbe` | — | `u8 u8` | `a3 & 0xF \| (unsigned __int8)(16 * a2) a3 & 0xF \| (unsigned __int8)(16 * a2)` |
+| 88 | `0x4da048` | — | `u8 u8 u8 u8 u8 u8` | `a2 a3 a2 a3 v4 a3` |
+| 89 | `0x505bd7` | — | `u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8` | `v4 a2 a3 v5 v5 a2 v6 v8 v10 a2 v11 v7 v8 v3 v5 v7` |
+| 90 | `0x4da0c5` | — | `u8 u8` | `a3 & 0xF \| (unsigned __int8)(16 * a2) a3 & 0xF \| (unsigned __int8)(16 * a2)` |
+| 91 | `0x4d69c8` | — | `u32 u8 u32 u8` | `v15 v16 v15 v16` |
+| 92 | `0x4d6180` | — | `u32 u8 u32 u8` | `v1 v6 v1 v6` |
+| 93 | `0x4fd1c5` | — | `u32` | `*(_DWORD *)(dword_9192AC + 136)` |
+| 94 | `0x4d6f47` | CChattingStage | `str16 str16 str16` | `(int)Str1 (int)Str1 (int)Str1` |
+| 95 | `0x4d36ee` | — | `u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16 u8 u8 u8 u16` | `v7 a3 a4 a5 v7 a3 a4 a5 v25 v16 v17 v18 a3 v12 v13 v14 a2 v16 v17 v18 v21 v12 v13 v14` |
+| 96 | `0x4f7858` | — | `u8 u8` | `a2 a3` |
+| 97 | `0x4cf61d` | — | `str16 u32 u8 str16` | `(int)&Src v20 1 (int)v53` |
+| 98 | `0x4dab2e` | — | `u8` | `a1` |
+| 99 | `0x4d4213` | — | `u8 u16 u32 u32 u32` | `v15 (int)(v14 - (_DWORD)v13) / 12 *i i[1] i[2]` |
+| 100 | `0x5c37ad` | — | `u8` | `a2` |
+| 101 | `0x5c42f1` | — | `str16` | `(int)v2` |
+| 103 | `0x593dfd` | CMyPageDialog | `u8 u8` | `*((unsigned __int8 *)this + 123968) v4` |
+| 104 | `0x4e1d7c` | — | `u16 u32 u8` | `*(unsigned __int16 *)(this + 528) *(_DWORD *)(this + 532) a2` |
+| 105 | `0x488713` | — | `str16 u16 u8 str16 u8` | `this + 7652 v25 v24 v18 v19` |
+| 109 | `0x44bdb6` | — | `u16 u8 u8 u16 u16 u8 u8 u16 u16 u8 u8 u16 u16 u16 u32 u16 u8 u8 u16 u16 u8 u8 u16` | `v6 v7 v8 v5 v12 v5 v4 v11 v2 v3 v4 0 v5 1 v6 v18 v19 v20 0 v10 a4 a5 300` |
+| 113 | `0x44d5a7` | — | `u8 u16 u16 u8 u16 u16 u8 u8 u8 u32 u8 u16 u16 u8 u8 u8 u16 u16 u8 u8 u8 u8 u16 u16 u8 u32 u8 u16 u16 u8 u8 u8 u32 u8 str16 u8 u8 u16 u16 u8 u16 u16 u8 u16 u16 u32 u32 u8 u16 u16 u32 u32 u8 u16 u16 u8 u8 u8 u16 u16 u8 u8 u8 u16 u16 u32 u32` | `v3 & 0xFFFFFF0F \| 0x70 v4 v5 v19 & 0xFFFFFF0F v20 v21 v29 a2 v16 v22 v4 & 0xFFFFFF0F \| 0xD0 v5 v6 v7 1 v11 & 0xFFFFFF0F \| 0x80 v12 v13 v6 v7 v14 v13 & 0xFFFFFF0F \| 0xB0 v14 v15 i v17 v12 & 0xFFFFFF0F \| 0xE0 v13 v14 ` |
+| 114 | `0x548d82` | — | `u16 u16 u16 u8 u8` | `*(this + 186) *(this + 188) ((char *)v7 - (char *)v6) >> 3 *v3 v4` |
+| 115 | `0x552f46` | CGONpcAttackMon | `u16 u16 u16 u16 u16 u16 u16 u16 u16 u16` | `v3 a2 v3 a2 v3 a2 v3 a2 v3 a2` |
+| 116 | `0x55217b` | CGONpcAttackMon | `u16 u16` | `v3 a2` |
+| 117 | `0x462dcb` | CScriptObject | `u16 u16 str16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u32 u16 u16 u16 u16 u16 u8 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u8 u8 u16 u16 u8 u8 u16 u16 u8 u8 u16 u16 u16 u16 u16 u16 u16 u8 u16 u16 u16 u16 u8 u16 u16 u16 u16 u16 u16 str16` | `v5 0 (int)v7 a1 v1 v3 v4 v2 v3 v2 v3 v20 2 dword_91B538 *(unsigned __int16 *)(this + 16) *(unsigned __int16 *)(this + 60) *(unsigned __int16 *)(this + 76) v4 1 *(unsigned __int8 *)(this + 20) v10 9 *(unsigned __int16 *)(` |
+| 118 | `0x5169b1` | — | `u16 u8 u8 u8 u8 u8 u16 u8 u8 u8 u8 u16 u8 u8 u8 u8 u16 u8 u8 u8 u8 u8 u16 u8 u8 u16 u8 u8 u8 u8` | `a2 1 a3 a6 a5 a4 a2 4 a5 a4 a3 a2 2 a5 a4 a3 a2 3 v9 \| 0x20 a6 a7 a8 a9 a4 a3 v6 6 1 v3 v5` |
+| 122 | `0x518caa` | — | `u8 u8 u8 u8` | `a2 a3 a4 a5` |
+| 123 | `0x452b11` | CGOBomber | `u8 str16` | `v3 (int)v6` |
+| 124 | `0x452fc9` | — | `u8 u8 u8` | `v9[0] v8 v4` |
+| 126 | `0x51a70f` | — | `u8 u8 u8 u8` | `a2 a3 v4 a4` |
+| 127 | `0x548bf5` | CStageClearComponent | `u8` | `v2` |
+| 128 | `0x516906` | — | `u8` | `a1` |
+| 129 | `0x450204` | — | `u8 u8 u8 u8 u8 u8 u8 u8 u8` | `v16 *((unsigned __int8 *)this + 9016) (unsigned __int8)(*((_BYTE *)this + 9020) + 1) v12 *((unsigned __int8 *)this + 9016) (unsigned __int8)(*((_BYTE *)this + 9020) + 1) v12 *((unsigned __int8 *)this + 9016) (unsigned __` |
+| 130 | `0x51a93e` | — | `u8` | `1` |
+| 131 | `0x51a83a` | — | `u8` | `1` |
+| 132 | `0x520b4f` | — | `u16 u16 u8 u8 u8 u8 u16 u16 u8 u8 u8 u8` | `v8 v9 v7 (unsigned __int8)v13[0][4 * i] *(unsigned __int8 *)(v14[0] + 8 * i + 4) *(unsigned __int8 *)(v14[0] + 8 * i) v8 v9 v7 (unsigned __int8)v13[0][4 * i] *(unsigned __int8 *)(v14[0] + 8 * i + 4) *(unsigned __int8 *)(` |
+| 133 | `0x51d530` | — | `u8 u16 u16 u8 u16 u8 u8` | `v10 a5 a4 a2 a9 *(unsigned __int8 *)(v14[0] + 8 * i + 4) *(unsigned __int8 *)(v14[0] + 8 * i)` |
+| 134 | `0x546dff` | CGOTileStaticLucci | `u8 u32 u32 u8 u8` | `v12 v6 v7 *(unsigned __int8 *)(v11[0] + 8 * i + 4) *(unsigned __int8 *)(v11[0] + 8 * i)` |
+| 136 | `0x5176ea` | — | `u32 u32 u32 u32 u32` | `(unsigned __int64)(*(double *)(dword_8D1814 + 288) * 10000.0) (unsigned __int64)(*(double *)(dword_8D1814 + 296) * 10000.0) (unsigned __int64)(*(double *)(dword_8D1814 + 304) * 10000.0) (unsigned __int64)(*(double *)(dwo` |
+| 137 | `0x5fb44c` | — | `u16 bytes` | `a1 a2, 24` |
+| 138 | `0x5fc494` | — | `u16 u32` | `ArgList a3` |
+| 139 | `0x514bc6` | — | `u8 u8 u8 u8` | `a2 v6 *(unsigned __int8 *)(v4 + *(_DWORD *)(v3 + *(this + 40)) + 4) *(unsigned __int8 *)(v4 + *(_DWORD *)(v3 + *(this + 40)) + 8)` |
+| 140 | `0x533807` | — | `u8 u8 u8 u8 u8 u8 u8 u8` | `a6 v20 *(unsigned __int8 *)(v24 + 8 * v7 + 4) *(unsigned __int8 *)(v24 + 8 * v7++) (v27[0] - (int)v26) >> 4 j[8] *j j[4]` |
+| 141 | `0x53401d` | — | `u8` | `0` |
+| 142 | `0x608911` | — | `u8 u8 u8` | `a1 a2 a3` |
+| 144 | `0x60a86f` | — | `str16 u8 u8` | `(int)v3 a1 a2` |
+| 145 | `0x53b635` | — | `u8 u8 u8` | `a2 a2 a2` |
+| 146 | `0x5167ab` | — | `u8` | `1` |
+| 147 | `0x542671` | — | `u8 u8 u8 str16 u8 u8 u8 u32 u8 u8` | `3 a1 6 a1 4 4 5 *(this + 5) 2 1` |
+| 148 | `0x5fe581` | CUDPPeerMan | `u8 u32 u8` | `a3 Time - *(_DWORD *)(this + 1956) *(unsigned __int8 *)(this + 1948)` |
+| 149 | `0x439531` | CBombOwner | `u8 u8 u32 u8 u32 u8 u32 u8 u32` | `v7 v7 v8 0 -1 a1 v3 a2 a3` |
+| 150 | `0x5fe581` | CUDPPeerMan | `u8` | `a3` |
+| 154 | `0x45a05e` | CGOGameBomber | `u16 u16 u16 u16` | `v2 2 v2 3` |
+| 155 | `0x55868c` | — | `u16 u8 u8 u8 u8 u8 u8 u8 u8 u32` | `v17 v18 / 40 v19 / 40 9 *(unsigned __int8 *)(this + 128) *(unsigned __int8 *)(this + 132) *(unsigned __int8 *)(this + 136) *(unsigned __int8 *)(this + 140) *(unsigned __int8 *)(this + 144) *(_DWORD *)(this + 148)` |
+| 156 | `0x507a86` | CPrepareStrategyAIBattle | `u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16 u16` | `v6 8 v7 a2 0 v11 v14 1 v9 v8 v6 v14` |
+| 157 | `0x50d681` | — | `u16 u16 u16 u16 u16 u16 u16 u16 u16` | `0 v8 v13 1 v12 v26 v11[4] *((unsigned __int16 *)i + 8) *((unsigned __int16 *)i + 10)` |
+| 159 | `0x561b10` | — | `u8 u16 u16` | `v4 v13 v11` |
+| 272 | `0x5844f1` | CShopStageNew | `u8 u8 u8` | `1 1 0` |
+| 274 | `0x602373` | — | `u32 str16 u32` | `v19 (int)v31 a2` |
+| 275 | `0x619d29` | — | `u8 u16 u32 u32` | `v184 v111 *((_DWORD *)i + 4) *((_DWORD *)i + 5)` |
+| 277 | `0x474790` | — | `u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8` | `0 v1 0 *(unsigned __int8 *)(a1 + 69484) 0 *(unsigned __int8 *)(this + 69484) 1 *(this + 69484) v2 1 2 *(unsigned __int8 *)(this + 69484) 3 *((unsigned __int8 *)this + 123968) v5 0` |
+| 278 | `0x590677` | — | `u8 u8 u32 str16 u8 u8 u32 str16 u8 u8 u32 str16 u8 u8 u32 str16` | `(unsigned __int8)*(this + 3316) (unsigned __int8)*(this + 3312) *((_DWORD *)this + 831) (int)v13 a2 v3 0 (int)(v4 + 6) a2 7 0 (int)v12 a2 7 0 (int)v12` |
+| 279 | `0x4a77dc` | CShopTextDlg | `u8 u8 u32 str16` | `v2 (int)v18 v9 v10` |
+| 283 | `0x57a0bb` | — | `u32 str16 str16 str16 str16 u8 u32 str16 str16 str16 u8` | `v21 (int)v22 (int)v23 (int)v24 (int)v45 0 v20 (int)Src (int)Src (int)Src 1` |
+| 284 | `0x4aa48d` | — | `str16 str16 str16 str16` | `(int)v7 (int)v10 (int)v10 (int)v11` |
+| 286 | `0x610886` | — | `u32 u32` | `v16 a2` |
+| 287 | `0x4df000` | — | `u8 str16 str16 u8 str16 str16 u8 str16 str16` | `a3 (int)v64 (int)v64 a3 (int)v61 (int)v61 a3 (int)v64 (int)v64` |
+| 289 | `0x639d3a` | — | `u32` | `v18` |
+| 291 | `0x585efa` | — | `u32 u32 u32 u32 u32` | `*(this + 17371) (v11 - v10) >> 2 v4 v5 v6` |
+| 292 | `0x598df5` | — | `str16` | `(int)v28` |
+| 293 | `0x58d1eb` | — | `str16 str16 str16` | `(int)(this + 3069) (int)(this + 3069) (int)(this + 3069)` |
+| 300 | `0x499935` | — | `str16 str16 str16` | `this + 9524 (int)Buf2 (int)Src` |
+| 301 | `0x497d38` | — | `str16 u8 str16 u8 str16 u8` | `(int)this + 9524 0 (int)v5 1 (int)v5 1` |
+| 302 | `0x498569` | — | `str16 u32` | `(int)(this + 2381) *(_DWORD *)(80 * v5 + *(this + 2378))` |
+| 303 | `0x497da0` | — | `str16` | `(int)(this + 2381)` |
+| 306 | `0x4dcd28` | CStage | `u8 u8 u8` | `0 0 0` |
+| 307 | `0x63dcd3` | — | `u8 str16 str16` | `a2 (int)Src a4` |
+| 308 | `0x63da1c` | — | `u8 u8` | `a2 a3` |
+| 309 | `0x63e8ac` | — | `u8` | `a2` |
+| 310 | `0x647dc8` | CGachaponDlg | `u32` | `v10` |
+| 313 | `0x612c03` | — | `u8` | `a4` |
+| 315 | `0x646201` | — | `u8 u32 u32 u32 u32` | `*(unsigned __int8 *)(this + 180) *(_DWORD *)(v14 + 8) *(_DWORD *)(v15 + 4) *v16 5 - v17` |
+| 316 | `0x6451e1` | CBasketDlg | `u8` | `*(unsigned __int8 *)(this + 180)` |
+| 318 | `0x643138` | — | `u32 u8` | `*v2 *(unsigned __int8 *)(this + 180)` |
+| 320 | `0x57780c` | — | `u8` | `a1` |
+| 324 | `0x5dee00` | CUserMarketStage | `u8 u8` | `v2 *((unsigned __int8 *)this + 69484)` |
+| 325 | `0x4d27ea` | CChatStage | `str16 str16` | `(int)v48 (int)Str` |
+| 326 | `0x4de6c3` | CStage | `u8 u8` | `v9 *(_DWORD *)(dword_8D1930 + 8)` |
+| 327 | `0x5decbd` | CUserMarketStage | `u8` | `*((unsigned __int8 *)this + 69484)` |
+| 328 | `0x5dd664` | — | `u8 u8 u16 u8` | `v3 a2 *(unsigned __int16 *)(this + 23292) *(unsigned __int8 *)(this + 23296)` |
+| 329 | `0x5e2669` | — | `u32 u32` | `v8 (int)v24` |
+| 330 | `0x5db948` | — | `u32` | `(int)v13[0]` |
+| 331 | `0x5dba7a` | — | `str16 u16 u8` | `(int)v3 *(unsigned __int16 *)(this + 23292) *(unsigned __int8 *)(this + 23296)` |
+| 332 | `0x5df3ea` | — | `u8 u32` | `*((unsigned __int8 *)this + 69484) v6` |
+| 333 | `0x5e491f` | — | `u32` | `*(this + 555)` |
+| 335 | `0x5bccd0` | — | `u8 u32` | `a2 *(this + 11337)` |
+| 336 | `0x5aa269` | — | `str16 u32 u8 u8` | `(int)v16 *(_DWORD *)(this + 12916) *(unsigned __int8 *)(this + 12932) 0` |
+| 337 | `0x5b5b42` | — | `u32 u16` | `v2 *(unsigned __int16 *)(this + 12628)` |
+| 338 | `0x5b62e8` | — | `u8 u32 str16 u8 u32 u32 u8 u32 u32 u8 u32 str16 str16 u8 u32 u32` | `0 *(_DWORD *)(this + 12620) (int)Src 1 v10[3155] *(_DWORD *)(100 * a2 + v6[4]) 4 *(this + 46) *(this + 1086) 2 *(this + 46) v2 v3 3 v10[46] v5[1086]` |
+| 339 | `0x5b24d4` | — | `u8 u32 u16 str16 u8 u32 u16 str16 u8 u32 str16 u8 u32 str16 u16` | `0 v3 (v7 - v6) >> 2 *(this + 3146) + 76 * *(_DWORD *)j 1 v3 (v7 - v6) >> 2 *(this + 3146) + 76 * *(_DWORD *)j 3 v29[1007] v32 2 v29[1007] v13 LOWORD(dword_8C59D8[v30])` |
+| 340 | `0x5b882f` | — | `str16 u32 str16 u32` | `(int)v19 *(this + 561) (int)v19 *(this + 2155)` |
+| 341 | `0x5ba0e0` | — | `str16 u32` | `(int)v15 v8[1611]` |
+| 342 | `0x5adb8b` | — | `str16 str16 str16 str16 str16 u32` | `(int)v48 (int)v57 (int)v55 (int)v54 (int)v56 (int)String` |
+| 343 | `0x5aa412` | — | `str16 str16 str16` | `(int)v9 v6 v5` |
+| 344 | `0x5b9fce` | — | `u32 str16` | `*(_DWORD *)(this + 6444) v6` |
+| 345 | `0x5b9dd6` | — | `u32 u32 u32 u32 u32 u32` | `*(this + 1611) *(this + 1609) 10 a3 *(_DWORD *)(this + 6436) 10` |
+| 346 | `0x5af6c2` | — | `u32 u32 u32 u32 u32 u32` | `*(this + 1007) *(this + 1009) 12 *(_DWORD *)(this + 4028) *(_DWORD *)(this + 4036) 12` |
+| 347 | `0x5b0e34` | — | `str16 u32 u32` | `(int)v11 v9 *(this + 3143)` |
+| 348 | `0x5bc7c1` | — | `str16 u32 str16 u32` | `(int)v7 v5 (int)v9 a3` |
+| 349 | `0x5acdc9` | — | `str16 str16` | `(int)v20 v17` |
+| 350 | `0x5b7637` | — | `str16 u32 str16 u32 str16 u32` | `(int)v9 v5 (int)v32 *(this + 2153) (int)v12 *(this + 2153)` |
+| 352 | `0x5b0968` | — | `u32 u8 str16 u32 str16` | `v22 v33 v23 v25 v26` |
+| 353 | `0x5c1ae2` | — | `str16 str16` | `(int)v30 (int)(this + 2133)` |
+| 354 | `0x5c173b` | — | `str16 str16 u32 u32` | `(int)v20 (int)(this + 2133) v10 v11` |
+| 355 | `0x5bfed0` | — | `str16` | `(int)v9` |
+| 356 | `0x5b1fcb` | — | `u32 str16 u32 u32` | `v10 (int)v13 v12 *(this + 3143)` |
+| 357 | `0x4e0571` | — | `u8 str16 str16 u8 str16 str16 u8 str16 str16 u8 str16 str16` | `2 (int)Str1 (int)v28 1 (int)Str1 (int)v28 1 (int)Str1 (int)v28 0 (int)Str1 (int)v28` |
+| 358 | `0x4dbf28` | — | `u32` | `v0` |
+| 359 | `0x4dc9e8` | — | `u32` | `v1` |
+| 363 | `0x4e1393` | CStage | `u32 bytes` | `v55 (int)v56, v55` |
+| 364 | `0x488713` | — | `str16 str16 str16 str16 str16 str16` | `(int)v23 this + 7652 (int)Src (int)Str (int)v9 (int)v9` |
+| 371 | `0x5e6595` | CGOSquareBomber | `u8 str16` | `v3 (int)v6` |
+| 373 | `0x5ea44f` | CItemBoxOwner | `u16 u8 u16 u16 u8 u16` | `v19 v11 v12 v16 v7 v8` |
+| 374 | `0x5e9547` | — | `u16 u8` | `v5 v3` |
+| 375 | `0x5ebb42` | — | `u16 u8 u8` | `v13 v15 v5` |
+| 376 | `0x5e632c` | CGOSquareBomber | `u16 u32 u8 u8` | `v22 v21 v19 v20` |
+| 377 | `0x60278f` | CInventoryWndStrategyMyInfo | `u32 u32` | `v21 v15` |
+| 378 | `0x5ee11e` | — | `u16` | `a1` |
+| 379 | `0x5eba2c` | — | `u16 u16` | `v2 (int)a2` |
+| 380 | `0x5ef20b` | — | `u16 u16 u8` | `v7 v16 v6` |
+| 382 | `0x5eb200` | — | `u8 u8 u16 u8 u8` | `v6 v7 v4 *(unsigned __int8 *)(v11[0] + 8 * i + 4) *(unsigned __int8 *)(v11[0] + 8 * i)` |
+| 383 | `0x60278f` | CInventoryWndStrategyMyInfo | `u32 u32` | `v20 v14` |
+| 384 | `0x436d08` | — | `u8 u32 u32 str16 str16 u8 u32 u32 str16 str16 u8 u32 u32 str16 str16` | `0 a2 (v4 - 1) / 30 + 1 (int)v10 (int)v10 1 a2 (v4 - 1) / 30 + 1 (int)v10 (int)v10 2 a2 (v4 - 1) / 3 + 1 (int)v11 (int)v11` |
+| 385 | `0x5cf2cd` | — | `u8` | `*v5` |
+| 386 | `0x5cf44a` | — | `u8 u8 u8` | `0 1 *v5` |
+| 387 | `0x5d0728` | — | `u8 u8 str16` | `0 1 v16` |
+| 389 | `0x630792` | — | `u32` | `v3` |
+| 391 | `0x5e9a2e` | — | `u8` | `v1` |
+| 392 | `0x5fa01b` | — | `u16 u8` | `v21 *(_DWORD *)(v38 + 212)` |
+| 394 | `0x473b9d` | — | `u16 u16` | `0xFFFF *(this + 90)` |
+
+> 完整機器可讀版本：`tools/semantics.json`。
+
