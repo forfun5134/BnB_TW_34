@@ -144,3 +144,18 @@ client 如何接收推送，不足以推論 server 如何處理 client request�
 這仍依賴 recovered tables：沒有 client sender **不代表已證明客戶端不可能發送**，
 只能表達目前缺乏該方向證據。分類不會封鎖、回覆或改寫封包。空 ACK、未證實市集
 回覆與前節的認證安全缺口，均未因診斷修正而解決。
+
+## 11. 後續生命週期核對：錯誤狀態必須由 transport 自行終止
+
+`PacketSocket.push` 原本未在入口檢查 closed；close 後再次餵資料仍可能解析及
+呼叫 handler。CRC/parser 與 rolling header 失敗則僅通知 onError，依賴外部
+callback 關閉連線；若 callback 只記錄、重入或拋錯，類別本身沒有 terminal
+保證。正式 Session 先前會關閉，但這是呼叫端慣例，不是 transport 不變條件。
+
+現由 PacketSocket 在 protocol error 時先 close、釋放未處理緩衝，再通知 observer；
+關閉後 push/send 忽略資料，重複 close 不重複 end。驗證涵蓋半包後 close、CRC
+錯誤 callback 重入與拋錯、壞 rolling header 與後續合併／再次輸入封包。
+
+這不代表完整網路強健性：輸出 write 的部分接受／backpressure、流量與連線限額、
+閒置逾時、認證授權及合法 CRC 但業務 payload 不完整等仍需獨立處理。此次未改
+封包常數、成功解析流程或既有 stub 回覆政策；已知 26 個預設回覆風險仍存在。

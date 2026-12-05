@@ -61,6 +61,7 @@ export class PacketSocket {
 
   /** Feed raw bytes from the TCP socket. */
   push(chunk: Uint8Array): void {
+    if (this.closed) return;
     const merged = new Uint8Array(this.buffer.length + chunk.length);
     merged.set(this.buffer);
     merged.set(chunk, this.buffer.length);
@@ -72,7 +73,7 @@ export class PacketSocket {
       try {
         pkt = parsePacket(this.buffer, this.degree, this.recvKeyState, false);
       } catch (err) {
-        this.onError(err as Error, this);
+        this.fail(err as Error);
         return;
       }
       if (!pkt) return;
@@ -107,14 +108,22 @@ export class PacketSocket {
     // that advances per packet, so a byte-0 mismatch means our stream slipped
     // (a missed or duplicated packet) and every later packet would fail too.
     // Report it with enough context to diagnose a real client.
-    this.onError(
+    this.fail(
       new Error(
         `header byte mismatch: got 0x${b0.toString(16)} want 0x${expect.toString(16)} ` +
           `(keyIdx ${this.clientKeyIdx}, recvKeyState ${this.recvKeyState}, packet #${this.recvCount})`,
       ),
-      this,
     );
     return false;
+  }
+
+  /** Framing/CRC/header errors are terminal, regardless of observer behavior. */
+  private fail(err: Error): void {
+    if (this.closed) return;
+    // Close before notifying: a callback must not re-enter push/send with a
+    // desynchronised key state, even if it only logs or throws.
+    this.close();
+    this.onError(err, this);
   }
 
   /** Serialise and queue one server -> client packet. */
@@ -134,6 +143,7 @@ export class PacketSocket {
   close(): void {
     if (this.closed) return;
     this.closed = true;
+    this.buffer = new Uint8Array(0);
     this.socket.end();
   }
 

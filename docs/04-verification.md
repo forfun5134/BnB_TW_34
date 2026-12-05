@@ -607,3 +607,10 @@ function / dispatcher-only / unresolved / absent，另有 direct_site 軸。
 缺失 handler。保留 50 的收向限定反例，並以真實 socket 驗證兩種原因分開統計。
 同時移除以 client receive-stage 推斷 server handler 狀態的無證據暗示。
 全表分類／去重測試新增兩項，目前共 152；詳見 docs/06 §10 的證據限制。
+
+### 9.20 PacketSocket 的 terminal 狀態保證
+
+修復 close 後 push 仍可能解析，以及 protocol error 依賴外部 callback 才關閉
+的缺口。現 transport 自行先終止與清緩衝，再回報 CRC/header/parser 錯誤；observer
+重入或拋錯不會恢復解析。新增三項生命週期測試，目前 155 項，另跑 TypeScript
+noEmit。backpressure、限額、timeout 與業務 payload 驗證等限制見 docs/06 §11。

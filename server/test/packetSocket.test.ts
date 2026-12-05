@@ -135,3 +135,71 @@ describe('PacketSocket', () => {
     expect(client.read(client.out[0]).pid).toBe(10);
   });
 });
+
+
+test('closed PacketSocket ignores input and ends transport only once', () => {
+  let ends = 0;
+  let writes = 0;
+  const got: number[] = [];
+  const sock = new PacketSocket({ write: () => ++writes, end: () => ++ends } as never,
+    DEGREE.CRC8, (pkt) => got.push(pkt.pid), () => {});
+  const client = fakeClient();
+  const wire = client.make(3);
+  sock.push(wire.subarray(0, 2)); // retain an incomplete frame before close
+  sock.close();
+  sock.close();
+  sock.push(wire.subarray(2));
+  sock.push(wire);
+  sock.send(10);
+  expect(got).toEqual([]);
+  expect(sock.stats).toEqual({ sent: 0, received: 0 });
+  expect(ends).toBe(1);
+  expect(writes).toBe(0);
+});
+
+test('CRC failure is terminal even when the error observer tries to re-enter', () => {
+  const client = fakeClient();
+  const valid = client.make(3, new Uint8Array([5]));
+  const corrupt = valid.slice();
+  corrupt[corrupt.length - 1] ^= 0x55;
+  const got: number[] = [];
+  const errors: string[] = [];
+  const sock = PacketSocket.forTest((pkt) => got.push(pkt.pid), (error, conn) => {
+    errors.push(error.message);
+    expect(conn.isClosed).toBe(true);
+    conn.push(valid);
+    conn.send(10);
+  });
+  sock.push(corrupt);
+  sock.push(valid);
+  expect(errors).toEqual(['crc8 mismatch']);
+  expect(got).toEqual([]);
+  expect(sock.stats).toEqual({ sent: 0, received: 0 });
+  const throwing = PacketSocket.forTest(() => { throw new Error('must not dispatch'); },
+    () => { throw new Error('observer failed'); });
+  expect(() => throwing.push(corrupt)).toThrow('observer failed');
+  expect(throwing.isClosed).toBe(true);
+  expect(() => throwing.push(valid)).not.toThrow();
+  expect(throwing.stats.received).toBe(0);
+});
+
+test('bad rolling header drops coalesced and subsequent frames without resync', () => {
+  const client = fakeClient();
+  const got: number[] = [];
+  const errors: string[] = [];
+  const sock = PacketSocket.forTest((pkt) => got.push(pkt.pid), (e) => errors.push(e.message));
+  sock.push(client.make(3));
+  const bad = client.make(7);
+  bad[0] ^= 0xff;
+  const next = client.make(10);
+  const chunk = new Uint8Array(bad.length + next.length);
+  chunk.set(bad);
+  chunk.set(next, bad.length);
+  sock.push(chunk);
+  sock.push(next);
+  expect(sock.isClosed).toBe(true);
+  expect(errors).toHaveLength(1);
+  expect(errors[0]).toContain('header byte mismatch');
+  expect(got).toEqual([3]);
+  expect(sock.stats.received).toBe(1);
+});
