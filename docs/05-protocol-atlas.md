@@ -36,8 +36,8 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | `ok` | 100 |
 | `n/a` | 28 |
 | `reviewed` | 23 |
-| `cond` | 22 |
-| `list` | 22 |
+| `cond` | 23 |
+| `list` | 21 |
 | `signal` | 9 |
 
 ## Typed packets (registered outside the id dispatcher)
@@ -256,7 +256,7 @@ reply and will receive nothing further.
 | 158 |  |  | — | on send: config key 56 |
 | 159 |  |  | u8, u16, u16 |  |
 | 162 | — | fixed |  |  |
-| 163 | u8, u8, u32 | fixed |  | on receive: str `SomeoneResurecction` |
+| 163 | u8, u8, u32 |  |  | on receive: str `SomeoneResurecction` |
 | 164 | u8, u8, u16, u16, u32 | fixed |  | on receive: str `SomeoneRescuedAnother` |
 | 174 | u8, u8, u8, u8, u8, u8 | fixed |  |  |
 | 181 | u8, n*{u8, u8, u8}, u8, u8, u8 | fixed |  |  |
@@ -299,7 +299,7 @@ reply and will receive nothing further.
 | 263 | u8, u32 | fixed |  | signal-only — on receive: str `fxstock.ini` |
 | 264 | str16, u8 | fixed | — | on send: str `Lobby/LB_Bt_All`, `AllTab`; config key 1/4/5/14/30/36/48/52/61 |
 | 265 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 266 | u8, u32, str16, n*{str16}, str16 |  |  | u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D. |
+| 266 | u8, u32, str16, n*{str16}, str16 |  |  | u8 gate; if nonzero u32 n; if n>0 sub_46F88D reads one title str16 then min(n,1024) str16 entries. Count is supplied by CChatStage caller, not parsed from a string. |
 | 267 | u8 | fixed |  |  |
 | 268 | str16, u8, u32, u8, u8 | fixed |  |  |
 | 269 | u16 | fixed |  |  |
@@ -351,7 +351,7 @@ reply and will receive nothing further.
 | 316 | — |  | u8 | on send: str `Shop/S_DlgBasketBtLeft`, `Left Button`; vtable +104 |
 | 317 | — | fixed |  |  |
 | 318 | u16, n*{u32}, u32, n*{u32}, u32 | fixed | u32, u8 |  |
-| 319 | u16, n*{u32}, u32, n*{u32}, u32, n*{u32}, u32 | fixed |  |  |
+| 319 | u16, n*{u32}, u32, n*{u32}, u32, u32 |  |  |  |
 | 320 | — | fixed | u8 | signal-only |
 | 321 |  |  | — |  |
 | 322 | — | fixed |  |  |
@@ -388,7 +388,7 @@ reply and will receive nothing further.
 | 355 |  |  | str16 | on send: str `WannaCancelGuildJoinWait` |
 | 356 | u8, u32, u8 | fixed | u32, str16, u32, u32 | on receive: str `NotGuildMember`, `NotGuildMaster` — on send: str `MyInfo/MP_Back_GuildControl-entry`, `MyInfo/MP_BtGuildControl-approval` |
 | 357 | u8, u8 | fixed | u8, str16, str16 | on send: str `ReceiveGuildInvite` |
-| 358 | u8 |  | u32 | One u8 gate; if set, three u8 card slots follow. |
+| 358 | u8 |  | u32 | Up to two slots: u8 present; if nonzero, u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a prefix; full interaction/branch schema remains incomplete. |
 | 359 | u8, n*{u8}, u8, str16, u32, u8 |  | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
 | 362 | str16 | fixed |  | signal-only — on receive: str `Etc/Dlg_Notice`, `Notice Dialog` |

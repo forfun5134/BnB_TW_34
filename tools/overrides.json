@@ -633,36 +633,37 @@
    "why": "sub_4BF108: `do { u32; u8; } while (a2[7] < a2[6])` - the repeat count is the reader's own position vs end, i.e. read to end of payload, NOT a count field (after:-1). Each entry also carries a fixed 16 x u8 array. The extracted u32,u8 explains only one entry."
   },
   "319": {
+   "dispatcher": "0x4e1393",
+   "exact": false,
    "fields": [
     "u16",
     "u32",
     "u32",
     "u32"
    ],
+   "handler": "sub_4E11B6",
    "lists": [
     {
      "after": 0,
      "of": [
       "u32"
      ],
-     "slots": "count"
+     "slots": "count",
+     "count_from": 0
     },
     {
      "after": 1,
      "of": [
       "u32"
      ],
-     "slots": "count"
-    },
-    {
-     "after": 2,
-     "of": [
-      "u32"
-     ],
-     "slots": "count"
+     "slots": "count",
+     "count_from": 0
     }
    ],
-   "why": "sub_4E11B6: u16 n (sub_442833 sizes a vector with it); then THREE separate loops each iterating sub_438F32(v18) == n times and reading one u32 per iteration. So the payload is 3n u32, not 3."
+   "stage": "CStage",
+   "strs": [],
+   "require": 1,
+   "why": "sub_4E11B6: v1=a1; reads u16 into char v2, wraps it via sub_442833(v18,v2), then TWO separate loops bounded by sub_438F32(v18), each reading u32, then one unconditional trailing u32. Previous lists had a third repeated block incorrectly. count_from=0 denotes origin only: count is truncated through char/sub_442833, NOT the full u16. Signedness/negative-count behavior is not fully modelled; flat fields is a path summary, not a complete executable schema."
   },
   "255": {
    "handler": "sub_58739C",
@@ -1005,13 +1006,20 @@
    "why": "sub_5745FF: u16, u8, u32, u32, u32, then FOUR u8, then if (v4 & 0x20) three more u8, then u16. Nine fields are unconditional; the extra three u8 are behind one flag bit of the packet, not a status branch."
   },
   "163": {
+   "dispatcher": "0x5494bf",
+   "exact": false,
    "fields": [
     "u8",
     "u8",
     "u32"
    ],
-   "require": 3,
-   "why": "sub_549345: three unconditional reads (u8, u8, u32 stored at this+4*idx+180); the branch after them only picks a message."
+   "handler": "sub_549345",
+   "require": 1,
+   "stage": "CStageClearComponent",
+   "strs": [
+    "SomeoneResurecction"
+   ],
+   "why": "sub_549345 reads u8 selector first. Only if sub_50D35D(selector) returns non-null does it read u8 then u32 via v6=a2. Later a2 is reused as a non-packet pointer, after the final reader. Old require=3 incorrectly made conditional fields mandatory."
   },
   "268": {
    "fields": [

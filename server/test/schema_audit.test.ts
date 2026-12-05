@@ -43,10 +43,10 @@ test('id 4 is known to depend on config key 5 and a per-character loop', () => {
 });
 
 test('aliased packet reads are still the same pointer, not a new source', () => {
-  // 164, 205, 359 read the packet through a second name.  All three are the
-  // same object today; a fourth entry means the extractor may be losing fields.
+  // 163 and 319 were previously hidden by the broken u32 reader regex.
+  // These are textual multi-variable reads, not proof of pointer identity.
   const ids = (audit.aliased_reads as Array<{ id: number }>).map((e) => e.id);
-  expect(ids.sort((a, b) => a - b)).toEqual([164, 205, 359]);
+  expect(ids.sort((a, b) => a - b)).toEqual([163, 164, 205, 319, 359]);
 });
 
 test('vtable-routed ids are never advertised as an empty exact schema', async () => {
@@ -187,6 +187,20 @@ test('every incoming handler is a real leaf of a dispatcher range that covers it
 });
 
 test('reviewed payload paths and known-bad mutations stay guarded', async () => {
+  const readers = Bun.spawnSync(
+    ['python3', '-c', `import sys, re
+sys.path.insert(0, 'tools')
+from schema_audit import READ
+expected = ['7228C0','722920','722990','7229F0','722A50','7231A0','723680','7236A0','722A70']
+for va in expected:
+    match = re.search(READ, 'sub_' + va + '(packet)')
+    assert match and match.group(1) == 'packet', va
+for va in ['72990','729F0','72A50','720A40','720A80']:
+    assert not re.search(READ, 'sub_' + va + '(packet)'), va
+`],
+    { cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe' },
+  );
+  expect(readers.exitCode, readers.stderr.toString()).toBe(0);
   for (const seed of ['1', '2', '3']) {
     const tie = Bun.spawnSync(
       ['python3', '-c', "import sys; sys.path.insert(0, 'tools'); from schema_audit import packet_var; print(packet_var('sub_7228C0(a2); sub_7228C0(v42);'))"],

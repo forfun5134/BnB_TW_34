@@ -27,7 +27,7 @@
  "266": {
   "status": "reviewed",
   "at": "sub_4D27EA",
-  "note": "u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D."
+  "note": "u8 gate; if nonzero u32 n; if n>0 sub_46F88D reads one title str16 then min(n,1024) str16 entries. Count is supplied by CChatStage caller, not parsed from a string."
  },
  "283": {
   "status": "reviewed",
@@ -57,7 +57,7 @@
  "358": {
   "status": "reviewed",
   "at": "sub_5CF44A",
-  "note": "One u8 gate; if set, three u8 card slots follow."
+  "note": "Up to two slots: u8 present; if nonzero, u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a prefix; full interaction/branch schema remains incomplete."
  },
  "64": {
   "status": "reviewed",

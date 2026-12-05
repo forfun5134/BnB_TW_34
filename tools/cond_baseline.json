@@ -452,7 +452,8 @@
     "u8",
     "u32"
    ],
-   "note": "sub_549345: three unconditional reads; branches only choose a message"
+   "note": "sub_549345 reads u8 selector first. Only if sub_50D35D(selector) returns non-null does it read u8 then u32 via v6=a2. Later a2 is reused as a non-packet pointer, after the final reader. Old require=3 incorrectly made conditional fields mandatory.",
+   "conclusion": "sub_549345 reads u8 selector first. Only if sub_50D35D(selector) returns non-null does it read u8 then u32 via v6=a2. Later a2 is reused as a non-packet pointer, after the final reader. Old require=3 incorrectly made conditional fields mandatory."
   },
   "181": {
    "handler": "sub_5310DF",
@@ -943,7 +944,8 @@
     "u32",
     "u32"
    ],
-   "note": "sub_4E11B6: one u16 n, three loops of n x u32"
+   "note": "sub_4E11B6: v1=a1; reads u16 into char v2, wraps it via sub_442833(v18,v2), then TWO separate loops bounded by sub_438F32(v18), each reading u32, then one unconditional trailing u32. Previous lists had a third repeated block incorrectly. count_from=0 denotes origin only: count is truncated through char/sub_442833, NOT the full u16. Signedness/negative-count behavior is not fully modelled; flat fields is a path summary, not a complete executable schema.",
+   "conclusion": "sub_4E11B6: v1=a1; reads u16 into char v2, wraps it via sub_442833(v18,v2), then TWO separate loops bounded by sub_438F32(v18), each reading u32, then one unconditional trailing u32. Previous lists had a third repeated block incorrectly. count_from=0 denotes origin only: count is truncated through char/sub_442833, NOT the full u16. Signedness/negative-count behavior is not fully modelled; flat fields is a path summary, not a complete executable schema."
   },
   "353": {
    "handler": "sub_596A60",

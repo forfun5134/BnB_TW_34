@@ -29,6 +29,10 @@ def reads(va):
 
 # Source read sites appear once here, even when execution repeats a loop.
 CASES = {
+    '163': (0x549345, ['u8', 'u8', 'u32'], []),
+    '319': (0x4E11B6, ['u16', 'u32', 'u32', 'u32'],
+            [{'after': 0, 'of': ['u32'], 'slots': 'count', 'count_from': 0},
+             {'after': 1, 'of': ['u32'], 'slots': 'count', 'count_from': 0}]),
     '255': (0x58739C, ['u8', 'u32', 'str16', 'stream', 'u32', 'u32'],
             [{'after': 3, 'of': ['u32', 'u32'], 'slots': 4}]),
     '290': (0x589F59, ['str16', 'u32', 'u32', 'u32'],
@@ -47,9 +51,24 @@ def check(inc):
     for pid, (va, fields, lists) in CASES.items():
         row = inc[pid]
         if (reads(va) != fields or row['fields'] != fields
-                or row.get('lists') != lists
+                or (row.get('lists') or []) != lists
                 or row['handler'] != f'sub_{va:X}' or row.get('exact') is not False):
             errors.append(pid)
+    for pid in ('163', '319'):
+        if inc[pid].get('require') != 1:
+            errors.append(pid)
+    # Guard the semantic distinction that motivated the 319 list correction:
+    # two loops, then a standalone read; don't interpret the char as full u16.
+    source319 = text(0x4E11B6)
+    if (len(re.findall(r'for \( [ij] = 0; [ij] < sub_438F32', source319)) != 2
+            or 'v2 = sub_722920(a1);' not in source319
+            or 'char v2;' not in source319
+            or 'v7 = sub_722990(v1);' not in source319
+            or 'char a2)' not in text(0x442833)):
+        errors.append('319')
+    if not re.search(r'if \( v4 != nullptr \).*?sub_7228C0\(a2\).*?'
+                     r'v6 = a2;.*?sub_722990\(v6\)', text(0x549345), re.S):
+        errors.append('163')
     # 266 includes a dispatcher-side prefix; comparing only the callee was wrong.
     row = inc['266']
     caller = text(0x4D27EA)
@@ -84,7 +103,14 @@ def main():
         mutated[pid]['fields'] = fields
         if pid not in check(mutated):
             errors.append(f'mutation not detected: {pid}')
-    print(f'reviewed schema regressions: {len(errors)} (5 reviewed paths; not full coverage)')
+    for pid, key, value in [('163', 'require', 3),
+                            ('319', 'lists', inc['319']['lists'] +
+                             [{'after': 2, 'of': ['u32'], 'slots': 'count'}])]:
+        mutated = copy.deepcopy(inc)
+        mutated[pid][key] = value
+        if pid not in check(mutated):
+            errors.append(f'mutation not detected: {pid}.{key}')
+    print(f'reviewed schema regressions: {len(errors)} (7 reviewed paths; not full coverage)')
     for error in errors:
         print(error)
     return bool(errors)

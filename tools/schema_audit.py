@@ -12,13 +12,15 @@ answer about itself:
    fewer than a KR client would.  (`id 73` is the known instance: field #9 only
    exists when nation bit 4 is set.)
 
-2. READ COUNT - does the flat schema have the same number of fields as the
-   handler performs packet reads?  A mismatch is either a lost field or a field
-   invented from a non-packet variable.
+2. MULTI-VARIABLE READS - do reader calls use more than one variable name?
+   This is a textual warning, NOT pointer/alias analysis. Inspect assignments
+   to establish whether the arguments really refer to the same packet.
 
-3. ALIASED READS - the extractor only follows `a2`.  A handler that copies the
-   packet pointer into a local (`v3 = a2`) and keeps reading would silently lose
-   fields.  Reported separately so the two failure modes are not confused.
+The report does not compare field counts or prove gate dominance. `reads` is
+only the frequency for the most common argument name; `reads_after` counts all
+textual reader calls after the first gate, including other variable names and
+mutually exclusive paths. Consequently reads_after can exceed reads. Loops,
+callee reads and alias-only handlers need separate source review.
 
 Usage: schema_audit.py [--json PATH] [--strict]
 Exit code 1 with --strict when a category has entries, so the test suite can gate
@@ -32,7 +34,9 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 from annot import FUNCS, LINES  # noqa: E402
 
-READ = r'sub_72(?:28C0|2920|990|9F0|A50|31A0|36A0|2A70)\s*\(\s*(\w+)'
+READERS = ('7228C0', '722920', '722990', '7229F0', '722A50',
+           '7231A0', '723680', '7236A0', '722A70')
+READ = r'sub_(?:' + '|'.join(READERS) + r')\s*\(\s*(\w+)'
 GATE = r'(?:sub_655101|sub_655057|sub_6550AD)\s*\(\s*(\d+)\s*\)'
 
 
@@ -72,7 +76,7 @@ def audit():
     with open(os.path.join(root, 'tools/incoming2.json'), encoding='utf-8') as fh:
         inc = json.load(fh)
 
-    cond, count, alias = [], [], []
+    cond, alias = [], []
     for pid, v in inc.items():
         if not v:
             continue
@@ -90,7 +94,7 @@ def audit():
             cond.append({'id': int(pid), 'handler': h, **g[0],
                          'fields': nfields, 'reads': total})
 
-        # reads performed through a name other than the packet variable
+        # Reads through another name; identity is not established by frequency.
         others = [m.group(1) for m in re.finditer(READ, body) if m.group(1) != var]
         if others:
             alias.append({'id': int(pid), 'handler': h, 'packet': var,

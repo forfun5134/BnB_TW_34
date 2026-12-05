@@ -7,7 +7,7 @@
    "key": 18,
    "reads_after": 1,
    "fields": 9,
-   "reads": 3
+   "reads": 9
   },
   {
    "id": 199,
@@ -16,16 +16,16 @@
    "key": 4,
    "reads_after": 3,
    "fields": 4,
-   "reads": 3
+   "reads": 4
   },
   {
    "id": 205,
    "handler": "sub_58A45C",
    "gate": "sub_655101(8)",
    "key": 8,
-   "reads_after": 1,
+   "reads_after": 7,
    "fields": 8,
-   "reads": 1
+   "reads": 4
   },
   {
    "id": 28,
@@ -34,7 +34,7 @@
    "key": 18,
    "reads_after": 1,
    "fields": 9,
-   "reads": 3
+   "reads": 9
   },
   {
    "id": 29,
@@ -43,16 +43,16 @@
    "key": 18,
    "reads_after": 1,
    "fields": 9,
-   "reads": 3
+   "reads": 9
   },
   {
    "id": 4,
    "handler": "sub_5CFA34",
    "gate": "sub_6550AD(5)",
    "key": 5,
-   "reads_after": 19,
+   "reads_after": 23,
    "fields": 3,
-   "reads": 25
+   "reads": 29
   },
   {
    "id": 59,
@@ -66,6 +66,14 @@
  ],
  "aliased_reads": [
   {
+   "id": 163,
+   "handler": "sub_549345",
+   "packet": "a2",
+   "also_read_via": [
+    "v6"
+   ]
+  },
+  {
    "id": 164,
    "handler": "sub_549174",
    "packet": "v3",
@@ -76,9 +84,18 @@
   {
    "id": 205,
    "handler": "sub_58A45C",
-   "packet": "a2",
+   "packet": "v2",
    "also_read_via": [
+    "a2",
     "v79"
+   ]
+  },
+  {
+   "id": 319,
+   "handler": "sub_4E11B6",
+   "packet": "v1",
+   "also_read_via": [
+    "a1"
    ]
   },
   {

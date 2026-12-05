@@ -548,14 +548,14 @@
  },
  "163": {
   "dispatcher": "0x5494bf",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u8",
    "u32"
   ],
   "handler": "sub_549345",
-  "require": 3,
+  "require": 1,
   "stage": "CStageClearComponent",
   "strs": [
    "SomeoneResurecction"
@@ -2397,7 +2397,7 @@
  },
  "319": {
   "dispatcher": "0x4e1393",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u16",
    "u32",
@@ -2408,6 +2408,7 @@
   "lists": [
    {
     "after": 0,
+    "count_from": 0,
     "of": [
      "u32"
     ],
@@ -2415,19 +2416,14 @@
    },
    {
     "after": 1,
-    "of": [
-     "u32"
-    ],
-    "slots": "count"
-   },
-   {
-    "after": 2,
+    "count_from": 0,
     "of": [
      "u32"
     ],
     "slots": "count"
    }
   ],
+  "require": 1,
   "stage": "CStage",
   "strs": []
  },

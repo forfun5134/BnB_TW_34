@@ -1052,7 +1052,7 @@ int sub_4DA9B9() {
 | 153 | `CStageClearComponent` | `sub_548D82` | `（空）` |
 | 155 | `CSurvivalComponent` | `inline` | `（空）` |
 | 162 | `CPracticeComponent` | `inline` | `（空）` |
-| 163 | `CStageClearComponent` | `sub_549345` | `u8 u8 u32` |
+| 163 ✱ | `CStageClearComponent` | `sub_549345` | `u8 u8 u32` |
 | 164 | `CStageClearComponent` | `sub_549174` | `u8 u8 u16 u16 u32` |
 | 174 | `CTutorialComponent` | `sub_5741C3` | `u8 u8 u8 u8 u8 u8` |
 | 181 | `CBulaComponent` | `sub_5310DF` | `u8 u8 u8 u8` |
@@ -1144,7 +1144,7 @@ int sub_4DA9B9() {
 | 316 ✱ | （未命名） | `vtbl+152` | `（空）` |
 | 317 | `CStage` | `inline` | `（空）` |
 | 318 | `CStage` | `sub_4DC913` | `u16 u32 u32` |
-| 319 | `CStage` | `sub_4E11B6` | `u16 u32 u32 u32` |
+| 319 ✱ | `CStage` | `sub_4E11B6` | `u16 u32 u32 u32` |
 | 320 | `CStage` | `sub_4DC9E8` | `（空）` |
 | 322 | `CStage` | `inline` | `（空）` |
 | 323 | `CChatStage` | `inline` | `（空）` |
