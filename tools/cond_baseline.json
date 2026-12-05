@@ -1699,11 +1699,10 @@
     "u32",
     "u32",
     "u32",
-    "u32",
-    "u32",
     "u32"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_58991E: if this+69448 is non-null, forwards packet via virtual slot +160 (unresolved format). Otherwise reads u32 status: status 1 reads THREE further u32, status 2 reads TWO further u32, other statuses no further direct reads. Previous six-u32 schema concatenated mutually exclusive branches. fields records longest direct path only, NOT virtual override path or unconditional packet layout."
   },
   "221": {
    "handler": "sub_58D3EB",
@@ -1753,7 +1752,8 @@
     "u8",
     "u8"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_5F09D7 only reads when this[4311]!=0: u8 selector, ONE u32, u8 n. Only if n!=0 and n<=local sub_527F92 limit does it read n x four u8. First u8 is not a count for u32; remove bogus list after field0. lists describes accepted-count path only. Out-of-range count consumes no entries; outer inactive state consumes nothing."
   },
   "4": {
    "handler": "sub_5CFA34",
@@ -1891,7 +1891,8 @@
     "str16",
     "str16"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_5D59B3 only reads when sub_6550AD(11)!=0. Active path reads status u8; ONLY status==0 reads two str16. All other statuses have no further direct packet reads. fields=[u8,str16,str16] is success path summary, not unconditional layout; require=0 reflects disabled-config path."
   },
   "6": {
    "handler": "sub_5CE457",
@@ -1911,9 +1912,12 @@
     "u32"
    ],
    "schema": [
-    "u32"
+    "u32",
+    "u8",
+    "stream"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_4DB449: when byte[dword_8D1AC0+97]==0, reads u32 v2. ONLY when v2 equals sub_65CC09(dword_8D275C) calls sub_65D2A1(...,a1) -> sub_65CE39(...,a2), which reads u8 flag then stream if flag!=0. Previous claim that the callees never read packet data was false. fields is conditional path summary; require=0 reflects outer state gate. Mismatch consumes only u32; match consumes u32+u8 [+stream]. Client->server remains u16."
   },
   "80": {
    "handler": "sub_4CAE54",

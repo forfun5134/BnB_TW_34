@@ -33,11 +33,11 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | status | ids |
 |---|---|
 | `—` | 103 |
-| `ok` | 95 |
-| `cond` | 29 |
+| `ok` | 92 |
+| `cond` | 33 |
 | `n/a` | 28 |
 | `reviewed` | 23 |
-| `list` | 20 |
+| `list` | 19 |
 | `signal` | 9 |
 
 ## Typed packets (registered outside the id dispatcher)
@@ -163,7 +163,7 @@ reply and will receive nothing further.
 | 55 | u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32 | fixed |  | on receive: str `OPEN  = Not defined\n`, `OPEN  = %02d:%02d\n` |
 | 56 | u32, u32, str16, str16 | fixed |  | on receive: str `BasketItemPrize%d`, `GachaponItemPrize%d`; config key 4 |
 | 57 | u8, str16 | fixed |  |  |
-| 59 | u8, str16, str16 | fixed |  | on receive: str `NCFailed`, `NCPWNotMatch`; config key 11 |
+| 59 | u8, str16, str16 |  |  | on receive: str `NCFailed`, `NCPWNotMatch`; config key 11 |
 | 61 | stream | fixed |  |  |
 | 64 | stream | fixed | u16 | sub_4DB638 is a one-line wrapper; sub_61D6AF does sub_722A70(a2, stream), sub_724A50(v7) for the item count, then a loop of UserItem::possible_ctor_or_dtor_0 + sub_61C007(item, v7).  The payload is a stream, so the empty schema was wrong. The mechanical check stays CALLEE-READS for the wrapper - that is the honest state: it cannot see through the call, the hand read can. |
 | 65 | stream | fixed | u8, str16, str16, u8, str16, u8, str16, str16, u8, u8, str16 | on send: str `IsModifyInfo` |
@@ -180,7 +180,7 @@ reply and will receive nothing further.
 | 76 | — |  | u16, u32, u8, str16, u8, u8 | on send: str `InvalidGradeJoin`; config key 25; vtable +252 |
 | 77 |  |  | u8, u8, u8 | on send: str `InvalidGradeJoin`; config key 25/61; vtable +252 |
 | 78 | u32 | fixed | — | u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1. — on receive: config key 25 |
-| 79 | u32 | fixed | u16 |  |
+| 79 | u32, u8, stream |  | u16 |  |
 | 80 | u8, u8, n*{str16}, str16 |  | u8, u8, u8, u32 |  |
 | 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | u16, u32 | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
 | 82 |  |  | — | on send: config key 25 |
@@ -271,7 +271,7 @@ reply and will receive nothing further.
 | 203 | u8, u32, u32 | fixed |  | on receive: str `SSNMismatched`, `NexonPassMismatched` |
 | 205 | u8, n*{u32}, u32, bytes, n*{u32}, u32, n*{u32, u32, u32, u32}, u32, u32, u32, u16 | fixed |  | on receive: str `UseItemCoupon`, `ValidFor`; config key 8 |
 | 212 | u8, str16, u32, u32, u32 | fixed |  | on receive: str `ResellItemClose`, `ResellItemFail` |
-| 214 | u32, u32, u32, u32, u32, u32 | fixed |  | on receive: str `QMarkSysMsgGetLucci`, `QMarkSysMsgResIdentifyQMarkError` |
+| 214 | u32, u32, u32, u32 |  |  | on receive: str `QMarkSysMsgGetLucci`, `QMarkSysMsgResIdentifyQMarkError` |
 | 221 | u32, u32 |  |  |  |
 | 222 | str16 | fixed |  |  |
 | 224 | u8 | fixed |  |  |
@@ -373,7 +373,7 @@ reply and will receive nothing further.
 | 339 |  |  | u8, u32, u16, str16 |  |
 | 340 |  |  | str16, u32 | on send: str `SquareCannotGuildJoin`, `AlreadyInGuild` |
 | 341 |  |  | str16, u32 | on send: str `SquareCannotGuildQuit`, `ConfirmQuit` |
-| 342 | u8, n*{u32}, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 | fixed | str16, str16, str16, str16, str16, u32 | on send: str `TooShortName`, `InvalidGuildName`; config key 4/12/41 |
+| 342 | u8, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 |  | str16, str16, str16, str16, str16, u32 | on send: str `TooShortName`, `InvalidGuildName`; config key 4/12/41 |
 | 343 |  |  | str16, str16 | on send: str `NeedLongerSearchKeyword` |
 | 344 |  |  | u32, str16 | on send: str `NeedLongerSearchKeyword` |
 | 345 |  |  | u32, u32, u32 |  |

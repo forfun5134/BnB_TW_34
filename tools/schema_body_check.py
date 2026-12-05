@@ -29,6 +29,9 @@ def reads(va):
 
 # Source read sites appear once here, even when execution repeats a loop.
 CASES = {
+    '59': (0x5D59B3, ['u8', 'str16', 'str16'], []),
+    '342': (0x5F09D7, ['u8','u32','u8','u8','u8','u8','u8'],
+            [{'after': 2, 'of': ['u8','u8','u8','u8'], 'count_from': 2}]),
     '163': (0x549345, ['u8', 'u8', 'u32'], []),
     '319': (0x4E11B6, ['u16', 'u32', 'u32', 'u32'],
             [{'after': 0, 'of': ['u32'], 'slots': 'count', 'count_from': 0},
@@ -69,6 +72,29 @@ def check(inc):
     if not re.search(r'if \( v4 != nullptr \).*?sub_7228C0\(a2\).*?'
                      r'v6 = a2;.*?sub_722990\(v6\)', text(0x549345), re.S):
         errors.append('163')
+    # 79's direct reader list alone missed the conditional callee chain.
+    if (reads(0x4DB449) != ['u32']
+            or not re.search(r'if \( \(Concurrency::details::SchedulerBase \*\)v2 == result \).*?'
+                             r'sub_65D2A1\(dword_8D606C, a1\)', text(0x4DB449), re.S)
+            or 'sub_65CE39(dword_8D275C, a2);' not in text(0x65D2A1)
+            or reads(0x65CE39) != ['u8', 'stream']
+            or not re.search(r'if \( sub_7228C0\(a2\) != 0 \)\s*\{\s*'
+                             r'sub_722A70\(a2,', text(0x65CE39))
+            or inc['79']['fields'] != ['u32','u8','stream']):
+        errors.append('79')
+    # 214's textual union has six read sites; no direct path reads all six.
+    direct214 = text(0x58991E)
+    if (reads(0x58991E) != ['u32'] * 6
+            or not re.search(r'if \( v4 == 1 \)\s*\{\s*'
+                             r'v23 = sub_722990\(a2\);\s*sub_722990\(a2\);', direct214)
+            or not re.search(r'v28 = sub_722990\(a2\);\s*'
+                             r'v29 = sub_722990\(a2\);\s*'
+                             r'v30 = \(int \*\)sub_722990\(a2\);', direct214)
+            or inc['214']['fields'] != ['u32'] * 4):
+        errors.append('214')
+    for pid in ('59','79','214','342'):
+        if inc[pid].get('exact') is not False or inc[pid].get('require') != 0:
+            errors.append(pid)
     # 266 includes a dispatcher-side prefix; comparing only the callee was wrong.
     row = inc['266']
     caller = text(0x4D27EA)
@@ -94,7 +120,7 @@ def main():
     inc = json.loads((ROOT / 'tools/incoming2.json').read_text())
     errors = check(inc)
     # Mutation regressions: each known bad shape must actually trip this gate.
-    old = {'255': ['u8', 'u32', 'stream', 'u32', 'u32'],
+    old = {'79': ['u32'], '214': ['u32'] * 6, '255': ['u8', 'u32', 'stream', 'u32', 'u32'],
            '266': ['u8', 'u32'], '290': ['str16', 'u32', 'u32'],
            '291': ['str16', 'u32', 'u32'],
            '292': inc['292']['fields'][:-1]}
@@ -103,14 +129,16 @@ def main():
         mutated[pid]['fields'] = fields
         if pid not in check(mutated):
             errors.append(f'mutation not detected: {pid}')
-    for pid, key, value in [('163', 'require', 3),
+    for pid, key, value in [('59', 'exact', True),
+                            ('342', 'lists', [{'after': 0, 'of': ['u32']}] + inc['342']['lists']),
+                            ('163', 'require', 3),
                             ('319', 'lists', inc['319']['lists'] +
                              [{'after': 2, 'of': ['u32'], 'slots': 'count'}])]:
         mutated = copy.deepcopy(inc)
         mutated[pid][key] = value
         if pid not in check(mutated):
             errors.append(f'mutation not detected: {pid}.{key}')
-    print(f'reviewed schema regressions: {len(errors)} (7 reviewed paths; not full coverage)')
+    print(f'reviewed schema regressions: {len(errors)} (11 reviewed paths; not full coverage)')
     for error in errors:
         print(error)
     return bool(errors)

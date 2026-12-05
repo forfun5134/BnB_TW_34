@@ -909,16 +909,15 @@
  },
  "214": {
   "dispatcher": "0x58bd9e",
-  "exact": true,
+  "exact": false,
   "fields": [
-   "u32",
-   "u32",
    "u32",
    "u32",
    "u32",
    "u32"
   ],
   "handler": "sub_58991E",
+  "require": 0,
   "stage": "CShopStageNew",
   "strs": [
    "QMarkSysMsgGetLucci",
@@ -2477,7 +2476,7 @@
  },
  "342": {
   "dispatcher": "0x5f0b15",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u32",
@@ -2490,13 +2489,8 @@
   "handler": "sub_5F09D7",
   "lists": [
    {
-    "after": 0,
-    "of": [
-     "u32"
-    ]
-   },
-   {
     "after": 2,
+    "count_from": 2,
     "of": [
      "u8",
      "u8",
@@ -2505,6 +2499,7 @@
     ]
    }
   ],
+  "require": 0,
   "stage": "CSquareStage",
   "strs": []
  },
@@ -2976,13 +2971,14 @@
  },
  "59": {
   "dispatcher": "0x5d5d83",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "str16",
    "str16"
   ],
   "handler": "sub_5D59B3",
+  "require": 0,
   "stage": "CLoginStage",
   "strs": [
    "NCFailed",
@@ -3132,11 +3128,14 @@
  },
  "79": {
   "dispatcher": "0x4e1393",
-  "exact": true,
+  "exact": false,
   "fields": [
-   "u32"
+   "u32",
+   "u8",
+   "stream"
   ],
   "handler": "sub_4DB449",
+  "require": 0,
   "stage": "CStage",
   "strs": []
  },

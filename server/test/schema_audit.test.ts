@@ -139,16 +139,17 @@ test('a shared id may carry a different payload in each direction', () => {
   // id 79 was on the "unresolved contradiction" list for rounds: the client
   // SENDS u16 (sub_4C4815 -> sub_720A60) and READS u32 (sub_4DB449 ->
   // sub_722990).  It is not a contradiction.  The two directions are two
-  // different packets, and the read side is exactly 4 bytes: everything
-  // sub_4DB449 calls afterwards (sub_65D2A1, sub_661200) rebuilds the local
-  // server-list cache and never touches the packet again.
+  // different packets. The old assertion that the read side was exactly four
+  // bytes missed sub_65D2A1 -> sub_65CE39: on a local-value match the client
+  // also reads a u8 flag and, if nonzero, a stream. Guard that conditional
+  // path summary, not a fixed-size payload.
   //
   // The trap was treating the two tables as two claims about one thing.  This
   // test pins the read side so a future "fix" does not widen the sender or
   // narrow the reader to make them agree.
   const inc = require('../../tools/incoming2.json') as Record<string, { fields: string[] }>;
   const out = require('../../tools/outgoing3.json') as Record<string, { writes: string[] }>;
-  expect(inc['79'].fields).toEqual(['u32']);
+  expect(inc['79'].fields).toEqual(['u32', 'u8', 'stream']);
   expect(out['79'].writes).toEqual(['u16']);
 });
 
@@ -273,6 +274,13 @@ assert evidence_changes(changed, loops, ('handler','loop','in_loop','schema')) =
   expect(INCOMING[200].exact).toBe(false);
   expect(INCOMING[358].lists).toEqual([{ after: -1, of: ['u8'], slots: 2, optional: true, then: ['u8','u8','u8','u8'] }]);
   expect(INCOMING[358].exact).toBe(false);
+  expect(INCOMING[79].fields).toEqual(['u32', 'u8', 'stream']);
+  expect(INCOMING[214].fields).toEqual(['u32','u32','u32','u32']);
+  expect(INCOMING[342].lists).toEqual([{ after: 2, of: ['u8','u8','u8','u8'], count_from: 2 }]);
+  for (const pid of [59, 79, 214, 342]) {
+    expect(INCOMING[pid].exact).toBe(false);
+    expect(INCOMING[pid].require).toBe(0);
+  }
 
 
   // Bounded evidence check: includes dispatcher prefix for 266 and stream for

@@ -511,13 +511,19 @@
    "why": "sub_5AC6F9: u16 n; n x the ten-field entry listed in lists[0].of; then unconditional u32 total after the list, even when n=0. The previous schema omitted this trailing u32. Flat fields is only a path summary, not a fixed-size packet."
   },
   "342": {
+   "dispatcher": "0x5f0b15",
+   "exact": false,
+   "fields": [
+    "u8",
+    "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "handler": "sub_5F09D7",
    "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u32"
-     ]
-    },
     {
      "after": 2,
      "of": [
@@ -525,10 +531,14 @@
       "u8",
       "u8",
       "u8"
-     ]
+     ],
+     "count_from": 2
     }
    ],
-   "why": "sub_5F09D7: u32 n then n x u32; u8 m then `do` m x {u8 x4}."
+   "stage": "CSquareStage",
+   "strs": [],
+   "require": 0,
+   "why": "sub_5F09D7 only reads when this[4311]!=0: u8 selector, ONE u32, u8 n. Only if n!=0 and n<=local sub_527F92 limit does it read n x four u8. First u8 is not a count for u32; remove bogus list after field0. lists describes accepted-count path only. Out-of-range count consumes no entries; outer inactive state consumes nothing."
   },
   "359": {
    "dispatcher": "0x5d0e7a",
@@ -1331,6 +1341,57 @@
    ],
    "require": 0,
    "why": "sub_59998F resets a2[7]=0, reads u16 (opcode), calls sub_612C03 at payload position; fallback resets again, rereads opcode u16 then status u8. These are NOT two consecutive payload u16s. sub_612C03 aliases v206=a2, reads status u8 and many status/UI/nation-dependent tails. fields=[u8] is ONLY the status prefix, not complete schema. Outer object check may consume nothing; require=0. Full branch/callee schema unresolved."
+  },
+  "79": {
+   "dispatcher": "0x4e1393",
+   "exact": false,
+   "fields": [
+    "u32",
+    "u8",
+    "stream"
+   ],
+   "handler": "sub_4DB449",
+   "stage": "CStage",
+   "strs": [],
+   "require": 0,
+   "why": "sub_4DB449: when byte[dword_8D1AC0+97]==0, reads u32 v2. ONLY when v2 equals sub_65CC09(dword_8D275C) calls sub_65D2A1(...,a1) -> sub_65CE39(...,a2), which reads u8 flag then stream if flag!=0. Previous claim that the callees never read packet data was false. fields is conditional path summary; require=0 reflects outer state gate. Mismatch consumes only u32; match consumes u32+u8 [+stream]. Client->server remains u16."
+  },
+  "214": {
+   "dispatcher": "0x58bd9e",
+   "exact": false,
+   "fields": [
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "handler": "sub_58991E",
+   "stage": "CShopStageNew",
+   "strs": [
+    "QMarkSysMsgGetLucci",
+    "QMarkSysMsgResIdentifyQMarkError"
+   ],
+   "require": 0,
+   "why": "sub_58991E: if this+69448 is non-null, forwards packet via virtual slot +160 (unresolved format). Otherwise reads u32 status: status 1 reads THREE further u32, status 2 reads TWO further u32, other statuses no further direct reads. Previous six-u32 schema concatenated mutually exclusive branches. fields records longest direct path only, NOT virtual override path or unconditional packet layout."
+  },
+  "59": {
+   "dispatcher": "0x5d5d83",
+   "exact": false,
+   "fields": [
+    "u8",
+    "str16",
+    "str16"
+   ],
+   "handler": "sub_5D59B3",
+   "stage": "CLoginStage",
+   "strs": [
+    "NCFailed",
+    "NCPWNotMatch",
+    "NCNotExistUser",
+    "ShowPasswd"
+   ],
+   "require": 0,
+   "why": "sub_5D59B3 only reads when sub_6550AD(11)!=0. Active path reads status u8; ONLY status==0 reads two str16. All other statuses have no further direct packet reads. fields=[u8,str16,str16] is success path summary, not unconditional layout; require=0 reflects disabled-config path."
   }
  },
  "_note": "Incoming corrections.  The 'inline' handler means incoming2.py found no named handler call; it is NOT evidence that the branch reads nothing (see tools/inline_payload.py).",
