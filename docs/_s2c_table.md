@@ -18,6 +18,7 @@
 | 66 | `sub_4DB677` | blob | |
 | 69 | `sub_4C50F2` | u16 u8 str u8 u8 u32 u16 u32 u32 u32 u32 u8 u32 str u32 u16 u16 u16 u16 | |
 | 72 | `sub_4C5051` | u16 u8 str u8 u8 u32 u16 u32 u32 u32 u32 u8 u32 str u32 u16 u16 u16 u16 | |
+| 73 | `PUserInfoResult::sub_4374A5` | u32 u32 u8 str u8 str str u8 str u32 u32 u32 u32 u32 u32 u8 u32 str u16 str u32 u32 u8 u32 u32 u32 u32 u32 u32 u32 u32 u8 u32 u32 u32 str u16 str str str u32 u32 u32 u32 u8 u32 u32 u32 u32 u32 u32 u32 u8 str u32 str str u32 u32 | |
 | 78 | `sub_4DB48D` | — | |
 | 79 | `sub_4DB449` | u32 | |
 | 81 | `sub_4DB987` | u32 u8 u32 str | |
@@ -25,6 +26,7 @@
 | 100 | `sub_4DBE0A` | u16 | |
 | 124 | `sub_4DCE4B` | u8 u32 str | |
 | 125 | `sub_4DB54F` | u8 u8 u8 | |
+| 186 | `PTimebombServer::sub_43852F` | u32 u32 | |
 | 188 | `sub_4E70F2` | — | |
 | 189 | `sub_4DB3E7` | u32 u32 | |
 | 191 | `sub_4DBE57` | u8 u32 | |

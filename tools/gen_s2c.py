@@ -159,6 +159,33 @@ def describe(op, handler):
     return f'sub_{va:06X}', seq
 
 
+# 第二条分派路径：CPacketCreatorImpl<Payload, enGameServerPacket, N>
+# 这族包不在 sub_4E1393 的 switch 里，但客户端照样认（见 docs/05 §4.2）。
+TYPED = {
+    73: ('PUserInfoResult', '004374A5'),
+    186: ('PTimebombServer', '0043852F'),
+}
+
+
+def typed_reads(va_hex):
+    """类型化包用另一套原语：sub_43732D(this,dst,n)=定长，sub_437311(this,dst)=str。"""
+    va = int(va_hex, 16)
+    if va not in bounds:
+        return []
+    a, b = bounds[va]
+    out = []
+    for l in src[a:b]:
+        s = l.split('//')[0]
+        m = re.search(r'sub_43732D\(\s*[^,]+,\s*[^,]+,\s*(\d+)u?\s*\)', s)
+        if m:
+            out.append({1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}.get(int(m.group(1)),
+                                                                    f'{m.group(1)}B'))
+            continue
+        if 'sub_437311(' in s:
+            out.append('str')
+    return out
+
+
 def main():
     rows = []
     for op in range(0, 400):
@@ -170,6 +197,14 @@ def main():
         rows.append((op, handler, seq, acts, lbl))
     # 输出 markdown
     out = ['| opcode | handler | 读字段序列 | 备注字符串 |', '|---:|---|---|---|']
+    for op in sorted(TYPED):
+        cls, va_hex = TYPED[op]
+        seq = typed_reads(va_hex)
+        rows.append((op, f'{cls}::sub_{int(va_hex,16):06X}', seq,
+                     ['(CPacketCreatorImpl 类型化工厂)'], False))
+    # 必须在**收集完所有来源之后**排序：TYPED 的行是最后追加的，
+    # 不排序就会落在表尾（73/186 曾被排到 381 之后）。
+    rows.sort(key=lambda r: r[0])
     for op, handler, seq, acts, lbl in rows:
         note = '' if len(acts) == 1 else '；另: ' + ', '.join(acts[1:])
         out.append(f"| {op} | `{handler}` | {' '.join(seq) if seq else '—'} |{note} |")

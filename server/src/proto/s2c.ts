@@ -35,12 +35,21 @@ export const S2C = {
   LobbyStateA: 10,
   /** 13 = 心跳应答的 handler（slot48），不是 72 */
   HeartbeatOk: 13,
+  /**
+   * 73 = 玩家资料（`PUserInfoResult`）。**不走 sub_4E1393 的 switch**，
+   * 而走类型化工厂 `CPacketCreatorImpl<PUserInfoResult,enGameServerPacket,73>`（docs/05 §4.2）。
+   * 59 个字段 + 3 处标志位门控，MVP 不发。
+   */
   UserInfo: 73,
+  /**
+   * 186 = 时间炸弹状态（`PTimebombServer`）：`u32 state`，state∈{2,3} 时再读一个 u32。
+   * 同样走类型化工厂。
+   */
+  Timebomb: 186,
   Signal82: 82,
   Basic83: 91,
   Basic93: 124,
   NpcState: 125,
-  Timebomb: 186,
   Basic237: 237,
   Basic240: 240,
   Basic248: 248,
@@ -123,6 +132,14 @@ const enc: Record<number, Encoder> = {
   },
   [S2C.Signal81]: () => {},
   /** 91 = u8 u32 → sub_676A78(索引, 值) */
+  /**
+   * 186 = 时间炸弹状态：`u32 state`，仅当 state ∈ {2,3} 时追加 `u32`。
+   * 来源 `PTimebombServer::sub_43852F`（docs/05 §4.2）。
+   */
+  [S2C.Timebomb]: (w, p: { state: number; extra?: number }) => {
+    w.u32(p.state);
+    if (p.state === 2 || p.state === 3) w.u32(p.extra ?? 0);
+  },
   [S2C.Basic83]: (w, p: { a: number; b: number }) => {
     w.u8(p.a).u32(p.b);
   },

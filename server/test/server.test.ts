@@ -79,6 +79,16 @@ function connectTo(port: number): Promise<import('node:net').Socket> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** 轮询等待条件成立，避免大包（opcode 2 压缩表 ~82 KB）在慢机上超时。 */
+async function until(cond: () => boolean, ms = 5000, step = 25): Promise<boolean> {
+  const deadline = Date.now() + ms;
+  for (;;) {
+    if (cond()) return true;
+    if (Date.now() > deadline) return false;
+    await sleep(step);
+  }
+}
+
 test('Connect 监听器：收到 C2S 登录上报后下发 192 序列', async () => {
   const cfg = { ...loadConfig(), port: 0, host: '127.0.0.1', dbPath: ':memory:', key36: 0 };
   const store = new Store(':memory:');
@@ -220,9 +230,9 @@ test('登录 opcode 2 可整表下发（压缩 blob 解出 5335 条字串表）'
     await sleep(100);
     c.connectPhase = false;
     c.sendGame(0, new Writer().u32(1).u32(2).u32(3).u32(4).u32(0xabc).u32(0));
-    await sleep(400);
+    const got = await until(() => c.game.some((x) => x.opcode === 2));
     const f = c.game.find((x) => x.opcode === 2);
-    assert.ok(f, '应收到 opcode 2');
+    assert.ok(got && f, '应收到 opcode 2');
     assert.equal(f!.payload[0], 1);
     // degree 0 的包长字段只有 u16（sub_7219D0 case 0）→ 单包 payload ≤ 65535，
     // 整表压缩后 82 KB 放不下，只能尽量塞满 + 压缩下发。
@@ -243,4 +253,20 @@ test('登录 opcode 2 可整表下发（压缩 blob 解出 5335 条字串表）'
     store.close();
     delete process.env.BNB_STRING_TABLE;
   }
+});
+
+test('S2C 186（PTimebombServer）：state 决定是否追加第二个 u32', async () => {
+  const { encodeS2C, S2C } = await import('../src/proto/s2c.ts');
+  const a = encodeS2C(S2C.Timebomb, { state: 0 });
+  assert.equal(a.length, 4);
+  assert.equal(new DataView(a.buffer, a.byteOffset).getUint32(0), 0);
+  const b = encodeS2C(S2C.Timebomb, { state: 2, extra: 7 });
+  assert.equal(b.length, 8);
+  const dv = new DataView(b.buffer, b.byteOffset);
+  assert.equal(dv.getUint32(0), 2);
+  assert.equal(dv.getUint32(4), 7);
+  // state 3 同样带尾字段（reader: (state-2) <= 1）
+  assert.equal(encodeS2C(S2C.Timebomb, { state: 3, extra: 1 }).length, 8);
+  // state 4 不带
+  assert.equal(encodeS2C(S2C.Timebomb, { state: 4 }).length, 4);
 });
