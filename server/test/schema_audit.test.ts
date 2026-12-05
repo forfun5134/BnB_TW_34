@@ -252,7 +252,7 @@ assert evidence_changes(changed, loops, ('handler','loop','in_loop','schema')) =
   // Compare the complete list objects, not just fields: the generator used to
   // silently discard count_from/max_count, reattaching 266's count to its title.
   for (const [pid, row] of Object.entries(table)) {
-    const source = row as { lists?: unknown[] };
+    const source = row as { lists?: (typeof INCOMING)[number]['lists'] };
     expect(INCOMING[Number(pid)].lists ?? []).toEqual(source.lists ?? []);
   }
   expect(INCOMING[266].lists?.[0].count_from).toBe(1);

@@ -8,6 +8,7 @@ import { needsStage } from './protocol/stages.ts';
 import { dispatch, type PacketContext } from './handlers/index.ts';
 import type { Store } from './db/store.ts';
 import type { Observers } from './obs/log.ts';
+import { fieldsForObservation } from './obs/packetFields.ts';
 
 export type SessionState = 'connected' | 'authed' | 'lobby' | 'room';
 
@@ -59,11 +60,12 @@ export class Session implements PacketContext {
   private onPacket(pid: number, payload: Uint8Array): void {
     const decoded = decodePayload(pid, payload);
     const known = OUTGOING[pid] !== undefined;
+    const observedFields = fieldsForObservation(pid, decoded.fields);
 
     if (config.tracePackets) {
       this.obs.trace(
         `#${this.id} <- id=${pid}${known ? '' : ' (unlisted)'} ` +
-          `len=${payload.length} ${formatFields(decoded.fields)} ` +
+          `len=${payload.length} ${formatFields(observedFields)} ` +
           `[schema ${decoded.quality}${decoded.leftover ? ` +${decoded.leftover}B` : ''}]`,
       );
     }
@@ -72,7 +74,7 @@ export class Session implements PacketContext {
       session: this.id,
       pid,
       len: payload.length,
-      fields: decoded.fields.map(serialiseField),
+      fields: observedFields.map(serialiseField),
       complete: decoded.complete,
       quality: decoded.quality,
       shape: decoded.shape,

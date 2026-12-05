@@ -10,7 +10,7 @@ let log = '';
 beforeAll(async () => {
   proc = Bun.spawn([process.execPath, 'run', 'src/main.ts'], {
     cwd: new URL('..', import.meta.url).pathname,
-    env: { ...process.env, BNB_PORT: String(PORT), BNB_DB: '', BNB_TRACE: '0' },
+    env: { ...process.env, BNB_PORT: String(PORT), BNB_DB: '', BNB_TRACE: '1' },
     stdout: 'pipe',
     stderr: 'pipe',
   });
@@ -124,11 +124,19 @@ test('client can connect, log in and receive user info', async () => {
   await c.connect();
 
   // id 4: u8 mode, str16 account, str16 password, then trailing zeroed fields
-  const payload = new Writer(true).u8(0).str('alice').str('secret').finish();
+  const password = 'credential-leak-regression-sentinel';
+  const payload = new Writer(true).u8(0).str('alice').str(password).finish();
   c.send(4, payload);
 
   const login = await c.waitFor(4);
   expect(new Reader(login.payload, true).u8()).toBe(0); // status ok
+  // A real socket login must still succeed, while the observation view never
+  // exposes credentials to either trace or the HTTP event endpoint.
+  const eventsText = await fetch(`http://127.0.0.1:${PORT + 1}/api/events?n=500`).then((r) => r.text());
+  expect(eventsText).not.toContain(password);
+  expect(eventsText).toContain('[REDACTED]');
+  expect(log).not.toContain(password);
+
 
   // id 39 must be a smart stream (0x18 magic), otherwise the retail client
   // throws "[CISmartStream::SetBuffer] wrong magic number"

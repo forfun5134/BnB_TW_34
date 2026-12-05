@@ -103,3 +103,29 @@ client→server 是 u16；server→client 的 `sub_4DB638 → sub_61D6AF` 讀 st
 語義仍未完整建模。無大括號迴圈、完整 alias／控制流程分析、各 stage 真實狀態
 及真實 client capture 均不在現有文字稽核完整覆蓋範圍內。相關來源證據見
 `04-verification.md` §9.9–9.16；「已審閱」不能替代這些缺口。
+
+## 9. 後續資料流核對：登入欄位外洩已修復，其他風險仍在
+
+已確認原本 `Session.onPacket` 同時把解碼後登入欄位交給 `formatFields` trace
+與 `obs.record`，包含 password；關閉 BNB_TRACE 也無法阻止事件緩衝保存欄位，
+而 `/api/events` 未授權即可讀取。這不是純理論風險，是可直接追蹤的資料流。
+
+現加入 `obs/packetFields.ts` 的觀測專用 view：client id 4 的**所有欄位值**均遮罩，
+不猜密碼欄位索引；trace 與事件共用此 view。實際 handler 仍收到原始欄位，
+沒有改動封包格式、登入密碼比較或資料庫。測試涵蓋不同排列、部分解碼與 bytes
+欄位、輸入未被修改，以及真實 socket 登入成功後的事件 API 與 trace 不含測試密碼。
+
+**尚未修復／本輪未涵蓋：**
+
+- `/api/events`、`/api/stats` 未認證，且 HTTP 預設與 TCP 一樣綁 0.0.0.0。
+  帳號名、遠端位址及其他事件仍可能被讀取；目前不應公開部署。
+- 遮罩只處理 id 4 的 decoded fields，不保證其他 packet、自由文字、handler
+  自行寫出的訊息不含敏感資料。自動建帳訊息仍會包含帳號名，不能宣稱全域匿名化。
+- 密碼原值儲存仍未改為雜湊；自動建帳預設開啟、限流／授權與狀態限制仍未補齊。
+- `onPacket` 會把 `ran-out` 等不完整解析結果繼續 dispatch，handler 又使用預設值。
+  現有 schema 尚不完整，不能草率將所有非 exact 封包一律拒絕，但需要逐 handler
+  定義最低輸入要求與錯誤行為；目前「不拋錯」測試不等於安全拒絕。
+
+另實際執行 `server/node_modules/.bin/tsc --noEmit`，找出既有 schema 測試的
+unknown[] 型別不相容；已改用產生表的 list 型別。這說明 `bun test` 綠燈並不
+代表已通過 TypeScript 靜態檢查。當前 150 項測試與 noEmit 檢查均已跑過。
