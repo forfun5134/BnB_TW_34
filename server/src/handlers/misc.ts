@@ -1,5 +1,5 @@
 import { on, num } from './index.ts';
-import { checkIdResult, registerResult } from '../protocol/outgoing.ts';
+import { checkIdResult, registerResult, registrationMessage } from '../protocol/outgoing.ts';
 import type { Session } from '../session.ts';
 
 /**
@@ -50,13 +50,32 @@ for (const pid of SILENT_ACK) {
 
 
 /**
- * Account check / registration (docs/03 §4.1).
+ * Account check (id 43) and account registration (id 44) — docs/03 §4.1.
  *
- * These are the *client's* ids: 43 is "is this name free?" and 44 is "register
- * it".  We answer 43 with status 1 (ErrAlreadyId) so the client stops at
- * "account exists" instead of walking into a registration flow we have no
- * backend for.  Answering 0 would also make it read a second u8, which the
- * SILENT_ACK echo (empty payload) would not provide.
+ * Client -> server senders (`CSendPacketBase` writers at +64/+72, so these are
+ * `u8` then `u32`s, *not* strings):
+ *
+ *   id 43  `CSendPacket::sub_5A3B6A`: u8 (session slot), u32 (account id),
+ *          u32 (index)  — the "is this login name free?" query.
+ *   id 44  `sub_59F41B`: u8 (slot), u32 (account id), u32 (desired status).
+ *
+ * So the name the player typed travels as an *account id*, not as the string
+ * itself; our store is keyed by name, and an id we have never allocated tells
+ * us nothing about the name.  The honest answer is therefore "not available"
+ * (id 43 status 1 -> ErrAlreadyId) rather than claiming the name is free and
+ * then failing on the first login.  Fixing this properly needs the client's
+ * id->name mapping, which only a real capture can provide.
+ *
+ * id 44 acknowledges with the echoed status: 0 is ErrInRegisteringId (i.e. we
+ * did not register), and anything else lands on ErrAlreadyId.  Never send 0 as
+ * "success" here — the client's own string table says it is a failure.
  */
 on(43, (_f, ctx) => ctx.send(43, checkIdResult(1)));
-on(44, (_f, ctx) => ctx.send(44, registerResult(num(_f, 0, 1))));
+on(44, (f, ctx) => ctx.send(44, registerResult(num(f, 0, 1))));
+
+/**
+ * id 45 — we never start a registration, so the only status we can honestly
+ * send is 0 (ErrInRegisteringId): a bare `u8`, no strings, because the client
+ * only reads them for status 2.
+ */
+on(45, (_f, ctx) => ctx.send(45, registrationMessage(0)));

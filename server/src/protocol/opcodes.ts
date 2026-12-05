@@ -28,8 +28,9 @@ export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
   35: { at: '0x4b83f6', writes: ['str16', 'str16', 'str16', 'str16', 'str16', 'u8', 'str16', 'str16'] },
   36: { at: '0x4b8fd3', writes: ['str16', 'str16', 'u8'] },
   37: { at: '0x577b7d', writes: ['u8', 'u8', 'str16', 'u32', 'u8', 'u32'] },
-  // constructed inline in CQuestWnd::sub_5A3B6A (a click dispatcher), not a dedicated sender.
+  // sub_5A3B6A: same shape as 44 - sub_720A40 u8 (session slot), then two sub_720A80 u32. Constructed inline in CQuestWnd::sub_5A3B6A (a click dispatcher), not a dedicated sender.
   43: { at: '0x5a3b6a', writes: ['u8', 'u32', 'u32'] },
+  // sub_59F41B: sub_720A40 (u8 = session slot at this+304), then two sub_720A80 (u32 each). The generator only saw the u8.
   44: { at: '0x59f41b', writes: ['u8', 'u32', 'u32'] },
   // sub_4B0BCB: three strings; the 2nd gains a 16-byte MD5 when sub_655101(64).
   45: { at: '0x4b0bcb', writes: ['str16', 'str16', 'str16'] },
@@ -196,7 +197,8 @@ export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
 /** Server -> client ids and the handler that consumes them (docs/02 §4-A). */
 export const INCOMING: Record<
   number,
-  { handler: string; stage: string; fields: FieldType[]; strs: string[]; exact: boolean }
+  { handler: string; stage: string; fields: FieldType[]; strs: string[];
+    exact: boolean; require?: number }
 > = {
   1: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
   2: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
@@ -235,7 +237,7 @@ export const INCOMING: Record<
   42: { handler: 'sub_5CCE90', stage: '', fields: ['u8'], strs: [], exact: true },
   43: { handler: 'sub_5CE66D', stage: 'CLoginStageChina', fields: ['u8', 'u8'], strs: ["ErrInCheckingId", "ErrAlreadyId", "ErrIdOk"], exact: true },
   44: { handler: 'sub_5CE8B9', stage: 'CLoginStageChina', fields: ['u8'], strs: ["ErrorAddSSN", "ErrInRegisteringId", "ErrAlreadyId"], exact: true },
-  45: { handler: 'sub_5CEC84', stage: 'CLoginStageChina', fields: ['u8', 'str16', 'str16', 'str16'], strs: ["ErrAlreadyId", "ErrInRegisteringId"], exact: true },
+  45: { handler: 'sub_5CEC84', stage: 'CLoginStageChina', fields: ['u8', 'str16', 'str16', 'str16'], strs: ["ErrAlreadyId", "ErrInRegisteringId"], exact: true, require: 1 },
   47: { handler: 'sub_4CC803', stage: 'CChatStage', fields: ['str16'], strs: [], exact: true },
   48: { handler: 'sub_4BF108', stage: 'CSelectServerStage', fields: ['u32', 'u8'], strs: [], exact: true },
   50: { handler: 'sub_4DBDE4', stage: 'CSelectServerStage', fields: ['u32', 'u32'], strs: [], exact: true },

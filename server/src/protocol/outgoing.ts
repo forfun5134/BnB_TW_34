@@ -296,6 +296,20 @@ export function checkIdResult(status: number, okFlag = 1): Uint8Array {
   return w.finish();
 }
 
+/**
+ * id 45 — registration message (`sub_5CEC84`).
+ *
+ * The client reads `u8 status` unconditionally, then three `str16`s **only when
+ * status is 2** (`INCOMING[45].require === 1`).  Sending the strings for any
+ * other status leaves them unread, which is harmless but pointless; omitting
+ * them for status 2 leaves the client reading past the payload.
+ */
+export function registrationMessage(status: number, a = '', b = '', c = ''): Uint8Array {
+  const w = new Writer(true).u8(status);
+  if (status === 2) w.str(a).str(b).str(c);
+  return w.finish();
+}
+
 /** id 44 — reply to "register this account" (`sub_5CE8B9`): status only. */
 export function registerResult(status: number): Uint8Array {
   return new Writer(true).u8(status).finish();

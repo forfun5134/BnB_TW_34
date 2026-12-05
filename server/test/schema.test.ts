@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { OUTGOING, INCOMING, type FieldType } from '../src/protocol/opcodes.ts';
 import { Writer } from '../src/protocol/table.ts';
+import { registrationMessage } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
 
 /**
@@ -130,4 +131,27 @@ test('chat id 20 has no trailing channel byte', () => {
   // sub_4CF61D writes exactly two str16 and nothing else.  If this ever grows a
   // third field, a conforming client's payload would decode as "trailing".
   expect(OUTGOING[20].writes).toEqual(['str16', 'str16']);
+});
+
+test('registration ids 43/44 are u8 + two u32 on the wire (not strings)', () => {
+  // CSendPacketBase writers: +64 = u8, +72 = u32.  sub_5A3B6A / sub_59F41B each
+  // call u8 once and u32 twice, so a conforming payload is exactly 9 bytes.
+  for (const pid of [43, 44]) {
+    expect(OUTGOING[pid].writes).toEqual(['u8', 'u32', 'u32']);
+    const payload = new Writer(true).u8(0).u32(7).u32(1).finish();
+    expect(payload.length).toBe(9);
+    const dec = decodePayload(pid, payload);
+    expect(dec.quality).toBe('exact');
+  }
+});
+
+test('id 45 reply has an unconditional u8 prefix and a status-2 tail', () => {
+  // sub_5CEC84 reads the three strings only in its status==2 branch.  `require`
+  // records that split so the reply writer knows a 1-byte answer is legal for
+  // every other status - otherwise a correct short reply looks truncated.
+  expect(INCOMING[45].fields).toEqual(['u8', 'str16', 'str16', 'str16']);
+  expect(INCOMING[45].require).toBe(1);
+  // A status-0 reply is exactly the prefix and nothing more.
+  expect(registrationMessage(0).length).toBe(1);
+  expect(registrationMessage(2).length).toBeGreaterThan(1);
 });

@@ -45,15 +45,20 @@ lines.append('/** Server -> client ids and the handler that consumes them (docs/
 lines.append(
     'export const INCOMING: Record<\n'
     '  number,\n'
-    '  { handler: string; stage: string; fields: FieldType[]; strs: string[]; exact: boolean }\n'
+    '  { handler: string; stage: string; fields: FieldType[]; strs: string[];\n'
+    '    exact: boolean; require?: number }\n'
     '> = {\n')
 for k in sorted(inc, key=int):
     v = inc[k]
     fields = '[' + ', '.join(f"'{t}'" for t in v['fields']) + ']'
     strs = json.dumps(v['strs'], ensure_ascii=False)
+    # `require` marks a conditional-read packet: the first N fields are always
+    # present, the rest only on some status codes (id 45: str16 x3 iff status 2).
+    req = v.get('require')
+    req_s = f", require: {req}" if req is not None else ''
     lines.append(
         f"  {k}: {{ handler: '{v['handler']}', stage: '{v['stage']}', "
-        f"fields: {fields}, strs: {strs}, exact: {str(v['exact']).lower()} }},\n")
+        f"fields: {fields}, strs: {strs}, exact: {str(v['exact']).lower()}{req_s} }},\n")
 lines.append('};\n')
 
 path = os.path.join(ROOT, 'server/src/protocol/opcodes.ts')

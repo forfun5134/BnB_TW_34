@@ -8,24 +8,78 @@
   ],
   "outgoing": {
     "5": {
-      "writes": ["u8", "u32", "u16"],
+      "writes": [
+        "u8",
+        "u32",
+        "u16"
+      ],
       "why": "sub_4C1124: u8, u32, then u16 only when sub_6550AD(5); the generator also saw the ctor's u16."
     },
     "8": {
-      "writes": ["u8", "u32", "bytes"],
+      "writes": [
+        "u8",
+        "u32",
+        "bytes"
+      ],
       "why": "sub_65879D: u8 1, u32 NumberOfBytesRead, then that many bytes."
     },
     "43": {
       "at": "0x5a3b6a",
-      "writes": ["u8", "u32", "u32"],
-      "why": "constructed inline in CQuestWnd::sub_5A3B6A (a click dispatcher), not a dedicated sender."
+      "writes": [
+        "u8",
+        "u32",
+        "u32"
+      ],
+      "why": "sub_5A3B6A: same shape as 44 - sub_720A40 u8 (session slot), then two sub_720A80 u32. Constructed inline in CQuestWnd::sub_5A3B6A (a click dispatcher), not a dedicated sender."
     },
     "45": {
-      "writes": ["str16", "str16", "str16"],
+      "writes": [
+        "str16",
+        "str16",
+        "str16"
+      ],
       "why": "sub_4B0BCB: three strings; the 2nd gains a 16-byte MD5 when sub_655101(64)."
+    },
+    "44": {
+      "at": "0x59f41b",
+      "writes": [
+        "u8",
+        "u32",
+        "u32"
+      ],
+      "why": "sub_59F41B: sub_720A40 (u8 = session slot at this+304), then two sub_720A80 (u32 each). The generator only saw the u8."
     }
   },
   "incoming": {
-    "_note": "Incoming entries come straight from incoming2.json; no hand edits yet."
+    "_note": "Incoming entries come straight from incoming2.json; no hand edits yet.",
+    "42": {
+      "fields": [
+        "u8"
+      ],
+      "why": "sub_5CCE90: one sub_7228C0 (u8) and nothing else; bare u8 is correct."
+    },
+    "43": {
+      "fields": [
+        "u8",
+        "u8"
+      ],
+      "why": "sub_5CE66D: 1st sub_7228C0 branches; in the 0 path a 2nd sub_7228C0 feeds sub_4B7B44. u8,u8 confirmed."
+    },
+    "44": {
+      "fields": [
+        "u8"
+      ],
+      "why": "sub_5CE8B9: exactly one sub_7228C0 in the whole function. The 'u32,u32' belongs to the OUTGOING 44."
+    },
+    "45": {
+      "fields": [
+        "u8",
+        "str16",
+        "str16",
+        "str16"
+      ],
+      "why": "sub_5CEC84: u8 status is always read; only the status==2 branch then reads 3x sub_723680 (str16). require=1 marks the unconditional prefix so a status-0 packet decodes as exact instead of ran-out.",
+      "require": 1
+    }
   }
 }
