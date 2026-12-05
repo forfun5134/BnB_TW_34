@@ -44,47 +44,47 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 |---:|---|---:|---|---|
 | 1 | u16, n*{u16}, u16 |  |  |  |
 | 2 | u16, n*{u16}, u16 |  |  |  |
-| 3 | u16, n*{u16}, u16 |  | — |  |
-| 4 | u8, str16, u8 | fixed | — |  |
-| 5 | u8, u8 | fixed | — |  |
-| 6 | u8 | fixed | — |  |
-| 7 | u8, str16, u8, u32, u32, u16 | fixed | — |  |
-| 8 | u16, n*{u16}, u16 |  | — |  |
-| 9 | u32 | fixed | — |  |
-| 10 | u8, stream | fixed | — | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. |
-| 11 | stream | fixed | — |  |
+| 3 | u16, n*{u16}, u16 |  | str16, u8, str16 |  |
+| 4 | u8, str16, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16, str16, str16, str16, str16, str16, u8 |  |
+| 5 | u8, u8 | fixed | u8, u32, u16 |  |
+| 6 | u8 | fixed | u8, str16, u32 |  |
+| 7 | u8, str16, u8, u32, u32, u16 | fixed | str16, str16 |  |
+| 8 | u16, n*{u16}, u16 |  | u8, u32, bytes |  |
+| 9 | u32 | fixed | u32, u32 |  |
+| 10 | u8, stream | fixed | str16, u32 | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. |
+| 11 | stream | fixed | u8, str16, str16, str16, str16, str16, u32, u32, u8 |  |
 | 12 | u16, n*{u16}, u16 | fixed |  |  |
-| 13 | — | fixed | — |  |
+| 13 | — | fixed | u32, u32, u32, u32 |  |
 | 14 | — | fixed |  |  |
 | 15 | — | fixed |  | signal-only |
 | 16 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 | fixed |  |  |
 | 17 | str16, str16, u32, u8 | fixed |  |  |
 | 18 | — | fixed |  |  |
 | 19 | — | fixed |  |  |
-| 20 | — | fixed | — |  |
-| 21 | — | fixed | — |  |
-| 22 | str16 | fixed | — |  |
+| 20 | — | fixed | str16, str16 |  |
+| 21 | — | fixed | u16, u32, str16, u8, u16, u32, str16, u16, u32, str16, u8, u16, u32, str16 |  |
+| 22 | str16 | fixed | u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16, u8, str16 |  |
 | 23 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  |  |
 | 24 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  |  |
 | 25 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  |  |
 | 26 | u8, str16 | fixed |  |  |
 | 27 | str16 | fixed |  |  |
 | 28 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  |  |  |
-| 29 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  | — |  |
+| 29 | u8, n*{u32, u32, u32, str16}, u8, u32, u32, u32, u32, u32, str16, u8 |  | str16, str16, str16 |  |
 | 30 | u16, n*{str16}, str16 | fixed |  |  |
 | 31 | — | fixed |  |  |
-| 32 |  |  | — |  |
-| 34 |  |  | — |  |
-| 35 |  |  | — |  |
-| 36 |  |  | — |  |
-| 37 |  |  | — |  |
+| 32 |  |  | u8, str16, str16, u8, u32 |  |
+| 34 |  |  | u8, str16, u8, str16 |  |
+| 35 |  |  | str16, str16, str16, str16, str16, u8, str16, str16 |  |
+| 36 |  |  | str16, str16, u8 |  |
+| 37 |  |  | u8, u8, str16, u32, u8, u32 |  |
 | 39 | stream | fixed |  |  |
 | 40 | u8, n*{u8, u32}, u8, u32 | fixed |  |  |
 | 41 | u8, n*{u8}, u16, u8 | fixed |  |  |
 | 42 | u8 | fixed |  |  |
-| 43 | u8, u8 | fixed | — |  |
-| 44 | u8 | fixed | — |  |
-| 45 | u8, str16, str16, str16 | fixed | — |  |
+| 43 | u8, u8 | fixed | u8, u32, u32 |  |
+| 44 | u8 | fixed | u8, u32, u32 |  |
+| 45 | u8, str16, str16, str16 | fixed | str16, str16, str16 |  |
 | 47 | str16 | fixed |  |  |
 | 48 | u32, u8, n*{u32, u8} | fixed |  |  |
 | 50 | u32, u32 | fixed |  |  |
@@ -92,94 +92,94 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | 56 | u32, u32, str16, str16 | fixed |  |  |
 | 57 | u8, str16 | fixed |  |  |
 | 59 | u8, str16, str16 | fixed |  |  |
-| 64 | — | fixed | — |  |
-| 65 | stream | fixed | — |  |
-| 66 | stream | fixed | — |  |
-| 67 | u16, u8 |  | — |  |
-| 68 | u16, u8 |  | — |  |
+| 64 | — | fixed | u16 |  |
+| 65 | stream | fixed | u8, str16, str16, u8, str16, u8, str16, str16, u8, u8, str16 |  |
+| 66 | stream | fixed | str16, u8, str16, u8, str16, u8, str16, u8, u8, str16, u8, u8, str16, u8, str16, u8, str16, u8, str16, u8 |  |
+| 67 | u16, u8 |  | u16, u32, u16, u32 |  |
+| 68 | u16, u8 |  | str16, str16, str16, str16 |  |
 | 69 | u16, u8 | fixed |  |  |
-| 70 | u16, u8 |  | — |  |
-| 71 | u16, u8 |  | — |  |
-| 72 | u16, u8 | fixed | — |  |
-| 73 |  |  | — |  |
-| 74 | u8, str16, u8, u32, str16, u16, str16, u8 | fixed | — |  |
-| 75 |  |  | — |  |
-| 76 | — | fixed | — |  |
-| 77 |  |  | — |  |
+| 70 | u16, u8 |  | u8, str16, u8, str16, u8, str16, u8, str16, u8, str16 |  |
+| 71 | u16, u8 |  | u8 |  |
+| 72 | u16, u8 | fixed | u8, u8, u8, str16, u8, str16 |  |
+| 73 |  |  | u8, u8, u8, u8 |  |
+| 74 | u8, str16, u8, u32, str16, u16, str16, u8 | fixed | u8, u8 |  |
+| 75 |  |  | u8, str16, str16, u8, u8, u8, u8, u8, str16, u8, u8, u8, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32, str16, str16, u8, u8, u8, u8, u32 |  |
+| 76 | — | fixed | u16, u32, u8, str16, u8, u8, u16, u32, u8, u8, u8, u16, u32, u8, str16, u8, u8, u8 |  |
+| 77 |  |  | u8, u8, u8 |  |
 | 78 | u32 | fixed |  | u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1. |
-| 79 | u32 | fixed | — |  |
-| 80 | u8, u8, str16 | fixed | — |  |
-| 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | — | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
-| 83 |  |  | — |  |
-| 85 |  |  | — |  |
-| 86 |  |  | — |  |
-| 87 |  |  | — |  |
-| 88 |  |  | — |  |
-| 89 |  |  | — |  |
-| 90 |  |  | — |  |
-| 91 | u8, u32 | fixed | — |  |
-| 92 |  |  | — |  |
-| 93 |  |  | — |  |
-| 94 |  |  | — |  |
-| 95 |  |  | — |  |
-| 96 |  |  | — |  |
-| 97 |  |  | — |  |
-| 98 |  |  | — |  |
-| 99 |  |  | — |  |
-| 100 | u16 | fixed | — |  |
-| 101 |  |  | — |  |
-| 103 | — | fixed | — |  |
-| 104 | u8, u32 | fixed | — |  |
-| 105 | — | fixed | — |  |
+| 79 | u32 | fixed | u16 |  |
+| 80 | u8, u8, str16 | fixed | u8, u8, u8, u32 |  |
+| 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | u16, u32, u16, u32 | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
+| 83 |  |  | str16, str16, u8, u8, str16, str16 |  |
+| 85 |  |  | u8, u8, u32 |  |
+| 86 |  |  | u16, u16, u32 |  |
+| 87 |  |  | u8, u8 |  |
+| 88 |  |  | u8, u8, u8, u8, u8, u8 |  |
+| 89 |  |  | u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8 |  |
+| 90 |  |  | u8, u8 |  |
+| 91 | u8, u32 | fixed | u32, u8, u32, u8 |  |
+| 92 |  |  | u32, u8, u32, u8 |  |
+| 93 |  |  | u32 |  |
+| 94 |  |  | str16, str16, str16 |  |
+| 95 |  |  | u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16, u8, u8, u8, u16 |  |
+| 96 |  |  | u8, u8 |  |
+| 97 |  |  | str16, u32, u8, str16 |  |
+| 98 |  |  | u8 |  |
+| 99 |  |  | u8, u16, u32, u32, u32 |  |
+| 100 | u16 | fixed | u8 |  |
+| 101 |  |  | str16 |  |
+| 103 | — | fixed | u8, u8 |  |
+| 104 | u8, u32 | fixed | u16, u32, u8 |  |
+| 105 | — | fixed | str16, u16, u8, str16, u8 |  |
 | 106 | u16, u8, u16, u16 | fixed |  |  |
 | 107 | u8 | fixed |  |  |
 | 108 | — | fixed |  |  |
-| 109 | u8 | fixed | — |  |
+| 109 | u8 | fixed | u16, u8, u8, u16, u16, u8, u8, u16, u16, u8, u8, u16, u16, u16, u32, u16, u8, u8, u16, u16, u8, u8, u16 |  |
 | 110 | u32, str16 |  |  |  |
 | 111 | u16 | fixed |  |  |
 | 112 | u32, str16 | fixed |  |  |
-| 113 | u8, str16, str16, str16 | fixed | — |  |
-| 114 |  |  | — |  |
-| 115 |  |  | — |  |
-| 116 | str16 | fixed | — |  |
-| 117 | u8, u8, u8, u8, u16 | fixed | — |  |
-| 118 | u8, u16, u16 | fixed | — |  |
+| 113 | u8, str16, str16, str16 | fixed | u8, u16, u16, u8, u16, u16, u8, u8, u8, u32, u8, u16, u16, u8, u8, u8, u16, u16, u8, u8, u8, u8, u16, u16, u8, u32, u8, u16, u16, u8, u8, u8, u32, u8, str16, u8, u8, u16, u16, u8, u16, u16, u8, u16, u16, u32, u32, u8, u16, u16, u32, u32, u8, u16, u16, u8, u8, u8, u16, u16, u8, u8, u8, u16, u16, u32, u32 |  |
+| 114 |  |  | u16, u16, u16, u8, u8 |  |
+| 115 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
+| 116 | str16 | fixed | u16, u16 |  |
+| 117 | u8, u8, u8, u8, u16 | fixed | u16, u16, str16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u32, u16, u16, u16, u16, u16, u8, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u8, u8, u16, u16, u8, u8, u16, u16, u8, u8, u16, u16, u16, u16, u16, u16, u16, u8, u16, u16, u16, u16, u8, u16, u16, u16, u16, u16, u16, str16 |  |
+| 118 | u8, u16, u16 | fixed | u16, u8, u8, u8, u8, u8, u16, u8, u8, u8, u8, u16, u8, u8, u8, u8, u16, u8, u8, u8, u8, u8, u16, u8, u8, u16, u8, u8, u8, u8 |  |
 | 119 | u8 | fixed |  |  |
-| 122 | u8, str16, u16, u16, u8 | fixed | — |  |
-| 123 | u8 | fixed | — |  |
-| 124 | u8, u32, str16 | fixed | — |  |
+| 122 | u8, str16, u16, u16, u8 | fixed | u8, u8, u8, u8 |  |
+| 123 | u8 | fixed | u8, str16 |  |
+| 124 | u8, u32, str16 | fixed | u8, u8, u8 |  |
 | 125 | u8, n*{u8, u8}, u8, u8 | fixed |  |  |
-| 126 |  |  | — |  |
-| 127 |  |  | — |  |
-| 128 |  |  | — |  |
-| 129 |  |  | — |  |
-| 130 |  |  | — |  |
-| 131 |  |  | — |  |
-| 132 |  |  | — |  |
-| 133 |  |  | — |  |
-| 134 |  |  | — |  |
+| 126 |  |  | u8, u8, u8, u8 |  |
+| 127 |  |  | u8 |  |
+| 128 |  |  | u8 |  |
+| 129 |  |  | u8, u8, u8, u8, u8, u8, u8, u8, u8 |  |
+| 130 |  |  | u8 |  |
+| 131 |  |  | u8 |  |
+| 132 |  |  | u16, u16, u8, u8, u8, u8, u16, u16, u8, u8, u8, u8 |  |
+| 133 |  |  | u8, u16, u16, u8, u16, u8, u8 |  |
+| 134 |  |  | u8, u32, u32, u8, u8 |  |
 | 135 | u8, u8, n*{u8, u8} | fixed |  |  |
-| 136 | — | fixed | — |  |
-| 137 |  |  | — |  |
-| 138 |  |  | — |  |
-| 139 | u8, n*{u16, u8, u32}, u16, u8, u32 | fixed | — |  |
-| 140 | u16, u8, u32, u32, u32, u8, u8, u8, u8, u8, u8, u8, u16 | fixed | — | Eleven consecutive u8, not ten. |
-| 141 |  |  | — |  |
-| 142 | u8, u16, u8, u8, u8, u8 | fixed | — |  |
+| 136 | — | fixed | u32, u32, u32, u32, u32 |  |
+| 137 |  |  | u16, bytes |  |
+| 138 |  |  | u16, u32 |  |
+| 139 | u8, n*{u16, u8, u32}, u16, u8, u32 | fixed | u8, u8, u8, u8 |  |
+| 140 | u16, u8, u32, u32, u32, u8, u8, u8, u8, u8, u8, u8, u16 | fixed | u8, u8, u8, u8, u8, u8, u8, u8 | Eleven consecutive u8, not ten. |
+| 141 |  |  | u8 |  |
+| 142 | u8, u16, u8, u8, u8, u8 | fixed | u8, u8, u8 |  |
 | 143 | u8, u8, u8, u8, u8, u8 | fixed |  |  |
-| 144 | u8, u8, u8, u8, u8 | fixed | — |  |
-| 145 | u8, u8, u8 | fixed | — |  |
-| 146 |  |  | — |  |
-| 147 | — | fixed | — |  |
-| 148 |  |  | — |  |
-| 149 | — | fixed | — |  |
-| 150 |  |  | — |  |
+| 144 | u8, u8, u8, u8, u8 | fixed | str16, u8, u8 |  |
+| 145 | u8, u8, u8 | fixed | u8, u8, u8 |  |
+| 146 |  |  | u8 |  |
+| 147 | — | fixed | u8, u8, u8, str16, u8, u8, u8, u32, u8, u8 |  |
+| 148 |  |  | u8, u32, u8 |  |
+| 149 | — | fixed | u8, u8, u32, u8, u32, u8, u32, u8, u32 |  |
+| 150 |  |  | u8 |  |
 | 153 | — | fixed |  | signal-only |
-| 154 |  |  | — |  |
-| 155 | — | fixed | — |  |
-| 156 |  |  | — |  |
-| 157 |  |  | — |  |
-| 159 |  |  | — |  |
+| 154 |  |  | u16, u16, u16, u16 |  |
+| 155 | — | fixed | u16, u8, u8, u8, u8, u8, u8, u8, u8, u32 |  |
+| 156 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
+| 157 |  |  | u16, u16, u16, u16, u16, u16, u16, u16, u16 |  |
+| 159 |  |  | u8, u16, u16 |  |
 | 162 | — | fixed |  |  |
 | 163 | u8, u8, u32 | fixed |  |  |
 | 164 | u8, u8, u16, u16, u32 | fixed |  |  |
@@ -261,114 +261,114 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | 269 | u16 | fixed |  |  |
 | 270 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 271 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 272 | u16, u16, u16 | fixed | — |  |
+| 272 | u16, u16, u16 | fixed | u8, u8, u8 |  |
 | 273 | u8, u8 | fixed |  |  |
-| 274 | str16, u8, u8 | fixed | — |  |
-| 275 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
+| 274 | str16, u8, u8 | fixed | u32, str16, u32 |  |
+| 275 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u16, u32, u32 |  |
 | 276 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 277 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 278 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 279 | u8, u8, u16, u16, u32, u32, u32, str16 | fixed | — |  |
+| 277 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8 |  |
+| 278 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8, u32, str16, u8, u8, u32, str16, u8, u8, u32, str16, u8, u8, u32, str16 |  |
+| 279 | u8, u8, u16, u16, u32, u32, u32, str16 | fixed | u8, u8, u32, str16 |  |
 | 280 | u8 | fixed |  |  |
 | 281 | u32 | fixed |  |  |
 | 282 | u32 | fixed |  |  |
-| 283 | u8, u8, u16, n*{u32, u32, str16, u32, u16} | fixed | — | u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6. |
-| 284 | u16, u32 | fixed | — |  |
+| 283 | u8, u8, u16, n*{u32, u32, str16, u32, u16} | fixed | u32, str16, str16, str16, str16, u8, u32, str16, str16, str16, u8 | u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6. |
+| 284 | u16, u32 | fixed | str16, str16, str16, str16 |  |
 | 285 | u16, u32 | fixed |  |  |
-| 286 | u16, n*{u32, u32, str16, u32, u16} | fixed | — | u16 n then n*{u32,u32,str16,u32,u16}; sub_5DE1D7 -> sub_5DD92F. |
-| 287 | u16, u32, u32 | fixed | — |  |
+| 286 | u16, n*{u32, u32, str16, u32, u16} | fixed | u32, u32 | u16 n then n*{u32,u32,str16,u32,u16}; sub_5DE1D7 -> sub_5DD92F. |
+| 287 | u16, u32, u32 | fixed | u8, str16, str16, u8, str16, str16, u8, str16, str16 |  |
 | 288 | u16, u32, u32, bytes | fixed |  |  |
-| 289 | str16, u32, n*{u32}, u32 | fixed | — |  |
+| 289 | str16, u32, n*{u32}, u32 | fixed | u32 |  |
 | 290 | str16, u32, n*{u32}, u32 | fixed |  |  |
-| 291 | str16, u32, n*{u32}, u32 | fixed | — |  |
-| 292 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | — |  |
-| 293 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | — |  |
+| 291 | str16, u32, n*{u32}, u32 | fixed | u32, u32, u32, u32, u32 |  |
+| 292 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16 |  |
+| 293 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16, str16, str16 |  |
 | 294 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 295 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 296 | u8, str16, u32 | fixed |  |  |
 | 297 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 298 | u8, u8, str16, u32, u32 | fixed |  | u8 ok, u8, str16. Trailing u32,u32 are the success branch. |
 | 299 | — | fixed |  |  |
-| 300 | — | fixed | — |  |
-| 301 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 302 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 303 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
+| 300 | — | fixed | str16, str16, str16 |  |
+| 301 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u8, str16, u8, str16, u8 |  |
+| 302 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16, u32 |  |
+| 303 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | str16 |  |
 | 304 | u8 | fixed |  |  |
 | 305 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 306 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 | fixed | — |  |
-| 307 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 308 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 309 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | — |  |
-| 310 | str16, str16, u32 | fixed | — |  |
-| 313 | — | fixed | — |  |
-| 315 |  |  | — |  |
-| 316 | — | fixed | — |  |
+| 306 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 | fixed | u8, u8, u8 |  |
+| 307 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, str16, str16 |  |
+| 308 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8, u8 |  |
+| 309 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  | u8 |  |
+| 310 | str16, str16, u32 | fixed | u32 |  |
+| 313 | — | fixed | u8 |  |
+| 315 |  |  | u8, u32, u32, u32, u32 |  |
+| 316 | — | fixed | u8 |  |
 | 317 | — | fixed |  |  |
-| 318 | u16, n*{u32}, u32, n*{u32}, u32 | fixed | — |  |
+| 318 | u16, n*{u32}, u32, n*{u32}, u32 | fixed | u32, u8 |  |
 | 319 | u16, n*{u32}, u32, n*{u32}, u32, n*{u32}, u32 | fixed |  |  |
-| 320 | — | fixed | — | signal-only |
+| 320 | — | fixed | u8 | signal-only |
 | 322 | — | fixed |  |  |
 | 323 | — | fixed |  |  |
-| 324 | — | fixed | — |  |
-| 325 |  |  | — |  |
-| 326 |  |  | — |  |
-| 327 |  |  | — |  |
-| 328 |  |  | — |  |
-| 329 |  |  | — |  |
-| 330 |  |  | — |  |
-| 331 |  |  | — |  |
-| 332 | u16, n*{bytes}, bytes | fixed | — |  |
-| 333 |  |  | — |  |
-| 335 |  |  | — |  |
-| 336 |  |  | — |  |
-| 337 |  |  | — |  |
-| 338 |  |  | — |  |
-| 339 |  |  | — |  |
-| 340 |  |  | — |  |
-| 341 |  |  | — |  |
-| 342 | u8, n*{u32}, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 | fixed | — |  |
-| 343 |  |  | — |  |
-| 344 |  |  | — |  |
-| 345 |  |  | — |  |
-| 346 |  |  | — |  |
-| 347 |  |  | — |  |
-| 348 |  |  | — |  |
-| 349 |  |  | — |  |
-| 350 |  |  | — |  |
-| 352 |  |  | — |  |
-| 353 | u8, u32, u8 | fixed | — |  |
-| 354 |  |  | — |  |
-| 355 |  |  | — |  |
-| 356 | u8, u32, u8 | fixed | — |  |
-| 357 | u8, u8 | fixed | — |  |
-| 358 | u8 | fixed | — | One u8 gate; if set, three u8 card slots follow. |
-| 359 | u8, n*{u8}, u8, str16, u32, u8 | fixed | — |  |
+| 324 | — | fixed | u8, u8 |  |
+| 325 |  |  | str16, str16 |  |
+| 326 |  |  | u8, u8 |  |
+| 327 |  |  | u8 |  |
+| 328 |  |  | u8, u8, u16, u8 |  |
+| 329 |  |  | u32, u32 |  |
+| 330 |  |  | u32 |  |
+| 331 |  |  | str16, u16, u8 |  |
+| 332 | u16, n*{bytes}, bytes | fixed | u8, u32 |  |
+| 333 |  |  | u32 |  |
+| 335 |  |  | u8, u32 |  |
+| 336 |  |  | str16, u32, u8, u8 |  |
+| 337 |  |  | u32, u16 |  |
+| 338 |  |  | u8, u32, str16, u8, u32, u32, u8, u32, u32, u8, u32, str16, str16, u8, u32, u32 |  |
+| 339 |  |  | u8, u32, u16, str16, u8, u32, u16, str16, u8, u32, str16, u8, u32, str16, u16 |  |
+| 340 |  |  | str16, u32, str16, u32 |  |
+| 341 |  |  | str16, u32 |  |
+| 342 | u8, n*{u32}, u32, u8, n*{u8, u8, u8, u8}, u8, u8, u8, u8 | fixed | str16, str16, str16, str16, str16, u32 |  |
+| 343 |  |  | str16, str16, str16 |  |
+| 344 |  |  | u32, str16 |  |
+| 345 |  |  | u32, u32, u32, u32, u32, u32 |  |
+| 346 |  |  | u32, u32, u32, u32, u32, u32 |  |
+| 347 |  |  | str16, u32, u32 |  |
+| 348 |  |  | str16, u32, str16, u32 |  |
+| 349 |  |  | str16, str16 |  |
+| 350 |  |  | str16, u32, str16, u32, str16, u32 |  |
+| 352 |  |  | u32, u8, str16, u32, str16 |  |
+| 353 | u8, u32, u8 | fixed | str16, str16 |  |
+| 354 |  |  | str16, str16, u32, u32 |  |
+| 355 |  |  | str16 |  |
+| 356 | u8, u32, u8 | fixed | u32, str16, u32, u32 |  |
+| 357 | u8, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, str16, str16, u8, str16, str16 |  |
+| 358 | u8 | fixed | u32 | One u8 gate; if set, three u8 card slots follow. |
+| 359 | u8, n*{u8}, u8, str16, u32, u8 | fixed | u32 |  |
 | 361 | u8, u8, str16 | fixed |  |  |
 | 362 | — | fixed |  |  |
-| 363 | — | fixed | — | signal-only |
-| 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | — |  |
+| 363 | — | fixed | u32, bytes | signal-only |
+| 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | str16, str16, str16, str16, str16, str16 |  |
 | 365 | — | fixed |  | signal-only |
 | 366 | — | fixed |  | signal-only |
 | 367 | — | fixed |  | signal-only |
-| 371 |  |  | — |  |
+| 371 |  |  | u8, str16 |  |
 | 372 | u8 | fixed |  |  |
-| 373 |  |  | — |  |
-| 374 | — | fixed | — |  |
-| 375 |  |  | — |  |
-| 376 |  |  | — |  |
-| 377 |  |  | — |  |
-| 378 |  |  | — |  |
-| 379 |  |  | — |  |
-| 380 |  |  | — |  |
+| 373 |  |  | u16, u8, u16, u16, u8, u16 |  |
+| 374 | — | fixed | u16, u8 |  |
+| 375 |  |  | u16, u8, u8 |  |
+| 376 |  |  | u16, u32, u8, u8 |  |
+| 377 |  |  | u32, u32 |  |
+| 378 |  |  | u16 |  |
+| 379 |  |  | u16, u16 |  |
+| 380 |  |  | u16, u16, u8 |  |
 | 381 | — | fixed |  |  |
-| 382 |  |  | — |  |
-| 383 |  |  | — |  |
-| 384 |  |  | — |  |
-| 385 |  |  | — |  |
-| 386 |  |  | — |  |
-| 387 |  |  | — |  |
-| 389 |  |  | — |  |
-| 391 |  |  | — |  |
-| 392 |  |  | — |  |
-| 394 |  |  | — |  |
+| 382 |  |  | u8, u8, u16, u8, u8 |  |
+| 383 |  |  | u32, u32 |  |
+| 384 |  |  | u8, u32, u32, str16, str16, u8, u32, u32, str16, str16, u8, u32, u32, str16, str16 |  |
+| 385 |  |  | u8 |  |
+| 386 |  |  | u8, u8, u8 |  |
+| 387 |  |  | u8, u8, str16 |  |
+| 389 |  |  | u32 |  |
+| 391 |  |  | u8 |  |
+| 392 |  |  | u16, u8 |  |
+| 394 |  |  | u16, u16 |  |
 

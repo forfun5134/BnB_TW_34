@@ -51,10 +51,12 @@ def expand(v: dict) -> list:
     return fields
 
 
-def shape(v: dict) -> str:
+def shape(v: dict, key: str = 'fields') -> str:
+    """Wire shape of one direction.  The outbound table names its field list
+    `writes` and has no `lists[]`, so it cannot be expanded the same way."""
     if v.get('inline'):
         return 'inline'
-    f = expand(v)
+    f = expand(v) if key == 'fields' else list(v.get('writes') or [])
     return ', '.join(f) if f else '—'
 
 
@@ -162,8 +164,8 @@ def main():
     for pid in ids:
         i, o = inc.get(pid), out.get(pid)
         isch = shape(i) if i else ''
-        ib = 'fixed' if i and i.get('exact') else ('' if i else '')
-        osch = shape(o) if o else ''
+        ib = 'fixed' if i and i.get('exact') else ''
+        osch = shape(o, 'writes') if o else ''
         note = ''
         r = rev.get(pid) or {}
         if r.get('note'):

@@ -30,6 +30,12 @@ READ = {'7228C0': 'u8', '722920': 'u16', '722990': 'u32', '7229F0': 'u64',
         '722A50': 'bytes', '7231A0': 'str16', '723680': 'str16',
         '7236A0': 'str16', '722A70': 'stream'}
 CALL = re.compile(r'\bsub_([0-9A-F]{6})\b')
+# CSendPacketBase writer slots: +64 u8, +68 u16, +72 u32, +76 u64, +80/84 str16,
+# +88 fixed bytes, +92 CSmartStream.
+WRITE_RE = re.compile(r'sub_720(?:A40|A60|A80|AA0|AD0|AF0|B20|B50)')
+SLOT = {'720A40': 'u8', '720A60': 'u16', '720A80': 'u32', '720AA0': 'u64',
+        '720AD0': 'str16', '720AF0': 'str16', '720B20': 'bytes',
+        '720B50': 'stream'}
 IDENT = re.compile(r'(?<![\w.>])([A-Za-z_]\w*)')
 
 
