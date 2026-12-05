@@ -125,3 +125,9 @@ test('a regeneration keeps the hand-verified corrections', async () => {
   }
   expect(bad).toEqual([]);
 });
+
+test('chat id 20 has no trailing channel byte', () => {
+  // sub_4CF61D writes exactly two str16 and nothing else.  If this ever grows a
+  // third field, a conforming client's payload would decode as "trailing".
+  expect(OUTGOING[20].writes).toEqual(['str16', 'str16']);
+});

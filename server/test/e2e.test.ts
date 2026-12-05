@@ -141,7 +141,7 @@ test('client can connect, log in and receive user info', async () => {
   expect(new Reader(userInfo.payload, true).u32()).toBe(0); // PUserInfoResult count = 0
 
   // chat round-trip: id 20 in, id 30 out (u16 count + str16 lines)
-  c.send(20, new Writer(true).str('hello').str('').u8(0).finish());
+  c.send(20, new Writer(true).str('hello').str('').finish());
   const chat = await c.waitFor(30);
   const cr = new Reader(chat.payload, true);
   expect(cr.u16()).toBe(1);

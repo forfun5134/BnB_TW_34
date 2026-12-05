@@ -63,9 +63,14 @@ on(4, (f, ctx) => {
 });
 
 /**
- * Client -> server chat (id 20).  The sender writes `str16 text`, an optional
- * second `str16` when the line starts with "//" (a command plus its argument),
- * then a `u8` channel/flag (`CChatStage::sub_4D1115`).
+ * Client -> server chat (id 20).
+ *
+ * The sender is `sub_4CF61D`: it writes exactly two `str16`s and nothing else
+ * (verified against both the ctor site at 0x4CF61D and the writer pair right
+ * after it).  The first is the line; for a "//command arg" line the sender has
+ * already split it, so the second is the argument/list name and may be empty.
+ * There is *no* trailing channel byte - an earlier note here claimed one, which
+ * made a conforming client look like it had trailing bytes.
  */
 on(20, (f, ctx) => {
   const s = ctx as Session;
