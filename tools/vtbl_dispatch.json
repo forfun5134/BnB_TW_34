@@ -56,7 +56,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -160,7 +160,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5159514,
     "sig": "void __thiscall CLobbyStage::sub_4EBA5A(int *this, int i)",
     "doc": "// [PyClassInformer] virtual method of CLobbyStage (CLobbyStage: CChatStage, CStage, CDialogWnd, CWnd, CNamedObject, CObject, CGameServerPacketHandler<class PUserInfoResult>, CServerPacketHandler<class PUserInfoResult,enum enGameServerPacket>, CPacketHandler<class PUserInfoResult,enum enGameServerPacket>)"
@@ -264,7 +264,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -368,7 +368,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -472,7 +472,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -576,7 +576,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -680,7 +680,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -784,7 +784,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -888,7 +888,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"
@@ -992,7 +992,7 @@
    }
   },
   "ids": {
-   "12": {
+   "13": {
     "va": 5049073,
     "sig": null,
     "doc": "unknown"

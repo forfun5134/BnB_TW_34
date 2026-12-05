@@ -53,13 +53,19 @@ VERSION_KEY = 184  # dispatcher offset from the OUTER object (this + 180 + slot 
 #       }
 #       else if (v3 == 14) -> +200
 #       else { v4 = v3 - 9; v5 = v4 - 1; v6 = v5 - 2;
-#              if (v6 == 1) -> +192 }     # 9->named, 10->named, 12->+192, 13->named
+#              if (v6 == 1) -> +192       # only v6==1, i.e. v3==13
+#              else (v6 == 0, v3 == 12) -> sub_65D0EF(dword_8D606C, a2)  # named!
+#       }                                  # 9->named, 10->named, 13->+192
 #   }
 #
 # An earlier version of this table had 12/13/18/19/31 shifted, because it was
 # read off the offsets in file order instead of from the subtract chain.
 SLOT_IDS = {
-    12: 192,
+    # NOT 12.  v6 = v3 - 9 - 1 - 2 = v3 - 12, so `if (v6 == 1)` is v3 == 13;
+    # v3 == 12 lands in the `else` and calls the named sub_65D0EF.  This table
+    # said 12 for a long time and the mistake propagated into docs/02 §2.2a and
+    # into server/src/protocol/stages.ts - id 12 is not stage-dependent at all.
+    13: 192,
     14: 200,
     18: 196,
     19: 220,

@@ -21,8 +21,10 @@
 * `tools/outgoing3.py` / `tools/outgoing3.json` — 206 個送出封包的欄位序列。每筆記錄以單一建構點為準，另記 `sites`／`variants`：一個 id 在多個函式建構時，只記錄其中一處，`variants > 1` 代表各處形狀不同（見 docs/02 §4-B1）。
 * `tools/stage_dispatch.py` / `tools/incoming_stage.json` — 解析每個 stage 的 id 鏈。
 * `tools/vtbl_dispatch.py` / `tools/vtbl_dispatch.json` — 解析 **vtable 分派**的 9 個 id
-  （12/14/18/19/21/31/188/213/232）：同一個 id 在不同 stage 指向不同函式，
-  所以這些 id 沒有單一 handler。見 `docs/02` §2.2a。
+  （13/14/18/19/21/31/188/213/232）：同一個 id 在不同 stage 指向不同函式，
+  所以這些 id 沒有單一 handler。見 `docs/02` §2.2a、`docs/04` §9.4。
+  它以前**不在 `regen.sh`** 裡，`SLOT_IDS` 把 `+192` 記成 id 12（應為 13）好幾輪
+  都沒人發現，而 `stages.test.ts` 讀的就是那份手動產生的 JSON。
 * `tools/incoming2.py` / `tools/incoming2.json` — 240 個收到封包的 stage + handler + 欄位。
 * `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
 * `tools/overrides.json` — **人工校正**的欄位，`gen_opcode_ts.py` 會合併進去；

@@ -220,7 +220,38 @@ id 會沿用上一次的舊值並標 `carried`。實測 **240 筆裡曾有 45 �
 > 這個一行 wrapper。也就是說，**防呆機制抓到了我，而不是我抓到了它**。修好後
 > `atlas_review.json` 裡留了完整理由。
 
-### 9.4 一個「加了又刪」的 id：349
+### 9.4 `vtbl_dispatch.py` 的 `SLOT_IDS` 寫錯一個 id —— 而它不在 `regen.sh` 裡
+
+`tools/vtbl_dispatch.py` 的 `SLOT_IDS` 一直是 `12: 192`。正確的是 **13**: 
+`sub_4E1393` 算的是 `v6 = v3 - 9 - 1 - 2 = v3 - 12`，所以 `if (v6 == 1)` 是
+`v3 == 13`；`v3 == 12` 落在 `else`，呼叫具名函式 `sub_65D0EF(dword_8D606C, a2)`
+（伺服器清單增量）。這個錯誤一共傳播到三個地方：
+
+| 位置 | 錯的樣子 |
+|---|---|
+| `tools/vtbl_dispatch.py` `SLOT_IDS` | `12: 192` |
+| `docs/02` §2.2a slot 表與 stage 表 | id 12 → `+192`、`CLobbyStage::sub_4EBA5A` |
+| `server/src/protocol/stages.ts` | `STAGE_DEPENDENT` 含 12、`13` 不在表上，註解寫「id 12 在 CLoginStageChina 是 sub_4DB6BE」 |
+
+為什麼沒被發現：**`vtbl_dispatch.py` 從來不在 `regen.sh` 裡**，而它的輸出
+（`vtbl_dispatch.json`）被 `stages.test.ts` 讀去斷言。測試讀的是「上次手動跑出來的
+JSON」，所以測試一直是綠的——它驗證的是自己的輸入。這正是 `verify_schema.py` 當初
+被拉進 `regen.sh` 的同一個教訓，只是換了一支腳本。
+
+修法與防呆：
+
+1. `SLOT_IDS` 改成 `13: 192`，並在註解裡寫出減法鏈（下次有人要改，得先反駁那條鏈）。
+2. `vtbl_dispatch.py` 加進 `regen.sh`（放在 `stage_dispatch.py` 之後、`incoming2.py`
+   之前，因為 `incoming2.py` 會讀它判斷 `vtbl+N`）。
+3. `stages.test.ts` 改成 `needsStage(13) === true` **且** `needsStage(12) === false`——
+   只有正向斷言的話，把錯誤的 id 加回集合也不會失敗。
+4. docs/02 §2.2a 兩張表都改，並保留「原本寫 12 是錯的」的說明，因為這個錯誤在
+   docs 裡看起來完全合理（`12` 與 `13` 的鏈只差一個 `-1`）。
+
+> 教訓：**一個工具不在 `regen.sh` 裡，它的輸出就是手寫的。** 而手寫的 JSON 一旦被
+> 測試當成輸入，測試就只是在確認「我上次存了什麼」。
+
+### 9.5 一個「加了又刪」的 id：349
 
 本輪我從 `sub_59A573` 的鏈 `v30 = v - 321 - 4 - 28 - 1 - 1` 推論出 id 349 並寫進
 `overrides.json`。手讀分派器原文後發現**這條鏈不存在於 `sub_59A573`**：該函式是

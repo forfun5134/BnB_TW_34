@@ -24,6 +24,10 @@ cd "$(dirname "$0")"
 # pe.py resolves CA.exe relative to the *caller*, so run from the repo root.
 cd ..
 python3 tools/stage_dispatch.py > /dev/null
+# vtbl_dispatch.json feeds stages.ts and the docs' slot table, and it was
+# outside this chain: SLOT_IDS kept saying id 12 for slot +192 long after the
+# subtract chain read v3 == 13, and nothing regenerated it to notice.
+python3 tools/vtbl_dispatch.py > /dev/null
 python3 tools/incoming2.py      > /dev/null
 # Overrides must reach the extraction tables, not only opcodes.ts: cond_audit
 # and verify_schema read incoming2.json directly, so a hand correction was

@@ -288,7 +288,8 @@ CMainWnd::sub_6341F4：stage = this[45]; stage->vtable[?]...
 | 18 | `+196` | `v8==0` 分支（**帶兩個參數**） |
 | 16 | — | 具名：`sub_4DD3B1(a2)` |
 | 14 | `+200` | `else if ((u16)v3 == 14)` |
-| 12 | `+192` | `v4=v3-9`→`v5=v4-1`→`v6=v5-2`；`if (v6==1)` |
+| 13 | `+192` | `v4=v3-9`→`v5=v4-1`→`v6=v5-2`；`if (v6==1)` ⇒ `v3 == 13` |
+| 12 | — | **不是 `+192`**：同一條鏈 `v6==0` 那一支是 `sub_65D0EF(dword_8D606C, a2)`，也就是伺服器清單增量更新（§3.1 前的 `u16 n` + n×`u16`） |
 | 188 | `+304` | `if (v3 == 188)` |
 | 213 | `+236` | `case 213:` |
 | 232 | `+244` | `case 232:` |
@@ -297,10 +298,18 @@ CMainWnd::sub_6341F4：stage = this[45]; stage->vtable[?]...
 
 | id | `CSquareStage` | `CLobbyStage` | `CLoginStageChina` |
 |---|---|---|---|
-| 12 | `thunk_4D0AF1`（共用 `ret 8`） | `sub_4EBA5A` | `thunk_4D0AF1` |
+| 13 | `thunk_4D0AF1`（共用 `ret 8`） | `sub_4EBA5A` | `thunk_4D0AF1` |
 | 21 | `sub_5E8B40` | `sub_4E31A0` | `thunk_4DAAC3` |
 | 188 | `sub_4DE6C3` | `sub_4E70F2` | `sub_4DE6C3` |
 | 232 | `sub_5E973A` | `sub_4E7C49` | `sub_4DAB72` |
+
+> **這張表原本寫 id 12，是錯的**：slot `+192` 屬於 **id 13**，不是 12。我早期把
+> `if (v6 == 1)` 讀成「13 只是 12 的鄰居」，於是兩處都寫成 12；正確的讀法是
+> `v6 = v3 - 9 - 1 - 2 = v3 - 12`，所以 `v6 == 1` ⇔ `v3 == 13`，而 `v6 == 0` ⇔
+> `v3 == 12` 走的是具名函式 `sub_65D0EF`（伺服器清單增量），根本不經過 vtable。
+> 連帶影響：上面 slot 表的 `+192` 一列、下面這張 stage 表的 `12` 一列，都已改成 13。
+> **id 12 因此從來不是 stage-dependent**——`incoming2.json` 給它
+> `sub_5CDCEE` / `u16,u16`（`lists[after 0 of u16]`）是對的。
 
 `CLobbyStage::sub_4E31A0(this, a2)` 就是**大廳處理 id 21 的函式**——它讀封包：
 `if (sub_6550AD(17))` 讀 `u8`、`if (sub_6550AD(23))` 讀 `u8`，之後再讀兩個無條件 `u8`。
@@ -314,7 +323,7 @@ TW 上這三個鍵（17、23、52）都存在，所以 TW 的大廳 id 21 走完
 `sub_4EF2D0` 是 slot 45（on-enter / UI 更新），本來就不該讀封包；
 我把 slot 45 誤當成 slot 46，才得出「大廳沒有收包槽」。
 
-**13 個 id 曾被記成「0 欄位、exact」——那是錯的**
+**14 個 id 曾被記成「0 欄位、exact」——那是錯的（其中 13 個是 vtable 分派）**
 
 `tools/incoming2.py` 原本對 `vtbl+N` 的 id 一律寫 `fields: []`、`exact: true`，
 理由是「客戶端讀完 opcode 就停」。這個理由對 `inline` 成立，對 `vtbl` 不成立：
@@ -324,7 +333,7 @@ TW 上這三個鍵（17、23、52）都存在，所以 TW 的大廳 id 21 走完
 | 21 | `+212` | `ret 4` stub | **讀 4** | **讀 2** | `ret 4` stub |
 | 31 | `+224` | 讀 1 | `ret 4` stub | 讀 1 | 讀 1 |
 | 19 | `+220` | 讀 1 | `ret 4` stub | 讀 1 | 讀 1 |
-| 12 | `+192` | `ret 8` stub | 讀 0 | `ret 8` stub | `ret 8` stub |
+| 13 | `+192` | `ret 8` stub | 讀 0 | `ret 8` stub | `ret 8` stub |
 | 232 | `+244` | 讀 0 | **讀 2** | 讀 0 | 讀 0 |
 
 （`ret 4` / `ret 8` 是共用 thunk `0x4DAAC3` / `0x4D0AF1` 的機器碼，代表「什麼都不做」。）
@@ -333,10 +342,18 @@ TW 上這三個鍵（17、23、52）都存在，所以 TW 的大廳 id 21 走完
 攤平記錄。修正方式：`vtbl+N` 的項目現在標 `per_stage: true`、`exact: false`，
 並保留 `vtbl_slot`；真正的 per-stage 答案在 `tools/vtbl_dispatch.json`。
 
-> 這是**資料正確性**問題，不只是標註：13 個 id 的 `fields: []` 會讓任何依賴它的人
+**例外：id 260 的 `per_stage` 是錯的標法。** `sub_4E1393` 在那一支自己讀了 `u8`
+（`v20 = sub_7228C0(a2)`）**才**呼叫 `(*this + 324)`，所以長度是已知的，變的只是
+被呼叫者。`per_stage` 的意思是「分派器什麼都沒讀，payload 交給 slot 決定」，那才是
+「長度未知」。把 260 標成 `per_stage` 會讓伺服器以為它不能送——實際上它必須讀掉那
+一個 byte。
+
+> 同一類判準也適用於 id 13 這張表：**`+192` 是 id 13，不是 id 12**（見上一段）。
+
+> 這是**資料正確性**問題，不只是標註：這些 id 的 `fields: []` 會讓任何依賴它的人
 > 以為「送空 payload 就對」。實際上送給 `CLobbyStage` 的 id 21 少 4 個 byte 就會錯位。
 
-**對伺服器的意義**：這 9 個 id 目前**沒有、也不該有**單一 handler。伺服器不知道
+**對伺服器的意義**：這 13 個 id 目前**沒有、也不該有**單一 handler。伺服器不知道
 客戶端在哪個 stage，送錯 stage 的解讀方式比不回更糟。`server/src/protocol/stages.ts`
 的 `STAGE_DEPENDENT` 把這件事明文化，`unknown()` 的日誌也會標成
 「stage-dependent」而不是「缺 handler」。要真正支援，伺服器必須先追蹤
@@ -712,15 +729,18 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 > 只能人工看，不能用正規表達式猜。**
 
 計數迴圈共掃出 **32** 個，其中 **31** 個已經在 schema 裡記成 `lists[]`；剩下
-`4` 一個（`sub_5CFA34`，狀態機，每個 status 各自一組欄位）刻意**不**記成清單，
-因為它沒有單一的「迴圈體」，只有一組平行的 case。這是目前唯一允許的例外，
-`tools/cond_audit.py` 會持續列出它。
+只有 **id 4**（`sub_5CFA34`）一個刻意**不**記成清單：它是登入狀態機，每個 status
+各自一組欄位，沒有單一的「迴圈體」。它唯一的迴圈在 status 15，是
+`u8 n` 然後 `do { sub_7228C0(a2) } while (...)`——`n` 就是那個被讀掉的 `u8`，
+所以「計數欄位本身就是欄位清單的一員」，`{after: 0, of: [u8]}` 這種寫法會讓
+解碼器重複讀那個 `u8` 當資料。這是目前唯一允許的例外，`tools/cond_audit.py`
+會持續列出它（輸出寫的是 `id`，不是筆數）。
 
 ### 3.2e 逐 id 總表與「兩個方向各自獨立」
 
 上面各節講的是**形狀類型**；每一個 id 的完整欄位請看
 **[`docs/05-protocol-atlas.md`](05-protocol-atlas.md)**。那張表是
-`tools/protocol_atlas.py` 產生的（**不要手改**），338 個 id 每個一列，
+`tools/protocol_atlas.py` 產生的（**不要手改**），339 個 id 每個一列，
 同時列出伺服器→客戶端與客戶端→伺服器兩個方向的形狀，並附一個
 **可信度狀態**：
 
@@ -774,12 +794,12 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 
 ### 3.2f 型別化封包：73 與 186 為什麼不在 id 表裡
 
-`incoming2.json` 的 239 筆來自 `CStage::sub_4E1393` 這條手工 if/switch 派發鏈，
+`incoming2.json` 的 240 筆來自 `CStage::sub_4E1393` 這條手工 if/switch 派發鏈，
 但客戶端其實有**兩個**派發器：
 
 | 派發器 | 用於 | 覆蓋 |
 |---|---|---|
-| `CStage::sub_4E1393` | 其餘全部 | 239 個 id |
+| `CStage::sub_4E1393` | 其餘全部 | 240 個 id |
 | `CPacketDispatcher`（`dword_8D8EC4`） | 型別化 `CPacket<T>` | **只有 2 個：73、186** |
 
 型別化封包用 `sub_4E0C46(8D8EC4, this, <id>, <handler>)` 註冊。全文只找到兩處：
@@ -789,7 +809,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | `0x4E0CBB` | 73 | `sub_4DB0BC` | `PUserInfoResult::sub_4374A5`（vtable +52） |
 | `0x542A80` | 186 | `sub_542762` | `sub_43852F` |
 
-**所以「239 個 id」不是全部。** 73 是整個登入流程最重要的一個（角色資訊），
+**所以「240 個 id」不是全部。** 73 是整個登入流程最重要的一個（角色資訊），
 只因為它走另一個派發器，就不會出現在任何「id → handler」表裡。任何從
 `incoming2.json` 自動產生的東西都不會包含它——`docs/05` 因此把它們獨立列一節。
 

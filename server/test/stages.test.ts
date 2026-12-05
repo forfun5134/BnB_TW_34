@@ -27,8 +27,11 @@ test('stage-dependent ids match the recovered dispatch table', async () => {
 });
 
 test('a stage-dependent id is not answered by a flat table', () => {
-  // id 12 is sub_4DB6BE in CLoginStageChina but sub_5E86F4 in CSquareStage.
-  expect(needsStage(12)).toBe(true);
+  // id 13 is a `ret 8` thunk in CLoginStageChina but sub_4EBA5A in CLobbyStage.
+  // (This used to say 12.  `v6 = v3 - 12` makes `if (v6 == 1)` id 13, and
+  // id 12 lands in the else branch on the named sub_65D0EF.)
+  expect(needsStage(13)).toBe(true);
+  expect(needsStage(12)).toBe(false);
   expect(needsStage(18)).toBe(true);
   // A plain id must not be swept up by the rule.
   expect(needsStage(64)).toBe(false);
@@ -78,7 +81,7 @@ test('the lobby has real packet handlers, not just UI slots', async () => {
   expect(lobby.dispatcher_slot).toBe(45);
   // id 21 in the lobby is CLobbyStage::sub_4E31A0, and it does read the packet.
   expect(lobby.ids['21'].va).toBe(0x4e31a0);
-  expect(lobby.ids['12'].va).toBe(0x4eba5a);
+  expect(lobby.ids['13'].va).toBe(0x4eba5a);
 
   // A shifted base would collapse every stage's slot 0 onto one value; check the
   // two groups that must differ.

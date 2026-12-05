@@ -185,7 +185,10 @@ def main():
         print(f'  CHANGED {p} {rows[p]["schema"]} (baseline {base[p]["schema"]})')
     print(f'\ncount-driven loops: {len(loops)}  recorded in schema: {len(loops) - len(missing)}')
     if missing:
-        print('  loop reads but schema has no lists[] (known backlog): ' + ', '.join(missing))
+        # Say "id" - this used to read "no lists[] (known backlog): 4", which
+        # everyone (me included) read as "4 packets" when it is id 4.
+        print('  loop reads but schema has no lists[] (allowed exception, id): '
+              + ', '.join(missing))
     for p in new_lists:
         print(f'  NEW LOOP {p} {loops[p]["handler"]} {loops[p]["loop"]} body={loops[p]["in_loop"]} schema={loops[p]["schema"]}')
     # Only a *new* offender fails the audit; the existing backlog is recorded so
