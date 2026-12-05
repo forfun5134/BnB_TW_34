@@ -2457,7 +2457,7 @@
  },
  "332": {
   "dispatcher": "0x5f0b15",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u16",
    "bytes"
@@ -2466,11 +2466,14 @@
   "lists": [
    {
     "after": 0,
+    "count_from": 0,
+    "entry_bytes": 8,
     "of": [
      "bytes"
     ]
    }
   ],
+  "require": 0,
   "stage": "CSquareStage",
   "strs": []
  },
@@ -2825,11 +2828,12 @@
  },
  "44": {
   "dispatcher": "0x5d0e7a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8"
   ],
   "handler": "sub_5CE8B9",
+  "require": 0,
   "stage": "CLoginStageChina",
   "strs": [
    "ErrorAddSSN",
@@ -2866,29 +2870,54 @@
  },
  "48": {
   "dispatcher": "0x5dae29",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u32",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
    "u8"
   ],
   "handler": "sub_4BF108",
   "lists": [
    {
     "after": -1,
+    "entry_bytes": 20,
     "of": [
      "u32",
-     "u8"
-    ]
-   },
-   {
-    "after": -1,
-    "inner": true,
-    "of": [
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
+     "u8",
      "u8"
     ],
-    "slots": 16
+    "slots": "count"
    }
   ],
+  "require": 0,
   "stage": "CSelectServerStage",
   "strs": []
  },
@@ -2944,7 +2973,7 @@
  },
  "56": {
   "dispatcher": "0x4d27ea",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u32",
    "u32",
@@ -2952,6 +2981,7 @@
    "str16"
   ],
   "handler": "sub_4CD513",
+  "require": 0,
   "stage": "CChatStage",
   "strs": [
    "BasketItemPrize%d",
@@ -2960,12 +2990,13 @@
  },
  "57": {
   "dispatcher": "0x5d5d83",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "str16"
   ],
   "handler": "sub_5D2565",
+  "require": 0,
   "stage": "CLoginStage",
   "strs": []
  },
@@ -2989,11 +3020,12 @@
  },
  "6": {
   "dispatcher": "0x5d0e7a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8"
   ],
   "handler": "sub_5CE457",
+  "require": 0,
   "stage": "CLoginStageChina",
   "strs": [
    "ErrInRegisteringId",

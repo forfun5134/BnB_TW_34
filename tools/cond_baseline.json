@@ -1625,6 +1625,21 @@
    ],
    "schema": [
     "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
     "u8"
    ],
    "recorded": true
@@ -1729,7 +1744,8 @@
     "u16",
     "bytes"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_5E9763: only if this[4311]!=0 reads u16 n; then n x sub_722A50(a2,&v6,8u), eight raw bytes per record. Local object checks happen AFTER consuming each record and do not gate the byte read. Inactive state consumes nothing; entry_bytes=8 records raw block size, not u64 semantics."
   },
   "342": {
    "handler": "sub_5F09D7",
@@ -1794,7 +1810,8 @@
     "str16",
     "u8"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "Source-reviewed multi-status login machine: all direct reads are nested, with config gates and per-character loops; see docs/02 section 3.2 and outgoing.ts loginSuccess/loginError helpers. Existing fields=[u8,str16,u8] is selected-path summary only, require=1/exact=false; single-list representation intentionally absent. This review confirms the known limitation, not a complete branch schema."
   },
   "43": {
    "handler": "sub_5CE66D",
@@ -1819,7 +1836,8 @@
    "schema": [
     "u8"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_5CE8B9: only if dword_8D3394!=0 reads one status u8. Later strings are locally constructed, not packet readers. Inactive dialog consumes nothing; fields describes active path only."
   },
   "48": {
    "handler": "sub_4BF108",
@@ -1830,9 +1848,25 @@
    ],
    "schema": [
     "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
     "u8"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_4BF108: while a2[7]<a2[6], outer do-loop reads u32 followed by exactly sixteen u8 (for i=16;i!=0;--i). No wire count prefix. Records repeat until packet end; empty remainder reads nothing. fields is one full 20-byte record, not the old two-reader-site summary. lists.entry_bytes records fixed wire size; malformed/truncated final records are not modelled."
   },
   "5": {
    "handler": "sub_5CE20D",
@@ -1863,7 +1897,8 @@
     "str16",
     "str16"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_4CD513: only if sub_438F32(dword_8D1ACC+172)==0 reads u32,u32,str16,str16 in that order. Remaining branches process local item/UI data; no further direct packet readers. Inactive gate consumes nothing."
   },
   "57": {
    "handler": "sub_5D2565",
@@ -1876,7 +1911,8 @@
     "u8",
     "str16"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_5D2565: only if this[1712]!=0 reads u8 then str16. Else calls sub_62F929 without packet argument. Fields describes active path, not unconditional consumption."
   },
   "59": {
    "handler": "sub_5D59B3",
@@ -1903,7 +1939,8 @@
    "schema": [
     "u8"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_5CE457: only if dword_8D338C!=0 reads one status u8. Remaining branches are UI effects, no further direct packet reads. Inactive dialog consumes nothing; fields describes active path only."
   },
   "79": {
    "handler": "sub_4DB449",

@@ -33,11 +33,11 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | status | ids |
 |---|---|
 | `—` | 103 |
-| `ok` | 92 |
-| `cond` | 33 |
+| `ok` | 88 |
+| `cond` | 39 |
 | `n/a` | 28 |
 | `reviewed` | 23 |
-| `list` | 19 |
+| `list` | 17 |
 | `signal` | 9 |
 
 ## Typed packets (registered outside the id dispatcher)
@@ -116,7 +116,7 @@ reply and will receive nothing further.
 | 3 | u16, n*{u16}, u16 |  | str16, u8 | on send: str `ErrWrongId`, `DescID` |
 | 4 | u8, str16, u8 |  | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
 | 5 | u8, u8 |  | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
-| 6 | u8 | fixed | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
+| 6 | u8 |  | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
 | 7 | u8, str16, u8, u32, u32, u16 | fixed | str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |
 | 8 | u16, n*{u16}, u16 |  | u8, u32, bytes | on send: str `%s\\%s`, `Crash_CA.dmp` |
 | 9 | u32 | fixed | u32 | on send: config key 25 |
@@ -155,14 +155,14 @@ reply and will receive nothing further.
 | 41 | u8, n*{u8}, u16, u8 | fixed |  | on receive: str `000000` |
 | 42 | u8 | fixed |  |  |
 | 43 | u8, u8 |  | u8, u32, u32 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: str `CannotQuestInShop`, `open` |
-| 44 | u8 | fixed | u8, u32, u32 | on receive: str `ErrorAddSSN`, `ErrInRegisteringId` |
+| 44 | u8 |  | u8, u32, u32 | on receive: str `ErrorAddSSN`, `ErrInRegisteringId` |
 | 45 | u8, str16, str16, str16 | fixed | str16, str16, str16 | on receive: str `ErrAlreadyId`, `ErrInRegisteringId` |
 | 47 | str16 | fixed |  |  |
-| 48 | u32, u8, n*{u32, u8} | fixed |  |  |
+| 48 | u32, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, n*{u32, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8} |  |  |  |
 | 50 | u32, u32 | fixed |  |  |
 | 55 | u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32, u32 | fixed |  | on receive: str `OPEN  = Not defined\n`, `OPEN  = %02d:%02d\n` |
-| 56 | u32, u32, str16, str16 | fixed |  | on receive: str `BasketItemPrize%d`, `GachaponItemPrize%d`; config key 4 |
-| 57 | u8, str16 | fixed |  |  |
+| 56 | u32, u32, str16, str16 |  |  | on receive: str `BasketItemPrize%d`, `GachaponItemPrize%d`; config key 4 |
+| 57 | u8, str16 |  |  |  |
 | 59 | u8, str16, str16 |  |  | on receive: str `NCFailed`, `NCPWNotMatch`; config key 11 |
 | 61 | stream | fixed |  |  |
 | 64 | stream | fixed | u16 | sub_4DB638 is a one-line wrapper; sub_61D6AF does sub_722A70(a2, stream), sub_724A50(v7) for the item count, then a loop of UserItem::possible_ctor_or_dtor_0 + sub_61C007(item, v7).  The payload is a stream, so the empty schema was wrong. The mechanical check stays CALLEE-READS for the wrapper - that is the honest state: it cannot see through the call, the hand read can. |
@@ -364,7 +364,7 @@ reply and will receive nothing further.
 | 329 |  |  | u32, u32 | on send: str `UserMarketTicket`, `GoToShopToBuy`; vtable +152 |
 | 330 |  |  | u32 | on send: str `UMConfirmStopSelling` |
 | 331 |  |  | str16, u16, u8 |  |
-| 332 | u16, n*{bytes}, bytes | fixed | u8, u32 |  |
+| 332 | u16, n*{bytes}, bytes |  | u8, u32 |  |
 | 333 |  |  | u32 | on send: str `UMErrNotEnoughLucci`; vtable +152 |
 | 335 |  |  | u8, u32 | on send: str `MyInfo/MP_Back_Guild` |
 | 336 |  |  | str16, u32, u8, u8 |  |

@@ -528,3 +528,29 @@ nested-only 中 80／200 已完成本輪疑點核對，待此類別完整審閱�
 十一條，仍非全表證明。nested-only 尚待此類別完整審閱的七筆：
 **4、6、44、48、56、57、332**。已核對項目的 require=0 反映可不讀資料的 gate，
 並不代表伺服器可以在所有狀態合法發送空 payload。
+
+### 9.15 nested-only 剩餘七筆審閱：記錄長度與狀態 gate
+
+本輪逐筆核對 6、44、48、56、57、332，並將 4 的既有狀態機證據連回此分類：
+
+| id | 證據與處置 |
+|---|---|
+| 6 | `sub_5CE457` 僅 dialog pointer 非零時讀一個 status u8；其餘是 UI 分支。 |
+| 44 | `sub_5CE8B9` 同樣僅 dialog pointer 非零時讀 status；後來使用的字串是本地建構，不是 packet 字串。 |
+| 48 | `sub_4BF108` 依 a2[7]<a2[6] 讀至結尾；每筆 u32 加固定十六個 u8，共 20 bytes，沒有 wire count。撤回只列兩個 reader site 的欄位摘要與模糊 nested lists，改為完整單筆模板及 until-end 列表。 |
+| 56 | `sub_4CD513` 本地 gate 通過才依序讀 u32,u32,str16,str16，後續處理不增加直接 packet 欄位。 |
+| 57 | `sub_5D2565` 的 this[1712] 非零才讀 u8,str16；else 分支不帶 packet 呼叫其他函式。 |
+| 332 | `sub_5E9763` 的 this[4311] 非零才讀 u16 n，接著 n 次固定 8-byte raw block。每筆 byte read 在本地物件檢查之前，不能將物件檢查視為讀取 gate。 |
+| 4 | 重核既有登入狀態機說明；fields 仍是特定路徑摘要，require=1/exact=false；保留唯一不表示成單一 lists 的例外，不宣稱完整分支建模。 |
+
+前六筆設 `require:0, exact:false` 以明示狀態 gate／可空記錄列表；這不表示
+伺服器在任意狀態發空 payload 都安全。48 的不完整最後一筆與 reader 錯誤語義
+仍未建模。新增 `lists.entry_bytes` 分析註記，48=20、332=8；產生器會保留至
+TypeScript，完整 lists 比對與專項斷言防止再次遺失。這不是通用 decoder 實作。
+
+nested-only 17 筆目前皆有來源核對紀錄，**unreviewed=0 只表示疑點已審閱與
+限制已記錄，不代表 17 筆都有完整格式**。200、214、221 等已知不完整項並未
+消失；358/359 互動路徑、318/319 計數語義等缺口同樣仍存在。
+
+人工來源回歸檢查現十七條，新增固定十六次迴圈、8-byte 呼叫及舊錯誤形狀
+mutation，仍非全表或控制流程完整性證明。

@@ -706,35 +706,35 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 `tools/cond_audit.py` 只看 handler 本體，所以這種「尾巴被呼叫者吃掉」的情形
 會以「多出一個巢狀讀取」的形式出現。判讀時要沿著呼叫鏈往下看，不能只看本體。
 
-### 3.2d 判讀完成的清單（51/51）
+### 3.2d 條件讀取審閱紀錄與覆蓋限制
 
-`tools/cond_audit.py` 掃出的 **51** 個「在分支／迴圈裡讀欄位」的 handler **全部已經
-逐一看過**，基準線在 `tools/cond_baseline.json`（每筆都有 `status: verified` 與
-一行結論）。幾種最常見的形狀：
+`tools/cond_audit.py` 目前分別追蹤 **52** 筆外層／內層混合讀取與 **17** 筆
+nested-only 候選；兩類目前均有審閱紀錄。`status: verified` 表示已核對來源並
+記錄限制，**不表示完整 wire schema 已還原**；例如 200、214、221 的條件／callee
+路徑仍不完整。詳見 `docs/04-verification.md` §9.12–9.15。常見形狀：
 
 | 形狀 | 例子 | 判讀重點 |
 |---|---|---|
 | `u8 status` + switch | 353/356/203/212 | 後面的欄位屬於**某個 case**，不是全都要讀 |
 | 前綴 + 條件尾巴 | 74/118/122/17/279/268 | 條件通常是「第一個位元組非 0」或「字串以 `//` 開頭」 |
 | 版本旗標 | 199 | `sub_655101(4)` 決定走哪一種形狀，兩邊欄位不同 |
-| 巢狀計數 | 16/23–29 | `n1 × {u32,u32,u32,str16}` 之後才是 `n2 × {u8,u32,str16}` |
+| 巢狀計數 | 16 | `n1 × {u32,u32,u32,str16}` 之後才是 `n2 × {u8,u32,str16}` |
 | 固定次數 | 135/255 | 迴圈界線是常數（8 或 4），沒有計數欄位 |
 
-> 23–29 原本只記了內層的 `{u8,u32,str16}`，外層那個 `n1 × {u32,×3,str16}` 整組
-> 沒被記下來——**看到 `inner: true` 就要記得外面還有一層**。
+> 舊版曾把 23–29 整組歸為同一個巢狀列表，該歸屬已撤回；23/24/25 已改為
+> 真實 dispatcher 葉節點，28/29 的 incoming 歸屬仍為 unproven。不可沿用舊表
+> 的共同 handler 假設。`inner:true` 也不等於完整巢狀格式已被證實。
 
 > id 292/293 是修掉自動擷取的實例：`incoming2.json` 給的列一個 `str16` 都沒有，
 > 但 `sub_5AC6F9` / `sub_5AC8D6` 每一筆都呼叫三次 `sub_7236A0`。實際欄位是
 > `u32, str16, str16, u8, u16, u32, str16, u32, u32, u16`。**迴圈體的讀取順序
 > 只能人工看，不能用正規表達式猜。**
 
-計數迴圈共掃出 **32** 個，其中 **31** 個已經在 schema 裡記成 `lists[]`；剩下
-只有 **id 4**（`sub_5CFA34`）一個刻意**不**記成清單：它是登入狀態機，每個 status
-各自一組欄位，沒有單一的「迴圈體」。它唯一的迴圈在 status 15，是
-`u8 n` 然後 `do { sub_7228C0(a2) } while (...)`——`n` 就是那個被讀掉的 `u8`，
-所以「計數欄位本身就是欄位清單的一員」，`{after: 0, of: [u8]}` 這種寫法會讓
-解碼器重複讀那個 `u8` 當資料。這是目前唯一允許的例外，`tools/cond_audit.py`
-會持續列出它（輸出寫的是 `id`，不是筆數）。
+有大括號的 do/for/while 迴圈共掃出 **35** 筆，其中 **34** 筆有 `lists[]`
+註記；唯一例外是 **id 4**（`sub_5CFA34`）。它的登入狀態機有配置條件與
+每角色資料迴圈，不能用一個列表代表所有分支。既有 fields 只是選定路徑摘要，
+並非完整狀態機。舊文「唯一迴圈在 status 15」的簡化說法不足以描述本體，已撤回。
+無大括號迴圈、跨函式與間接呼叫等仍有偵測限制；有 lists 註記不保證完整建模。
 
 ### 3.2e 逐 id 總表與「兩個方向各自獨立」
 
@@ -967,7 +967,7 @@ int sub_4DA9B9() {
 | 3 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 4 ✱ | `CLoginStageChina` | `sub_5CFA34` | `u8 str16 u8` |
 | 5 ✱ | `CLoginStageChina` | `sub_5CE20D` | `u8 u8` |
-| 6 | `CLoginStageChina` | `sub_5CE457` | `u8` |
+| 6 ✱ | `CLoginStageChina` | `sub_5CE457` | `u8` |
 | 7 | `CSelectServerStage` | `sub_5D7652` | `u8 str16 u8 u32 u32 u16` |
 | 8 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 9 | `CStage` | `sub_4DAA8D` | `u32` |
@@ -998,14 +998,14 @@ int sub_4DA9B9() {
 | 41 | （未命名） | `sub_5CCB9B` | `u8 u16 u8` |
 | 42 | （未命名） | `sub_5CCE90` | `u8` |
 | 43 ✱ | `CLoginStageChina` | `sub_5CE66D` | `u8 u8` |
-| 44 | `CLoginStageChina` | `sub_5CE8B9` | `u8` |
+| 44 ✱ | `CLoginStageChina` | `sub_5CE8B9` | `u8` |
 | 45 | `CLoginStageChina` | `sub_5CEC84` | `u8 str16 str16 str16` |
 | 47 | `CChatStage` | `sub_4CC803` | `str16` |
-| 48 | `CSelectServerStage` | `sub_4BF108` | `u32 u8` |
+| 48 ✱ | `CSelectServerStage` | `sub_4BF108` | `u32 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8 u8` |
 | 50 | `CSelectServerStage` | `sub_4DBDE4` | `u32 u32` |
 | 55 | `CChatStage` | `sub_4C89B0` | `u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32` |
-| 56 | `CChatStage` | `sub_4CD513` | `u32 u32 str16 str16` |
-| 57 | `CLoginStage` | `sub_5D2565` | `u8 str16` |
+| 56 ✱ | `CChatStage` | `sub_4CD513` | `u32 u32 str16 str16` |
+| 57 ✱ | `CLoginStage` | `sub_5D2565` | `u8 str16` |
 | 59 ✱ | `CLoginStage` | `sub_5D59B3` | `u8 str16 str16` |
 | 61 | `CStage` | `sub_4DB638` | `stream` |
 | 64 | `CStage` | `sub_4DB638` | `stream` |
@@ -1149,7 +1149,7 @@ int sub_4DA9B9() {
 | 322 | `CStage` | `inline` | `（空）` |
 | 323 | `CChatStage` | `inline` | `（空）` |
 | 324 | `CChatStage` | `inline` | `（空）` |
-| 332 | `CSquareStage` | `sub_5E9763` | `u16 bytes` |
+| 332 ✱ | `CSquareStage` | `sub_5E9763` | `u16 bytes` |
 | 342 ✱ | `CSquareStage` | `sub_5F09D7` | `u8 u32 u8 u8 u8 u8 u8` |
 | 353 | （未命名） | `sub_596A60` | `u8 u32 u8` |
 | 356 | （未命名） | `sub_596D8D` | `u8 u32 u8` |

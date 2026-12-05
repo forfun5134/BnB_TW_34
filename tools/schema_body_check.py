@@ -29,6 +29,12 @@ def reads(va):
 
 # Source read sites appear once here, even when execution repeats a loop.
 CASES = {
+    '6': (0x5CE457, ['u8'], []),
+    '44': (0x5CE8B9, ['u8'], []),
+    '56': (0x4CD513, ['u32','u32','str16','str16'], []),
+    '57': (0x5D2565, ['u8','str16'], []),
+    '332': (0x5E9763, ['u16','bytes'],
+            [{'after': 0, 'of': ['bytes'], 'count_from': 0, 'entry_bytes': 8}]),
     '59': (0x5D59B3, ['u8', 'str16', 'str16'], []),
     '342': (0x5F09D7, ['u8','u32','u8','u8','u8','u8','u8'],
             [{'after': 2, 'of': ['u8','u8','u8','u8'], 'count_from': 2}]),
@@ -72,6 +78,21 @@ def check(inc):
     if not re.search(r'if \( v4 != nullptr \).*?sub_7228C0\(a2\).*?'
                      r'v6 = a2;.*?sub_722990\(v6\)', text(0x549345), re.S):
         errors.append('163')
+    # Fixed nested loop: direct reader sites are NOT the full record template.
+    entry48 = ['u32'] + ['u8'] * 16
+    row48 = inc['48']
+    if (reads(0x4BF108) != ['u32','u8']
+            or 'for ( i = 16; i != 0; --i )' not in text(0x4BF108)
+            or 'while ( result < a2[6] );' not in text(0x4BF108)
+            or row48['fields'] != entry48
+            or row48.get('lists') != [{'after': -1, 'of': entry48,
+                                      'slots': 'count', 'entry_bytes': 20}]):
+        errors.append('48')
+    if 'sub_722A50(a2, &v6, 8u);' not in text(0x5E9763):
+        errors.append('332')
+    for pid in ('6','44','48','56','57','332'):
+        if inc[pid].get('require') != 0 or inc[pid].get('exact') is not False:
+            errors.append(pid)
     # 79's direct reader list alone missed the conditional callee chain.
     if (reads(0x4DB449) != ['u32']
             or not re.search(r'if \( \(Concurrency::details::SchedulerBase \*\)v2 == result \).*?'
@@ -120,7 +141,7 @@ def main():
     inc = json.loads((ROOT / 'tools/incoming2.json').read_text())
     errors = check(inc)
     # Mutation regressions: each known bad shape must actually trip this gate.
-    old = {'79': ['u32'], '214': ['u32'] * 6, '255': ['u8', 'u32', 'stream', 'u32', 'u32'],
+    old = {'48': ['u32','u8'], '79': ['u32'], '214': ['u32'] * 6, '255': ['u8', 'u32', 'stream', 'u32', 'u32'],
            '266': ['u8', 'u32'], '290': ['str16', 'u32', 'u32'],
            '291': ['str16', 'u32', 'u32'],
            '292': inc['292']['fields'][:-1]}
@@ -129,7 +150,9 @@ def main():
         mutated[pid]['fields'] = fields
         if pid not in check(mutated):
             errors.append(f'mutation not detected: {pid}')
-    for pid, key, value in [('59', 'exact', True),
+    for pid, key, value in [('332', 'lists', [{'after': 0, 'of': ['bytes']}]),
+                            ('57', 'exact', True),
+                            ('59', 'exact', True),
                             ('342', 'lists', [{'after': 0, 'of': ['u32']}] + inc['342']['lists']),
                             ('163', 'require', 3),
                             ('319', 'lists', inc['319']['lists'] +
@@ -138,7 +161,7 @@ def main():
         mutated[pid][key] = value
         if pid not in check(mutated):
             errors.append(f'mutation not detected: {pid}.{key}')
-    print(f'reviewed schema regressions: {len(errors)} (11 reviewed paths; not full coverage)')
+    print(f'reviewed schema regressions: {len(errors)} (17 reviewed paths; not full coverage)')
     for error in errors:
         print(error)
     return bool(errors)

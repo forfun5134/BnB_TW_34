@@ -274,6 +274,13 @@ assert evidence_changes(changed, loops, ('handler','loop','in_loop','schema')) =
   expect(INCOMING[200].exact).toBe(false);
   expect(INCOMING[358].lists).toEqual([{ after: -1, of: ['u8'], slots: 2, optional: true, then: ['u8','u8','u8','u8'] }]);
   expect(INCOMING[358].exact).toBe(false);
+  expect(INCOMING[48].fields).toEqual(['u32', ...Array(16).fill('u8')]);
+  expect(INCOMING[48].lists?.[0].entry_bytes).toBe(20);
+  expect(INCOMING[332].lists?.[0].entry_bytes).toBe(8);
+  for (const pid of [6, 44, 48, 56, 57, 332]) {
+    expect(INCOMING[pid].require).toBe(0);
+    expect(INCOMING[pid].exact).toBe(false);
+  }
   expect(INCOMING[79].fields).toEqual(['u32', 'u8', 'stream']);
   expect(INCOMING[214].fields).toEqual(['u32','u32','u32','u32']);
   expect(INCOMING[342].lists).toEqual([{ after: 2, of: ['u8','u8','u8','u8'], count_from: 2 }]);

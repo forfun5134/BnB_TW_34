@@ -59,6 +59,8 @@ export type ServerToClient = {
             count_from?: number;
             /** Analysis metadata only: client clamps the repetition count. */
             max_count?: number;
+            /** Analysis metadata only: fixed wire bytes per list entry. */
+            entry_bytes?: number;
             /** fixed repetition count; 'count' = as many as the payload holds */
             slots?: number | 'count';
             /** each repetition starts with a presence byte */
@@ -108,7 +110,7 @@ for k in sorted(inc, key=int):
                 extra += ", optional: true"
             if l.get('then'):
                 extra += ', then: [' + ', '.join(f"'{t}'" for t in l['then']) + ']'
-            for key in ('count_from', 'max_count'):
+            for key in ('count_from', 'max_count', 'entry_bytes'):
                 if key in l:
                     extra += f', {key}: {l[key]}'
             if l.get('inner'):
