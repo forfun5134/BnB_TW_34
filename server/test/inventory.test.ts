@@ -37,11 +37,41 @@ test('the inventory covers every id the tables know about', () => {
 
 test('coverage axes match docs/04 §8', () => {
   const n = (k: string) => inv.filter((r) => r[k]).length;
-  // schema/site hold for every id we have a row for; assert that rather than a
-  // number, so the assertion stays about the claim ("no row lacks a schema")
-  // and not about a count that legitimately changes when a row is withdrawn.
+  // schema is recorded for every row, not necessarily complete. site includes
+  // dispatcher-only routes; it must not be advertised as concrete handlers.
   expect(n('schema')).toBe(TABLE_IDS.size);
   expect(n('site')).toBe(TABLE_IDS.size);
+  const routed = inv.filter((r) => r.site && !r.direct_site).map((r) => r.id);
+  expect(routed).toEqual([14, 18, 19, 31, 108, 162, 188, 257, 260, 317, 322, 323, 381]);
+  expect(n('direct_site')).toBe(TABLE_IDS.size - routed.length);
+  for (const row of inv) {
+    const evidence = row.site_evidence as { in: string; out: string };
+    const direct = [evidence.in, evidence.out].includes('function');
+    expect(row.direct_site).toBe(direct);
+    expect(row.site).toBe(direct || [evidence.in, evidence.out].includes('dispatcher-only'));
+  }
+  // Independently regenerate evidence from addresses, then reject fake names,
+  // fake addresses and a malformed inline route. A string being present is
+  // never sufficient; real jump thunks remain valid.
+  const proc = Bun.spawnSync(['python3', '-c', `import sys, json
+sys.path.insert(0, 'tools')
+from site_evidence import classify
+inc = json.load(open('tools/incoming2.json'))
+out = json.load(open('tools/outgoing3.json'))
+for row in json.load(open('tools/inventory.json')):
+    pid = str(row['id'])
+    assert row['site_evidence'] == classify(out.get(pid), inc.get(pid)), pid
+assert classify({'at':'0x1'})['out'] == 'unresolved'
+assert classify({'at':'not-an-address'})['out'] == 'unresolved'
+assert classify(incoming={'handler':'sub_000001','dispatcher':'0x4e1393'})['in'] == 'unresolved'
+assert classify(incoming={'handler':'inline','dispatcher':'0x1'})['in'] == 'unresolved'
+assert classify(incoming={'handler':'inline','dispatcher':'0x4e1393'})['in'] == 'dispatcher-only'
+assert classify(incoming={'handler':'vtbl+200','dispatcher':'0x4e1393'})['in'] == 'dispatcher-only'
+assert classify(incoming={'handler':'vtbl+garbage','dispatcher':'0x4e1393'})['in'] == 'unresolved'
+assert classify(incoming={'handler':'sub_4D91B3'})['in'] == 'function'
+assert classify()['in'] == 'absent'
+`], { cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe' });
+  expect(proc.exitCode, proc.stderr.toString()).toBe(0);
   // purpose was 146/323/300 before two over-counting bugs were removed.  It may
   // rise, never silently fall - hence a floor, not an equality.
   expect(n('purpose')).toBeGreaterThanOrEqual(170);

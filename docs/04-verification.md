@@ -137,7 +137,8 @@ id 拆成四個彼此獨立的軸，並印出每個軸失敗的 id 清單：
 | 軸 | 通過 | 說明 |
 |---|---|---|
 | schema | 307 / 307 | 已記錄 payload 形狀（至少一個方向） |
-| site | 307 / 307 | 建構點能解析到真實函式 |
+| site | 307 / 307 | 至少一個方向有具體函式或已記錄 dispatcher 路由；**不等於 307 個具體 handler** |
+| direct_site | **294 / 307** | 至少一個方向位址解析為具體函式（含 jmp thunk） |
 | purpose | **190 / 307** | 有字串／設定閘門／state／vtable slot 證據 |
 | handled | 40 / 307 | 伺服器實際有處理（client→server） |
 
@@ -554,3 +555,24 @@ nested-only 17 筆目前皆有來源核對紀錄，**unreviewed=0 只表示疑�
 
 人工來源回歸檢查現十七條，新增固定十六次迴圈、8-byte 呼叫及舊錯誤形狀
 mutation，仍非全表或控制流程完整性證明。
+
+
+### 9.16 覆蓋率數字的位址證據再核對
+
+`inventory.py` 舊 site 軸只用 `bool(outgoing row)` 或 `bool(incoming.handler)`，
+沒有解析函式位址。因此「307 個建構點皆解析到真實函式」的文字超出了程式證據。
+現以 `tools/site_evidence.py` 實際檢查 FUNCS，並追蹤 jmp thunk；按方向輸出
+function / dispatcher-only / unresolved / absent，另有 direct_site 軸。
+
+- **294 / 307** 至少一個方向有具體函式位址。
+- **13 / 307** 僅有 dispatcher 路由位址：14、18、19、31、108、162、188、257、
+  260、317、322、323、381。它們的 handler 標記是 inline 或 vtbl slot，不能當成
+  獨立函式已解析；例如 260 是 dispatcher 自身先讀資料再轉虛擬槽位。
+- 原 site 總數仍為 307，但語義現在明確包含 dispatcher-only，而不是藉由非空字串
+  推斷。若普通 sub_ 位址錯誤，不會僅因 dispatcher 存在而自動視為有效。
+
+測試逐筆重新解析並比較 inventory，且包含假位址、假名稱、破損 dispatcher、
+錯誤槽位字串反例，以及 id 20 的真實 thunk 正例。這只是位址解析證據：
+**不是 id 到 handler 的 dispatch 歸屬證明，也不是 payload 完整性證明**。
+即使雙向 id 一邊有具體函式，另一邊仍可能僅有路由；site_evidence 分方向保存，
+不因 union 層級的 direct_site=true 而隱藏另一邊的限制。

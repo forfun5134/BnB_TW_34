@@ -9,7 +9,7 @@ feeling.
 
 Axes
   1. schema    - a payload shape is recorded (client->server or server->client)
-  2. site      - the construction point resolves to a real function
+  2. site      - an address resolves to a function or an explicit dispatcher route
   3. purpose   - purpose.json has at least one string/state/gate for it
   4. handled   - the server has a handler (client->server) or a sender
                  (server->client)
@@ -27,7 +27,7 @@ os.chdir(ROOT)
 out = json.load(open('tools/outgoing3.json'))
 inc = json.load(open('tools/incoming2.json'))
 pur = json.load(open('tools/purpose.json'))
-atlas = open('docs/05-protocol-atlas.md').read()
+from site_evidence import classify
 
 # The live handler registry: the server is the source of truth for "handled".
 js = ("import {registry} from './src/handlers/index.ts';"
@@ -57,11 +57,16 @@ for pid in ids:
     purpose = any((p.get(d) or {}).get('strs') or (p.get(d) or {}).get('state')
                   or (p.get(d) or {}).get('slots') or (p.get(d) or {}).get('ver')
                   or (p.get(d) or {}).get('via') for d in ('in', 'out'))
+    evidence = classify(o, i)
+    direct = 'function' in evidence.values()
+    routed = 'dispatcher-only' in evidence.values()
     rows.append({
         'id': pid,
         'dir': ('both' if o and i else 'out' if o else 'in'),
         'schema': bool(o or i),
-        'site': bool(o) or bool(i and i.get('handler')),
+        'site': direct or routed,
+        'direct_site': direct,
+        'site_evidence': evidence,
         'purpose': purpose,
         'handled': pid in handled,
     })
@@ -75,7 +80,10 @@ print(f'ids with any recovered data: {total}')
 print(f'  direction: both {count("schema", dir="both")}, '
       f'out only {count("schema", dir="out")}, in only {count("schema", dir="in")}')
 print(f'  has schema          {sum(r["schema"] for r in rows)}')
-print(f'  site resolves       {sum(r["site"] for r in rows)}')
+print(f'  site resolves       {sum(r["site"] for r in rows)} (includes dispatcher-only routes)')
+print(f'  concrete function   {sum(r["direct_site"] for r in rows)}')
+print('  dispatcher-only ids ' + ', '.join(str(r['id']) for r in rows
+      if r['site'] and not r['direct_site']))
 print(f'  has any purpose     {sum(r["purpose"] for r in rows)}')
 print(f'  server handles it   {sum(r["handled"] for r in rows)}')
 print()
