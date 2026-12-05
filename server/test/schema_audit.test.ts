@@ -127,3 +127,20 @@ test('overrides.json is applied to the extraction tables', () => {
   expect(p.exitCode, out).toBe(0);
   expect(out).toContain('overrides already applied');
 });
+
+test('a shared id may carry a different payload in each direction', () => {
+  // id 79 was on the "unresolved contradiction" list for rounds: the client
+  // SENDS u16 (sub_4C4815 -> sub_720A60) and READS u32 (sub_4DB449 ->
+  // sub_722990).  It is not a contradiction.  The two directions are two
+  // different packets, and the read side is exactly 4 bytes: everything
+  // sub_4DB449 calls afterwards (sub_65D2A1, sub_661200) rebuilds the local
+  // server-list cache and never touches the packet again.
+  //
+  // The trap was treating the two tables as two claims about one thing.  This
+  // test pins the read side so a future "fix" does not widen the sender or
+  // narrow the reader to make them agree.
+  const inc = require('../../tools/incoming2.json') as Record<string, { fields: string[] }>;
+  const out = require('../../tools/outgoing3.json') as Record<string, { writes: string[] }>;
+  expect(inc['79'].fields).toEqual(['u32']);
+  expect(out['79'].writes).toEqual(['u16']);
+});
