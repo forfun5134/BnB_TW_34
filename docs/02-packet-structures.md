@@ -234,6 +234,75 @@ CClientSocket::sub_5FB141  (vtable slot 14)
 
 ---
 
+### 2.2a 部分 id 走 **vtable** 分派：同一個 id 在不同 stage 意義不同（重要）
+
+上一節的「每條 id 鏈」只描述**直接呼叫具名函式**的情況。`CStage::sub_4E1393`
+對另一批 id 改用**自己的 vtable** 轉呼叫：
+
+```c
+if ( v9 == 0 )
+{
+  (*(void (__thiscall **)(_DWORD *, int *))(*this + 220))(this, a2);   // +220
+  return;
+}
+```
+
+slot 由 id 決定，但 slot 裡的**函式屬於具體 stage**。所以「id → handler」的攤平
+表在這些 id 上是錯的：id 12 在 `CLoginStageChina` 是 `sub_4DB6BE`、
+在 `CSquareStage` 是 `sub_5E86F4`、在 `CLobbyStage` 是 `sub_4DBF7F`。
+
+收包入口（`CMainWnd::sub_6341F4`）證實了這個模型：它從 `this[45]` 取出**當前
+stage**，再呼叫該 stage 的 `vtable[46]`（= `+184`）：
+
+```c
+stage = *(this + 45);
+if ( stage ) stage->vtable[46](stage, a2);
+```
+
+每個 stage 的分派器位置因此不是固定地址，而是「自己的 vtable + 184」。各 stage 的
+vtable 起點 = 該分派器指標所在位址 − 184（`tools/vtbl_dispatch.py`）。
+
+**由 `sub_4E1393` 還原的 slot 對應**（每個都經由該分支上的減法鏈驗證，不是看偏移順序）：
+
+| id | slot | 分支如何證明 |
+|---|---|---|
+| 31 | `+224` | `if ((u16)v3 == 31)` |
+| 19 | `+220` | `v7=v3-16`（≠0）→ `v8=v7-2`（≠0）→ `v9=v8-1`；`if (v9==0)` |
+| 21 | `+212` | 同上，`if (v9==2)` |
+| 18 | `+196` | `v8==0` 分支（**帶兩個參數**：`v50, v10`） |
+| 16 | — | 具名：`sub_4DD3B1(a2)` |
+| 14 | `+200` | `else if ((u16)v3 == 14)` |
+| 12 | `+192` | `v4=v3-9`（≠0）→ `v5=v4-1`（≠0）→ `v6=v5-2`；`if (v6==1)` |
+| 188 | `+304` | `if (v3 == 188)` |
+| 213 | `+236` | `case 213:` |
+| 232 | `+244` | `case 232:` |
+
+（9、10、13 在這個分支裡是具名呼叫，不是虛擬。）
+
+**驗證方式**：`+192` 在 `CChatStage`/`CCreditStage`/`CLoginStageChina`/
+`CLoginStage`/`CShopStageNew`/`CUserMarketStage` 全部指向同一個 `sub_4DB6BE`，
+但在 `CSquareStage`→`sub_5E86F4`、`CLobbyStage`→`sub_4DBF7F`、
+`CSelectServerStage`→`sub_5D736B`。基底共用實作 + 具體覆寫，正是 vtable 該有的樣子；
+若 vtable 起點算錯，這 9 個 stage 不可能同時對齊。
+
+> **一個我先前犯過的錯**：第一版 `SLOT_IDS` 是用「檔案裡出現的偏移順序」猜的，
+> 把 12/13/18/19/31 全部記錯一格。另外「往回走到非程式碼」求 vtable 起點也是錯的
+> —— head 前面那個 dword 不保證不是程式碼指標（`CLobbyStage` 的前一格就是跳躍目標）。
+> 正確做法是 `指標位址 − 184`，並用「多個 stage 共用同一個基底實作」來交叉驗證。
+
+**對伺服器的意義**：這 9 個 id 目前**沒有、也不該有**單一 handler。伺服器不知道
+客戶端在哪個 stage，送錯 stage 的解讀方式比不回更糟。`server/src/protocol/stages.ts`
+的 `STAGE_DEPENDENT` 把這件事明文化，`unknown()` 的日誌也會標成
+「stage-dependent」而不是「缺 handler」。要真正支援，伺服器必須先追蹤
+`Session.state` 的 stage 轉移（`lobby` / `room` 欄位已經存在，但還沒驅動它）。
+
+**CLobbyStage 的現況（誠實版）**：它的 vtable `0x80944C` 已確認（建構子
+`sub_4EE15D` 對 `this+0` 與 `this+180` 都寫入 `&CLobbyStage::vftable`），
+分派器 `sub_4EF2D0` 也確認，但**該函式完全不讀封包、也不做 vtable 轉呼叫**
+（`reads: []`、`dispatch calls: []`）。它是大廳 UI 的建構/更新，不是收包槽。
+因此「客戶端進大廳後在等哪個封包」這個問題**還沒有答案**——本節只否證了
+「大廳收包一定走 slot 46」這個假設，沒有取而代之的結論。
+
 ## 3. 應用層封包內容（特殊 id）
 
 ### 3.1 id 73 — `PUserInfoResult`（size `0x25C` = 604 bytes）

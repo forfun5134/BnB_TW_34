@@ -11,7 +11,7 @@
 cd server
 bun install          # 只有型別定義，執行期無依賴
 bun run start        # 監聽 0.0.0.0:7000
-bun test             # 117 個測試
+bun test             # 119 個測試
 ```
 
 環境變數：

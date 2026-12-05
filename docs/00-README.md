@@ -19,6 +19,9 @@
 * `tools/annot.py` — 反編譯索引：`FUNCS`（位址 → 行範圍 + 簽名）、`show(addr)`。
 * `tools/outgoing3.py` / `tools/outgoing3.json` — 自動抽取的 180 個送出封包欄位序列（已修正 forwarder 型別）。
 * `tools/stage_dispatch.py` / `tools/incoming_stage.json` — 解析每個 stage 的 id 鏈。
+* `tools/vtbl_dispatch.py` / `tools/vtbl_dispatch.json` — 解析 **vtable 分派**的 9 個 id
+  （12/14/18/19/21/31/188/213/232）：同一個 id 在不同 stage 指向不同函式，
+  所以這些 id 沒有單一 handler。見 `docs/02` §2.2a。
 * `tools/incoming2.py` / `tools/incoming2.json` — 239 個收到封包的 stage + handler + 欄位。
 * `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
 * `tools/overrides.json` — **人工校正**的欄位，`gen_opcode_ts.py` 會合併進去；
@@ -43,7 +46,7 @@
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 117 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 119 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
