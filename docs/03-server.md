@@ -127,9 +127,11 @@ status 對照表（`CSelectServerStage::sub_5D7652` 的 switch）：
 |---|---|---|
 | 7 | `sub_62D843` / `sub_6589AD` | 上傳 `CA_Crash_info.nfo`；回一個 id 7 等於叫客戶端再傳一次 |
 | 8 | `sub_65879D` / `sub_65941E` | 上傳 `Crash_CA.dmp`；理由同上 |
-| 9 | `sub_4DB48D` | 客戶端問「我是誰」（`u32 u32`），要回真的資料 |
-| 11, 12 | `sub_4E7E6A` / `sub_5CDCEE` | 伺服器清單 / session 通知，由伺服器主動送 |
-| 13 | `sub_62F4F7` | 四個 `u32` 的計時統計上報 |
+| 9 | `sub_4DAA8D` → `sub_65879D` | 伺服器要求上傳 crash dump 的某個位移；客戶端會回 **id 8**，回 id 9 沒意義 |
+| 10 | `sub_65D2A1` | 整份伺服器清單（讀 `channel2_*.ssd`），客戶端會重建連線，空回應比不回應更糟 |
+| 12 | `sub_5CDCEE` | 伺服器清單的增量片段，同樣由伺服器主動送 |
+| 11 | `sub_4E7E6A` | session 通知（stream） |
+| 13 | `sub_4E1393` 的 vtable `+192` | 各 stage 自行覆寫的鉤子，語意未定 |
 
 這些封包只在崩潰或特定 UI 操作時出現，開發伺服器遇到時記錄下來即可，
 不需要回應。

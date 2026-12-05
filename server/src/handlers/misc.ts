@@ -15,12 +15,13 @@ import type { Session } from '../session.ts';
 const SILENT_ACK = [
   /*
    * Deliberately absent (server-initiated or crash-report traffic):
-   *   7, 8   crash log / minidump upload (sub_62D843, sub_65879D) — answering
-   *          with an echo would look like "upload again" to the client
-   *   9      the client's "who am I" query (sub_4DB48D: u32 x2); answer it
-   *          explicitly or not at all
-   *   11,12  server-list / session notices
-   *   13     timing statistics upload (sub_62F4F7, four u32)
+   *   7, 8   crash log / minidump upload (sub_62D843, sub_65879D) — echoing
+   *          them back would look like "upload again" to the client
+   *   9      crash dump offset request (client sends u32 in sub_4DB48D); the
+   *          reply is id 8, not id 9
+   *   10,12  server list (whole list / incremental chunk) — the client rebuilds
+   *          CMultiServer from these, so an empty echo is worse than silence
+   *   11     session notice stream, 13 is a per-stage vtable hook
    */
   16, 48, 58, 65, 66, 67, 68, 72, 74, 79, 81, 91, 100, 124, 125,
   186, 189, 191, 196, 198, 201, 204, 206, 208, 211, 224, 235, 237, 240, 248,
