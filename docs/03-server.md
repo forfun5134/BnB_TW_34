@@ -79,7 +79,7 @@ server/
 
 ```bash
 $ bun test
- 76 pass
+ 77 pass
  0 fail
 ```
 
@@ -209,7 +209,15 @@ status 語意（`sub_5CE66D` 的字串表直接給出）：
 **id 64**（`sub_4C4798`，`u16` payload，且 `*(this+1049)` 保證只送一次）。
 
 沒有 handler 的客戶端 id 現在會用 `warn` 記錄（每個 id 每條連線只記一次），
-不再只是 trace —— 這正是接真實客戶端時最需要的訊號。
+不再只是 trace。狀態頁的 `/api/stats` 會把這些 id 列在 `unhandled` 陣列裡：
+
+```json
+{"port":7931,"sessions":[{"id":3,"state":"authed","account":"erik","sent":3,"received":1}],
+ "packets":{"4":2},"unhandled":[50]}
+```
+
+**這是接真實客戶端時最該盯的欄位**：`unhandled` 空 = 客戶端送來的每個 id 我們都認得；
+非空 = 那些 id 需要補 handler（或代表 `opcodes.ts` 的還原有誤）。
 
 **不該被空回應的 id**（已從 `SILENT_ACK` 移除）：
 

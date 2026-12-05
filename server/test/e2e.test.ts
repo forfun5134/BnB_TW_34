@@ -235,3 +235,20 @@ test('a known id with no handler is recorded, not answered', async () => {
   await c.waitFor(64);
   c.close();
 });
+
+test('an unhandled client id shows up in the session stats', async () => {
+  const c = new TestClient();
+  await c.connect();
+  c.send(4, new Writer(true).u8(0).str('frank').str('pw').finish());
+  await c.waitFor(4);
+
+  // id 50 is a real client-side id we have no handler for.
+  c.send(50, new Writer(true).u32(0).u32(1).finish());
+  await new Promise((r) => setTimeout(r, 250));
+
+  const stats = await fetch(`http://127.0.0.1:${PORT + 1}/api/stats`).then((r) => r.json()) as {
+    unhandled: number[];
+  };
+  expect(stats.unhandled).toContain(50);
+  c.close();
+});

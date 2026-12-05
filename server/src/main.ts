@@ -66,6 +66,7 @@ const http = Bun.serve({
         totalLogins,
         accounts: store.countAccounts(),
         packets: obs.counts(),
+        unhandled: obs.unhandledIds(),
       });
     }
     if (url.pathname === '/api/events') {

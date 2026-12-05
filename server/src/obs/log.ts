@@ -24,12 +24,17 @@ export class Observers {
   private events: PacketEvent[] = [];
   private errors: string[] = [];
   private packetCount = new Map<number, number>();
+  /** Client ids that arrived with no handler (the work queue for a real client). */
+  private unhandled = new Set<number>();
 
   private push(ev: Omit<PacketEvent, 'at'>) {
     this.events.push({ at: new Date().toISOString(), ...ev });
     if (this.events.length > MAX_EVENTS) this.events.shift();
     if (ev.direction === 'in' && ev.pid !== undefined) {
       this.packetCount.set(ev.pid, (this.packetCount.get(ev.pid) ?? 0) + 1);
+    }
+    if (ev.message === 'unhandled client id' && ev.pid !== undefined) {
+      this.unhandled.add(ev.pid);
     }
   }
 
@@ -64,6 +69,11 @@ export class Observers {
 
   counts(): Record<number, number> {
     return Object.fromEntries([...this.packetCount.entries()].sort((a, b) => a[0] - b[0]));
+  }
+
+  /** Sorted client ids that were received without a handler. */
+  unhandledIds(): number[] {
+    return [...this.unhandled].sort((a, b) => a - b);
   }
 
   recentErrors(): string[] {
