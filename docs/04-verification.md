@@ -392,3 +392,18 @@ stream；不得因 wrapper 本體沒有 reader 就改成空 payload。
 並以四個舊錯誤形狀做 mutation regression，確保不是一律放行；已接進 regen
 與測試。它**不是全表、跨函式或控制流程完整性證明**。其餘未納入的 id 不因
 此工具顯示零錯誤而視為已驗證。
+
+#### 9.9.1 下游中繼資料保存檢查
+
+後續追查發現 `gen_opcode_ts.py` 原本未輸出 `lists.count_from/max_count`，因此
+266 的 JSON 雖已記錄「計數來自 field 1、上限 1024」，TypeScript 卻會遺失。
+現已補上型別與輸出，測試逐筆比較全表 JSON/TypeScript 的完整 lists 物件，
+並特別斷言 266 的兩個屬性。這只是保存分析資訊，不代表已實作通用解碼器。
+
+人工路徑回歸檢查新增 292（目前共五條），以刪除尾端 u32 的舊錯誤格式驗證
+檢查確實會拒絕；266 亦核對 callee 的 1024 clamp 原始碼條件。358/359 的完整
+分支建模仍未完成，不能因這次測試通過而視為已解決。
+
+另外，重複產生時查到 `schema_audit.py` 以 `max(set(args), key=args.count)`
+選 packet 變數；頻次相同時會受 Python hash seed 影響。已加入固定排序打破平手，
+並以不同 `PYTHONHASHSEED` 比較產物。先前兩次恰巧相同不足以證明跨程序確定性。

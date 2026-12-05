@@ -55,6 +55,10 @@ export type ServerToClient = {
    * rest of `then` only follows when it is non-zero (sub_5D0728, id 359).
    */
   lists?: { after: number; of: FieldType[];
+            /** Analysis metadata only: count field index, when not `after`. */
+            count_from?: number;
+            /** Analysis metadata only: client clamps the repetition count. */
+            max_count?: number;
             /** fixed repetition count; 'count' = as many as the payload holds */
             slots?: number | 'count';
             /** each repetition starts with a presence byte */
@@ -104,6 +108,9 @@ for k in sorted(inc, key=int):
                 extra += ", optional: true"
             if l.get('then'):
                 extra += ', then: [' + ', '.join(f"'{t}'" for t in l['then']) + ']'
+            for key in ('count_from', 'max_count'):
+                if key in l:
+                    extra += f', {key}: {l[key]}'
             if l.get('inner'):
                 extra += ', inner: true'
             return (f"{{ after: {l['after']}, of: ["

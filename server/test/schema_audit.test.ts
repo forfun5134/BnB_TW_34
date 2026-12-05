@@ -186,7 +186,26 @@ test('every incoming handler is a real leaf of a dispatcher range that covers it
   expect(offenders).toEqual([]);
 });
 
-test('reviewed payload paths and known-bad mutations stay guarded', () => {
+test('reviewed payload paths and known-bad mutations stay guarded', async () => {
+  for (const seed of ['1', '2', '3']) {
+    const tie = Bun.spawnSync(
+      ['python3', '-c', "import sys; sys.path.insert(0, 'tools'); from schema_audit import packet_var; print(packet_var('sub_7228C0(a2); sub_7228C0(v42);'))"],
+      { cwd: new URL('../..', import.meta.url).pathname,
+        env: { ...process.env, PYTHONHASHSEED: seed }, stdout: 'pipe', stderr: 'pipe' },
+    );
+    expect(tie.exitCode).toBe(0);
+    expect(tie.stdout.toString().trim()).toBe("('a2', 1)");
+  }
+  const { INCOMING } = await import('../src/protocol/opcodes');
+  const table = await Bun.file(new URL('../../tools/incoming2.json', import.meta.url)).json();
+  // Compare the complete list objects, not just fields: the generator used to
+  // silently discard count_from/max_count, reattaching 266's count to its title.
+  for (const [pid, row] of Object.entries(table)) {
+    const source = row as { lists?: unknown[] };
+    expect(INCOMING[Number(pid)].lists ?? []).toEqual(source.lists ?? []);
+  }
+  expect(INCOMING[266].lists?.[0].count_from).toBe(1);
+  expect(INCOMING[266].lists?.[0].max_count).toBe(1024);
   // Bounded evidence check: includes dispatcher prefix for 266 and stream for
   // 255. This does not claim whole-program schema coverage.
   const p = Bun.spawnSync(

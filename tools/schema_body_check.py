@@ -34,6 +34,11 @@ CASES = {
     '290': (0x589F59, ['str16', 'u32', 'u32', 'u32'],
             [{'after': 1, 'of': ['u32', 'u32']}]),
     '291': (0x5DEC81, ['u32', 'u32'], [{'after': 0, 'of': ['u32']}]),
+    '292': (0x5AC6F9,
+            ['u16', 'u32', 'str16', 'str16', 'u8', 'u16', 'u32',
+             'str16', 'u32', 'u32', 'u16', 'u32'],
+            [{'after': 0, 'of': ['u32', 'str16', 'str16', 'u8', 'u16',
+                                 'u32', 'str16', 'u32', 'u32', 'u16']}]),
 }
 
 
@@ -53,7 +58,10 @@ def check(inc):
         r'v53 = \(_BYTE \*\)sub_722990\(a2\);\s*'
         r'if \( \(int\)v53 > 0 \)\s*\{.*?'
         r'sub_46F88D\(\(int\)v57, \(int\)v53, a2\);', caller, re.S)
-    if (not prefix or reads(0x46F88D) != ['str16', 'str16']
+    callee = text(0x46F88D)
+    clamp = re.search(r'if \( a2 > 1024 \)\s*'
+                      r'\*\(_DWORD \*\)\(this \+ 1256\) = 1024;', callee)
+    if (not prefix or not clamp or reads(0x46F88D) != ['str16', 'str16']
             or row['fields'] != ['u8', 'u32', 'str16', 'str16']
             or row.get('require') != 1 or row.get('exact') is not False
             or row.get('lists') != [{'after': 2, 'of': ['str16'],
@@ -69,13 +77,14 @@ def main():
     # Mutation regressions: each known bad shape must actually trip this gate.
     old = {'255': ['u8', 'u32', 'stream', 'u32', 'u32'],
            '266': ['u8', 'u32'], '290': ['str16', 'u32', 'u32'],
-           '291': ['str16', 'u32', 'u32']}
+           '291': ['str16', 'u32', 'u32'],
+           '292': inc['292']['fields'][:-1]}
     for pid, fields in old.items():
         mutated = copy.deepcopy(inc)
         mutated[pid]['fields'] = fields
         if pid not in check(mutated):
             errors.append(f'mutation not detected: {pid}')
-    print(f'reviewed schema regressions: {len(errors)} (4 reviewed paths; not full coverage)')
+    print(f'reviewed schema regressions: {len(errors)} (5 reviewed paths; not full coverage)')
     for error in errors:
         print(error)
     return bool(errors)

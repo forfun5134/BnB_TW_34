@@ -50,7 +50,8 @@ def packet_var(body):
     args = [m.group(1) for m in re.finditer(READ, body)]
     if not args:
         return None, 0
-    var = max(set(args), key=args.count)
+    # Break equal-frequency ties lexically, not by randomized set order.
+    var = max(sorted(set(args)), key=args.count)
     return var, args.count(var)
 
 

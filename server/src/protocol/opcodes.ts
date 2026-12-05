@@ -25,6 +25,10 @@ export type ServerToClient = {
    * rest of `then` only follows when it is non-zero (sub_5D0728, id 359).
    */
   lists?: { after: number; of: FieldType[];
+            /** Analysis metadata only: count field index, when not `after`. */
+            count_from?: number;
+            /** Analysis metadata only: client clamps the repetition count. */
+            max_count?: number;
             /** fixed repetition count; 'count' = as many as the payload holds */
             slots?: number | 'count';
             /** each repetition starts with a presence byte */
@@ -390,7 +394,7 @@ export const INCOMING: Record<number, ServerToClient> = {
   263: { handler: 'sub_618615', stage: 'CStage', fields: ['u8', 'u32'], strs: [], exact: true },
   264: { handler: 'sub_4CB8F4', stage: 'CChatStage', fields: ['str16', 'u8'], strs: [], exact: true },
   265: { handler: 'sub_5B78E7', stage: 'CStage', fields: ['u32', 'str16', 'str16', 'str16', 'u8', 'u32', 'u16', 'str16', 'u32', 'u16', 'u32', 'u32'], strs: [], exact: false },
-  266: { handler: 'sub_46F88D', stage: 'CChatStage', fields: ['u8', 'u32', 'str16', 'str16'], strs: [], exact: false, require: 1, lists: [{ after: 2, of: ['str16'] }] },
+  266: { handler: 'sub_46F88D', stage: 'CChatStage', fields: ['u8', 'u32', 'str16', 'str16'], strs: [], exact: false, require: 1, lists: [{ after: 2, of: ['str16'], count_from: 1, max_count: 1024 }] },
   267: { handler: 'sub_4DBF1D', stage: 'CStage', fields: ['u8'], strs: [], exact: true },
   268: { handler: 'sub_4DD5B0', stage: 'CStage', fields: ['str16', 'u8', 'u32', 'u8', 'u8'], strs: [], exact: true, require: 3 },
   269: { handler: 'sub_4DAAA7', stage: 'CStage', fields: ['u16'], strs: [], exact: true },
