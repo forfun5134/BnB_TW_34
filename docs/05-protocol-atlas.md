@@ -33,11 +33,11 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | status | ids |
 |---|---|
 | `—` | 103 |
-| `ok` | 97 |
+| `ok` | 95 |
+| `cond` | 29 |
 | `n/a` | 28 |
-| `cond` | 26 |
 | `reviewed` | 23 |
-| `list` | 21 |
+| `list` | 20 |
 | `signal` | 9 |
 
 ## Typed packets (registered outside the id dispatcher)
@@ -181,7 +181,7 @@ reply and will receive nothing further.
 | 77 |  |  | u8, u8, u8 | on send: str `InvalidGradeJoin`; config key 25/61; vtable +252 |
 | 78 | u32 | fixed | — | u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1. — on receive: config key 25 |
 | 79 | u32 | fixed | u16 |  |
-| 80 | u8, u8, str16 | fixed | u8, u8, u8, u32 |  |
+| 80 | u8, u8, n*{str16}, str16 |  | u8, u8, u8, u32 |  |
 | 81 | u32, n*{u32, u32, str16, u32, u16} | fixed | u16, u32 | u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874. |
 | 82 |  |  | — | on send: config key 25 |
 | 83 |  |  | str16, str16, u8, u8 |  |
@@ -266,7 +266,7 @@ reply and will receive nothing further.
 | 190 | u8 | fixed |  |  |
 | 194 | u16, u8 | fixed |  | on receive: str `BannedByHack2`, `BannedByHack` |
 | 199 | u32, u8, str16, u8 | fixed |  | u32, then a branch: u8+str16 or one u8. Unconditional prefix is just the u32. — on receive: config key 4 |
-| 200 | u16, u16, u8 | fixed |  | on receive: str `BuyItem` |
+| 200 | u8 |  |  | on receive: str `BuyItem` |
 | 202 | u8, u32, u32 | fixed |  | on receive: str `%s?NXID=%s&CHID=CABB`, `open`; config key 1/2/4 |
 | 203 | u8, u32, u32 | fixed |  | on receive: str `SSNMismatched`, `NexonPassMismatched` |
 | 205 | u8, n*{u32}, u32, bytes, n*{u32}, u32, n*{u32, u32, u32, u32}, u32, u32, u32, u16 | fixed |  | on receive: str `UseItemCoupon`, `ValidFor`; config key 8 |
@@ -350,7 +350,7 @@ reply and will receive nothing further.
 | 315 |  |  | u8, u32, u32, u32, u32 | on send: str `BasketDlgBreakingEgg`, `BasketDlgBagIsFull` |
 | 316 | — |  | u8 | on send: str `Shop/S_DlgBasketBtLeft`, `Left Button`; vtable +104 |
 | 317 | — | fixed |  |  |
-| 318 | u16, n*{u32}, u32, n*{u32}, u32 | fixed | u32, u8 |  |
+| 318 | u16, n*{u32}, u32, u32 |  | u32, u8 |  |
 | 319 | u16, n*{u32}, u32, n*{u32}, u32, u32 |  |  |  |
 | 320 | — | fixed | u8 | signal-only |
 | 321 |  |  | — |  |
@@ -388,7 +388,7 @@ reply and will receive nothing further.
 | 355 |  |  | str16 | on send: str `WannaCancelGuildJoinWait` |
 | 356 | u8, u32, u8 | fixed | u32, str16, u32, u32 | on receive: str `NotGuildMember`, `NotGuildMaster` — on send: str `MyInfo/MP_Back_GuildControl-entry`, `MyInfo/MP_BtGuildControl-approval` |
 | 357 | u8, u8 | fixed | u8, str16, str16 | on send: str `ReceiveGuildInvite` |
-| 358 | u8 |  | u32 | Up to two slots: u8 present; if nonzero, u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a prefix; full interaction/branch schema remains incomplete. |
+| 358 | u8, n*{u8} |  | u32 | Up to two slots: u8 present, then conditional u8 plus three u8 challenge bytes. lists records normal slot structure; dialog cancellation may exit early. fields=[u8] is only a prefix; full interaction paths remain incomplete. |
 | 359 | u8, n*{u8}, u8, str16, u32, u8 |  | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
 | 362 | str16 | fixed |  | signal-only — on receive: str `Etc/Dlg_Notice`, `Notice Dialog` |

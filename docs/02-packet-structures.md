@@ -1017,7 +1017,7 @@ int sub_4DA9B9() {
 | 76 ✱ | `CChatStage` | `vtbl+344` | `（空）` |
 | 78 | `CStage` | `sub_4DB48D` | `u32` |
 | 79 | `CStage` | `sub_4DB449` | `u32` |
-| 80 | `CChatStage` | `sub_4CAE54` | `u8 u8 str16` |
+| 80 ✱ | `CChatStage` | `sub_4CAE54` | `u8 u8 str16` |
 | 81 | `CStage` | `sub_4DB987` | `u32` |
 | 91 | `CStage` | `sub_4DB9A9` | `u8 u32` |
 | 100 | `CUserMarketStage` | `sub_5DEEF0` | `u16` |
@@ -1062,7 +1062,7 @@ int sub_4DA9B9() {
 | 190 | `CSessionStage` | `sub_4D9264` | `u8` |
 | 194 | `CChatStage` | `sub_4CED17` | `u16 u8` |
 | 199 | `CShopStageNew` | `sub_586535` | `u32 u8 str16 u8` |
-| 200 | （未命名） | `sub_59998F` | `u16 u16 u8` |
+| 200 ✱ | （未命名） | `sub_59998F` | `u8` |
 | 202 | `CShopStageNew` | `sub_60F3F8` | `u8 u32 u32` |
 | 203 | （未命名） | `sub_595DA6` | `u8 u32 u32` |
 | 205 | `CShopStageNew` | `sub_58A45C` | `u8 u32 bytes u32 u32 u32 u32 u16` |
@@ -1143,7 +1143,7 @@ int sub_4DA9B9() {
 | 313 | （未命名） | `inline` | `（空）` |
 | 316 ✱ | （未命名） | `vtbl+152` | `（空）` |
 | 317 | `CStage` | `inline` | `（空）` |
-| 318 | `CStage` | `sub_4DC913` | `u16 u32 u32` |
+| 318 ✱ | `CStage` | `sub_4DC913` | `u16 u32 u32` |
 | 319 ✱ | `CStage` | `sub_4E11B6` | `u16 u32 u32 u32` |
 | 320 | `CStage` | `sub_4DC9E8` | `（空）` |
 | 322 | `CStage` | `inline` | `（空）` |

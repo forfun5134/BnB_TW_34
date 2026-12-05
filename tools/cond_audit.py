@@ -78,6 +78,40 @@ def merged_incoming():
     return inc
 
 
+def loop_bodies(text):
+    """Yield braced do/for/while bodies, never a later unrelated block.
+
+    Text must already have comments/string literals blanked. Unbraced bodies
+    are deliberately not inferred; a do-while trailer has no following brace.
+    """
+    for match in re.finditer(r'\b(do|for|while)\b', text):
+        pos = match.end()
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+        if match.group() != 'do':
+            if pos >= len(text) or text[pos] != '(':
+                continue
+            depth = 1
+            pos += 1
+            while pos < len(text) and depth:
+                depth += (text[pos] == '(') - (text[pos] == ')')
+                pos += 1
+            if depth:
+                continue
+            while pos < len(text) and text[pos].isspace():
+                pos += 1
+        if pos >= len(text) or text[pos] != '{':
+            continue
+        start = pos
+        depth = 1
+        pos += 1
+        while pos < len(text) and depth:
+            depth += (text[pos] == '{') - (text[pos] == '}')
+            pos += 1
+        if depth == 0:
+            yield match.group(), text[start:pos]
+
+
 def scan_lists(inc):
     """Handlers whose loop body performs the reads: a count-driven list.
 
@@ -94,21 +128,10 @@ def scan_lists(inc):
         if not f:
             continue
         t = blank_literals('\n'.join(LINES[f[0]:f[1]]))
-        for mm in re.finditer(r'\b(do|for)\b', t):
-            b = t.find('{', mm.end())
-            if b < 0:
-                continue
-            d = 0
-            for j in range(b, len(t)):
-                if t[j] == '{':
-                    d += 1
-                elif t[j] == '}':
-                    d -= 1
-                    if d == 0:
-                        break
-            kinds = [READERS[x.group(0)] for x in PAT.finditer(t[b:j + 1])]
+        for kind, body in loop_bodies(t):
+            kinds = [READERS[x.group(0)] for x in PAT.finditer(body)]
             if kinds:
-                found.setdefault(pid, dict(handler=v['handler'], loop=mm.group(1),
+                found.setdefault(pid, dict(handler=v['handler'], loop=kind,
                                            in_loop=kinds, schema=v['fields']))
     return found
 

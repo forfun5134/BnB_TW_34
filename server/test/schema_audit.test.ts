@@ -204,12 +204,19 @@ for va in ['72990','729F0','72A50','720A40','720A80']:
   const conditional = Bun.spawnSync(
     ['python3', '-c', `import sys, copy
 sys.path.insert(0, 'tools')
-from cond_audit import READERS, PAT, evidence_changes, scan
+from cond_audit import READERS, PAT, evidence_changes, scan, loop_bodies, blank_literals
 mixed = scan()
 candidates = {p:r for p,r in scan(True).items() if p not in mixed}
 assert sorted(candidates, key=int) == ['4','5','6','43','44','48','56','57','59','79','80','135','200','214','221','332','342']
 assert candidates['135']['flat'] == []
 assert candidates['135']['nested'] == ['u8','u8']
+source = 'while (test(x, (y))) { sub_7228C0(p); } do { sub_722990(p); } while (again()); for (i=0;i<2;++i) { sub_722920(p); }'
+assert [(k, PAT.findall(b)) for k,b in loop_bodies(source)] == [('while',['sub_7228C0']),('do',['sub_722990']),('for',['sub_722920'])]
+assert list(loop_bodies('for (;;) step(); if (ok) { sub_722990(p); }')) == []
+assert list(loop_bodies('while (ok) step(); { sub_722990(p); }')) == []
+assert list(loop_bodies('while (test(x) { sub_722990(p); }')) == []
+assert list(loop_bodies(blank_literals('// while (1) { sub_722990(p); }'))) == []
+
 assert READERS['sub_722A50'] == 'bytes'
 assert READERS['sub_722A70'] == 'stream'
 assert PAT.findall('sub_722A50(p,x,8); sub_722A70(p,s)') == ['sub_722A50','sub_722A70']
@@ -257,6 +264,16 @@ assert evidence_changes(changed, loops, ('handler','loop','in_loop','schema')) =
   // 221's current fields describe only a tail, never an unconditional prefix.
   expect(INCOMING[221].exact).toBe(false);
   expect(INCOMING[221].require).toBe(0);
+  expect(INCOMING[80].lists).toEqual([{ after: 1, of: ['str16'], count_from: 1 }]);
+  expect(INCOMING[80].exact).toBe(false);
+  expect(INCOMING[318].lists).toEqual([{ after: 0, of: ['u32'], slots: 'count', count_from: 0 }]);
+  expect(INCOMING[318].exact).toBe(false);
+  expect(INCOMING[200].fields).toEqual(['u8']);
+  expect(INCOMING[200].require).toBe(0);
+  expect(INCOMING[200].exact).toBe(false);
+  expect(INCOMING[358].lists).toEqual([{ after: -1, of: ['u8'], slots: 2, optional: true, then: ['u8','u8','u8','u8'] }]);
+  expect(INCOMING[358].exact).toBe(false);
+
 
   // Bounded evidence check: includes dispatcher prefix for 266 and stream for
   // 255. This does not claim whole-program schema coverage.

@@ -730,27 +730,28 @@
    "why": "sub_5AEFAE: u8 flag; the str16 (guild name) and the u32 after it are read ONLY when the flag is non-zero (the common make-guild success path). Schema said u8,u32, which had the str16 missing entirely and mislabelled the trailing u32."
   },
   "318": {
+   "dispatcher": "0x4e1393",
+   "exact": false,
    "fields": [
     "u16",
     "u32",
     "u32"
    ],
+   "handler": "sub_4DC913",
    "lists": [
-    {
-     "after": 1,
-     "of": [
-      "u32"
-     ],
-     "slots": "count"
-    },
     {
      "after": 0,
      "of": [
       "u32"
-     ]
+     ],
+     "slots": "count",
+     "count_from": 0
     }
    ],
-   "why": "sub_4DC913: u16 n sizes a vector (sub_442833); `while(1)` reads one u32 per iteration until the vector is full (n times), then ONE more u32 outside the loop."
+   "stage": "CStage",
+   "strs": [],
+   "require": 1,
+   "why": "sub_4DC913: u16 read into char v1 then sub_442833(v7,v1). while-loop reads u32 until wrapped counter reaches wrapped char-derived bound; after loop reads ONE unconditional u32. Old lists incorrectly repeated the final u32 too. count_from=0 records origin only, not full-u16 count semantics; signedness/negative behavior remains unmodelled, as for id319."
   },
   "298": {
    "fields": [
@@ -1000,11 +1001,26 @@
     "u8"
    ],
    "handler": "sub_5CF44A",
-   "lists": [],
+   "lists": [
+    {
+     "after": -1,
+     "of": [
+      "u8"
+     ],
+     "slots": 2,
+     "optional": true,
+     "then": [
+      "u8",
+      "u8",
+      "u8",
+      "u8"
+     ]
+    }
+   ],
    "require": 1,
    "stage": "CLoginStageChina",
    "strs": [],
-   "why": "sub_5CF44A: v10 aliases a2. Up to two slots: u8 present, if nonzero u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a conservative prefix, NOT complete; full branch/interaction schema remains open."
+   "why": "sub_5CF44A: v10=a2. Up to two slots: u8 present; nonzero reads u8 plus three u8 challenge bytes. while(1) contains the presence read, the branch body is reached via break and rejoins via goto LABEL_13. Dialog cancellation exits early. lists records normal complete-slot structure, NOT guaranteed consumption of both slots. fields=[u8] remains only a conservative prefix; full interaction paths not modelled."
   },
   "140": {
    "fields": [
@@ -1278,6 +1294,43 @@
    "strs": [],
    "require": 0,
    "why": "sub_58D3EB only runs while this[3068]==0; it FIRST calls sub_4BA9D3(this+2144,a2), then reads two u32. sub_4BA9D3 itself calls sub_4B9713 and reads u16,u8,u16 + u32 list, u16 + u32 list. Existing fields=[u32,u32] describes ONLY THE TAIL, not the packet prefix. Full nested callee schema remains unresolved; require=0 avoids promising these tail fields as a prefix."
+  },
+  "80": {
+   "dispatcher": "0x4d27ea",
+   "exact": false,
+   "fields": [
+    "u8",
+    "u8",
+    "str16"
+   ],
+   "handler": "sub_4CAE54",
+   "stage": "CChatStage",
+   "strs": [],
+   "require": 0,
+   "lists": [
+    {
+     "after": 1,
+     "of": [
+      "str16"
+     ],
+     "count_from": 1
+    }
+   ],
+   "why": "sub_4CAE54: only when sub_676ED8(...,10)==0 reads u8 source and u8 n; if n!=0, while(1) reads str16 and increments v54 until v54>=n, but may break earlier when both this[1943] and this[2142] are zero. Lists describes the normal count path, not guaranteed consumption of all n entries. Previous row omitted the while-list and overclaimed exact=true."
+  },
+  "200": {
+   "dispatcher": "0x59a573",
+   "exact": false,
+   "fields": [
+    "u8"
+   ],
+   "handler": "sub_59998F",
+   "stage": "",
+   "strs": [
+    "BuyItem"
+   ],
+   "require": 0,
+   "why": "sub_59998F resets a2[7]=0, reads u16 (opcode), calls sub_612C03 at payload position; fallback resets again, rereads opcode u16 then status u8. These are NOT two consecutive payload u16s. sub_612C03 aliases v206=a2, reads status u8 and many status/UI/nation-dependent tails. fields=[u8] is ONLY the status prefix, not complete schema. Outer object check may consume nothing; require=0. Full branch/callee schema unresolved."
   }
  },
  "_note": "Incoming corrections.  The 'inline' handler means incoming2.py found no named handler call; it is NOT evidence that the branch reads nothing (see tools/inline_payload.py).",

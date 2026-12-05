@@ -790,13 +790,12 @@
  },
  "200": {
   "dispatcher": "0x59a573",
-  "exact": true,
+  "exact": false,
   "fields": [
-   "u16",
-   "u16",
    "u8"
   ],
   "handler": "sub_59998F",
+  "require": 0,
   "stage": "",
   "strs": [
    "BuyItem"
@@ -2372,7 +2371,7 @@
  },
  "318": {
   "dispatcher": "0x4e1393",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u16",
    "u32",
@@ -2381,19 +2380,15 @@
   "handler": "sub_4DC913",
   "lists": [
    {
-    "after": 1,
+    "after": 0,
+    "count_from": 0,
     "of": [
      "u32"
     ],
     "slots": "count"
-   },
-   {
-    "after": 0,
-    "of": [
-     "u32"
-    ]
    }
   ],
+  "require": 1,
   "stage": "CStage",
   "strs": []
  },
@@ -2567,7 +2562,22 @@
    "u8"
   ],
   "handler": "sub_5CF44A",
-  "lists": [],
+  "lists": [
+   {
+    "after": -1,
+    "of": [
+     "u8"
+    ],
+    "optional": true,
+    "slots": 2,
+    "then": [
+     "u8",
+     "u8",
+     "u8",
+     "u8"
+    ]
+   }
+  ],
   "require": 1,
   "stage": "CLoginStageChina",
   "strs": []
@@ -3154,13 +3164,23 @@
  },
  "80": {
   "dispatcher": "0x4d27ea",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u8",
    "str16"
   ],
   "handler": "sub_4CAE54",
+  "lists": [
+   {
+    "after": 1,
+    "count_from": 1,
+    "of": [
+     "str16"
+    ]
+   }
+  ],
+  "require": 0,
   "stage": "CChatStage",
   "strs": []
  },

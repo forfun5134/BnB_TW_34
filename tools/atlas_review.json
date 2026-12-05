@@ -57,7 +57,7 @@
  "358": {
   "status": "reviewed",
   "at": "sub_5CF44A",
-  "note": "Up to two slots: u8 present; if nonzero, u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a prefix; full interaction/branch schema remains incomplete."
+  "note": "Up to two slots: u8 present, then conditional u8 plus three u8 challenge bytes. lists records normal slot structure; dialog cancellation may exit early. fields=[u8] is only a prefix; full interaction paths remain incomplete."
  },
  "64": {
   "status": "reviewed",

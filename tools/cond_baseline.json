@@ -926,7 +926,8 @@
     "u32",
     "u32"
    ],
-   "note": "sub_4DC913: u16 n, n x u32 in a while(1), then one more u32"
+   "note": "sub_4DC913: u16 read into char v1 then sub_442833(v7,v1). while-loop reads u32 until wrapped counter reaches wrapped char-derived bound; after loop reads ONE unconditional u32. Old lists incorrectly repeated the final u32 too. count_from=0 records origin only, not full-u16 count semantics; signedness/negative behavior remains unmodelled, as for id319.",
+   "conclusion": "sub_4DC913: u16 read into char v1 then sub_442833(v7,v1). while-loop reads u32 until wrapped counter reaches wrapped char-derived bound; after loop reads ONE unconditional u32. Old lists incorrectly repeated the final u32 too. count_from=0 records origin only, not full-u16 count semantics; signedness/negative behavior remains unmodelled, as for id319."
   },
   "319": {
    "handler": "sub_4E11B6",
@@ -995,8 +996,8 @@
    "schema": [
     "u8"
    ],
-   "note": "sub_5CF44A: v10 aliases a2. Up to two slots: u8 present, if nonzero u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a conservative prefix, NOT complete; full branch/interaction schema remains open.",
-   "conclusion": "sub_5CF44A: v10 aliases a2. Up to two slots: u8 present, if nonzero u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a conservative prefix, NOT complete; full branch/interaction schema remains open."
+   "note": "sub_5CF44A: v10=a2. Up to two slots: u8 present; nonzero reads u8 plus three u8 challenge bytes. while(1) contains the presence read, the branch body is reached via break and rejoins via goto LABEL_13. Dialog cancellation exits early. lists records normal complete-slot structure, NOT guaranteed consumption of both slots. fields=[u8] remains only a conservative prefix; full interaction paths not modelled.",
+   "conclusion": "sub_5CF44A: v10=a2. Up to two slots: u8 present; nonzero reads u8 plus three u8 challenge bytes. while(1) contains the presence read, the branch body is reached via break and rejoins via goto LABEL_13. Dialog cancellation exits early. lists records normal complete-slot structure, NOT guaranteed consumption of both slots. fields=[u8] remains only a conservative prefix; full interaction paths not modelled."
   },
   "359": {
    "handler": "sub_5D0728",
@@ -1469,6 +1470,19 @@
    ],
    "recorded": true
   },
+  "318": {
+   "handler": "sub_4DC913",
+   "loop": "while",
+   "in_loop": [
+    "u32"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u32"
+   ],
+   "recorded": true
+  },
   "319": {
    "handler": "sub_4E11B6",
    "loop": "for",
@@ -1511,6 +1525,17 @@
     "u8",
     "u8",
     "u8",
+    "u8"
+   ],
+   "recorded": true
+  },
+  "358": {
+   "handler": "sub_5CF44A",
+   "loop": "while",
+   "in_loop": [
+    "u8"
+   ],
+   "schema": [
     "u8"
    ],
    "recorded": true
@@ -1615,6 +1640,19 @@
     "u16"
    ],
    "recorded": true
+  },
+  "80": {
+   "handler": "sub_4CAE54",
+   "loop": "while",
+   "in_loop": [
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "str16"
+   ],
+   "recorded": true
   }
  },
  "nested_only": {
@@ -1641,11 +1679,10 @@
     "u8"
    ],
    "schema": [
-    "u16",
-    "u16",
     "u8"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_59998F resets a2[7]=0, reads u16 (opcode), calls sub_612C03 at payload position; fallback resets again, rereads opcode u16 then status u8. These are NOT two consecutive payload u16s. sub_612C03 aliases v206=a2, reads status u8 and many status/UI/nation-dependent tails. fields=[u8] is ONLY the status prefix, not complete schema. Outer object check may consume nothing; require=0. Full branch/callee schema unresolved."
   },
   "214": {
    "handler": "sub_58991E",
@@ -1891,7 +1928,8 @@
     "u8",
     "str16"
    ],
-   "status": "unreviewed"
+   "status": "verified",
+   "note": "sub_4CAE54: only when sub_676ED8(...,10)==0 reads u8 source and u8 n; if n!=0, while(1) reads str16 and increments v54 until v54>=n, but may break earlier when both this[1943] and this[2142] are zero. Lists describes the normal count path, not guaranteed consumption of all n entries. Previous row omitted the while-list and overclaimed exact=true."
   }
  }
 }
