@@ -215,37 +215,31 @@
       "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
     },
     "2": {
-      "lists": [
-        {
-          "after": 0,
-          "of": [
-            "u16"
-          ]
-        }
+      "fields": [
+        "u16",
+        "u16"
       ],
-      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+      "lists": [],
+      "require": 1,
+      "why": "sub_65D0EF: u16 compared to the local table length; the count x u16 loop only runs when it matches (id 3/8 are the same handler as 1/2)."
     },
     "3": {
-      "lists": [
-        {
-          "after": 0,
-          "of": [
-            "u16"
-          ]
-        }
+      "fields": [
+        "u16",
+        "u16"
       ],
-      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+      "lists": [],
+      "require": 1,
+      "why": "sub_65D0EF: u16 compared to the local table length; the count x u16 loop only runs when it matches (id 3/8 are the same handler as 1/2)."
     },
     "8": {
-      "lists": [
-        {
-          "after": 0,
-          "of": [
-            "u16"
-          ]
-        }
+      "fields": [
+        "u16",
+        "u16"
       ],
-      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+      "lists": [],
+      "require": 1,
+      "why": "sub_65D0EF: u16 compared to the local table length; the count x u16 loop only runs when it matches (id 3/8 are the same handler as 1/2)."
     },
     "12": {
       "fields": [
@@ -470,8 +464,13 @@
       "why": "sub_4DF80E: u8 n then `do { u32; u32 } while`."
     },
     "41": {
-      "lists": [],
-      "why": "sub_5CCB9B: u8 n, u16 compared against 1024/1025, then ONE u8 read inside the loop and only when that u16 matches - a conditional read, not a per-entry record."
+      "fields": [
+        "u8",
+        "u16",
+        "u8"
+      ],
+      "require": 2,
+      "why": "sub_5CCB9B: u8 count, u16 kind; a single u8 is read inside the loop and only when the u16 is 1024/1025."
     },
     "293": {
       "fields": [
@@ -580,7 +579,7 @@
           "slots": 4
         }
       ],
-      "why": "sub_58739C: u8 flag (or a global), u32, str16, CISmartStream via sub_722A70, then `for (Str=4; Str; --Str)` reading u32,u32 - a FIXED four repetitions, no count field."
+      "why": "sub_58739C: u8, u32, str16, CISmartStream (sub_722A70), then `for (Str=4; Str; --Str)` reading u32,u32 - fixed 4 repetitions."
     },
     "4": {
       "fields": [
@@ -651,13 +650,25 @@
         {
           "after": 0,
           "of": [
+            "u32",
+            "u32",
+            "u32",
+            "str16"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 9,
+          "of": [
             "u8",
             "u32",
             "str16"
-          ]
+          ],
+          "slots": "count",
+          "inner": true
         }
       ],
-      "why": "sub_4DD3B1 (same handler as 16/23-29): the field AFTER the str16 is not conditional; it is the count of a list read inside sub_617874 (u32 m, then m x {u8,u32,str16}). Schema has 9 fields for the packet but the list length is dynamic."
+      "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
     },
     "23": {
       "fields": [
@@ -675,14 +686,25 @@
         {
           "after": 0,
           "of": [
-            "str16",
+            "u32",
+            "u32",
+            "u32",
+            "str16"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 9,
+          "of": [
             "u8",
-            "u8",
-            "u32"
-          ]
+            "u32",
+            "str16"
+          ],
+          "slots": "count",
+          "inner": true
         }
       ],
-      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+      "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
     },
     "24": {
       "fields": [
@@ -700,14 +722,25 @@
         {
           "after": 0,
           "of": [
-            "str16",
+            "u32",
+            "u32",
+            "u32",
+            "str16"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 9,
+          "of": [
             "u8",
-            "u8",
-            "u32"
-          ]
+            "u32",
+            "str16"
+          ],
+          "slots": "count",
+          "inner": true
         }
       ],
-      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+      "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
     },
     "25": {
       "fields": [
@@ -725,14 +758,25 @@
         {
           "after": 0,
           "of": [
-            "str16",
+            "u32",
+            "u32",
+            "u32",
+            "str16"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 9,
+          "of": [
             "u8",
-            "u8",
-            "u32"
-          ]
+            "u32",
+            "str16"
+          ],
+          "slots": "count",
+          "inner": true
         }
       ],
-      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+      "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
     },
     "28": {
       "fields": [
@@ -750,14 +794,25 @@
         {
           "after": 0,
           "of": [
-            "str16",
+            "u32",
+            "u32",
+            "u32",
+            "str16"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 9,
+          "of": [
             "u8",
-            "u8",
-            "u32"
-          ]
+            "u32",
+            "str16"
+          ],
+          "slots": "count",
+          "inner": true
         }
       ],
-      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+      "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
     },
     "29": {
       "fields": [
@@ -775,14 +830,25 @@
         {
           "after": 0,
           "of": [
-            "str16",
+            "u32",
+            "u32",
+            "u32",
+            "str16"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 9,
+          "of": [
             "u8",
-            "u8",
-            "u32"
-          ]
+            "u32",
+            "str16"
+          ],
+          "slots": "count",
+          "inner": true
         }
       ],
-      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+      "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
     },
     "113": {
       "fields": [
@@ -793,6 +859,158 @@
       ],
       "require": 1,
       "why": "sub_4D7F50: u8 kind switch (0 SendBanMsg, 2 BanUser, ...); only case 2 then reads a str16 player name. Sending the three strings unconditionally is wrong for every other case."
+    },
+    "353": {
+      "fields": [
+        "u8",
+        "u32",
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_596A60: u8 status; switch on it (24 NotGuildMember, 25, ...); the u32,u8 are read in the ELSE of `if (v1 != 0)`, i.e. only for status 0."
+    },
+    "356": {
+      "fields": [
+        "u8",
+        "u32",
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_596D8D: same shape as 353 - u8 status switch, u32,u8 only in the status==0 else-branch."
+    },
+    "118": {
+      "fields": [
+        "u8",
+        "u16",
+        "u16"
+      ],
+      "require": 1,
+      "why": "sub_4D639E: u8 kind; case 0 reads one u16 (BanChiefWarning), case 1 reads the other u16."
+    },
+    "122": {
+      "fields": [
+        "u8",
+        "str16",
+        "u16",
+        "u16",
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_4CD97D: u8 kind; only kind 0 then reads str16,u16,u16,u8."
+    },
+    "74": {
+      "fields": [
+        "u8",
+        "str16",
+        "u8",
+        "u32",
+        "str16",
+        "u16",
+        "str16",
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_4CE82E: everything after the first u8 sits inside `if (sub_7228C0(a2) != 0)`. Schema also had u32 where the reader calls sub_7236A0 (a str16)."
+    },
+    "199": {
+      "fields": [
+        "u32",
+        "u8",
+        "u8",
+        "str16"
+      ],
+      "require": 1,
+      "why": "sub_586535: u32; then `if (sub_655101(4))` reads u8 and, if that u8 is non-zero, a str16; else-branch reads a single u8. Version-gated on both sides of the split."
+    },
+    "203": {
+      "fields": [
+        "u8",
+        "u32",
+        "u32"
+      ],
+      "require": 1,
+      "why": "sub_595DA6: u8 kind switch; case 1 and case 2 each read a different pair of u32."
+    },
+    "212": {
+      "fields": [
+        "u8",
+        "str16",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "require": 1,
+      "why": "sub_59967C: u8 kind switch over cases 1 and 2; the payload after it depends on the case."
+    },
+    "17": {
+      "fields": [
+        "str16",
+        "str16",
+        "u32",
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_4D146C: first str16; the second str16 + u32 + u8 are read only when the first starts with '//' (sub_44CEC8)."
+    },
+    "279": {
+      "fields": [
+        "u8",
+        "u8",
+        "u16",
+        "u16",
+        "u32",
+        "u32",
+        "u32",
+        "str16"
+      ],
+      "require": 2,
+      "why": "sub_562191: two u8; the u16,u16,u32,u32,u32,str16 block only runs when the second u8 is non-zero."
+    },
+    "358": {
+      "fields": [
+        "u8"
+      ],
+      "require": 1,
+      "lists": [],
+      "why": "sub_5CF44A: `while(1)` reads u8 presence per slot (up to 2); a non-zero presence then reads u8 + 3 x u8. The extracted u8,u8,u8 matched only the first slot."
+    },
+    "140": {
+      "fields": [
+        "u16",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u8",
+        "u8",
+        "u8",
+        "u8",
+        "u8",
+        "u8",
+        "u16"
+      ],
+      "require": 10,
+      "why": "sub_5745FF: a flat prefix of exactly 10 fields, then three more u8 gated on a bit of the 4th-ish u8 (`(v4 & 0x20)`). Schema had 13 - the 11th-13th are conditional."
+    },
+    "163": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32"
+      ],
+      "require": 3,
+      "why": "sub_549345: three unconditional reads (u8, u8, u32 stored at this+4*idx+180); the branch after them only picks a message."
+    },
+    "268": {
+      "fields": [
+        "str16",
+        "u8",
+        "u32",
+        "u8",
+        "u8"
+      ],
+      "require": 3,
+      "why": "sub_4DD5B0: str16,u8,u32 unconditional; the trailing two u8 sit in per-branch `if (u8 != 0 && dword_8D89F4)` blocks."
     }
   }
 }

@@ -25,7 +25,7 @@
   },
   "2": {
    "handler": "sub_65D0EF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16"
    ],
@@ -35,11 +35,12 @@
    "schema": [
     "u16",
     "u16"
-   ]
+   ],
+   "note": "sub_65D0EF (shared with 1/3/8): u16 count must match local length before the loop runs"
   },
   "3": {
    "handler": "sub_65D0EF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16"
    ],
@@ -49,7 +50,8 @@
    "schema": [
     "u16",
     "u16"
-   ]
+   ],
+   "note": "same handler as 2"
   },
   "7": {
    "handler": "sub_5D7652",
@@ -74,7 +76,7 @@
   },
   "8": {
    "handler": "sub_65D0EF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16"
    ],
@@ -84,7 +86,8 @@
    "schema": [
     "u16",
     "u16"
-   ]
+   ],
+   "note": "same handler as 2"
   },
   "12": {
    "handler": "sub_5CDCEE",
@@ -128,11 +131,11 @@
     "str16",
     "u8"
    ],
-   "note": "sub_4DD3B1: trailing u8 is the count for a list read inside sub_617874"
+   "note": "sub_4DD3B1: n1 x {u32,u32,u32,str16} then n2 x {u8,u32,str16} via sub_617874"
   },
   "17": {
    "handler": "sub_4D146C",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "str16"
    ],
@@ -146,11 +149,12 @@
     "str16",
     "u32",
     "u8"
-   ]
+   ],
+   "note": "sub_4D146C: second str16+u32+u8 only when the first starts with '//'"
   },
   "23": {
    "handler": "sub_4DD3B1",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -174,11 +178,12 @@
     "u32",
     "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD3B1: n1 x {u32,u32,u32,str16} then n2 x {u8,u32,str16} via sub_617874"
   },
   "24": {
    "handler": "sub_4DD3B1",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -202,11 +207,12 @@
     "u32",
     "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD3B1: n1 x {u32,u32,u32,str16} then n2 x {u8,u32,str16} via sub_617874"
   },
   "25": {
    "handler": "sub_4DD3B1",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -230,11 +236,12 @@
     "u32",
     "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD3B1: n1 x {u32,u32,u32,str16} then n2 x {u8,u32,str16} via sub_617874"
   },
   "28": {
    "handler": "sub_4DD3B1",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -258,11 +265,12 @@
     "u32",
     "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD3B1: n1 x {u32,u32,u32,str16} then n2 x {u8,u32,str16} via sub_617874"
   },
   "29": {
    "handler": "sub_4DD3B1",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -286,7 +294,8 @@
     "u32",
     "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD3B1: n1 x {u32,u32,u32,str16} then n2 x {u8,u32,str16} via sub_617874"
   },
   "40": {
    "handler": "sub_5CB203",
@@ -307,7 +316,7 @@
   },
   "41": {
    "handler": "sub_5CCB9B",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u16"
@@ -319,7 +328,8 @@
     "u8",
     "u16",
     "u8"
-   ]
+   ],
+   "note": "sub_5CCB9B: one u8 inside the loop, only when the u16 is 1024/1025"
   },
   "45": {
    "handler": "sub_5CEC84",
@@ -342,7 +352,7 @@
   },
   "74": {
    "handler": "sub_4CE82E",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -358,9 +368,12 @@
     "str16",
     "u8",
     "u32",
+    "str16",
     "u16",
+    "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4CE82E: everything after the first u8 gated on it being non-zero"
   },
   "113": {
    "handler": "sub_4D7F50",
@@ -383,7 +396,7 @@
   },
   "118": {
    "handler": "sub_4D639E",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -395,11 +408,12 @@
     "u8",
     "u16",
     "u16"
-   ]
+   ],
+   "note": "sub_4D639E: u8 kind; case 0 -> u16, case 1 -> other u16"
   },
   "122": {
    "handler": "sub_4CD97D",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u16",
@@ -415,7 +429,8 @@
     "u16",
     "u16",
     "u8"
-   ]
+   ],
+   "note": "sub_4CD97D: u8 kind; only kind 0 reads the rest"
   },
   "125": {
    "handler": "sub_4DB54F",
@@ -455,7 +470,7 @@
   },
   "140": {
    "handler": "sub_5745FF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16",
     "u8",
@@ -485,13 +500,13 @@
     "u8",
     "u8",
     "u8",
-    "u8",
     "u16"
-   ]
+   ],
+   "note": "sub_5745FF: 10-field flat prefix, last three u8 gated on (v4 & 0x20)"
   },
   "163": {
    "handler": "sub_549345",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -503,7 +518,8 @@
     "u8",
     "u8",
     "u32"
-   ]
+   ],
+   "note": "sub_549345: three unconditional reads; branches only choose a message"
   },
   "181": {
    "handler": "sub_5310DF",
@@ -557,7 +573,7 @@
   },
   "199": {
    "handler": "sub_586535",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u32"
    ],
@@ -568,12 +584,14 @@
    "schema": [
     "u32",
     "u8",
-    "u8"
-   ]
+    "u8",
+    "str16"
+   ],
+   "note": "sub_586535: version flag picks two different shapes"
   },
   "203": {
    "handler": "sub_595DA6",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -585,7 +603,8 @@
     "u8",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_595DA6: u8 kind switch; case 1/2 read different u32 pairs"
   },
   "205": {
    "handler": "sub_58A45C",
@@ -616,7 +635,7 @@
   },
   "212": {
    "handler": "sub_59967C",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -632,7 +651,8 @@
     "u32",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_59967C: u8 kind switch over cases 1 and 2"
   },
   "237": {
    "handler": "sub_4DC567",
@@ -688,7 +708,7 @@
   },
   "255": {
    "handler": "sub_58739C",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -703,7 +723,8 @@
     "stream",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_58739C: fixed 4 x {u32,u32}, no count field"
   },
   "258": {
    "handler": "sub_646C3A",
@@ -743,7 +764,7 @@
   },
   "268": {
    "handler": "sub_4DD5B0",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "str16",
     "u8"
@@ -759,11 +780,12 @@
     "u32",
     "u8",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD5B0: str16,u8,u32 then per-branch presence-gated u8s"
   },
   "279": {
    "handler": "sub_562191",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8"
@@ -782,8 +804,10 @@
     "u16",
     "u32",
     "u32",
-    "u32"
-   ]
+    "u32",
+    "str16"
+   ],
+   "note": "sub_562191: second u8 gates the whole remaining block"
   },
   "289": {
    "handler": "sub_589C86",
@@ -970,7 +994,7 @@
   },
   "353": {
    "handler": "sub_596A60",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -982,11 +1006,12 @@
     "u8",
     "u32",
     "u8"
-   ]
+   ],
+   "note": "sub_596A60: u8 status switch; u32,u8 only for status 0"
   },
   "356": {
    "handler": "sub_596D8D",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -998,11 +1023,12 @@
     "u8",
     "u32",
     "u8"
-   ]
+   ],
+   "note": "sub_596D8D: u8 status switch; u32,u8 only for status 0"
   },
   "358": {
    "handler": "sub_5CF44A",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8"
@@ -1011,10 +1037,9 @@
     "u8"
    ],
    "schema": [
-    "u8",
-    "u8",
     "u8"
-   ]
+   ],
+   "note": "sub_5CF44A: up to 2 slots, each u8 presence then u8 + 3x u8 if present"
   },
   "359": {
    "handler": "sub_5D0728",
@@ -1532,7 +1557,7 @@
     "u16",
     "u16"
    ],
-   "recorded": true
+   "recorded": false
   },
   "3": {
    "handler": "sub_65D0EF",
@@ -1544,7 +1569,7 @@
     "u16",
     "u16"
    ],
-   "recorded": true
+   "recorded": false
   },
   "8": {
    "handler": "sub_65D0EF",
@@ -1556,7 +1581,7 @@
     "u16",
     "u16"
    ],
-   "recorded": true
+   "recorded": false
   }
  }
 }
