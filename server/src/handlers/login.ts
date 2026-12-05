@@ -1,6 +1,6 @@
 import { on, num, str } from './index.ts';
 import type { Session } from '../session.ts';
-import { loginResult, userInfoEmpty, chat, notice, versionCheck } from '../protocol/outgoing.ts';
+import { loginResult, loginSuccess, userInfoEmpty, chat, notice, versionCheck } from '../protocol/outgoing.ts';
 
 /** Client -> server login request (id 4: `u8 mode, str16 account, str16 password, …`). */
 on(4, (f, ctx) => {
@@ -38,9 +38,22 @@ on(4, (f, ctx) => {
   s.sessionRowId = s.store.openSession(account.id, s.remote);
   s.state = 'authed';
 
-  // id 4 status 0 = ok, then the empty user-info packet so the client can
-  // advance past the character list stage.
-  s.send(4, loginResult(0));
+  // id 4 status 0 = ok.  The character list rides in this same packet, so the
+  // client can go straight to character selection.
+  const chars = s.store.listCharacters(account.id);
+  s.send(
+    4,
+    loginSuccess(
+      0,
+      account.username,
+      chars.map((c) => ({
+        id: c.id,
+        level: c.level,
+        name: c.name,
+        extra: [c.guild, c.title, c.partner] as [string, string, string],
+      })),
+    ),
+  );
   s.send(73, userInfoEmpty());
   s.send(39, notice('Welcome to BnB TW 3.4 dev server'));
 });

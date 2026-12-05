@@ -24,6 +24,18 @@ CREATE TABLE IF NOT EXISTS accounts (
   banned     INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS characters (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_id INTEGER NOT NULL REFERENCES accounts(id),
+  slot       INTEGER NOT NULL DEFAULT 0,
+  name       TEXT NOT NULL,
+  level      INTEGER NOT NULL DEFAULT 1,
+  partner    TEXT NOT NULL DEFAULT '',
+  guild      TEXT NOT NULL DEFAULT '',
+  title      TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (account_id, name)
+);
 CREATE TABLE IF NOT EXISTS sessions (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   account_id INTEGER NOT NULL,
@@ -40,6 +52,20 @@ export class Store {
     this.db = new Database(path === '' ? ':memory:' : path, { create: true });
     this.db.exec('PRAGMA journal_mode = WAL;');
     this.db.exec(SCHEMA);
+  }
+
+  listCharacters(accountId: number): { id: number; level: number; name: string;
+    partner: string; guild: string; title: string }[] {
+    return this.db
+      .query('SELECT id, level, name, partner, guild, title FROM characters WHERE account_id = ? ORDER BY slot')
+      .all(accountId) as { id: number; level: number; name: string;
+        partner: string; guild: string; title: string }[];
+  }
+
+  createCharacter(accountId: number, name: string, level = 1, slot = 0): void {
+    this.db
+      .query('INSERT INTO characters (account_id, slot, name, level) VALUES (?, ?, ?, ?)')
+      .run(accountId, slot, name, level);
   }
 
   findAccount(username: string): Account | null {

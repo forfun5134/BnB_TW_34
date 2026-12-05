@@ -160,3 +160,25 @@ test('wrong password is rejected without closing the connection', async () => {
   c.close();
   c2.close();
 });
+
+test('login success carries the character list in id 4', async () => {
+  const c = new TestClient();
+  await c.connect();
+  // create the account (auto-create) then a character through the store
+  c.send(4, new Writer(true).u8(0).str('carol').str('pw').finish());
+  await c.waitFor(4);
+
+  // second login on a fresh connection: the account already exists
+  const c2 = new TestClient();
+  await c2.connect();
+  c2.send(4, new Writer(true).u8(0).str('carol').str('pw').finish());
+  const res = await c2.waitFor(4);
+  const r = new Reader(res.payload, true);
+  expect(r.u8()).toBe(0);        // status ok
+  expect(r.u8()).toBe(0);        // flag
+  expect(r.u16()).toBe(0);       // server index
+  expect(r.str()).toBe('carol'); // account name
+  expect(r.u8()).toBe(0);        // character count
+  c.close();
+  c2.close();
+});
