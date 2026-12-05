@@ -15,7 +15,17 @@ import {
   s2cHeaderByte,
 } from '../src/codec/frame.ts';
 import { Reader, Writer } from '../src/codec/bytes.ts';
-import { readServerList, readSsd, readSsdBuffer, writeServerList, writeSsd } from '../src/codec/ssd.ts';
+import {
+  buildStringPatch,
+  encodeAsciiOnly,
+  readServerList,
+  readSsd,
+  readSsdBuffer,
+  readStringTable,
+  writeServerList,
+  writeSsd,
+  writeStringTable,
+} from '../src/codec/ssd.ts';
 
 test('置换表：每行是置换，且 DEC[r] 是 ENC[r] 的逆', () => {
   for (let r = 0; r < 16; r++) {
@@ -191,4 +201,31 @@ test('服务器列表写出后可读回（含端口/IP/标志）', () => {
   const round = readServerList(writeServerList(list));
   assert.deepEqual(round.names, list.names);
   assert.deepEqual(round.entries, list.entries);
+});
+
+test('csysstr.ssd：5335 條字串表可完整解析並往返', () => {
+  const ssd = readSsd('../csysstr.ssd');
+  const t = readStringTable(ssd.data);
+  assert.equal(t.count, 5335);
+  assert.equal(t.entries.length, 5335);
+  // 鍵在程式碼裡是不區分大小寫比對的（_mbctolower）
+  assert.ok(t.raw.get('lucci'), 'Lucci 應存在（小寫索引）');
+  assert.deepEqual(t.raw.get('lucci'), Uint8Array.of(0x4c, 0x75, 0x63, 0x63, 0x69));
+  // 往返
+  const round = readStringTable(
+    writeStringTable(t.entries.map((e) => ({ key: e.key, value: Uint8Array.from(Buffer.from(e.value, 'latin1')) }))),
+  );
+  assert.equal(round.count, t.count);
+  for (const i of [0, 100, 1000, 5000]) assert.equal(round.entries[i].key, t.entries[i].key);
+});
+
+test('opcode 2 補丁 blob：u16 條目數 + (u32 len + bytes) × 2', () => {
+  const blob = buildStringPatch([
+    ['NickName', encodeAsciiOnly('Player')],
+    ['level', encodeAsciiOnly('99')],
+  ]);
+  assert.equal(blob[0] | (blob[1] << 8), 2);
+  let o = 2;
+  const n1 = blob[o] | (blob[o + 1] << 8) | (blob[o + 2] << 16) | (blob[o + 3] << 24);
+  assert.equal(Buffer.from(blob.subarray(o + 4, o + 4 + n1)).toString('latin1'), 'NickName');
 });

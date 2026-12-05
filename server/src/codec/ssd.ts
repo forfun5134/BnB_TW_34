@@ -225,3 +225,75 @@ export function wrapBlobForNetwork(payload: Uint8Array): Uint8Array {
   return out;
 }
 
+
+// ---------------------------------------------------------------------------
+// 字串表（csysstr.ssd / CStringMan）
+// ---------------------------------------------------------------------------
+
+export type StringTableEntry = { key: string; value: string };
+export type StringTable = {
+  count: number;
+  entries: StringTableEntry[];
+  /** key -> raw value bytes（值保留原始位元組，供需要時自行解碼） */
+  raw: Map<string, Uint8Array>;
+};
+
+/**
+ * 解析 csysstr.ssd 的解壓內容：
+ *   u16 LE 條目數，然後 N × { u32 LE 鍵長, 鍵, u32 LE 值長, 值 }
+ * 鍵的比對是大小寫不敏感的（客戶端一律 _mbctolower，見 sub_6F1980 / sub_657E73）。
+ * 值為 CP949/EUC-KR 位元組，不是 UTF-8。
+ */
+export function readStringTable(data: Uint8Array): StringTable {
+  const count = u16le(data, 0);
+  let o = 2;
+  const entries: StringTableEntry[] = [];
+  const raw = new Map<string, Uint8Array>();
+  for (let i = 0; i < count; i++) {
+    const kn = u32le(data, o);
+    o += 4;
+    const key = Buffer.from(data.subarray(o, o + kn)).toString('latin1');
+    o += kn;
+    const vn = u32le(data, o);
+    o += 4;
+    const value = data.subarray(o, o + vn);
+    o += vn;
+    entries.push({ key, value: Buffer.from(value).toString('latin1') });
+    raw.set(key.toLowerCase(), value);
+  }
+  return { count, entries, raw };
+}
+
+/** 打包字串表（與 readStringTable 對稱；值請傳原始位元組） */
+export function writeStringTable(entries: { key: string; value: Uint8Array }[]): Uint8Array {
+  const parts: number[] = [entries.length & 0xff, (entries.length >>> 8) & 0xff];
+  const pushU32 = (v: number) => parts.push(v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff);
+  for (const e of entries) {
+    const kb = Buffer.from(e.key, 'latin1');
+    pushU32(kb.length);
+    parts.push(...kb);
+    pushU32(e.value.length);
+    parts.push(...e.value);
+  }
+  return Uint8Array.from(parts);
+}
+
+/**
+ * 以 CP949（EUC-KR）把字串編碼成位元組，用於產生 csysstr.ssd 或 opcode 2 的補丁。
+ * Node 內建 TextDecoder 只支援解碼，編碼需自備表；這裡用 `Buffer.from(s, 'latin1')`
+ * 僅對 ASCII 安全，非 ASCII 請先在離線階段用 iconv 轉好再傳入位元組。
+ */
+export function encodeAsciiOnly(s: string): Uint8Array {
+  for (const ch of s) {
+    if (ch.charCodeAt(0) > 0x7e) throw new Error('encodeAsciiOnly: 非 ASCII 字元，請離線轉成 CP949 位元組');
+  }
+  return Uint8Array.from(Buffer.from(s, 'latin1'));
+}
+
+/**
+ * 產生 opcode 2 的鍵值補丁 blob 內容：u16 LE 條目數 + N × (str 鍵, str 值)
+ * 所有字串長度都是 **u32 LE**（與 csysstr.ssd 一致）。
+ */
+export function buildStringPatch(pairs: [string, Uint8Array][]): Uint8Array {
+  return writeStringTable(pairs.map(([key, value]) => ({ key, value })));
+}

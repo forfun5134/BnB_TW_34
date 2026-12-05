@@ -5,11 +5,20 @@
 //          → ★ socket degree 切到 3 → S2C 1(degree 3) → S2C 51(degree 3)
 // 每个 S2C 的第一个字节是「存在标志」：非 0 表示后面跟一个 blob，0 表示用客户端本地缓存。
 
+import { readFileSync } from 'node:fs';
+
 import type { Store } from '../db.ts';
 import { log } from '../log.ts';
 import { S2C } from '../proto/s2c.ts';
 import type { Session } from '../net/session.ts';
-import { packBlob, readServerList, readSsd, writeServerList } from '../codec/ssd.ts';
+import {
+  buildStringPatch,
+  encodeAsciiOnly,
+  packBlob,
+  readServerList,
+  readSsd,
+  writeServerList,
+} from '../codec/ssd.ts';
 
 /** Connect 通道（登录服）阶段 */
 export function handleConnectPacket(session: Session, _store: Store, opcode: number, payload: Uint8Array): void {
@@ -72,6 +81,21 @@ export function loadServerListBlob(root: string, host: string, port: number): Ui
 
 const ROOT = process.env.BNB_CLIENT_DIR ?? '..';
 
+/** opcode 2 的补丁来源：BNB_STRING_PATCH=文件路径（JSON: [[key,value],…]，值限 ASCII）。 */
+function loadStringPatch(): Uint8Array {
+  const file = process.env.BNB_STRING_PATCH;
+  if (!file) return new Uint8Array([0, 0]);
+  try {
+    const pairs = JSON.parse(readFileSync(file, 'utf8')) as [string, string][];
+    const blob = buildStringPatch(pairs.map(([k, v]) => [k, encodeAsciiOnly(v)] as [string, Uint8Array]));
+    log.info('login', `opcode 2 字符串补丁 ${pairs.length} 条 <- ${file}`);
+    return blob;
+  } catch (e) {
+    log.warn('login', `字符串补丁读取失败，回退空表：${(e as Error).message}`);
+    return new Uint8Array([0, 0]);
+  }
+}
+
 export function startLoginSequence(session: Session, _store: Store, fields: any): void {
   const uid = Number(fields.uid ?? fields.accountId ?? 0);
   const host = process.env.BNB_ADVERTISE_HOST ?? '127.0.0.1';
@@ -82,8 +106,10 @@ export function startLoginSequence(session: Session, _store: Store, fields: any)
   // ① opcode 192：fxdynimginfo.ssd（子 4BBD2A 会校验版本号，尽量发真实文件内容）
   session.sendGame(S2C.LoginAccount, { payload: loadFxDynImgInfo(ROOT) }, 0);
 
-  // ② opcode 2：玩家资料键值表（空表 = u16 count 0）
-  session.sendGame(S2C.LoginUserInfo, { payload: new Uint8Array([0, 0]) }, 0);
+  // ② opcode 2：字符串表补丁（CStringMan，见 docs/09）。
+  //    blob = u16 LE 条目数 + N × {u32 键长, 键, u32 值长, 值}；大小写不敏感。
+  //    默认发空表 → 客户端 UI 沿用本地 csysstr.ssd 的原文。
+  session.sendGame(S2C.LoginUserInfo, { payload: loadStringPatch() }, 0);
 
   // ③（可选）opcode 67：第二账号资料，仅 flag37 开启时发。默认不发。
 

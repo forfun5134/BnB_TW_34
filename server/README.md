@@ -40,7 +40,7 @@ bun run src/main.ts
 node --experimental-strip-types --no-warnings --test "test/*.test.ts"
 ```
 
-20 个用例覆盖：置换表互逆性、CRC8/CRC32/Adler-32 变体、`multisvr.ssd` 真实文件回归（16 条记录、端口 3838/3848）、`ssi1` 往返、XOR 链往返、握手首字节反函数、degree 0/2/3 组帧往返、Connect 帧、端到端登录→频道→聊天→心跳→回声、登录包 blob 结构断言、错误首字节断连。
+22 个用例覆盖：置换表互逆性、CRC8/CRC32/Adler-32 变体、`multisvr.ssd` 真实文件回归（16 条记录、端口 3838/3848）、`ssi1` 往返、XOR 链往返、握手首字节反函数、degree 0/2/3 组帧往返、Connect 帧、端到端登录→频道→聊天→心跳→回声、登录包 blob 结构断言、`csysstr.ssd` 5335 条字串表解析/往返、opcode 2 补丁编码、错误首字节断连。
 
 ## 目录
 
@@ -69,7 +69,7 @@ src/
 
 ```
 C2S 0 ──────────────▶ S2C 192 (degree 0)  u8(1) + blob(fxdynimginfo.ssd)
-                      S2C 2   (degree 0)  u8(1) + blob(u16 0)
+                      S2C 2   (degree 0)  u8(1) + blob(字串表补丁，默认 u16 0)
                       ★ 客户端 socket degree → 3（此后不再切回）
                       S2C 1   (degree 3)  u8(1)+blob(服务器表)[×2]
                       S2C 51  (degree 3)  u8(1) + blob(u16 0)
@@ -77,6 +77,9 @@ C2S 0 ──────────────▶ S2C 192 (degree 0)  u8(1) + 
 
 服务端会自动从 `../multisvr.ssd` / `../fxdynimginfo.ssd` 读真实内容并改写成本机地址
 （`BNB_CLIENT_DIR` 可改目录，`BNB_ADVERTISE_HOST` 可改下发 IP）。
+
+`BNB_STRING_PATCH=/path/patch.json` 可让 opcode 2 下发字串补丁（JSON 数组 `[["键","ASCII 值"], …]`）。
+键大小写不敏感、值需为 ASCII（客户端按 CP949/CP950 解释，UTF-8 会乱码），细节见 `docs/09`。
 
 ## 客户端对接
 
