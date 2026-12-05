@@ -60,12 +60,16 @@ on(4, (f, ctx) => {
   s.send(39, notice('Welcome to BnB TW 3.4 dev server'));
 });
 
-/** Client -> server chat (id 20: str16 text). */
+/**
+ * Client -> server chat (id 20).  The sender writes `str16 text`, an optional
+ * second `str16` when the line starts with "//" (a command plus its argument),
+ * then a `u8` channel/flag (`CChatStage::sub_4D1115`).
+ */
 on(20, (f, ctx) => {
   const s = ctx as Session;
   const text = str(f, 0) || str(f, 1);
   s.obs.trace(`#${s.id} chat: ${text}`);
-  s.send(10, chat(`<${s.accountName || 'guest'}> ${text}`));
+  s.send(30, chat(`<${s.accountName || 'guest'}> ${text}`));
 });
 
 /** Ping-ish keepalive: ids 61/64 come in pairs, answer with the same id. */

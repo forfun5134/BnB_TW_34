@@ -103,6 +103,18 @@ status 對照表（`CSelectServerStage::sub_5D7652` 的 switch）：
 `13` NexClubRegNotice、**`14` = 通過**、`15` TournamentAlreadyStarted、
 `16` 2PCannotEnterTournament。只有 `14` 會讓客戶端繼續往下走。
 
+聊天（客戶端 → 伺服器 id 20，伺服器 → 客戶端 id 30）：
+
+```
+  │  id 20  str16 text [, str16 arg] , u8 flag      ← 以 "//" 開頭才有第二個字串
+  ├──────────────────────────────►│
+  │◄──────────────────────────────┤  id 30  u16 count + count×(str16 line)
+```
+
+`CChatStage::sub_4CBCAD` 逐行讀 `str16` 並附加到聊天視窗，最後自己補上
+`--- end of events ---`。所以**要讓文字出現在聊天框，送的是 id 30，不是 id 10**
+（id 10 / 11 在 `CStage::sub_4E1393` 裡只被當成數值列表）。
+
 `id 73` 刻意只送 `count = 0`：它的完整欄位受版本閘門（`sub_6550AD(n)`）控制，
 欄位順序未定案前送空的使用者資訊是唯一安全解（見 `00-README.md` §3）。
 

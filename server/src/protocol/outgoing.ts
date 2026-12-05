@@ -95,11 +95,22 @@ export function serverStatus(status: number): Uint8Array {
 }
 
 /**
- * id 10 — chat line (`CChatStage` path).  Reader is `str16`-ish: the client
- * prints the message verbatim, so one str16 is always safe.
+ * id 30 — chat / event log batch (`CChatStage::sub_4CBCAD`).
+ *
+ * The handler reads `u16 count` and then `count` `str16` lines, appending each
+ * one to the chat log and finishing with "--- end of events ---".  That makes
+ * this the packet that actually draws text, unlike the base-chain ids that only
+ * carry numeric lists.
  */
+export function chatLines(lines: string[]): Uint8Array {
+  const w = new Writer(true).u16(lines.length);
+  for (const line of lines) w.str(line);
+  return w.finish();
+}
+
+/** Convenience wrapper for the common single-line case. */
 export function chat(message: string): Uint8Array {
-  return new Writer(true).str(message).finish();
+  return chatLines([message]);
 }
 
 /** id 12 — server list / session notice: single u16 (`sub_5CDCEE`). */
