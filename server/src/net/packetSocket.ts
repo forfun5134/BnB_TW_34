@@ -1,0 +1,125 @@
+import {
+  buildPacket, parsePacket, DEGREE, type Degree, type Parsed,
+} from '../protocol/wire.ts';
+import type { Socket } from 'bun';
+
+/**
+ * Mirrors CPacketSocket's rolling crypto state.
+ *
+ * byte offsets in the client (CPacketSocket, `this` = int*):
+ *   +36 keyIdx          +40 102        +44 192      +48 231
+ *   +52 recvKeyState 40 +56 sendKeyState 40
+ *   +60 recvStep 3    +64 sendStep 3    +120 handshakeDone
+ *
+ * Both directions start at key state 40 and advance by 3 per packet; the CRC
+ * seed is that same value, so the two sides stay in lockstep as long as neither
+ * drops or duplicates a packet.
+ */
+export class PacketSocket {
+  private buffer = new Uint8Array(0);
+  private sendKeyState = 40;
+  private recvKeyState = 40;
+  private sendCount = 0;
+  private recvCount = 0;
+
+  /** Key index the client will use when sending to us (learned from its first packet). */
+  clientKeyIdx = 0;
+  /** Key index we use for our own header bytes; 0 lets the client decode plainly. */
+  serverKeyIdx = 0;
+
+  private handshakeDone = false;
+  private closed = false;
+
+  constructor(
+    private readonly socket: Socket<unknown>,
+    private readonly degree: Degree = DEGREE.CRC8,
+    private readonly onPacket: (pkt: Parsed, conn: PacketSocket) => void,
+    private readonly onError: (err: Error, conn: PacketSocket) => void,
+    private readonly strictHeader = true,
+  ) {}
+
+  /** Feed raw bytes from the TCP socket. */
+  push(chunk: Uint8Array): void {
+    const merged = new Uint8Array(this.buffer.length + chunk.length);
+    merged.set(this.buffer);
+    merged.set(chunk, this.buffer.length);
+    this.buffer = merged;
+
+    for (;;) {
+      if (this.buffer.length < 4) return;
+      let pkt: Parsed | null;
+      try {
+        pkt = parsePacket(this.buffer, this.degree, this.recvKeyState, false);
+      } catch (err) {
+        this.onError(err as Error, this);
+        return;
+      }
+      if (!pkt) return;
+
+      const headerOk = this.verifyHeader(this.buffer[0]);
+      this.buffer = this.buffer.subarray(pkt.consumed);
+
+      if (!headerOk) {
+        this.onError(new Error('header byte mismatch'), this);
+        return;
+      }
+
+      this.recvKeyState = (this.recvKeyState + 3) & 0xff;
+      this.recvCount++;
+      this.onPacket(pkt, this);
+      if (this.closed) return;
+    }
+  }
+
+  /**
+   * CPacketSocket::sub_724F30 — the first packet is always accepted and teaches
+   * us the client's key index; afterwards byte 0 must match the rolling formula.
+   */
+  private verifyHeader(b0: number): boolean {
+    if (!this.handshakeDone) {
+      this.clientKeyIdx = ((b0 ^ (192 + this.recvKeyState)) - 231) & 0xff;
+      this.handshakeDone = true;
+      return true;
+    }
+    if (!this.strictHeader) return true;
+    const expect = ((this.clientKeyIdx + 231) ^ (192 + this.recvKeyState)) & 0xff;
+    return b0 === expect;
+  }
+
+  /** Serialise and queue one server -> client packet. */
+  send(pid: number, payload: Uint8Array = new Uint8Array(0)): void {
+    if (this.closed) return;
+    const b0 = ((this.serverKeyIdx + 231) ^ (102 + this.sendKeyState)) & 0xff;
+    const wire = buildPacket(pid, payload, {
+      degree: this.degree,
+      keystate: this.sendKeyState,
+      headerByte: b0,
+    });
+    this.sendKeyState = (this.sendKeyState + 3) & 0xff;
+    this.sendCount++;
+    this.socket.write(wire);
+  }
+
+  close(): void {
+    if (this.closed) return;
+    this.closed = true;
+    this.socket.end();
+  }
+
+  get isClosed(): boolean {
+    return this.closed;
+  }
+
+  get stats() {
+    return { sent: this.sendCount, received: this.recvCount };
+  }
+
+  /** Test seam: replace the transport. */
+  static forTest(
+    onPacket: (pkt: Parsed, conn: PacketSocket) => void,
+    onError: (err: Error, conn: PacketSocket) => void = () => {},
+  ): PacketSocket {
+    const fake = { write: () => 0, end: () => {} } as unknown as Socket<unknown>;
+    return new PacketSocket(fake, DEGREE.CRC8, onPacket, onError);
+  }
+}

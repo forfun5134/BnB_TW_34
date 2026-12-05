@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Regenerate server/src/protocol/opcodes.ts from the analysis dumps."""
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+out = json.load(open(os.path.join(ROOT, 'tools/outgoing3.json')))
+inc = json.load(open(os.path.join(ROOT, 'tools/incoming.json')))
+
+HEADER = '''/**
+ * Generated from tools/outgoing3.json and tools/incoming.json — do not edit by hand.
+ * Regenerate with: python3 tools/gen_opcode_ts.py
+ */
+
+export type FieldType = 'u8' | 'u16' | 'u32' | 'str16' | 'bytes';
+
+/** Client -> server payload layout, in write order (see docs/02 §1.2). */
+export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
+'''
+
+lines = [HEADER]
+for k in sorted(out, key=int):
+    v = out[k]
+    writes = '[' + ', '.join(f"'{t}'" for t in v['writes']) + ']'
+    lines.append(f"  {k}: {{ at: '{v['at']}', writes: {writes} }},\n")
+lines.append('};\n\n')
+lines.append('/** Server -> client ids and the handler that consumes them (docs/02 §4-A). */\n')
+lines.append('export const INCOMING: Record<number, { handler: string; fields: FieldType[]; strs: string[] }> = {\n')
+for k in sorted(inc, key=int):
+    v = inc[k]
+    fields = '[' + ', '.join(f"'{t}'" for t in v['fields']) + ']'
+    strs = json.dumps(v['strs'], ensure_ascii=False)
+    lines.append(f"  {k}: {{ handler: '{v['handler']}', fields: {fields}, strs: {strs} }},\n")
+lines.append('};\n')
+
+path = os.path.join(ROOT, 'server/src/protocol/opcodes.ts')
+open(path, 'w').write(''.join(lines))
+print(f'wrote {path}: {len(out)} outgoing, {len(inc)} incoming')

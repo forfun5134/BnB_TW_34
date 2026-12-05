@@ -1,0 +1,617 @@
+{
+"9": {
+"handler": "sub_4DAA8D",
+"fields": [
+"u32"
+],
+"strs": []
+},
+"10": {
+"handler": "sub_65D2A1",
+"fields": [],
+"strs": []
+},
+"12": {
+"handler": "sub_65D0EF",
+"fields": [
+"u16"
+],
+"strs": []
+},
+"13": {
+"handler": "vtable+192 = sub_4DAA5A",
+"fields": [],
+"strs": []
+},
+"14": {
+"handler": "vtable+200 = sub_4D0AEC",
+"fields": [],
+"strs": []
+},
+"16": {
+"handler": "sub_4DD3B1",
+"fields": [
+"u8",
+"u32",
+"u8"
+],
+"strs": []
+},
+"18": {
+"handler": "vtable+196 = sub_4DEEFB",
+"fields": [],
+"strs": []
+},
+"19": {
+"handler": "vtable+220 = sub_4DAAC6",
+"fields": [],
+"strs": []
+},
+"21": {
+"handler": "vtable+212 = sub_4DB6BE",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"31": {
+"handler": "vtable+224 = sub_4D0AF4",
+"fields": [],
+"strs": []
+},
+"48": {
+"handler": "sub_4BF108",
+"fields": [
+"u32",
+"u8"
+],
+"strs": []
+},
+"53": {
+"handler": "inline",
+"fields": [],
+"strs": []
+},
+"58": {
+"handler": "sub_6631B1",
+"fields": [],
+"strs": []
+},
+"61": {
+"handler": "sub_4DB638",
+"fields": [],
+"strs": []
+},
+"64": {
+"handler": "sub_4DB638",
+"fields": [],
+"strs": []
+},
+"65": {
+"handler": "sub_4DB594",
+"fields": [
+"stream"
+],
+"strs": []
+},
+"66": {
+"handler": "sub_4DB677",
+"fields": [
+"stream"
+],
+"strs": []
+},
+"68": {
+"handler": "sub_4C50F2",
+"fields": [
+"u16",
+"u8"
+],
+"strs": []
+},
+"72": {
+"handler": "sub_4C5051",
+"fields": [
+"u16",
+"u8"
+],
+"strs": []
+},
+"73": {
+"handler": "sub_4374A5",
+"fields": [],
+"strs": []
+},
+"78": {
+"handler": "sub_4DB48D",
+"fields": [],
+"strs": []
+},
+"79": {
+"handler": "sub_4DB449",
+"fields": [
+"u32"
+],
+"strs": []
+},
+"81": {
+"handler": "sub_4DB987",
+"fields": [],
+"strs": []
+},
+"91": {
+"handler": "sub_4DB9A9",
+"fields": [
+"u8",
+"u32"
+],
+"strs": []
+},
+"100": {
+"handler": "sub_4DBE0A",
+"fields": [
+"u16"
+],
+"strs": []
+},
+"124": {
+"handler": "sub_4DCE4B",
+"fields": [
+"u8",
+"u32"
+],
+"strs": []
+},
+"125": {
+"handler": "sub_4DB54F",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"186": {
+"handler": "sub_43852F",
+"fields": [],
+"strs": []
+},
+"188": {
+"handler": "vtable+304 = sub_4D8BAC",
+"fields": [],
+"strs": []
+},
+"189": {
+"handler": "sub_4DB3E7",
+"fields": [
+"u32"
+],
+"strs": []
+},
+"191": {
+"handler": "sub_4DBE57",
+"fields": [],
+"strs": []
+},
+"192": {
+"handler": "sub_4BBE30",
+"fields": [
+"u8",
+"stream"
+],
+"strs": [
+"fxdynimginfo.ssd"
+]
+},
+"196": {
+"handler": "sub_4DB622",
+"fields": [],
+"strs": []
+},
+"198": {
+"handler": "sub_4DB62D",
+"fields": [],
+"strs": []
+},
+"201": {
+"handler": "sub_4DB5DB",
+"fields": [
+"stream"
+],
+"strs": []
+},
+"204": {
+"handler": "sub_4DB643",
+"fields": [],
+"strs": []
+},
+"206": {
+"handler": "sub_50BED9",
+"fields": [
+"stream"
+],
+"strs": [
+"fxdynmapinfo.ssd"
+]
+},
+"207": {
+"handler": "sub_5515D9",
+"fields": [
+"stream"
+],
+"strs": []
+},
+"208": {
+"handler": "sub_4DEF00",
+"fields": [
+"u8",
+"u32",
+"u8",
+"u16",
+"u32",
+"u8"
+],
+"strs": []
+},
+"211": {
+"handler": "sub_4DB8F5",
+"fields": [],
+"strs": []
+},
+"213": {
+"handler": "vtable+236 = sub_4DAAC3",
+"fields": [],
+"strs": []
+},
+"224": {
+"handler": "sub_4DB992",
+"fields": [],
+"strs": []
+},
+"232": {
+"handler": "vtable+244 = sub_4DD50A",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"235": {
+"handler": "sub_4DBDE4",
+"fields": [
+"u32"
+],
+"strs": []
+},
+"237": {
+"handler": "sub_4DC567",
+"fields": [
+"u16"
+],
+"strs": []
+},
+"240": {
+"handler": "sub_4C5168",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"248": {
+"handler": "sub_4DBE62",
+"fields": [
+"u8",
+"u32",
+"u8"
+],
+"strs": []
+},
+"250": {
+"handler": "sub_63FA88",
+"fields": [
+"u8",
+"u16"
+],
+"strs": []
+},
+"251": {
+"handler": "sub_63DD3F",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"252": {
+"handler": "sub_63FD1D",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"253": {
+"handler": "sub_63FC3C",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"254": {
+"handler": "sub_63FCE9",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"256": {
+"handler": "sub_4DB778",
+"fields": [],
+"strs": []
+},
+"260": {
+"handler": "vtable+324 = sub_4E0405",
+"fields": [
+"u16",
+"u8"
+],
+"strs": [
+"UserRestrict%d",
+"UserRestrictEternal%d"
+]
+},
+"263": {
+"handler": "inline",
+"fields": [],
+"strs": []
+},
+"267": {
+"handler": "sub_4DBF1D",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"268": {
+"handler": "sub_4DD5B0",
+"fields": [
+"u8",
+"u32",
+"u8"
+],
+"strs": []
+},
+"269": {
+"handler": "sub_4DAAA7",
+"fields": [
+"u16"
+],
+"strs": []
+},
+"280": {
+"handler": "sub_4DE88D",
+"fields": [
+"u8"
+],
+"strs": [
+"UMCannotConnectToUserMarket"
+]
+},
+"294": {
+"handler": "sub_5B735C",
+"fields": [
+"u32",
+"u16",
+"u32"
+],
+"strs": []
+},
+"295": {
+"handler": "sub_5BDDF3",
+"fields": [
+"u32",
+"u8",
+"u32",
+"u8",
+"u32",
+"u16",
+"u32",
+"u8",
+"u16",
+"u32"
+],
+"strs": []
+},
+"297": {
+"handler": "sub_5BBBC3",
+"fields": [],
+"strs": []
+},
+"298": {
+"handler": "sub_4DFC86",
+"fields": [
+"u8",
+"u32"
+],
+"strs": [
+"CannotJoinGuild",
+"GuildJoinSuccess",
+"GuildWaitRequest",
+"CannotJoinLevellimit"
+]
+},
+"299": {
+"handler": "sub_5BC339",
+"fields": [
+"u32"
+],
+"strs": [
+"GuildQuitSuccess"
+]
+},
+"300": {
+"handler": "sub_5BBBB8",
+"fields": [],
+"strs": []
+},
+"301": {
+"handler": "sub_5BBC12",
+"fields": [],
+"strs": []
+},
+"302": {
+"handler": "sub_5B5A54",
+"fields": [],
+"strs": []
+},
+"303": {
+"handler": "sub_5B5A5F",
+"fields": [],
+"strs": []
+},
+"305": {
+"handler": "sub_5BE8B7",
+"fields": [
+"u16",
+"u32"
+],
+"strs": []
+},
+"306": {
+"handler": "sub_5B78E7",
+"fields": [
+"u32",
+"u8",
+"u32",
+"u16",
+"u32",
+"u16",
+"u32"
+],
+"strs": []
+},
+"309": {
+"handler": "sub_5BC7C1",
+"fields": [
+"u8"
+],
+"strs": []
+},
+"311": {
+"handler": "sub_4E0571",
+"fields": [
+"u32"
+],
+"strs": [
+"ReceiveGuildInvite"
+]
+},
+"312": {
+"handler": "sub_5BD11B",
+"fields": [
+"u8",
+"u32"
+],
+"strs": [
+"GuildInfoChangeSuccess",
+"GuildInfoChangeFail"
+]
+},
+"314": {
+"handler": "sub_5AF54A",
+"fields": [],
+"strs": []
+},
+"315": {
+"handler": "sub_4E092D",
+"fields": [
+"u8"
+],
+"strs": [
+"RefuseGuildInvite",
+"RefuseGuildInviteBySquare",
+"RefuseGuildInviteByOption"
+]
+},
+"316": {
+"handler": "inline",
+"fields": [],
+"strs": []
+},
+"317": {
+"handler": "sub_4DBF28",
+"fields": [],
+"strs": []
+},
+"318": {
+"handler": "sub_4DC913",
+"fields": [
+"u16",
+"u32"
+],
+"strs": []
+},
+"319": {
+"handler": "sub_4E11B6",
+"fields": [
+"u16",
+"u32"
+],
+"strs": []
+},
+"320": {
+"handler": "sub_4DC9E8",
+"fields": [],
+"strs": []
+},
+"322": {
+"handler": "inline",
+"fields": [],
+"strs": []
+},
+"326": {
+"handler": "inline",
+"fields": [],
+"strs": []
+},
+"362": {
+"handler": "inline",
+"fields": [],
+"strs": []
+},
+"363": {
+"handler": "sub_4DBFD2",
+"fields": [],
+"strs": []
+},
+"364": {
+"handler": "sub_4DF80E",
+"fields": [
+"u8",
+"u32",
+"u16",
+"u32"
+],
+"strs": []
+},
+"365": {
+"handler": "sub_4DC058",
+"fields": [],
+"strs": []
+},
+"366": {
+"handler": "sub_4DC046",
+"fields": [],
+"strs": []
+},
+"367": {
+"handler": "sub_4DC06A",
+"fields": [],
+"strs": []
+},
+"374": {
+"handler": "vtable+216 = sub_4D0AF1",
+"fields": [],
+"strs": []
+},
+"381": {
+"handler": "sub_630792",
+"fields": [],
+"strs": []
+}
+}

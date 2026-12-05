@@ -1,0 +1,112 @@
+import { describe, expect, test } from 'bun:test';
+import { PacketSocket } from '../src/net/packetSocket.ts';
+import { buildPacket, parsePacket, DEGREE, type Parsed } from '../src/protocol/wire.ts';
+
+/** Minimal stand-in for the retail client's CPacketSocket state machine. */
+function fakeClient() {
+  const out: Uint8Array[] = [];
+  let sendKeyState = 40;
+  let recvKeyState = 40;
+  let keyIdx = 0;
+  let handshakeDone = false;
+  const expectedHeaders: number[] = [];
+
+  const socket = {
+    write: (b: Uint8Array) => {
+      out.push(b);
+      return b.length;
+    },
+    end: () => {},
+  };
+
+  return {
+    socket,
+    out,
+    expectedHeaders,
+    /** Build a client -> server packet with the client's own header rule. */
+    make(pid: number, payload = new Uint8Array(0)): Uint8Array {
+      const b0 = ((keyIdx + 231) ^ (192 + sendKeyState)) & 0xff;
+      const wire = buildPacket(pid, payload, { degree: DEGREE.CRC8, keystate: sendKeyState, headerByte: b0 });
+      sendKeyState = (sendKeyState + 3) & 0xff;
+      return wire;
+    },
+    /** Decode a server -> client packet exactly like the client would. */
+    read(wire: Uint8Array): Parsed {
+      const b0 = wire[0];
+      if (!handshakeDone) {
+        keyIdx = ((b0 ^ (102 + recvKeyState)) - 231) & 0xff;
+        handshakeDone = true;
+      }
+      const pkt = parsePacket(wire, DEGREE.CRC8, recvKeyState)!;
+      recvKeyState = (recvKeyState + 3) & 0xff;
+      return pkt;
+    },
+  };
+}
+
+describe('PacketSocket', () => {
+  test('accepts a rolling stream of client packets', () => {
+    const got: number[] = [];
+    const sock = PacketSocket.forTest((pkt) => got.push(pkt.pid));
+    const client = fakeClient();
+    for (const pid of [3, 7, 10, 34, 64]) {
+      sock.push(client.make(pid, new Uint8Array([1, 2])));
+    }
+    expect(got).toEqual([3, 7, 10, 34, 64]);
+    expect(sock.stats.received).toBe(5);
+  });
+
+  test('reassembles a packet split across TCP segments', () => {
+    const got: number[] = [];
+    const sock = PacketSocket.forTest((pkt) => got.push(pkt.pid));
+    const client = fakeClient();
+    const wire = client.make(11, new Uint8Array([9, 9, 9, 9]));
+    for (const byte of wire) sock.push(new Uint8Array([byte]));
+    expect(got).toEqual([11]);
+  });
+
+  test('rejects a packet whose header byte does not chain', () => {
+    const errors: string[] = [];
+    const sock = PacketSocket.forTest(() => {}, (e) => errors.push(e.message));
+    const client = fakeClient();
+    sock.push(client.make(3)); // handshake
+    const bad = client.make(7);
+    bad[0] ^= 0xff;
+    sock.push(bad);
+    expect(errors).toEqual(['header byte mismatch']);
+  });
+
+  test('rejects a corrupted CRC', () => {
+    const errors: string[] = [];
+    const sock = PacketSocket.forTest(() => {}, (e) => errors.push(e.message));
+    const client = fakeClient();
+    const wire = client.make(3, new Uint8Array([5]));
+    wire[wire.length - 1] ^= 0x55;
+    sock.push(wire);
+    expect(errors).toEqual(['crc8 mismatch']);
+  });
+
+  test('server packets decode on the client and advance both key states', () => {
+    let captured: PacketSocket | undefined;
+    const client = fakeClient();
+    const sock = new PacketSocket(client.socket as never, DEGREE.CRC8, () => {}, () => {});
+    sock.push(client.make(3)); // handshake so the client learns keyIdx
+    captured = sock;
+
+    for (const pid of [10, 73, 100]) {
+      captured.send(pid, new Uint8Array([0xaa]));
+    }
+    expect(client.out).toHaveLength(3);
+    const decoded = client.out.map((w) => client.read(w));
+    expect(decoded.map((p) => p.pid)).toEqual([10, 73, 100]);
+    expect(decoded[0].payload[0]).toBe(0xaa);
+  });
+
+  test('handshake byte makes the client adopt keyIdx 0', () => {
+    const client = fakeClient();
+    const sock = new PacketSocket(client.socket as never, DEGREE.CRC8, () => {}, () => {});
+    sock.push(client.make(3));
+    sock.send(10);
+    expect(client.read(client.out[0]).pid).toBe(10);
+  });
+});
