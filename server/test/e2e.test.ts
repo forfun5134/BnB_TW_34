@@ -38,7 +38,7 @@ afterAll(() => {
 
 /** Minimal retail-client stand-in: own key state, reads id/payload pairs. */
 class TestClient {
-  private sock!: import('bun').Socket<{ buf: Uint8Array; pkts: Parsed[] }>;
+  private sock!: import('bun').Socket<Record<string, never>>;
   private sendKeyState = 40;
   private recvKeyState = 40;
   private keyIdx = 0;
@@ -81,10 +81,10 @@ class TestClient {
     await ready;
   }
 
-  private buf = new Uint8Array(0);
+  private buf: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
   private handshakeDone = false;
 
-  send(pid: number, payload = new Uint8Array(0)) {
+  send(pid: number, payload: Uint8Array<ArrayBufferLike> = new Uint8Array(0)) {
     const b0 = ((this.keyIdx + 231) ^ (192 + this.sendKeyState)) & 0xff;
     const wire = buildPacket(pid, payload, { degree: DEGREE.CRC8, keystate: this.sendKeyState, headerByte: b0 });
     this.sendKeyState = (this.sendKeyState + 3) & 0xff;
@@ -112,7 +112,7 @@ class TestClient {
   }
 }
 
-function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
+function concat(a: Uint8Array<ArrayBufferLike>, b: Uint8Array<ArrayBufferLike>): Uint8Array<ArrayBufferLike> {
   const out = new Uint8Array(a.length + b.length);
   out.set(a);
   out.set(b, a.length);

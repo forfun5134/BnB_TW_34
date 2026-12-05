@@ -41,6 +41,10 @@ export function decodePayload(pid: number, payload: Uint8Array): {
         case 'str16':
           fields.push({ type, value: r.str() });
           break;
+        case 'stream': {
+          fields.push({ type, value: r.bytes(r.remaining) });
+          break;
+        }
         case 'bytes': {
           // variable-length blobs: consume what is left
           fields.push({ type, value: r.bytes(r.remaining) });

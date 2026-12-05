@@ -5,14 +5,14 @@ import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = json.load(open(os.path.join(ROOT, 'tools/outgoing3.json')))
-inc = json.load(open(os.path.join(ROOT, 'tools/incoming.json')))
+inc = json.load(open(os.path.join(ROOT, 'tools/incoming2.json')))
 
 HEADER = '''/**
- * Generated from tools/outgoing3.json and tools/incoming.json — do not edit by hand.
+ * Generated from tools/outgoing3.json and tools/incoming2.json — do not edit by hand.
  * Regenerate with: python3 tools/gen_opcode_ts.py
  */
 
-export type FieldType = 'u8' | 'u16' | 'u32' | 'str16' | 'bytes';
+export type FieldType = 'u8' | 'u16' | 'u32' | 'str16' | 'bytes' | 'stream';
 
 /** Client -> server payload layout, in write order (see docs/02 §1.2). */
 export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
@@ -25,12 +25,18 @@ for k in sorted(out, key=int):
     lines.append(f"  {k}: {{ at: '{v['at']}', writes: {writes} }},\n")
 lines.append('};\n\n')
 lines.append('/** Server -> client ids and the handler that consumes them (docs/02 §4-A). */\n')
-lines.append('export const INCOMING: Record<number, { handler: string; fields: FieldType[]; strs: string[] }> = {\n')
+lines.append(
+    'export const INCOMING: Record<\n'
+    '  number,\n'
+    '  { handler: string; stage: string; fields: FieldType[]; strs: string[]; exact: boolean }\n'
+    '> = {\n')
 for k in sorted(inc, key=int):
     v = inc[k]
     fields = '[' + ', '.join(f"'{t}'" for t in v['fields']) + ']'
     strs = json.dumps(v['strs'], ensure_ascii=False)
-    lines.append(f"  {k}: {{ handler: '{v['handler']}', fields: {fields}, strs: {strs} }},\n")
+    lines.append(
+        f"  {k}: {{ handler: '{v['handler']}', stage: '{v['stage']}', "
+        f"fields: {fields}, strs: {strs}, exact: {str(v['exact']).lower()} }},\n")
 lines.append('};\n')
 
 path = os.path.join(ROOT, 'server/src/protocol/opcodes.ts')
