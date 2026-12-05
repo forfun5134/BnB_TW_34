@@ -49,7 +49,10 @@ def handler_info(addr):
     for line in LINES[i:j]:
         for m in re.finditer(r'\bsub_(7[0-9A-F]{5})\s*\(', line):
             t = READ.get(m.group(1))
-            if t and (not seq or seq[-1] != t):
+            # Keep consecutive repeats: `u16 u16 u16` is three fields, and a
+            # decoder needs all three.  (An earlier version collapsed them,
+            # which silently under-counted every handler.)
+            if t:
                 seq.append(t)
         for m in re.finditer(r'"([^"\\]{4,48})"', line):
             if m.group(1) not in strs:

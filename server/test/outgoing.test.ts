@@ -24,8 +24,9 @@ test('id 12 server list carries its own length, as CMultiServer expects', () => 
 
 test('id 50 and id 7 are single-field replies', () => {
   expect(new Reader(serverStatus(SERVER_STATUS_OK), true).u8()).toBe(14);
-  const sel = new Reader(selectServerStatus(0x1234), true);
-  expect(sel.u32()).toBe(0x1234);
+  const sel = new Reader(selectServerStatus(1, 0x1234), true);
+  expect(sel.u32()).toBe(1);      // slot index (0 or 1)
+  expect(sel.u32()).toBe(0x1234); // value
   expect(sel.remaining).toBe(0);
 });
 

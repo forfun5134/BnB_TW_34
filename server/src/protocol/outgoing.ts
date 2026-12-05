@@ -208,9 +208,17 @@ export function serverListEntry(value: number): Uint8Array {
   return serverListUpdate([value]);
 }
 
-/** id 50 — select-server tick (`sub_4DBDE4` reads exactly one u32). */
-export function selectServerStatus(status: number): Uint8Array {
-  return new Writer(true).u32(status).finish();
+/**
+ * id 50 — per-player slot state (`sub_4DBDE4`).
+ *
+ * The handler reads **two** u32s: `index` (must be 0 or 1 — slot 0/1 of the
+ * player list) and `value`, which `sub_676B6D` stores into that slot.  The
+ * earlier "one u32" reading was wrong: a single u32 leaves the second read at
+ * zero, which happens to map to slot 0/value 0, so it looks harmless but never
+ * updates the right slot.
+ */
+export function selectServerStatus(index: number, value: number): Uint8Array {
+  return new Writer(true).u32(index).u32(value).finish();
 }
 
 /**
