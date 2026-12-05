@@ -1,0 +1,107 @@
+# BnB TW 3.4 — 從二進位到伺服器：完整逆向筆記
+
+這份文件是唯一的入口。閱讀順序：
+
+| 文件 | 內容 |
+|---|---|
+| **本檔** | 全域地圖：程式架構、封包流程、實作決策、進度 |
+| [`01-wire-protocol.md`](01-wire-protocol.md) | 位元組級線路格式（**已驗證**，可直接實作） |
+| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、派發架構、opcode 全表（205 送出 / 90 收到） |
+
+可執行的驗證物：
+
+* `ref/protocol.py` — 線路格式參考實作。四種 cipher degree 全部 round-trip 通過。
+* `ref/tbl_8CE480.bin` / `ref/tbl_8CF480.bin` — 16×256 封包 id 代換表（A = S⁻¹，4096/4096 驗證）。
+* `tools/pe.py` — PE 解析（`va2off` / `u32` / `vtable` …）。
+* `tools/annot.py` — 反編譯索引：`FUNCS`（位址 → 行範圍 + 簽名）、`show(addr)`。
+* `tools/outgoing2.py` / `tools/outgoing2.json` — 自動抽取的 205 個送出封包欄位序列。
+* `tools/context.py` / `tools/context.json` — 每個送出封包的所屬視窗與字串線索。
+
+---
+
+## 1. 客戶端程式架構（只列與封包有關的部分）
+
+```
+WinMain
+ └ CData / CNewConfig（init.xml, xml/init）
+ └ CNetworkFacade          dword_8D2760   vftable 0x81D9A4
+     +12 mode / +16 伺服器編號 / +20 解析後編號
+     +28 port / +52 send socket / +56 recv socket
+     └ CMultiServer       dword_8D606C
+         └ CClientSocket  vftable 0x818DBC    (每條連線一個)
+             +128 → CPacketStat   vftable 0x81D054   (統計 / 校驗)
+
+CMainWnd (視窗訊息)
+ └ sub_6341F4  ← 封包派發入口
+     ├ sub_6341C2(dword_92177C)  CPacketDispatcher<enGeneralServerPacket>
+     ├ sub_634190(dword_8D8EC4)  CPacketDispatcher<enGameServerPacket>
+     └ *(this+45) → vtable+184   目前 stage
+         └ CStage::sub_4E1393    ← 90 個 id 的手工派發
+```
+
+* `dword_8D8EC4` / `dword_92177C` 兩個 dispatcher 裡各只有 **1 筆** 註冊
+  （id 73 / 186），其餘全部走 `sub_4E1393`。
+* 送出封包全部由各 UI/邏輯直接 `CSendPacket` 組裝 → 丟進
+  `CNetworkFacade::wrappers`（`sub_6612A9/2BD/2CC/2E0/2F4`）→ `CClientSocket`。
+
+---
+
+## 2. 封包生命週期（伺服器視角）
+
+### 2.1 收到客戶端封包
+
+```
+recv() → CClientSocket 環形緩衝 (+72/+80)
+  → CPacketSocket::sub_7251E0   (vtable slot 14)
+      1. this[7]==0 → 未連線（回 1）
+      2. this[28]==0 → 沒資料（回 2）
+      3. this[31] = buf[0]                        ← 記錄 header byte
+      4. sub_724F30(buf) 驗證 header byte         → 失敗回 6
+      5. sub_722560(buf, n) 算總長                → -1 不足 / 0 空
+      6. 總長 > 0x1FFFE → 回 5
+      7. sub_722370(...) 解出 id + payload       → 失敗回 7
+      8. 從緩衝移除已消費位元組；this[13] += this[15]
+  → CClientSocket::sub_5FB141
+      → 成功時 sub_6571F7(stat, pkt) 記錄統計
+  → CMainWnd::sub_6341F4 → CStage::sub_4E1393
+```
+
+### 2.2 送出封包給客戶端
+
+```
+各 stage / UI
+  → CSendPacket ctor (degree = 2)
+  → sub_720A40/60/80/… 依序寫欄位（大端序）
+  → CNetworkFacade wrapper → CClientSocket::sub_5FB18D → sub_7253C0
+      → sub_721E00 組裝（標頭 4、body、CRC8）
+      → this[14] += this[16]     ← sendKeyState 每包 +3
+```
+
+---
+
+## 3. 實作決策（寫伺服器時直接採用）
+
+1. **只實作 cipher degree 2 與 connect framing degree 2**。
+   客戶端實際只用這兩種；其餘保留為選項。
+2. **所有整數大端序**，統一用 `DataView` 的 `getUint16(off, false)` 之類的 API。
+3. **封包 id 是 u16，寫在 body 前 2 bytes**。
+4. **keyState 從 40 起、每送/收一包 +3（mod 256）**；header byte 0 依
+   `01-wire-protocol.md` §3 的公式產生。
+5. **CRC 對密文計算**（不是明文）。
+6. 若客戶端版本未知，**73 號封包先送 `count = 0`**，避免版本閘門讀錯長度斷線。
+
+---
+
+## 4. 風險與未完成項
+
+| 項目 | 狀態 | 說明 |
+|---|---|---|
+| 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` |
+| 封包 id 清單（205 送出 / 90 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
+| 每個 id 的欄位型別 | 🟡 送出方向完成（型別序列）；收到方向只完成少數 | 收到的封包多由 handler 依序讀取，需逐一展開 |
+| id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |
+| 遊戲邏輯（房間、對戰、道具） | ⛔ 未開始 | 屬第二階段，需先有可連線的伺服器骨架 |
+| 加密握手 salt 交換的完整時序 | 🟡 公式已還原，缺少實機封包對照 | 建議用 loopback 攔截驗證 |
+
+> 下一步（第二階段）：以 `ref/protocol.py` 為基礎，用 Bun + TypeScript + SQLite
+> 實作「可登入、可進大廳、可進房間」的最小伺服器，再用實際客戶端連線驗證。

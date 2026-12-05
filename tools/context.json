@@ -1,0 +1,2447 @@
+{
+"3": {
+"at": "0x4b1a3f",
+"cls": "",
+"strs": [
+"ErrWrongId",
+"DescID"
+],
+"w": [
+"u64",
+"u8"
+]
+},
+"4": {
+"at": "0x4b1cae",
+"cls": "",
+"strs": [
+"DescID",
+"ErrWrongId"
+],
+"w": [
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64",
+"u8",
+"u8",
+"u64",
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u8",
+"u64",
+"u8",
+"u64"
+]
+},
+"5": {
+"at": "0x4c1124",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u16",
+"u16"
+]
+},
+"6": {
+"at": "0x4e75e8",
+"cls": "",
+"strs": [
+"CantConnectChannel"
+],
+"w": [
+"u8",
+"u64",
+"u32"
+]
+},
+"7": {
+"at": "0x62d843",
+"cls": "",
+"strs": [
+", Buffer, "
+],
+"w": [
+"u64"
+]
+},
+"8": {
+"at": "0x65879d",
+"cls": "",
+"strs": [
+", Buffer, "
+],
+"w": [
+"u8",
+"u32",
+"bytes"
+]
+},
+"9": {
+"at": "0x4db48d",
+"cls": "",
+"strs": [],
+"w": [
+"u32"
+]
+},
+"10": {
+"at": "0x5cfa34",
+"cls": "",
+"strs": [
+"ErrWrongReservedPwd",
+"ErrLoginConnectionForbiddenUntil",
+"ErrLoginConnectionForbidden",
+"ErrLoginUnknown",
+"ErrLoginAlready",
+"ReqDisconn",
+"ErrLoginNotRegistered"
+],
+"w": [
+"u64",
+"u32"
+]
+},
+"11": {
+"at": "0x4e7e6a",
+"cls": "",
+"strs": [
+"%s%s%s%s%s"
+],
+"w": [
+"u8",
+"u64",
+"u64",
+"u64",
+"u64",
+"u64",
+"u32",
+"u32",
+"u8"
+]
+},
+"12": {
+"at": "0x4ce82e",
+"cls": "",
+"strs": [
+"CannotWithSquareUser",
+"/go %s",
+"NeedJumpChannel",
+"NotRegisteredId"
+],
+"w": []
+},
+"13": {
+"at": "0x62f4f7",
+"cls": "",
+"strs": [],
+"w": [
+"u32",
+"u32",
+"u32",
+"u32"
+]
+},
+"20": {
+"at": "0x4cf61d",
+"cls": "",
+"strs": [
+"NotValidCommand",
+"CantChat30Sec",
+"DontAbuse",
+"DenyAllChatOn",
+" -> ",
+" : ",
+"ValentineEventHeart"
+],
+"w": [
+"u64",
+"u64",
+"u64",
+"u32",
+"u8",
+"u64"
+]
+},
+"21": {
+"at": "0x4d6f47",
+"cls": "CChattingStage",
+"strs": [
+"NotValidUserId",
+"CantInviteSelf",
+"InviteUser",
+"RoomLeaderOnly",
+"NotSameRoom",
+"CantBanSelf",
+"InvalidRoomName",
+"CurseWarnMsg"
+],
+"w": [
+"u16",
+"u32",
+"u64",
+"u8",
+"u64"
+]
+},
+"22": {
+"at": "0x453f3b",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u16",
+"u16",
+"u8",
+"u32",
+"u8",
+"u64"
+]
+},
+"29": {
+"at": "0x4778c7",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u64",
+"u64"
+]
+},
+"32": {
+"at": "0x5cb203",
+"cls": "",
+"strs": [
+"000000"
+],
+"w": [
+"u8",
+"u64",
+"u64",
+"u8",
+"u32"
+]
+},
+"34": {
+"at": "0x4b7eb9",
+"cls": "",
+"strs": [
+"ErrWrongId",
+"DescID"
+],
+"w": [
+"u8",
+"u64"
+]
+},
+"35": {
+"at": "0x4b83f6",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u64",
+"u64",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64"
+]
+},
+"36": {
+"at": "0x4b8fd3",
+"cls": "",
+"strs": [
+"ErrWrongId",
+"DescPwdConfirm",
+"DescPwd",
+"DescPTID",
+"DescID"
+],
+"w": [
+"u64",
+"u64",
+"u8"
+]
+},
+"37": {
+"at": "0x577b7d",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u64",
+"u32",
+"u8",
+"u32"
+]
+},
+"43": {
+"at": "0x5a3b6a",
+"cls": "CQuestWnd",
+"strs": [
+"CannotQuestInShop",
+"open",
+"iexplore.exe"
+],
+"w": [
+"u8",
+"u32",
+"u32"
+]
+},
+"44": {
+"at": "0x59f41b",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u32"
+]
+},
+"45": {
+"at": "0x4b0bcb",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u64",
+"u64",
+"u64"
+]
+},
+"64": {
+"at": "0x4c4798",
+"cls": "",
+"strs": [],
+"w": [
+"u16"
+]
+},
+"65": {
+"at": "0x598bb3",
+"cls": "",
+"strs": [
+"IsModifyInfo"
+],
+"w": [
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u8",
+"u64",
+"u64",
+"u8",
+"u8",
+"u64"
+]
+},
+"66": {
+"at": "0x5b9eb6",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u8",
+"u64",
+"u8"
+]
+},
+"67": {
+"at": "0x4e3eeb",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u32"
+]
+},
+"68": {
+"at": "0x4cc4b0",
+"cls": "CChatStage",
+"strs": [
+"WaitPlease"
+],
+"w": [
+"u64"
+]
+},
+"70": {
+"at": "0x4d185e",
+"cls": "CChatStage",
+"strs": [
+"AskExIgnoreAll",
+"AskExYesOrNo",
+"AskExRespondYes",
+"AskExRespondNo",
+"AskExRespondDeny",
+"AskExAnswerYes",
+"AskExAnswerNo",
+"NoAvailableExchangeSlot"
+],
+"w": [
+"u8",
+"u64",
+"u8",
+"u64",
+"u8",
+"u64",
+"u8",
+"u64"
+]
+},
+"71": {
+"at": "0x4c6177",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"72": {
+"at": "0x4c2765",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u64",
+"u8",
+"u64"
+]
+},
+"73": {
+"at": "0x4dbd68",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"74": {
+"at": "0x67698a",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"75": {
+"at": "0x4f0d01",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u64",
+"u64",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u64",
+"u8",
+"u8",
+"u8"
+]
+},
+"76": {
+"at": "0x5ec6b5",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u32",
+"u8",
+"u64",
+"u8",
+"u8",
+"u8"
+]
+},
+"77": {
+"at": "0x4e86e4",
+"cls": "",
+"strs": [
+"InvalidGradeJoin"
+],
+"w": [
+"u8",
+"u8",
+"u8"
+]
+},
+"78": {
+"at": "0x62f476",
+"cls": "",
+"strs": [],
+"w": []
+},
+"79": {
+"at": "0x4c4815",
+"cls": "",
+"strs": [],
+"w": [
+"u16"
+]
+},
+"80": {
+"at": "0x4f2d3a",
+"cls": "CNormalLobbyStrategy",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u32"
+]
+},
+"81": {
+"at": "0x584602",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u32"
+]
+},
+"82": {
+"at": "0x4db48d",
+"cls": "",
+"strs": [],
+"w": [
+"u32"
+]
+},
+"83": {
+"at": "0x4fdddb",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u64",
+"u8",
+"u8"
+]
+},
+"85": {
+"at": "0x4fcf18",
+"cls": "",
+"strs": [
+"ToolTipMsg",
+"InvalidGradeToGame"
+],
+"w": [
+"u8",
+"u32"
+]
+},
+"86": {
+"at": "0x4f9562",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u32"
+]
+},
+"87": {
+"at": "0x4d9fbe",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"88": {
+"at": "0x4da048",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"89": {
+"at": "0x505bd7",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"90": {
+"at": "0x4da0c5",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"91": {
+"at": "0x4d69c8",
+"cls": "",
+"strs": [
+"SureToBan",
+"ProcessOther",
+"CantRequestBanned"
+],
+"w": [
+"u32",
+"u8"
+]
+},
+"92": {
+"at": "0x4d6180",
+"cls": "",
+"strs": [
+"BanAgree"
+],
+"w": [
+"u32",
+"u8"
+]
+},
+"93": {
+"at": "0x4fd1c5",
+"cls": "",
+"strs": [
+"InvalidGradeToStart"
+],
+"w": [
+"u32"
+]
+},
+"94": {
+"at": "0x4d6f47",
+"cls": "CChattingStage",
+"strs": [
+"NotValidUserId",
+"CantInviteSelf",
+"InviteUser",
+"RoomLeaderOnly",
+"NotSameRoom",
+"CantBanSelf",
+"InvalidRoomName",
+"CurseWarnMsg"
+],
+"w": [
+"u16",
+"u32",
+"u64",
+"u8",
+"u64"
+]
+},
+"95": {
+"at": "0x51cb58",
+"cls": "CItemBoxOwner",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u16",
+"u8",
+"u64"
+]
+},
+"96": {
+"at": "0x4f7858",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"97": {
+"at": "0x4cf61d",
+"cls": "",
+"strs": [
+"NotValidCommand",
+"CantChat30Sec",
+"DontAbuse",
+"DenyAllChatOn",
+" -> ",
+" : ",
+"ValentineEventHeart"
+],
+"w": [
+"u64",
+"u64",
+"u64",
+"u32",
+"u8",
+"u64"
+]
+},
+"98": {
+"at": "0x4dab2e",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"99": {
+"at": "0x4d4213",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u16",
+"u32",
+"u32",
+"u32"
+]
+},
+"100": {
+"at": "0x5c37ad",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"101": {
+"at": "0x5c42f1",
+"cls": "",
+"strs": [],
+"w": [
+"u64"
+]
+},
+"103": {
+"at": "0x593dfd",
+"cls": "CMyPageDialog",
+"strs": [
+"caavatar.nexon.com",
+"/avatar_upload.aspx"
+],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"104": {
+"at": "0x4e1d7c",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u32",
+"u8"
+]
+},
+"105": {
+"at": "0x488713",
+"cls": "",
+"strs": [
+"ChoosePeriod",
+"ChoosePermission",
+"/kickoff",
+"InsertReason"
+],
+"w": [
+"u64",
+"u16",
+"u8",
+"u64",
+"u8",
+"u64",
+"u64"
+]
+},
+"106": {
+"at": "0x4bb968",
+"cls": "",
+"strs": [],
+"w": []
+},
+"109": {
+"at": "0x459d15",
+"cls": "CGOGameBomb",
+"strs": [],
+"w": [
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u16",
+"u32"
+]
+},
+"113": {
+"at": "0x51a1a2",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u32",
+"u32",
+"u8",
+"u16",
+"u16",
+"u32",
+"u32"
+]
+},
+"114": {
+"at": "0x548d82",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u16",
+"u16",
+"u8",
+"u8"
+]
+},
+"115": {
+"at": "0x552f46",
+"cls": "CGONpcAttackMon",
+"strs": [],
+"w": [
+"u16",
+"u16"
+]
+},
+"116": {
+"at": "0x55217b",
+"cls": "CGONpcAttackMon",
+"strs": [],
+"w": [
+"u16",
+"u16"
+]
+},
+"117": {
+"at": "0x559be5",
+"cls": "CMapActionObjState",
+"strs": [],
+"w": [
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16"
+]
+},
+"118": {
+"at": "0x516b45",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u16",
+"u8",
+"u8"
+]
+},
+"122": {
+"at": "0x518caa",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"123": {
+"at": "0x452b11",
+"cls": "CGOBomber",
+"strs": [],
+"w": [
+"u8",
+"u64"
+]
+},
+"124": {
+"at": "0x452fc9",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8"
+]
+},
+"126": {
+"at": "0x51a70f",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"127": {
+"at": "0x548bf5",
+"cls": "CStageClearComponent",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"128": {
+"at": "0x516906",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"129": {
+"at": "0x450204",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"130": {
+"at": "0x51a93e",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"131": {
+"at": "0x51a83a",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"132": {
+"at": "0x520b4f",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u16",
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"133": {
+"at": "0x51d530",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u16",
+"u16",
+"u8",
+"u16",
+"u8",
+"u8"
+]
+},
+"134": {
+"at": "0x546dff",
+"cls": "CGOTileStaticLucci",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u32",
+"u8",
+"u8"
+]
+},
+"136": {
+"at": "0x5176ea",
+"cls": "",
+"strs": [],
+"w": [
+"u32",
+"u32",
+"u32",
+"u32",
+"u32"
+]
+},
+"137": {
+"at": "0x5fb44c",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"bytes"
+]
+},
+"138": {
+"at": "0x5fc494",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u32"
+]
+},
+"139": {
+"at": "0x514bc6",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"140": {
+"at": "0x533807",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"141": {
+"at": "0x53401d",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"142": {
+"at": "0x608911",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8"
+]
+},
+"144": {
+"at": "0x60a86f",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u8",
+"u8"
+]
+},
+"145": {
+"at": "0x53b635",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"146": {
+"at": "0x5167ab",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"147": {
+"at": "0x542671",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"148": {
+"at": "0x5fe581",
+"cls": "CUDPPeerMan",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u8",
+"u8"
+]
+},
+"149": {
+"at": "0x439531",
+"cls": "CBombOwner",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u32",
+"u8",
+"u32"
+]
+},
+"150": {
+"at": "0x5fe581",
+"cls": "CUDPPeerMan",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u8",
+"u8"
+]
+},
+"151": {
+"at": "0x4f8958",
+"cls": "",
+"strs": [],
+"w": []
+},
+"154": {
+"at": "0x45a05e",
+"cls": "CGOGameBomber",
+"strs": [],
+"w": [
+"u16",
+"u16"
+]
+},
+"155": {
+"at": "0x55868c",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u16",
+"u32",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u32"
+]
+},
+"156": {
+"at": "0x561c45",
+"cls": "CAIBattleComponent",
+"strs": [],
+"w": [
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16"
+]
+},
+"157": {
+"at": "0x50f769",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16"
+]
+},
+"158": {
+"at": "0x4f89af",
+"cls": "",
+"strs": [],
+"w": []
+},
+"159": {
+"at": "0x561b10",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u16",
+"u16"
+]
+},
+"258": {
+"at": "0x6186bd",
+"cls": "",
+"strs": [
+"packagemap.ini"
+],
+"w": []
+},
+"264": {
+"at": "0x4ef2d0",
+"cls": "CLobbyStage",
+"strs": [
+"Lobby/LB_Bt_All",
+"AllTab",
+"Lobby/LB_Bt_Guild",
+"GuildTab",
+"LB_Img",
+"Etc/SpecialRoomChar",
+"Etc/ExpImg",
+"LB_Bt_T_QuickJoin01"
+],
+"w": []
+},
+"272": {
+"at": "0x5844f1",
+"cls": "CShopStageNew",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"274": {
+"at": "0x602373",
+"cls": "",
+"strs": [
+"SureToBoundEkey",
+"Item/AdvMotionBlur",
+"SureToDelMotionBlur",
+"SureToDelete"
+],
+"w": [
+"u32",
+"u64",
+"u32"
+]
+},
+"275": {
+"at": "0x619d29",
+"cls": "",
+"strs": [
+"PresentLucci",
+"EventLucci",
+"ReceiveLucci",
+"PresentExp",
+"EventExp",
+"ReceiveExp2",
+"GivePresentTo",
+"ReceivePremium"
+],
+"w": [
+"u8",
+"u16",
+"u32",
+"u32"
+]
+},
+"277": {
+"at": "0x593dfd",
+"cls": "CMyPageDialog",
+"strs": [
+"caavatar.nexon.com",
+"/avatar_upload.aspx"
+],
+"w": [
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8"
+]
+},
+"278": {
+"at": "0x63e8ac",
+"cls": "",
+"strs": [
+"LeaveCouple"
+],
+"w": [
+"u8",
+"u8",
+"u8",
+"u32",
+"u64"
+]
+},
+"279": {
+"at": "0x4a77dc",
+"cls": "CShopTextDlg",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u32",
+"u64"
+]
+},
+"280": {
+"at": "0x618615",
+"cls": "",
+"strs": [
+"fxstock.ini"
+],
+"w": []
+},
+"281": {
+"at": "0x60cf5b",
+"cls": "",
+"strs": [],
+"w": []
+},
+"282": {
+"at": "0x61875c",
+"cls": "",
+"strs": [
+"stringtable.ini"
+],
+"w": []
+},
+"283": {
+"at": "0x57a0bb",
+"cls": "",
+"strs": [
+"ProcessOther",
+"CantPresentPCRoom",
+"LowLucci",
+"PayUsingADSL",
+"LowCashBalance"
+],
+"w": [
+"u32",
+"u64",
+"u64",
+"u64",
+"u64",
+"u8"
+]
+},
+"284": {
+"at": "0x4aa48d",
+"cls": "",
+"strs": [
+"NoEmptyItemSlotForCoupon"
+],
+"w": [
+"u64",
+"u64"
+]
+},
+"285": {
+"at": "0x50903b",
+"cls": "",
+"strs": [],
+"w": []
+},
+"286": {
+"at": "0x610886",
+"cls": "",
+"strs": [
+"SureToSellThis",
+"CantSellOverLucci"
+],
+"w": [
+"u32",
+"u32"
+]
+},
+"287": {
+"at": "0x4df000",
+"cls": "",
+"strs": [
+"VinaIDRegUrl",
+"http://www.boom.com.vn",
+"open",
+"iexplore.exe"
+],
+"w": [
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64"
+]
+},
+"288": {
+"at": "0x63affb",
+"cls": "",
+"strs": [
+"Shop/S_BtStopAni"
+],
+"w": []
+},
+"289": {
+"at": "0x639d3a",
+"cls": "",
+"strs": [
+"DeleteDC"
+],
+"w": [
+"u32"
+]
+},
+"291": {
+"at": "0x585efa",
+"cls": "",
+"strs": [
+"/sc",
+"UpdateFxItem"
+],
+"w": [
+"u32",
+"u32",
+"u32",
+"u32",
+"u32",
+"u64",
+"u64"
+]
+},
+"292": {
+"at": "0x598df5",
+"cls": "",
+"strs": [
+"Female",
+"Male",
+"Private",
+"GlobalUI/Glob_ToolTip"
+],
+"w": [
+"u64"
+]
+},
+"293": {
+"at": "0x58d1eb",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u64",
+"u64"
+]
+},
+"297": {
+"at": "0x4e2c22",
+"cls": "",
+"strs": [],
+"w": []
+},
+"299": {
+"at": "0x4c487e",
+"cls": "",
+"strs": [],
+"w": []
+},
+"300": {
+"at": "0x499935",
+"cls": "",
+"strs": [
+"DonotHaveMsg",
+"CurseWarnMsg",
+"MsgLengthTooLong",
+"CannotSendMsgMySelf"
+],
+"w": [
+"u64",
+"u64",
+"u64"
+]
+},
+"301": {
+"at": "0x66d3f8",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u8",
+"u64",
+"u8"
+]
+},
+"302": {
+"at": "0x498569",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u32"
+]
+},
+"303": {
+"at": "0x497da0",
+"cls": "",
+"strs": [],
+"w": [
+"u64"
+]
+},
+"304": {
+"at": "0x4ef2d0",
+"cls": "CLobbyStage",
+"strs": [
+"Lobby/LB_Bt_All",
+"AllTab",
+"Lobby/LB_Bt_Guild",
+"GuildTab",
+"LB_Img",
+"Etc/SpecialRoomChar",
+"Etc/ExpImg",
+"LB_Bt_T_QuickJoin01"
+],
+"w": []
+},
+"305": {
+"at": "0x4de3f0",
+"cls": "CStage",
+"strs": [],
+"w": [
+"u64",
+"u8",
+"u8"
+]
+},
+"306": {
+"at": "0x4dcd28",
+"cls": "CStage",
+"strs": [
+"GlobalUI/Glob_EventToolTip"
+],
+"w": [
+"u8"
+]
+},
+"307": {
+"at": "0x63dcd3",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u64",
+"u64"
+]
+},
+"308": {
+"at": "0x63da1c",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"309": {
+"at": "0x63e8ac",
+"cls": "",
+"strs": [
+"LeaveCouple"
+],
+"w": [
+"u8",
+"u8",
+"u8",
+"u32",
+"u64"
+]
+},
+"310": {
+"at": "0x647dc8",
+"cls": "CGachaponDlg",
+"strs": [
+"GachaponCouponNotFound",
+"ItemBagLimitOver",
+"RollingGachaponCard%d"
+],
+"w": [
+"u32"
+]
+},
+"311": {
+"at": "0x643199",
+"cls": "",
+"strs": [],
+"w": []
+},
+"313": {
+"at": "0x612c03",
+"cls": "",
+"strs": [
+"ErrorBuying",
+"ErrorBuying2",
+"CantBuyExceed2",
+"NotRegisteredUser",
+"DuplicatedItem",
+"PresentFor2",
+"PresentFor1",
+"CantPresentExceed"
+],
+"w": [
+"u32",
+"u64",
+"u64",
+"u64",
+"u8",
+"u8"
+]
+},
+"314": {
+"at": "0x4c48b5",
+"cls": "",
+"strs": [],
+"w": []
+},
+"315": {
+"at": "0x646201",
+"cls": "",
+"strs": [
+"BasketDlgBreakingEgg",
+"BasketDlgBagIsFull",
+"BasketDlgNoHaveHammer",
+"BasketDlgNoHaveBasket"
+],
+"w": [
+"u8",
+"u32",
+"u32",
+"u32",
+"u32"
+]
+},
+"316": {
+"at": "0x6451e1",
+"cls": "CBasketDlg",
+"strs": [
+"Shop/S_DlgBasketBtLeft",
+"Left Button",
+"Shop/S_DlgBasketBtRight",
+"Right Button",
+"Shop/S_LotCard01",
+"BaksetBg Button",
+"Hammer Button",
+"Egg BackGround"
+],
+"w": [
+"u8"
+]
+},
+"318": {
+"at": "0x643138",
+"cls": "",
+"strs": [],
+"w": [
+"u32",
+"u8"
+]
+},
+"320": {
+"at": "0x57780c",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"321": {
+"at": "0x577b7d",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u64",
+"u32",
+"u8",
+"u32"
+]
+},
+"324": {
+"at": "0x5dee00",
+"cls": "CUserMarketStage",
+"strs": [],
+"w": [
+"u8",
+"u8"
+]
+},
+"325": {
+"at": "0x4d27ea",
+"cls": "CChatStage",
+"strs": [
+"ToggleItemUnlimited %s",
+"NoSearchResult",
+"DbErrOrNotExistId"
+],
+"w": [
+"u64",
+"u64"
+]
+},
+"326": {
+"at": "0x4de6c3",
+"cls": "CStage",
+"strs": [
+"CannotUseTournamentShop"
+],
+"w": [
+"u8",
+"u8"
+]
+},
+"327": {
+"at": "0x5decbd",
+"cls": "CUserMarketStage",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"328": {
+"at": "0x5dd664",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u16",
+"u8"
+]
+},
+"329": {
+"at": "0x5e2669",
+"cls": "",
+"strs": [
+"UserMarketTicket",
+"GoToShopToBuy",
+"UMConfirmUseMarketTicket"
+],
+"w": [
+"u32",
+"u32"
+]
+},
+"330": {
+"at": "0x5db948",
+"cls": "",
+"strs": [
+"UMConfirmStopSelling"
+],
+"w": [
+"u32"
+]
+},
+"331": {
+"at": "0x5dba7a",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u16",
+"u8"
+]
+},
+"332": {
+"at": "0x5df3ea",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u32"
+]
+},
+"333": {
+"at": "0x5e491f",
+"cls": "",
+"strs": [
+"UMErrNotEnoughLucci"
+],
+"w": [
+"u32"
+]
+},
+"335": {
+"at": "0x5bccd0",
+"cls": "",
+"strs": [
+"MyInfo/MP_Back_Guild"
+],
+"w": [
+"u8",
+"u32"
+]
+},
+"336": {
+"at": "0x5aa269",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u32",
+"u8",
+"u8"
+]
+},
+"337": {
+"at": "0x5b5b42",
+"cls": "",
+"strs": [],
+"w": [
+"u32",
+"u16"
+]
+},
+"338": {
+"at": "0x5b8c89",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u32",
+"u8",
+"u32",
+"u64",
+"u64"
+]
+},
+"339": {
+"at": "0x5b4334",
+"cls": "",
+"strs": [
+"SquareCannotGuildQuitPermission",
+"ConfirmBanUser",
+"ConfirmChangeGuildMaster",
+"ConfirmChangePermission"
+],
+"w": [
+"u8",
+"u32",
+"u64",
+"u8",
+"u32",
+"u64",
+"u16"
+]
+},
+"340": {
+"at": "0x5b882f",
+"cls": "",
+"strs": [
+"SquareCannotGuildJoin",
+"AlreadyInGuild",
+"AlreadyRequestGuild",
+"ConfirmGuildJoin"
+],
+"w": [
+"u64",
+"u32"
+]
+},
+"341": {
+"at": "0x5ba0e0",
+"cls": "",
+"strs": [
+"SquareCannotGuildQuit",
+"ConfirmQuit",
+"GuildMasterCannotQuit"
+],
+"w": [
+"u64",
+"u32"
+]
+},
+"342": {
+"at": "0x5adb8b",
+"cls": "",
+"strs": [
+"TooShortName",
+"InvalidGuildName",
+"CurseWarnMsg",
+"ConfirmMakeNewGuild",
+"LevelLowForMakeGuild",
+"NotEnoughLucci",
+"SelfLevelOver",
+"NeedNexonIDForMakeGuild"
+],
+"w": [
+"u64",
+"u64",
+"u64",
+"u64",
+"u64",
+"u32"
+]
+},
+"343": {
+"at": "0x5aa412",
+"cls": "",
+"strs": [
+"NeedLongerSearchKeyword"
+],
+"w": [
+"u64",
+"u64"
+]
+},
+"344": {
+"at": "0x5b9fce",
+"cls": "",
+"strs": [
+"NeedLongerSearchKeyword"
+],
+"w": [
+"u32",
+"u64"
+]
+},
+"345": {
+"at": "0x5b9dd6",
+"cls": "",
+"strs": [],
+"w": [
+"u32",
+"u32",
+"u32"
+]
+},
+"346": {
+"at": "0x5af6c2",
+"cls": "",
+"strs": [],
+"w": [
+"u32",
+"u32",
+"u32"
+]
+},
+"347": {
+"at": "0x5b0e34",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u32",
+"u32"
+]
+},
+"348": {
+"at": "0x5bc7c1",
+"cls": "",
+"strs": [],
+"w": [
+"u64",
+"u32"
+]
+},
+"349": {
+"at": "0x5acdc9",
+"cls": "",
+"strs": [
+"CurseWarnMsg",
+"InvalidGuildName",
+"TooShortName"
+],
+"w": [
+"u64",
+"u64"
+]
+},
+"350": {
+"at": "0x5c1ae2",
+"cls": "",
+"strs": [
+"GuildWaitMessage",
+"GuildPageTip4",
+"GuildPageTip2",
+"GuildPageTip3",
+"MPGuildWaitMessage"
+],
+"w": [
+"u64",
+"u64",
+"u64",
+"u32"
+]
+},
+"352": {
+"at": "0x5b0968",
+"cls": "",
+"strs": [
+"FailShortPwd",
+"FailConfirmPwd",
+"ConfirmChangeGuildInfo",
+"CurseWarnMsg",
+"SelfLevelOver"
+],
+"w": [
+"u32",
+"u8",
+"u64",
+"u32",
+"u64"
+]
+},
+"353": {
+"at": "0x5c1ae2",
+"cls": "",
+"strs": [
+"GuildWaitMessage",
+"GuildPageTip4",
+"GuildPageTip2",
+"GuildPageTip3",
+"MPGuildWaitMessage"
+],
+"w": [
+"u64",
+"u64",
+"u64",
+"u32"
+]
+},
+"354": {
+"at": "0x5c173b",
+"cls": "",
+"strs": [
+"SquareCannotGuildInvite",
+"ConfirmInviteToGuild",
+"InviteUserToGuild"
+],
+"w": [
+"u64",
+"u64",
+"u32",
+"u32"
+]
+},
+"355": {
+"at": "0x5bfed0",
+"cls": "",
+"strs": [
+"WannaCancelGuildJoinWait"
+],
+"w": [
+"u64"
+]
+},
+"356": {
+"at": "0x5b1fcb",
+"cls": "",
+"strs": [
+"MyInfo/MP_Back_GuildControl-entry",
+"MyInfo/MP_BtGuildControl-approval",
+"Button Etc Admin",
+"MyInfo/MP_BtGuildControl-reject",
+"MyInfo/MP_BtScrLeft",
+"Button Left",
+"MyInfo/MP_BtScrRight",
+"Button Right"
+],
+"w": [
+"u32",
+"u64",
+"u32",
+"u32"
+]
+},
+"357": {
+"at": "0x4e0571",
+"cls": "",
+"strs": [
+"ReceiveGuildInvite"
+],
+"w": [
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64",
+"u8",
+"u64",
+"u64"
+]
+},
+"358": {
+"at": "0x4dbf28",
+"cls": "",
+"strs": [],
+"w": [
+"u32"
+]
+},
+"359": {
+"at": "0x4dc9e8",
+"cls": "",
+"strs": [],
+"w": [
+"u32"
+]
+},
+"363": {
+"at": "0x4e1393",
+"cls": "CStage",
+"strs": [
+"TimeGiftYouSelectedWiningUser"
+],
+"w": [
+"u32",
+"bytes"
+]
+},
+"364": {
+"at": "0x488713",
+"cls": "",
+"strs": [
+"ChoosePeriod",
+"ChoosePermission",
+"/kickoff",
+"InsertReason"
+],
+"w": [
+"u64",
+"u16",
+"u8",
+"u64",
+"u8",
+"u64",
+"u64"
+]
+},
+"365": {
+"at": "0x4db48d",
+"cls": "",
+"strs": [],
+"w": [
+"u32"
+]
+},
+"366": {
+"at": "0x5ee8b4",
+"cls": "CSquareStage",
+"strs": [
+"Square/SQ_LoadingBg",
+"Square/SQ_Loading",
+"Square/SQ_StageBgLeftRight",
+"Square/SQ_StageBgUpDown"
+],
+"w": []
+},
+"367": {
+"at": "0x5f08bf",
+"cls": "",
+"strs": [],
+"w": []
+},
+"368": {
+"at": "0x5e9ba6",
+"cls": "",
+"strs": [],
+"w": []
+},
+"371": {
+"at": "0x5e6595",
+"cls": "CGOSquareBomber",
+"strs": [],
+"w": [
+"u8",
+"u64"
+]
+},
+"373": {
+"at": "0x5ea44f",
+"cls": "CItemBoxOwner",
+"strs": [],
+"w": [
+"u16",
+"u8",
+"u16",
+"u8",
+"u64"
+]
+},
+"374": {
+"at": "0x5e9547",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u8"
+]
+},
+"375": {
+"at": "0x5ebb42",
+"cls": "",
+"strs": [
+"DominoAlreadyIgnite",
+"DominoNotInit",
+"DominoDisablePos"
+],
+"w": [
+"u16",
+"u8",
+"u8"
+]
+},
+"376": {
+"at": "0x5e632c",
+"cls": "CGOSquareBomber",
+"strs": [
+"DominoDisablePos"
+],
+"w": [
+"u16",
+"u32",
+"u8",
+"u8"
+]
+},
+"377": {
+"at": "0x60278f",
+"cls": "CInventoryWndStrategyMyInfo",
+"strs": [
+"UseInvalidItem"
+],
+"w": [
+"u32",
+"u32"
+]
+},
+"378": {
+"at": "0x5ee11e",
+"cls": "",
+"strs": [],
+"w": [
+"u16"
+]
+},
+"379": {
+"at": "0x5eba2c",
+"cls": "",
+"strs": [
+"SquareOtherRequesting"
+],
+"w": [
+"u16",
+"u16"
+]
+},
+"380": {
+"at": "0x5ef20b",
+"cls": "",
+"strs": [
+"PlayWithYou"
+],
+"w": [
+"u16",
+"u16",
+"u8"
+]
+},
+"382": {
+"at": "0x5eb200",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u16",
+"u8",
+"u8"
+]
+},
+"383": {
+"at": "0x60278f",
+"cls": "CInventoryWndStrategyMyInfo",
+"strs": [
+"UseInvalidItem"
+],
+"w": [
+"u32",
+"u32"
+]
+},
+"384": {
+"at": "0x436d08",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u32",
+"u32",
+"u64",
+"u64"
+]
+},
+"385": {
+"at": "0x5cf2cd",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"386": {
+"at": "0x5cf44a",
+"cls": "",
+"strs": [],
+"w": [
+"u8",
+"u8",
+"u8"
+]
+},
+"387": {
+"at": "0x5d0728",
+"cls": "",
+"strs": [
+"ECardPWAuthFail",
+"ECardLockedWait",
+"ECardPWLengthShort",
+"ECardNeedECardNumber",
+"ECardNumberWrong"
+],
+"w": [
+"u8",
+"u8",
+"u64"
+]
+},
+"388": {
+"at": "0x4e4e45",
+"cls": "CLobbyStage",
+"strs": [
+"SquareEnterOnePlayer"
+],
+"w": []
+},
+"389": {
+"at": "0x630792",
+"cls": "",
+"strs": [],
+"w": [
+"u32"
+]
+},
+"391": {
+"at": "0x5e9a2e",
+"cls": "",
+"strs": [],
+"w": [
+"u8"
+]
+},
+"392": {
+"at": "0x5fa01b",
+"cls": "",
+"strs": [],
+"w": [
+"u16",
+"u8"
+]
+},
+"394": {
+"at": "0x473b9d",
+"cls": "",
+"strs": [],
+"w": [
+"u16"
+]
+}
+}

@@ -1,10 +1,11 @@
-# BnB TW 3.4 — 封包結構完整分析（Part I：框架、Opcode 清單、類別階層）
+# BnB TW 3.4 — 封包結構：類別階層、派發架構、Opcode 全表
 
 > 來源：`CA.exe`（VC++ 32-bit，imagebase `0x400000`）+ IDA/Hex-Rays 9.5 產出的
 > `CA.exe.c`（796,228 行）。**本文件所有位址皆為 VA**，可用 `tools/pe.py` 直接讀原始位元組。
 >
 > 附帶產物
-> * `docs/01-wire-protocol.md` — 線路格式（已用 `ref/protocol.py` round-trip 驗證）
+> * `docs/01-wire-protocol.md` — 位元組級線路格式（已用 `ref/protocol.py` round-trip 驗證）
+> * `docs/00-README.md` — 全域地圖與實作決策
 > * `ref/protocol.py` + `ref/tbl_8CE480.bin` / `ref/tbl_8CF480.bin` — 可執行的參考實作
 > * `tools/annot.py`、`tools/pe.py` — 反編譯索引工具
 > * `tools/outgoing2.json` — 205 個送出封包的欄位序列（本文件 §4 表格的機器可讀版）
