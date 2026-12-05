@@ -31,6 +31,10 @@
 * `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
+* `tools/purpose.py` / `tools/purpose.json` — 每個 id 的**用途證據**（字串常數、
+  版本閘門 `sub_6550AD`、狀態閘門 `sub_676ED8`、vtable slot），**按函式位址範圍**
+  過濾——舊版是全檔字串大放送，等於沒有資訊。
+* `tools/replies.py` / `tools/replies.json` — 收到 X 之後客戶端送 Y 的**反應圖**。
 * `tools/reach_reads.py` — 沿「有把 stream 傳下去」的呼叫邊界往下找讀取。
   **只看 handler 本體是不夠的**：10/78/81/261/262/266/283/286 的 payload 是
   被呼叫的函式（或呼叫者）讀的，本體看起來什麼都沒讀。
@@ -39,7 +43,7 @@
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 112 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 114 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---

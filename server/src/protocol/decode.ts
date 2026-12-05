@@ -35,12 +35,17 @@ export function decodePayload(pid: number, payload: Uint8Array, masked = true): 
   /** bytes the schema did not consume (meaningful for 'trailing') */
   leftover: number;
 } {
-  const schema = OUTGOING[pid]?.writes ?? [];
+  // `undefined` means no sender was ever recovered for this id - genuinely
+  // unknown.  `[]` means the sender was found and it writes nothing, which is
+  // a complete zero-byte payload, not a missing schema.  Eight ids are sent
+  // with an empty payload, so the distinction matters when decoding a capture.
+  const entry = OUTGOING[pid];
+  const schema = entry?.writes;
   const r = new Reader(payload, masked);
   const fields: DecodedField[] = [];
   let complete = true;
 
-  for (const type of schema) {
+  for (const type of schema ?? []) {
     try {
       switch (type) {
         case 'u8':
@@ -79,7 +84,7 @@ export function decodePayload(pid: number, payload: Uint8Array, masked = true): 
   }
   const leftover = r.remaining;
   let quality: DecodeQuality;
-  if (!schema.length) quality = 'no-schema';
+  if (schema === undefined) quality = 'no-schema';
   else if (!complete) quality = 'ran-out';
   else if (leftover > 0) quality = 'trailing';
   else quality = 'exact';

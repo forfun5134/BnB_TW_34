@@ -49,6 +49,30 @@ test('a sender that sits inside a UI dispatcher is still recorded', () => {
   expect(OUTGOING[43].writes).toEqual(['u8', 'u32', 'u32']);
 });
 
+test('the outbound table records empty-payload packets, not just ones with fields', () => {
+  // An id only used to get an entry once a write followed its constructor, so
+  // every client->server packet with a deliberately empty payload was invisible
+  // (25 of them).  A server has to accept those, so they must be present with
+  // an empty writes list rather than absent.
+  const empty = [12, 78, 82, 151, 158, 258, 311, 314, 321, 365, 366, 367, 368, 388];
+  for (const pid of empty) {
+    expect(OUTGOING[pid]).toBeDefined();
+    expect(OUTGOING[pid].writes).toEqual([]);
+  }
+});
+
+test('an empty schema is a complete payload, not a missing one', () => {
+  // decodePayload used to report 'no-schema' whenever the schema array was
+  // empty, which conflated "sender writes nothing" with "sender not recovered".
+  // The distinction changes how a capture is read: an empty payload is exact.
+  const d = decodePayload(151, new Uint8Array(0), true);
+  expect(d.quality).toBe('exact');
+  expect(d.complete).toBe(true);
+  // An id with no sender at all must still report no-schema.
+  const none = decodePayload(9999, new Uint8Array(0), true);
+  expect(none.quality).toBe('no-schema');
+});
+
 test('the incoming table has a handler for every id it lists', () => {
   const bad = Object.entries(INCOMING).filter(([, v]) => !v.handler).map(([k]) => k);
   expect(bad).toEqual([]);

@@ -5,6 +5,8 @@
 #   tools/incoming2.py       -> tools/incoming2.json        (+ docs/02 §4-A)
 #   tools/gen_docs_4a.py     -> docs/02 §4-A table
 #   tools/gen_opcode_ts.py   -> server/src/protocol/opcodes.ts
+#   tools/purpose.py         -> tools/purpose.json  (per-id string/gate evidence)
+#   tools/replies.py         -> tools/replies.json  (what the client sends back)
 #   tools/protocol_atlas.py  -> docs/05-protocol-atlas.md
 #
 # Hand corrections live in tools/overrides.json and are merged by
@@ -18,4 +20,6 @@ python3 tools/stage_dispatch.py > /dev/null
 python3 tools/incoming2.py      > /dev/null
 python3 tools/gen_opcode_ts.py
 python3 tools/gen_docs_4a.py
+python3 tools/purpose.py --json tools/purpose.json > /dev/null
+python3 tools/replies.py --json tools/replies.json > /dev/null
 python3 tools/protocol_atlas.py
