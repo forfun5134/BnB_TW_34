@@ -7,31 +7,53 @@ import { wrapBlobForNetwork } from '../codec/ssd.ts';
 export type Encoder = (w: Writer, p: any) => void;
 
 export const S2C = {
-  ChannelInfo: 11,
+  // ---- 频道 ----
+  /** 10 = 频道表（docs/11 §1，自动表已校正：旧文档误记为 11） */
+  ChannelInfo: 10,
+  /** 12 = 频道成员状态字节 */
   ChannelUsers: 12,
-  RoomSnapshot: 16,
+  /** 79 = 频道切换确认 */
+  ChannelRefresh: 79,
+
+  // ---- 大廳 / 天梯 ----
+  /** 16 = 天梯/等级刷新（会触发客户端覆写 fxstock.ini 等，MVP 不发） */
+  LadderInfo: 16,
+  /** 13 → 78：登录成功后必须由服务端主动推（docs/10） */
+  HeartbeatAck: 78,
+  /** 81 = 纯信号，转发给 CUserLadder 处理 */
+  Signal81: 81,
+
+  // ---- Stage / 游戏内 blob ----
   StageBlob: 65,
   StageBlob2: 66,
-  LobbyStateA: 68,
-  LobbyStateB: 72,
+  /** 69 / 72 = 用户/地图分块（u16 n + u8 m + m×子结构） */
+  UserBlockA: 69,
+  UserBlockB: 72,
+
+  // ---- 旧文档里被记错的三个（保留兼容名） ----
+  /** @deprecated 10 */
+  LobbyStateA: 10,
+  /** 13 = 心跳应答的 handler（slot48），不是 72 */
+  HeartbeatOk: 13,
   UserInfo: 73,
-  /** 78：心跳应答（客户端 13 → 78）也是登录成功后的第一批触发包（docs/10） */
-  HeartbeatAck: 78,
-  ChannelRefresh: 79,
-  Signal81: 81,
-  Basic82: 83,
-  Basic93: 93,
-  NpcState: 117,
+  Signal82: 82,
+  Basic83: 91,
+  Basic93: 124,
+  NpcState: 125,
   Timebomb: 186,
   Basic237: 237,
   Basic240: 240,
   Basic248: 248,
+
+  // ---- 聊天 ----
   ChatNormal: 250,
   ChatPrivate: 251,
   ChatParty: 252,
   ChatNotice: 253,
   ChatEnd: 254,
   Signal256: 256,
+
+  // ---- 其它 ----
   Basic267: 267,
   Basic268: 268,
   Callback269: 269,
@@ -41,16 +63,19 @@ export const S2C = {
   GuildInvite: 311,
   GuildInviteRefused: 315,
   Signal317: 317,
+  Basic318: 318,
   Basic319: 319,
   Basic320: 320,
-  Signal321: 321,
+  /** 322 = 下行触发「客户端回 C2S 363」的回声往返 */
+  EchoRelay: 322,
   Echo: 363,
-  Basic365: 365,
-  Signal367: 367,
-  ItemBoxOpen: 384,
-  ItemBoxClose: 385,
-  ItemBoxRefresh: 386,
-  // 登录引导（由 CNetworkFacade 同步等待，见 docs/03 §3.2）
+  Basic364: 364,
+  /** 365/366/367 = 物品箱 打开/关闭/刷新（旧文档误记为 384–386） */
+  ItemBoxOpen: 365,
+  ItemBoxClose: 366,
+  ItemBoxRefresh: 367,
+
+  // ---- 登录引导（由 CNetworkFacade 同步等待，见 docs/03 §3.2） ----
   LoginAccount: 192,
   LoginUserInfo: 2,
   LoginServerInfo: 1,
@@ -66,10 +91,13 @@ const enc: Record<number, Encoder> = {
   [S2C.ChannelInfo]: (w, p: { payload?: Uint8Array; present?: number }) => {
     w.u8(p.present ?? 0).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
   },
-  /** S2C 12 = 频道成员状态字节（docs/11 §2）：u16 BE count + count×u8，无字符串 */
+  /**
+   * S2C 12 = 频道成员状态（docs/11 §2）：`u16 count` + `count × u16`。
+   * count 必须**恰好等于**客户端的频道表条数，否则整包被静默丢弃。
+   */
   [S2C.ChannelUsers]: (w, p: { users: number[] }) => {
     w.u16(p.users.length);
-    for (const u of p.users) w.u8(u);
+    for (const u of p.users) w.u16(u);
   },
   /**
    * S2C 16 = 天梯/等级刷新（docs/11 §3），**不是房间快照**。
@@ -86,9 +114,6 @@ const enc: Record<number, Encoder> = {
   [S2C.StageBlob2]: (w, p: { blob: Uint8Array }) => {
     w.blob(p.blob);
   },
-  [S2C.LobbyStateA]: (w, p: { a: number; b: number }) => {
-    w.u8(p.a).u16(p.b);
-  },
   [S2C.LobbyStateB]: (w, p: { a: number; b: number }) => {
     w.u8(p.a).u16(p.b);
   },
@@ -97,12 +122,15 @@ const enc: Record<number, Encoder> = {
     w.u32(p.channelId);
   },
   [S2C.Signal81]: () => {},
-  [S2C.Basic82]: (w, p: { a: number; b: number }) => {
+  /** 91 = u8 u32 → sub_676A78(索引, 值) */
+  [S2C.Basic83]: (w, p: { a: number; b: number }) => {
     w.u8(p.a).u32(p.b);
   },
+  /** 124 = u8 u32 str */
   [S2C.Basic93]: (w, p: { a: number; b: number; s: string }) => {
     w.u8(p.a).u32(p.b).str(p.s);
   },
+  /** 125 = u8 u8 u8（sub_4DB54F 逐项 写 用户/状态对） */
   [S2C.NpcState]: (w, p: { a: number; b: number; c: number }) => {
     w.u8(p.a).u8(p.b).u8(p.c);
   },
@@ -131,11 +159,13 @@ const enc: Record<number, Encoder> = {
     w.u8(p.a);
   },
   [S2C.Signal256]: () => {},
+  /** 267 = u8 */
   [S2C.Basic267]: (w, p: { a: number }) => {
     w.u8(p.a);
   },
-  [S2C.Basic268]: (w, p: { a: number; b: number; c: number; d: number }) => {
-    w.u8(p.a).u8(p.b).u8(p.c).u32(p.d);
+  /** 268 = str u8 u32 u8 u8 */
+  [S2C.Basic268]: (w, p: { s: string; a: number; b: number; c: number; d: number }) => {
+    w.str(p.s).u8(p.a).u32(p.b).u8(p.c).u8(p.d);
   },
   [S2C.Callback269]: (w, p: { a: number }) => {
     w.u16(p.a);
