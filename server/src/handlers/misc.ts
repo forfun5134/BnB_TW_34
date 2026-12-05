@@ -1,4 +1,5 @@
-import { on } from './index.ts';
+import { on, num } from './index.ts';
+import { checkIdResult, registerResult } from '../protocol/outgoing.ts';
 import type { Session } from '../session.ts';
 
 /**
@@ -36,3 +37,16 @@ for (const pid of SILENT_ACK) {
     s.send(pid);
   });
 }
+
+
+/**
+ * Account check / registration (docs/03 §4.1).
+ *
+ * These are the *client's* ids: 43 is "is this name free?" and 44 is "register
+ * it".  We answer 43 with status 1 (ErrAlreadyId) so the client stops at
+ * "account exists" instead of walking into a registration flow we have no
+ * backend for.  Answering 0 would also make it read a second u8, which the
+ * SILENT_ACK echo (empty payload) would not provide.
+ */
+on(43, (_f, ctx) => ctx.send(43, checkIdResult(1)));
+on(44, (_f, ctx) => ctx.send(44, registerResult(num(_f, 0, 1))));

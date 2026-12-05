@@ -256,6 +256,27 @@ export function notice(text: string, deflate = false): Uint8Array {
   return smartStream(body);
 }
 
+/**
+ * id 43 — reply to "is this account name free?" (`sub_5CE66D`).
+ *
+ *   status 0 ErrIdOk        -> the client reads a second u8 (the flag it passes
+ *                              to sub_4B7B44) and continues registration
+ *   status 1 ErrAlreadyId   -> "account exists"
+ *   status 2 ErrInCheckingId-> "check failed"
+ *
+ * Only status 0 has a payload after the status byte.
+ */
+export function checkIdResult(status: number, okFlag = 1): Uint8Array {
+  const w = new Writer(true).u8(status);
+  if (status === 0) w.u8(okFlag);
+  return w.finish();
+}
+
+/** id 44 — reply to "register this account" (`sub_5CE8B9`): status only. */
+export function registerResult(status: number): Uint8Array {
+  return new Writer(true).u8(status).finish();
+}
+
 /** id 11 — session notice: same container, different handler (`sub_5CF0D6`). */
 export function sessionNotice(body: Uint8Array): Uint8Array {
   return smartStream(body);

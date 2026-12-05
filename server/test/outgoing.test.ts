@@ -4,6 +4,7 @@ import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
+  checkIdResult, registerResult,
 } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
 
@@ -167,4 +168,22 @@ test('decodePayload reports how well the recovered schema fits', () => {
   // Half a payload -> 'ran-out' (the client would behave like this too).
   const half = new Writer(true).u32(0).finish();
   expect(decodePayload(9, half).quality).toBe('ran-out');
+});
+
+test('id 43 check-id reply only carries the extra u8 on success', () => {
+  // sub_5CE66D reads the status, and only on status 0 reads one more u8.
+  const ok = new Reader(checkIdResult(0, 1), true);
+  expect(ok.u8()).toBe(0);
+  expect(ok.u8()).toBe(1);
+  expect(ok.remaining).toBe(0);
+
+  const exists = new Reader(checkIdResult(1), true);
+  expect(exists.u8()).toBe(1);
+  expect(exists.remaining).toBe(0);
+});
+
+test('id 44 register reply is a single status byte', () => {
+  const r = new Reader(registerResult(2), true);
+  expect(r.u8()).toBe(2);
+  expect(r.remaining).toBe(0);
 });

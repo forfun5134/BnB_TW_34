@@ -74,11 +74,12 @@ server/
 | 每個已還原的送出 schema 都能自我往返解碼（180/180 exact） | `schema.test.ts` | ✅ |
 | 未還原 sender 的 id 會標記而非亂猜 | `schema.test.ts` | ✅ |
 | incoming 每個 id 都有 handler | `schema.test.ts` | ✅ |
+| id 43/44 帳號檢查與註冊回應 | `outgoing.test.ts` | ✅ |
 | header byte 的交叉 salt（檢查 192 / 送出 102） | `packetSocket.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 67 pass
+ 69 pass
  0 fail
 ```
 
@@ -159,6 +160,35 @@ status 對照表（`CSelectServerStage::sub_5D7652` 的 switch）：
 
 `id 73` 刻意只送 `count = 0`：它的完整欄位受版本閘門（`sub_6550AD(n)`）控制，
 欄位順序未定案前送空的使用者資訊是唯一安全解（見 `00-README.md` §3）。
+
+### 4.1 登入期的 id 42–46 子協定（新增帳號／檢查帳號）
+
+`CLoginStageChina` 在「登入」之外還有一條**註冊**路線，這幾個 id 是配對的：
+
+| id | 方向 | 欄位 | 說明 |
+|---|---|---|---|
+| 42 | S→C | `u8` | 客戶端建立帳號對話框的回應（`sub_5CCE90`，只讀一個 `u8`） |
+| 43 | C→S | `u8 u8` | **檢查帳號是否可用**（`sub_5CE66D` 讀 `u8 status`，成功時**再讀一個 `u8`** 帶回可用的旗標） |
+| 44 | C→S | `u8` | **註冊帳號的結果**（`sub_5CE8B9` 只讀 `u8 status`） |
+| 45 | C→S | `u8, str16 ×3` | 註冊後的訊息（`sub_5CEC84`，錯誤字串表 `ErrAlreadyId` / `ErrInRegisteringId`） |
+
+status 語意（`sub_5CE66D` 的字串表直接給出）：
+
+| id 43 status | 字串 | 客戶端行為 |
+|---|---|---|
+| 0 | `ErrIdOk` | `sub_4B7B44(可用旗標)` → 繼續填寫資料 |
+| 1 | `ErrAlreadyId` | 顯示「帳號已存在」 |
+| 2 | `ErrInCheckingId` | 顯示「檢查中／檢查失敗」 |
+
+| id 44 status | 字串 |
+|---|---|
+| 0 | `ErrInRegisteringId` |
+| 2 | `ErrorAddSSN` |
+| 其餘 | `ErrAlreadyId` |
+
+**實務上開發伺服器可以只回 id 43 status 1（`ErrAlreadyId`）**，客戶端就會停在
+「此帳號已存在」，不會進入需要真實帳號後端的註冊流程。`outgoing.ts` 的
+`checkIdResult()` / `registerResult()` 就是這兩個回應。
 
 其餘已知但尚未實作的 id 會落到 `handlers/misc.ts` 的「同 id 空回應」，
 讓客戶端不會卡在等待狀態。
