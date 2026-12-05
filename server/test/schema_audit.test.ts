@@ -204,7 +204,12 @@ for va in ['72990','729F0','72A50','720A40','720A80']:
   const conditional = Bun.spawnSync(
     ['python3', '-c', `import sys, copy
 sys.path.insert(0, 'tools')
-from cond_audit import READERS, PAT, evidence_changes
+from cond_audit import READERS, PAT, evidence_changes, scan
+mixed = scan()
+candidates = {p:r for p,r in scan(True).items() if p not in mixed}
+assert sorted(candidates, key=int) == ['4','5','6','43','44','48','56','57','59','79','80','135','200','214','221','332','342']
+assert candidates['135']['flat'] == []
+assert candidates['135']['nested'] == ['u8','u8']
 assert READERS['sub_722A50'] == 'bytes'
 assert READERS['sub_722A70'] == 'stream'
 assert PAT.findall('sub_722A50(p,x,8); sub_722A70(p,s)') == ['sub_722A50','sub_722A70']
@@ -244,6 +249,15 @@ assert evidence_changes(changed, loops, ('handler','loop','in_loop','schema')) =
   }
   expect(INCOMING[266].lists?.[0].count_from).toBe(1);
   expect(INCOMING[266].lists?.[0].max_count).toBe(1024);
+  expect(INCOMING[135].lists).toEqual([{ after: -1, of: ['u8', 'u8'], slots: 8 }]);
+  for (const pid of [5, 43]) {
+    expect(INCOMING[pid].exact).toBe(false);
+    expect(INCOMING[pid].require).toBe(1);
+  }
+  // 221's current fields describe only a tail, never an unconditional prefix.
+  expect(INCOMING[221].exact).toBe(false);
+  expect(INCOMING[221].require).toBe(0);
+
   // Bounded evidence check: includes dispatcher prefix for 266 and stream for
   // 255. This does not claim whole-program schema coverage.
   const p = Bun.spawnSync(

@@ -113,7 +113,7 @@ def scan_lists(inc):
     return found
 
 
-def scan():
+def scan(include_nested_only=False):
     inc = merged_incoming()
     rows = {}
     for pid, v in inc.items():
@@ -130,7 +130,7 @@ def scan():
             continue
         flat = [k for p, k in hits if dep[p] < 2]
         nested = [k for p, k in hits if dep[p] >= 2]
-        if flat and nested:
+        if nested and (flat or include_nested_only):
             rows[pid] = dict(handler=v['handler'], flat=flat, nested=nested,
                              schema=v['fields'])
     return rows
@@ -144,6 +144,7 @@ def evidence_changes(current, baseline, keys):
 
 def main():
     rows = scan()
+    nested_only = {p: r for p, r in scan(True).items() if p not in rows}
     inc = merged_incoming()
     loops = scan_lists(inc)
     base_lists = json.load(open(BASE)).get('lists', {}) if os.path.exists(BASE) else {}
@@ -161,6 +162,10 @@ def main():
         for pid in stale:
             print(f'  dropping {pid} ({cur["ids"][pid].get("handler")} no longer reads a conditional field)')
             del cur['ids'][pid]
+        old_nested = cur.get('nested_only', {})
+        cur['nested_only'] = {p: {**old_nested.get(p, {}), **r,
+                                 'status': old_nested.get(p, {}).get('status', 'unreviewed')}
+                              for p, r in nested_only.items()}
         cur['lists'] = {p: dict(handler=v['handler'], loop=v['loop'],
                                 in_loop=v['in_loop'], schema=v['schema'],
                                 recorded=bool(inc[p].get('lists')))
@@ -174,6 +179,12 @@ def main():
         return 0
 
     base = json.load(open(BASE))['ids'] if os.path.exists(BASE) else {}
+    nested_base = json.load(open(BASE)).get('nested_only', {}) if os.path.exists(BASE) else {}
+    nested_new = sorted(set(nested_only) - set(nested_base), key=int)
+    nested_gone = sorted(set(nested_base) - set(nested_only), key=int)
+    nested_changed = evidence_changes(nested_only, nested_base,
+                                      ('handler', 'flat', 'nested', 'schema'))
+
     new = sorted(set(rows) - set(base), key=int)
     gone = sorted(set(base) - set(rows), key=int)
     changed = evidence_changes(rows, base, ('handler', 'flat', 'nested', 'schema'))
@@ -196,6 +207,14 @@ def main():
         print(f'  CHANGED LOOP {p} evidence={loops[p]} (baseline {base_lists[p]})')
     for p in gone_loops:
         print(f'  GONE LOOP {p}')
+    pending_nested = sorted([p for p in nested_only
+                             if nested_base.get(p, {}).get('status') != 'verified'], key=int)
+    print(f'\nnested-only candidates: {len(nested_only)}; unreviewed: {len(pending_nested)}')
+    if pending_nested:
+        print('  pending nested-only ids: ' + ', '.join(pending_nested))
+    for label, ids in [('NEW', nested_new), ('GONE', nested_gone), ('CHANGED', nested_changed)]:
+        for p in ids:
+            print(f'  {label} NESTED {p}')
     print(f'\ncount-driven loops: {len(loops)}  recorded in schema: {len(loops) - len(missing)}')
     if missing:
         # Say "id" - this used to read "no lists[] (known backlog): 4", which
@@ -206,7 +225,8 @@ def main():
         print(f'  NEW LOOP {p} {loops[p]["handler"]} {loops[p]["loop"]} body={loops[p]["in_loop"]} schema={loops[p]["schema"]}')
     # Known missing-list exceptions remain visible; extracted evidence and
     # loop membership must not drift silently even when schema stays unchanged.
-    if new or gone or changed or newly_missing or new_lists or changed_loops or gone_loops:
+    if (new or gone or changed or newly_missing or new_lists or changed_loops or gone_loops
+            or nested_new or nested_gone or nested_changed):
         print('\nre-run with --write after checking, or update the baseline by hand')
         return 1
     return 0

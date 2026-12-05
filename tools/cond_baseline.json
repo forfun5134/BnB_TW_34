@@ -1616,5 +1616,282 @@
    ],
    "recorded": true
   }
+ },
+ "nested_only": {
+  "135": {
+   "handler": "sub_4D921F",
+   "flat": [],
+   "nested": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8"
+   ],
+   "status": "verified",
+   "note": "sub_4D921F: for(i=0;i<8;++i), each iteration reads u8,u8. Fixed eight pairs, not an unspecified count-driven list."
+  },
+  "200": {
+   "handler": "sub_59998F",
+   "flat": [],
+   "nested": [
+    "u16",
+    "u16",
+    "u8"
+   ],
+   "schema": [
+    "u16",
+    "u16",
+    "u8"
+   ],
+   "status": "unreviewed"
+  },
+  "214": {
+   "handler": "sub_58991E",
+   "flat": [],
+   "nested": [
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "status": "unreviewed"
+  },
+  "221": {
+   "handler": "sub_58D3EB",
+   "flat": [],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32"
+   ],
+   "status": "verified",
+   "note": "sub_58D3EB only runs while this[3068]==0; it FIRST calls sub_4BA9D3(this+2144,a2), then reads two u32. sub_4BA9D3 itself calls sub_4B9713 and reads u16,u8,u16 + u32 list, u16 + u32 list. Existing fields=[u32,u32] describes ONLY THE TAIL, not the packet prefix. Full nested callee schema remains unresolved; require=0 avoids promising these tail fields as a prefix."
+  },
+  "332": {
+   "handler": "sub_5E9763",
+   "flat": [],
+   "nested": [
+    "u16",
+    "bytes"
+   ],
+   "schema": [
+    "u16",
+    "bytes"
+   ],
+   "status": "unreviewed"
+  },
+  "342": {
+   "handler": "sub_5F09D7",
+   "flat": [],
+   "nested": [
+    "u8",
+    "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "status": "unreviewed"
+  },
+  "4": {
+   "handler": "sub_5CFA34",
+   "flat": [],
+   "nested": [
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u16",
+    "u16",
+    "u8",
+    "u8",
+    "u8",
+    "u16",
+    "str16",
+    "u8",
+    "u32",
+    "u32",
+    "str16",
+    "str16",
+    "str16",
+    "u8",
+    "str16",
+    "u32",
+    "u8",
+    "u16",
+    "u8",
+    "u16",
+    "u16",
+    "u32",
+    "u8",
+    "u8",
+    "u16"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "u8"
+   ],
+   "status": "unreviewed"
+  },
+  "43": {
+   "handler": "sub_5CE66D",
+   "flat": [],
+   "nested": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8"
+   ],
+   "status": "verified",
+   "note": "Handler is gated by a live dialog pointer; when active, first u8 is status and second u8 is read ONLY in the status==0 branch. require=1 describes the active-handler prefix, not a guarantee that inactive UI consumes payload. The second byte is not unconditional."
+  },
+  "44": {
+   "handler": "sub_5CE8B9",
+   "flat": [],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8"
+   ],
+   "status": "unreviewed"
+  },
+  "48": {
+   "handler": "sub_4BF108",
+   "flat": [],
+   "nested": [
+    "u32",
+    "u8"
+   ],
+   "schema": [
+    "u32",
+    "u8"
+   ],
+   "status": "unreviewed"
+  },
+  "5": {
+   "handler": "sub_5CE20D",
+   "flat": [],
+   "nested": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8"
+   ],
+   "status": "verified",
+   "note": "Handler is gated by a live dialog pointer; when active, first u8 is status and second u8 is read ONLY in the status==0 branch. require=1 describes the active-handler prefix, not a guarantee that inactive UI consumes payload. The second byte is not unconditional."
+  },
+  "56": {
+   "handler": "sub_4CD513",
+   "flat": [],
+   "nested": [
+    "u32",
+    "u32",
+    "str16",
+    "str16"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "str16",
+    "str16"
+   ],
+   "status": "unreviewed"
+  },
+  "57": {
+   "handler": "sub_5D2565",
+   "flat": [],
+   "nested": [
+    "u8",
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "str16"
+   ],
+   "status": "unreviewed"
+  },
+  "59": {
+   "handler": "sub_5D59B3",
+   "flat": [],
+   "nested": [
+    "u8",
+    "str16",
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "str16"
+   ],
+   "status": "unreviewed"
+  },
+  "6": {
+   "handler": "sub_5CE457",
+   "flat": [],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8"
+   ],
+   "status": "unreviewed"
+  },
+  "79": {
+   "handler": "sub_4DB449",
+   "flat": [],
+   "nested": [
+    "u32"
+   ],
+   "schema": [
+    "u32"
+   ],
+   "status": "unreviewed"
+  },
+  "80": {
+   "handler": "sub_4CAE54",
+   "flat": [],
+   "nested": [
+    "u8",
+    "u8",
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "str16"
+   ],
+   "status": "unreviewed"
+  }
  }
 }

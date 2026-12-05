@@ -449,3 +449,35 @@ stream；不得因 wrapper 本體沒有 reader 就改成空 payload。
 新增測試檢查 bytes/stream reader、呼叫邊界，及逐欄修改證據的 mutation，
 確保不是只有輸出文字改了。這仍是文字與 brace-depth 啟發式，不是完整 C
 控制流程分析：無大括號分支、callee、指標 alias 與不同 packet 的讀取仍有侷限。
+
+### 9.12 全部 reader 都在巢狀區塊內的漏列清單
+
+`cond_audit.scan()` 舊條件 `if flat and nested` 只收錄外層與內層皆有 reader
+的 handler。沒有外層 reader 的 **17 筆**完全不在該條件基準內：
+4、5、6、43、44、48、56、57、59、79、80、135、200、214、221、332、342。
+這不是 17 筆新證實的錯誤：固定次數迴圈、UI 狀態 gate、讀取位置重設都可能
+造成全部 reader 在內層，必須逐筆看控制流程，不能僅憑 brace depth 修改格式。
+
+現保留既有 mixed-read 52 筆，另以 `cond_baseline.json.nested_only` 記錄上述
+17 筆的 handler/flat/nested/schema 與審閱狀態；新增、消失或證據改變會失敗。
+未審閱只報告，不偽裝成已審閱，也不以擴增綠燈基準表示協定已完整還原。
+
+本輪已核對並處理四筆：
+
+| id | 確認的證據與處置 |
+|---|---|
+| 135 | `sub_4D921F` 明確 for(i=0;i<8;++i)，每次讀兩個 u8。補 `lists.slots=8`；沒有 wire count 欄位。 |
+| 5 | `sub_5CE20D` 先受 dialog pointer gate；啟用時讀 status u8，僅 status=0 再讀 u8。設 `require:1, exact:false`；此 require 指啟用路徑，不表示 inactive UI 仍消耗資料。 |
+| 43 | `sub_5CE66D` 同樣有 UI gate，第二個 u8 僅 status=0 讀取。設 `require:1, exact:false`。 |
+| 221 | `sub_58D3EB` 在狀態 gate 內先呼叫 `sub_4BA9D3` 才讀兩個 u32。callee 又呼叫 `sub_4B9713`，並讀 u16、u8 與兩個 u16 計數/u32 列表。現有 fields 只記到尾端，完整前段仍未還原；設 `require:0, exact:false`，不得將它當成正確的 packet prefix。 |
+
+**另外 13 筆仍待此類別的完整審閱：**
+4、6、44、48、56、57、59、79、80、200、214、332、342。
+這些 id 可能已有局部審閱或已知分支，但不因此自動提升此處的證據狀態。
+
+另有已觀察、尚未解決的高風險疑點：200 的 handler 兩次設 `a2[7]=0` 並讀
+u16，可能在重讀 opcode，不能將所有 reader 呼叫直接串成 payload；80 使用
+while 迴圈讀字串，現有 `scan_lists` 僅找 do/for，無法宣稱涵蓋全部列表。
+這些列入下一輪優先查核，尚未據此刪除欄位或新增列表。
+
+本輪沒有改動封包處理行為；修正的是分析表與錯誤的確定性標記。

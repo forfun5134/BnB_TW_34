@@ -33,10 +33,10 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | status | ids |
 |---|---|
 | `—` | 103 |
-| `ok` | 100 |
+| `ok` | 97 |
 | `n/a` | 28 |
+| `cond` | 26 |
 | `reviewed` | 23 |
-| `cond` | 23 |
 | `list` | 21 |
 | `signal` | 9 |
 
@@ -115,7 +115,7 @@ reply and will receive nothing further.
 | 2 | u16, n*{u16}, u16 |  |  |  |
 | 3 | u16, n*{u16}, u16 |  | str16, u8 | on send: str `ErrWrongId`, `DescID` |
 | 4 | u8, str16, u8 |  | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
-| 5 | u8, u8 | fixed | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
+| 5 | u8, u8 |  | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
 | 6 | u8 | fixed | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
 | 7 | u8, str16, u8, u32, u32, u16 | fixed | str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |
 | 8 | u16, n*{u16}, u16 |  | u8, u32, bytes | on send: str `%s\\%s`, `Crash_CA.dmp` |
@@ -154,7 +154,7 @@ reply and will receive nothing further.
 | 40 | u8, n*{u8, u32}, u8, u32 | fixed |  | on receive: str `000000` |
 | 41 | u8, n*{u8}, u16, u8 | fixed |  | on receive: str `000000` |
 | 42 | u8 | fixed |  |  |
-| 43 | u8, u8 | fixed | u8, u32, u32 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: str `CannotQuestInShop`, `open` |
+| 43 | u8, u8 |  | u8, u32, u32 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: str `CannotQuestInShop`, `open` |
 | 44 | u8 | fixed | u8, u32, u32 | on receive: str `ErrorAddSSN`, `ErrInRegisteringId` |
 | 45 | u8, str16, str16, str16 | fixed | str16, str16, str16 | on receive: str `ErrAlreadyId`, `ErrInRegisteringId` |
 | 47 | str16 | fixed |  |  |
@@ -272,7 +272,7 @@ reply and will receive nothing further.
 | 205 | u8, n*{u32}, u32, bytes, n*{u32}, u32, n*{u32, u32, u32, u32}, u32, u32, u32, u16 | fixed |  | on receive: str `UseItemCoupon`, `ValidFor`; config key 8 |
 | 212 | u8, str16, u32, u32, u32 | fixed |  | on receive: str `ResellItemClose`, `ResellItemFail` |
 | 214 | u32, u32, u32, u32, u32, u32 | fixed |  | on receive: str `QMarkSysMsgGetLucci`, `QMarkSysMsgResIdentifyQMarkError` |
-| 221 | u32, u32 | fixed |  |  |
+| 221 | u32, u32 |  |  |  |
 | 222 | str16 | fixed |  |  |
 | 224 | u8 | fixed |  |  |
 | 226 | u8, str16, u32 | fixed |  | on receive: vtable +60 |

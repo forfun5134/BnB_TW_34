@@ -330,7 +330,8 @@
     "of": [
      "u8",
      "u8"
-    ]
+    ],
+    "slots": 8
    }
   ],
   "stage": "CSessionStage",
@@ -937,12 +938,13 @@
  },
  "221": {
   "dispatcher": "0x58faba",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u32",
    "u32"
   ],
   "handler": "sub_58D3EB",
+  "require": 0,
   "stage": "",
   "strs": []
  },
@@ -2802,12 +2804,13 @@
  },
  "43": {
   "dispatcher": "0x5d0e7a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u8"
   ],
   "handler": "sub_5CE66D",
+  "require": 1,
   "stage": "CLoginStageChina",
   "strs": [
    "ErrInCheckingId",
@@ -2886,12 +2889,13 @@
  },
  "5": {
   "dispatcher": "0x5d0e7a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u8"
   ],
   "handler": "sub_5CE20D",
+  "require": 1,
   "stage": "CLoginStageChina",
   "strs": [
    "ErrInCheckingId",
