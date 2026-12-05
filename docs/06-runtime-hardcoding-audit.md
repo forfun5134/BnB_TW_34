@@ -159,3 +159,25 @@ callback 關閉連線；若 callback 只記錄、重入或拋錯，類別本身�
 這不代表完整網路強健性：輸出 write 的部分接受／backpressure、流量與連線限額、
 閒置逾時、認證授權及合法 CRC 但業務 payload 不完整等仍需獨立處理。此次未改
 封包常數、成功解析流程或既有 stub 回覆政策；已知 26 個預設回覆風險仍存在。
+
+## 12. 後續 Session 清理核對：DB 失敗不能阻止斷線
+
+原 `Session.close` 先寫 DB、再清 row id、最後關 socket；`store.closeSession`
+若拋錯就會跳過 transport cleanup。現先取下 row id，再嘗試結束持久化紀錄，
+失敗時記錄診斷，最後以 finally 關 socket。重入／重複 close 不會對同 row 重試；
+即使 error observer 拋錯，transport cleanup 仍會執行。新增三個測試，當前共 158。
+
+**限制：**此修復保證連線清理，不保證失敗的 DB 更新最終成功；資料庫 sessions
+表可能仍留下 ended_at=NULL，沒有自動重試／離線對帳。DB 不可用時不能用 socket
+未關閉來補償資料一致性，兩者必須分開處理。
+
+沿登入流程另確認兩項尚未修改的政策缺口：
+
+- 已登入連線再次成功登入，會直接以新 `openSession` row id 覆蓋舊 id；舊 row
+  不會由目前 close 流程結束。需要明確選擇拒絕重登或原子替換並清舊紀錄。
+- 已登入連線再次送錯誤憑證，會送登入失敗但保留原 account/state/session row。
+  這可能是「失敗不撤銷舊登入」政策，也可能不符合 client 狀態機；目前未證實，
+  不能把失敗回覆視為已登出。尚未擅自改變該行為。
+
+上述和跨連線多重登入限制、session 替換交易、認證授權設計均未因本次清理修正
+而解決。先前 26 個預設回覆風險仍不變。

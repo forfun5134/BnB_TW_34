@@ -614,3 +614,10 @@ function / dispatcher-only / unresolved / absent，另有 direct_site 軸。
 的缺口。現 transport 自行先終止與清緩衝，再回報 CRC/header/parser 錯誤；observer
 重入或拋錯不會恢復解析。新增三項生命週期測試，目前 155 項，另跑 TypeScript
 noEmit。backpressure、限額、timeout 與業務 payload 驗證等限制見 docs/06 §11。
+
+### 9.21 Session 清理與 DB 失敗
+
+修復 close 中 DB 更新失敗會跳過 socket cleanup；先取下 row id 防止重入重複
+更新，再以 finally 保證 transport close。包含資料庫與 observer 失敗的三項
+測試，當前 158 項及 TypeScript noEmit 均通過。失敗 DB row 的離線對帳未實作；
+重複成功登入覆寫舊 row id、失敗重登保留舊身分的政策缺口另見 docs/06 §12。

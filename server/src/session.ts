@@ -128,11 +128,18 @@ export class Session implements PacketContext {
   }
 
   close(): void {
-    if (this.sessionRowId !== null) {
-      this.store.closeSession(this.sessionRowId);
-      this.sessionRowId = null;
+    // Detach first: close may be called again by the transport callback, and a
+    // failed DB update must not cause repeated cleanup or keep the socket open.
+    const rowId = this.sessionRowId;
+    this.sessionRowId = null;
+    try {
+      if (rowId !== null) this.store.closeSession(rowId);
+    } catch (err) {
+      // Do not include account/credential fields in cleanup diagnostics.
+      this.obs.error(`#${this.id} failed to close persistent session ${rowId}: ${(err as Error).message}`);
+    } finally {
+      this.socket.close();
     }
-    this.socket.close();
   }
 
   get stats() {
