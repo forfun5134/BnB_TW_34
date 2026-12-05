@@ -13,7 +13,14 @@ export interface PacketEvent {
   fields?: string[];
   complete?: boolean;
   /** How the payload compared to the recovered schema (see decodePayload). */
-  quality?: 'exact' | 'trailing' | 'ran-out' | 'no-schema';
+  /**
+   * 'variant' means the id has several observed shapes and the payload matched
+   * one of them completely - not a warning, but it is worth seeing in a trace
+   * because it identifies which construction site produced the packet.
+   */
+  quality?: 'exact' | 'trailing' | 'ran-out' | 'no-schema' | 'variant';
+  /** index into OUTGOING_SHAPES when quality is 'variant' */
+  shape?: number;
   state?: string;
   message?: string;
   /** Machine-readable classification; `message` is for humans only. */

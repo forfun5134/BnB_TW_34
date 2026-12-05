@@ -71,7 +71,9 @@ server/
 | 重要送出封包的長度（id 4/30/12/50/7/73/186） | `outgoing.test.ts` | ✅ |
 | `CISmartStream` 容器（原樣 / zlib / 壞 magic） | `outgoing.test.ts` | ✅ |
 | 原樣容器的 byte 佈局與 `sub_7238D0` 一致 | `outgoing.test.ts` | ✅ |
-| 每個已還原的送出 schema 都能自我往返解碼（180/180 exact） | `schema.test.ts` | ✅ |
+| 每個已還原的送出 schema 都能自我往返解碼（206/206 exact 或 variant） | `schema.test.ts` | ✅ |
+| 23 個多形狀 id 的**每一個**形狀都解得開 | `schema.test.ts` | ✅ |
+| 每個 variant 形狀都能追回真實建構函式 | `schema_audit.test.ts`（跑 `verify_schema.py`） | ✅ |
 | 未還原 sender 的 id 會標記而非亂猜 | `schema.test.ts` | ✅ |
 | incoming 每個 id 都有 handler | `schema.test.ts` | ✅ |
 | id 43/44 帳號檢查與註冊回應 | `outgoing.test.ts` | ✅ |

@@ -3,6 +3,7 @@ import { OUTGOING, INCOMING, directionOf, type FieldType } from '../src/protocol
 import { Writer } from '../src/protocol/table.ts';
 import { registrationMessage } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
+import { OUTGOING_SHAPES, OUTGOING_TAGS } from '../src/protocol/shapes.ts';
 
 /**
  * Self-check for the recovered client -> server write orders.
@@ -30,13 +31,62 @@ function buildPayload(writes: FieldType[]): Uint8Array {
 }
 
 test('every recovered outgoing schema decodes back exactly', () => {
+  // A recorded schema must round-trip.  Two qualities are acceptable:
+  //   'exact'   - one shape, payload consumed completely
+  //   'variant' - several shapes exist and this one matched exactly, which is a
+  //               stronger statement: the decoder had to pick the right one out
+  //               of the alternatives rather than getting it by default.
+  // Anything else (trailing / ran-out) means the stored schema is wrong.
   const bad: string[] = [];
   for (const pid of Object.keys(OUTGOING).map(Number).sort((a, b) => a - b)) {
     const { writes, at } = OUTGOING[pid];
     const d = decodePayload(pid, buildPayload(writes), true);
-    if (d.quality !== 'exact') {
+    if (d.quality !== 'exact' && d.quality !== 'variant') {
       bad.push(`${pid} (${at}): ${d.quality}${d.leftover ? ` +${d.leftover}B` : ''}`);
     }
+    if (d.quality === 'variant' && d.leftover !== 0) {
+      bad.push(`${pid} (${at}): variant but ${d.leftover}B left over`);
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
+test('OUTGOING_SHAPES only covers ids the table knows, and agrees with it', () => {
+  // shapes.ts is generated; this guards the generator against the two ways it
+  // can silently rot: keying an id that opcodes.ts does not have (so the
+  // decoder offers an alternative for a packet it never sends) and drifting
+  // from the canonical `writes` (so the "primary" shape is unreachable).
+  const unknown = Object.keys(OUTGOING_SHAPES)
+    .map(Number)
+    .filter((pid) => !(pid in OUTGOING));
+  expect(unknown).toEqual([]);
+
+  const drifted: string[] = [];
+  for (const [pid, shapes] of Object.entries(OUTGOING_SHAPES)) {
+    const primary = (OUTGOING[Number(pid)]?.writes ?? []).join(',');
+    const alternatives = shapes.map((s) => s.join(','));
+    if (!alternatives.includes(primary)) {
+      drifted.push(`${pid}: writes=${primary} shapes=${alternatives.join('|')}`);
+    }
+    // Two identical alternatives would make the shape index meaningless.
+    if (new Set(alternatives).size !== alternatives.length) {
+      drifted.push(`${pid}: duplicate shape`);
+    }
+  }
+  expect(drifted).toEqual([]);
+});
+
+test('a multi-shape id is decodable as every shape it can arrive in', () => {
+  // The whole point of shapes.ts: not one of the alternatives may fail.  A
+  // regression here means the client can send a packet the server cannot read.
+  const bad: string[] = [];
+  for (const [pid, shapes] of Object.entries(OUTGOING_SHAPES)) {
+    shapes.forEach((types, i) => {
+      const d = decodePayload(Number(pid), buildPayload(types as never), true);
+      if (d.quality !== 'variant' || d.leftover !== 0) {
+        bad.push(`${pid} shape ${i}: ${d.quality} +${d.leftover}B`);
+      }
+    });
   }
   expect(bad).toEqual([]);
 });
@@ -239,4 +289,45 @@ test('a reply-only id has no decode schema', () => {
   // The failure mode: decodePayload() on a server->client id silently reports
   // 'no-schema', which reads like a missing analysis rather than a wrong table.
   expect(decodePayload(125, new Writer(true).u8(1).u8(2).u8(3).finish()).quality).toBe('no-schema');
+});
+
+test('a tagged id decodes by reading its tag, not by guessing', () => {
+  // Ids 8/70/147/157/277/338/339 write a distinct literal first field per
+  // construction site.  The decoder must use it: the shape it returns has to be
+  // exactly the one OUTGOING_TAGS names for that tag, for every tag.
+  const bad: string[] = [];
+  for (const [pid, table] of Object.entries(OUTGOING_TAGS)) {
+    for (const [tag, shape] of Object.entries(table)) {
+      // Write the tag itself as the first field; buildPayload uses 7 for every
+      // number, which is exactly why the first attempt at this test passed a
+      // payload whose tag did not exist and blamed the decoder.
+      const w = new Writer(true);
+      (shape as string[]).forEach((t, i) => {
+        const v = i === 0 ? Number(tag) : 7;
+        switch (t) {
+          case 'u8': w.u8(v); break;
+          case 'u16': w.u16(v); break;
+          case 'u32': w.u32(v); break;
+          case 'str16': w.str('abc'); break;
+          case 'bytes': w.bytes(new Uint8Array([1, 2, 3])); break;
+          default: w.u32(6).bytes(new Uint8Array([0x18, 0, 0, 0, 1, 0]));
+        }
+      });
+      const payload = w.finish();
+      const d = decodePayload(Number(pid), payload, true);
+      if (d.leftover !== 0) {
+        bad.push(`${pid} tag ${tag}: ${d.quality} +${d.leftover}B`);
+        continue;
+      }
+      // The decoded field count must match the named shape, and the first
+      // field must be the tag we asked for.
+      if (d.fields.length !== shape.length) {
+        bad.push(`${pid} tag ${tag}: ${d.fields.length} fields, want ${shape.length}`);
+      }
+      if (Number(d.fields[0]?.value) !== Number(tag)) {
+        bad.push(`${pid} tag ${tag}: first field ${d.fields[0]?.value}`);
+      }
+    }
+  }
+  expect(bad).toEqual([]);
 });

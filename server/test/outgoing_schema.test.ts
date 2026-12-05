@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 import { OUTGOING } from '../src/protocol/opcodes.ts';
+import { decodePayload } from '../src/protocol/decode.ts';
+import { Writer } from '../src/protocol/table.ts';
 
 /**
  * Guard the outgoing schemas against the failure that was just found.
@@ -51,4 +53,43 @@ test('ids with several construction sites are flagged, not silently merged', asy
   // The ones whose sites genuinely disagree must say so.
   const withVariants = Object.entries(raw).filter(([, v]) => (v.variants ?? 0) > 1);
   expect(withVariants.length).toBeGreaterThan(0);
+});
+
+test('a multi-shape id decodes whichever shape the client actually sent', () => {
+  // id 21 is built at four sites: two emit u16,u32,str16 and two emit that plus
+  // a trailing u8 (the invite flag).  Both arrive on the wire, so a parser that
+  // trusts one length reports 'trailing' or 'ran-out' for the other.
+  const short = new Writer(true).u16(1).u32(2).str('name').finish();
+  const long = new Writer(true).u16(1).u32(2).str('name').u8(1).finish();
+
+  const a = decodePayload(21, short);
+  expect(a.quality).toBe('variant');
+  expect(a.fields.map((f) => f.type)).toEqual(['u16', 'u32', 'str16']);
+
+  const b = decodePayload(21, long);
+  expect(b.quality).toBe('variant');
+  expect(b.fields.map((f) => f.type)).toEqual(['u16', 'u32', 'str16', 'u8']);
+  // The two must resolve to different shapes, not the same one twice.
+  expect(a.shape).not.toBe(b.shape);
+});
+
+test('an id with one shape still reports plain exact', () => {
+  const d = decodePayload(9, new Writer(true).u32(7).finish());
+  expect(d.quality).toBe('exact');
+  expect(d.shape).toBeUndefined();
+});
+
+test('a multi-shape id that matches nothing is not dressed up as variant', () => {
+  // 'variant' must mean "one of the known shapes fit exactly".  If a payload
+  // fits none of them the decoder has to say so, otherwise a capture reader
+  // cannot tell a real variant from a truncated or corrupt packet.
+  const truncated = new Writer(true).u16(1).finish();            // id 21 needs a u32 next
+  const d = decodePayload(21, truncated);
+  expect(d.quality).not.toBe('variant');
+  expect(d.quality).toBe('ran-out');
+
+  const tooLong = new Writer(true).u16(1).u32(2).str('n').u8(1).u8(9).finish();
+  const t = decodePayload(21, tooLong);
+  expect(t.quality).not.toBe('variant');
+  expect(t.quality).toBe('trailing');
 });

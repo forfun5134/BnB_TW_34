@@ -36,7 +36,12 @@ for ln,line in enumerate(LINES,1):
     for m in ctor.finditer(line):
         events.setdefault(a,[]).append((ln,'ctor',m.group(1),int(m.group(2),0)))
     for m in wre.finditer(line):
-        events.setdefault(a,[]).append((ln,'write',m.group(2),SLOT.get(m.group(1)[4:],'?')))
+        # Keep the argument expression: when every construction site writes a
+        # different integer literal as its FIRST field, that field is a tag
+        # selecting which variant follows (see docs/02 §4-B3), and the server
+        # can pick the shape deterministically instead of trying all of them.
+        events.setdefault(a,[]).append(
+            (ln,'write',m.group(2),(SLOT.get(m.group(1)[4:],'?'), m.group(3).strip())))
 
 # Collect every construction site separately, then choose one.
 #
@@ -74,11 +79,24 @@ for a,evs in events.items():
             if pid is None or pid==0 or pid>0x400: continue
             site=per_var.get(var)
             if site is None: continue
-            site['writes'].append((val,ln))
+            site['writes'].append((val[0],ln,val[1]))
 
 # One record per id, chosen from its sites.  Prefer the site with writes over an
 # empty one, then the earliest.  When several sites disagree the id genuinely has
 # more than one shape and `variants` records how many - see docs/02 §4-B1.
+_LIT = re.compile(r'(?:0x[0-9A-Fa-f]+|\d+)$')
+
+
+def _tag_literal(site):
+    """The literal value of a site's first field, or None if it is not literal."""
+    if not site['writes']:
+        return None
+    expr = site['writes'][0][2].strip().strip('()').strip()
+    if _LIT.match(expr):
+        return int(expr, 0)
+    return None
+
+
 by_id={}
 for s in sites:
     by_id.setdefault(s['id'],[]).append(s)
@@ -87,12 +105,34 @@ for pid,ss in by_id.items():
     ss.sort(key=lambda s:(not s['writes'], s['line']))
     best=ss[0]
     shapes={tuple(w[0] for w in s['writes']) for s in ss}
-    out[pid]={
+    shapes.discard(())
+    # Order variants by descending site count, then by length: the most common
+    # shape first, since that is the one a reader should assume when unsure.
+    counted = [(t, sum(1 for s in ss if tuple(w[0] for w in s['writes']) == t))
+               for t in shapes]
+    counted.sort(key=lambda x: (-x[1], len(x[0])))
+    entry = {
         'at':best['at'],
         'writes':[w[0] for w in best['writes']],
         'sites':len(ss),
-        **({'variants':len(shapes)} if len(shapes)>1 else {}),
     }
+    if len(shapes) > 1:
+        # A single writes[] cannot express this id: different construction sites
+        # emit different payloads.  Keep every observed shape so a parser can
+        # accept all of them instead of trusting one arbitrarily (docs/02 §4-B1).
+        entry['variants'] = len(shapes)
+        entry['shapes'] = {','.join(t): n for t, n in counted}
+        # One entry per construction site, so an auditor can check that every
+        # claimed shape really has a function that emits it - a shape is only
+        # as trustworthy as the site it came from.
+        entry['site_list'] = [
+            {'at': s['at'], 'line': s['line'],
+             'shape': ','.join(w[0] for w in s['writes']),
+             # First field's source expression.  A pure integer literal here,
+             # differing per site, makes the packet a tagged union.
+             'tag': _tag_literal(s)}
+            for s in ss]
+    out[pid]=entry
 json.dump({str(k):v for k,v in sorted(out.items())},
           open('tools/outgoing3.json','w'),indent=0)
 print('ids:',len(out))

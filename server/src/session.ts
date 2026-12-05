@@ -75,6 +75,7 @@ export class Session implements PacketContext {
       fields: decoded.fields.map(serialiseField),
       complete: decoded.complete,
       quality: decoded.quality,
+      shape: decoded.shape,
       state: this.state,
     });
 
