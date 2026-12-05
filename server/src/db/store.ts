@@ -88,6 +88,16 @@ export class Store {
     return Number(r.lastInsertRowid);
   }
 
+  /** Replace this connection's persistent login without leaving an orphan row.
+   * Failed insertion rolls back closure of the previous row as well.
+   */
+  replaceSession(previousId: number | null, accountId: number, remote: string): number {
+    return this.db.transaction(() => {
+      if (previousId !== null) this.closeSession(previousId);
+      return this.openSession(accountId, remote);
+    })();
+  }
+
   closeSession(sessionId: number): void {
     this.db
       .query("UPDATE sessions SET ended_at = datetime('now') WHERE id = ? AND ended_at IS NULL")

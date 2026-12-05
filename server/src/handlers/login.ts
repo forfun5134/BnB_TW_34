@@ -37,9 +37,12 @@ on(4, (f, ctx) => {
     return;
   }
 
+  // Commit persistence first: failure must leave both the old DB row and the
+  // connection's identity intact. This preserves the existing re-login policy.
+  const sessionRowId = s.store.replaceSession(s.sessionRowId, account.id, s.remote);
   s.accountId = account.id;
   s.accountName = account.username;
-  s.sessionRowId = s.store.openSession(account.id, s.remote);
+  s.sessionRowId = sessionRowId;
   s.state = 'authed';
 
   // id 4 status 0 = ok.  The character list rides in this same packet, so the

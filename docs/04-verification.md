@@ -621,3 +621,11 @@ noEmit。backpressure、限額、timeout 與業務 payload 驗證等限制見 do
 更新，再以 finally 保證 transport close。包含資料庫與 observer 失敗的三項
 測試，當前 158 項及 TypeScript noEmit 均通過。失敗 DB row 的離線對帳未實作；
 重複成功登入覆寫舊 row id、失敗重登保留舊身分的政策缺口另見 docs/06 §12。
+
+
+### 9.22 重登入 session row 原子替換
+
+使用 SQLite transaction 結束連線舊 row 並建立新 row，成功提交後才切換記憶體
+身分；修復重登入覆寫 row id 導致舊紀錄遺失，以及 DB 寫入失敗前先切帳號的
+不一致。四項真實 SQLite／handler 測試包含 trigger 強制失敗與 rollback；共 162
+項，TypeScript noEmit 通過。登入政策與未定義狀態清理仍有範圍限制，見 docs/06 §13。

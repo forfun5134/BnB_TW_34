@@ -173,7 +173,7 @@ callback 關閉連線；若 callback 只記錄、重入或拋錯，類別本身�
 
 沿登入流程另確認兩項尚未修改的政策缺口：
 
-- 已登入連線再次成功登入，會直接以新 `openSession` row id 覆蓋舊 id；舊 row
+- （已由 §13 修正資料一致性）先前已登入連線再次成功登入，會直接以新 `openSession` row id 覆蓋舊 id；舊 row
   不會由目前 close 流程結束。需要明確選擇拒絕重登或原子替換並清舊紀錄。
 - 已登入連線再次送錯誤憑證，會送登入失敗但保留原 account/state/session row。
   這可能是「失敗不撤銷舊登入」政策，也可能不符合 client 狀態機；目前未證實，
@@ -181,3 +181,21 @@ callback 關閉連線；若 callback 只記錄、重入或拋錯，類別本身�
 
 上述和跨連線多重登入限制、session 替換交易、認證授權設計均未因本次清理修正
 而解決。先前 26 個預設回覆風險仍不變。
+
+
+## 13. 後續重登入一致性：原子替換已完成
+
+保留既有「成功重登入可以切換身分」政策，只修正其持久化一致性：新增
+`Store.replaceSession(previousId,accountId,remote)`，於同一 SQLite transaction
+結束該連線舊紀錄並建立新紀錄。登入 handler 先完成交易，再切換記憶體中的
+accountId/accountName/sessionRowId/state；失敗時不會先切身分或發成功回覆。
+
+四項新增測試使用實際記憶體 SQLite 與登入 handler，包含正常替換、不影響其他
+連線的 session、以 SQLite trigger 強制 INSERT 失敗後回滾舊 row、handler
+記憶體身分不變。成功重登與錯誤憑證後仍保留現有身分也有回歸測試；當前共 162。
+
+**未宣稱解決：**此變更不是多重登入限制、踢舊連線政策或 client 狀態機的證明。
+失敗重登保留舊身分仍只是原政策；角色／房間等其他狀態在切換帳號時應如何清理
+尚未定義。建立帳號與 session 替換不是同一交易；若開啟 auto-create，後續 session
+寫入失敗仍可能留下新帳號。普通 close 的 DB 失敗對帳亦未實作。資料庫異常目前
+由既有 Session handler-error 路徑記錄，未新增猜測的登入狀態碼。
