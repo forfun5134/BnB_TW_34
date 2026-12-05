@@ -215,6 +215,44 @@ test('account check and registration ids answer with the right shapes', async ()
   c.close();
 });
 
+test('market and guild ids answer over a real socket', async () => {
+  // These four were verified from the client's own strings (UMSuccess… /
+  // UMCannotConnectToUserMarket / NoSearchResult), so they are worth checking
+  // through the actual wire rather than in a registry stub: the payload has to
+  // survive framing and masking and still be read the way sub_596A60 does.
+  const c = new TestClient();
+  await c.connect();
+
+  // 284 register item -> 328 market result
+  c.send(284, new Writer(true).u32(1).finish());
+  const r328 = await c.waitFor(328);
+  const m = new Reader(r328.payload, true);
+  expect(m.u8()).toBe(1);      // connected/ok - 0 prints "Cannot connect"
+  expect(m.u8()).toBe(0);
+  expect(m.u16()).toBe(0);
+  expect(m.u8()).toBe(0);      // empty list closes the packet
+  expect(m.remaining).toBe(0);
+
+  // 280 open market -> 98 one status byte
+  c.send(280);
+  const r98 = await c.waitFor(98);
+  expect(r98.payload.length).toBe(1);
+
+  // 353 guild query -> 353 result, u8 status 1 (explicit failure, never 0)
+  c.send(353, new Writer(true).str('G').str('P').finish());
+  const g = await c.waitFor(353);
+  const gr = new Reader(g.payload, true);
+  expect(gr.u8()).toBe(1);
+  expect(gr.u32()).toBe(0);
+  expect(gr.u8()).toBe(0);
+  expect(gr.remaining).toBe(0);
+
+  // The session must still be usable.
+  c.send(64);
+  await c.waitFor(64);
+  c.close();
+});
+
 test('a known id with no handler is recorded, not answered', async () => {
   const c = new TestClient();
   await c.connect();
