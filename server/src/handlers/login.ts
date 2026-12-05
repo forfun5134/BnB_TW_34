@@ -105,10 +105,24 @@ on(20, (f, ctx) => {
 });
 
 /**
- * Keepalive.  Only id 64 exists: `sub_4C4798` sends it with a u16 payload and
- * the sender fires once (`*(this+1049) = 1` guards a repeat).  Echo the same
- * u16 back so the client's round-trip accounting stays balanced.  Id 61 is not
- * a packet at all — `sub_65539A(…, 61)` writes a row into a config table.
+ * Timeout / afk upload (id 64).  Read this before "improving" it.
+ *
+ * Client side, `sub_4C4798(this, a2)` writes `u16(*(this+1047) + a2)` and the
+ * callers pass -1 (`sub_4E30D4`) or +1 (`sub_4E30FE`); `*(this+1049) = 1` makes
+ * it fire once per connection.  So the payload is a timeout counter, and 64 is
+ * something the client *uploads* - it is not a ping that expects the same id
+ * back.
+ *
+ * The client also *parses* 64 (CStage: `v3 == 64` -> sub_4DB638 -> sub_61D6AF,
+ * which reads a CISmartStream of UserItems).  Two different payloads for one
+ * id: see docs/04-shared-ids.md.
+ *
+ * What the server should do with that is NOT established.  Echoing the u16 back
+ * is a placeholder that keeps the client's round-trip accounting balanced and
+ * does not pretend to know more; attempting to answer with the "real" reply was
+ * tried this round and rejected, because id 79 - the obvious candidate - is
+ * *also* built by the client (`sub_4C4815`) and so carries its own counter, not
+ * a reply.  Do not change this without a capture.
  */
 on(64, (f, ctx) => {
   const s = ctx as Session;

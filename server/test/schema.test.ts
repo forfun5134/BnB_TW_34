@@ -173,6 +173,34 @@ test('an inline handler means the client stops after the opcode', () => {
   expect(inline.every(([, v]) => v.fields.length === 0)).toBe(true);
 });
 
+test('"inline" is not evidence that a packet has no payload', () => {
+  // incoming2.py marks a leaf `inline` when it finds no named handler call, and
+  // then reports fields: [] / exact: true.  That inference is only valid if the
+  // branch reads nothing - a different question, and the answer differs per id:
+  //
+  //   260  -> v20 = sub_7228C0(a2), passed to (*this+324)      reads u8
+  //   263  -> sub_7228C0(a2) then sub_722990(a2)               reads u8,u32
+  //   362  -> sub_7236A0(a2, ...)                              reads str16
+  //   64   -> `goto LABEL_35` -> sub_4DB638, which reads nothing   stays empty
+  //
+  // The first three were wrong in the table and are corrected in
+  // tools/overrides.json; the fourth was right and only mislabelled.
+  for (const pid of [260, 263, 362]) {
+    const e = INCOMING[pid];
+    expect(e).toBeDefined();
+    expect(e.handler).not.toBe('inline');
+    expect(e.fields.length).toBeGreaterThan(0);
+  }
+  // 64 and 61 fall into the same wrapper, but the wrapper's CALLEE reads a
+  // stream (sub_61D6AF: sub_722A70 + sub_724A50 count + a UserItem loop).  An
+  // empty schema here was wrong twice over - first as `inline`, then as my own
+  // first "correction".  tools/verify_schema.py flagged the second attempt as
+  // CALLEE-READS, which is exactly what it is for.
+  expect(INCOMING[64].handler).toBe('sub_4DB638');
+  expect(INCOMING[64].fields).toEqual(['stream']);
+  expect(INCOMING[61].fields).toEqual(['stream']);
+});
+
 test('every incoming schema id is a real dispatched id', () => {
   // Sanity both ways: nothing in the incoming table should claim to be an id
   // whose client-side handler we failed to find (all entries have one).

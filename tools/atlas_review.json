@@ -58,5 +58,15 @@
   "status": "reviewed",
   "at": "sub_5CF44A",
   "note": "One u8 gate; if set, three u8 card slots follow."
+ },
+ "64": {
+  "status": "reviewed",
+  "at": "sub_61D6AF",
+  "note": "sub_4DB638 is a one-line wrapper; sub_61D6AF does sub_722A70(a2, stream), sub_724A50(v7) for the item count, then a loop of UserItem::possible_ctor_or_dtor_0 + sub_61C007(item, v7).  The payload is a stream, so the empty schema was wrong. The mechanical check stays CALLEE-READS for the wrapper - that is the honest state: it cannot see through the call, the hand read can."
+ },
+ "61": {
+  "status": "reviewed",
+  "at": "sub_61D6AF",
+  "note": "same LABEL_35 landing as 64, identical stream parse."
  }
 }

@@ -720,7 +720,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 
 上面各節講的是**形狀類型**；每一個 id 的完整欄位請看
 **[`docs/05-protocol-atlas.md`](05-protocol-atlas.md)**。那張表是
-`tools/protocol_atlas.py` 產生的（**不要手改**），329 個 id 每個一列，
+`tools/protocol_atlas.py` 產生的（**不要手改**），338 個 id 每個一列，
 同時列出伺服器→客戶端與客戶端→伺服器兩個方向的形狀，並附一個
 **可信度狀態**：
 

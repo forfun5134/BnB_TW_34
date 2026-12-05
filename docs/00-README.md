@@ -6,10 +6,11 @@
 |---|---|
 | **本檔** | 全域地圖：程式架構、封包流程、實作決策、進度 |
 | [`01-wire-protocol.md`](01-wire-protocol.md) | 位元組級線路格式（**已驗證**，可直接實作） |
-| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（180 送出 / 239 收到） |
+| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（206 送出 / 241 收到） |
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
-| [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表 |
-| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：329 個 id × 兩個方向 × 可信度狀態 |
+| [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表、覆蓋率與分派表交叉驗證 |
+| [`04-shared-ids.md`](04-shared-ids.md) | **同 id 雙向**：107 個共享 id 中 68 個兩個方向欄位不同（機器產生的清單）|
+| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：338 個 id × 兩個方向 × 可信度狀態 |
 
 可執行的驗證物：
 
@@ -49,10 +50,17 @@
   被呼叫的函式（或呼叫者）讀的，本體看起來什麼都沒讀。
 * `tools/verify_schema.py` — 把 `incoming2/outgoing3` 的 schema 與程式碼實際的
   讀／寫序列逐 id 對照，印出不一致的地方。
+* `tools/dispatch_audit.py` / `tools/fix_carried.py` — 獨立於求解器的第二意見：
+  沿 `vN = vM - k` 算術鏈重推 `id -> handler`，並修掉 `incoming2.json` 裡
+  `carried` 的舊值（239 筆中有 45 筆是這種「記憶」）。見 docs/04 §9。
+* `tools/direction_diff.py` — 找出「同 id、兩方向、欄位不同」的封包，產生
+  `docs/04-shared-ids.md`。
+* `tools/inline_payload.py` — 查某個分派分支到底讀了哪些欄位，用來檢查
+  「`inline` 就等於沒有 payload」這個推論。
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 142 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 143 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
@@ -135,7 +143,7 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 | 項目 | 狀態 | 說明 |
 |---|---|---|
 | 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` + `server/src/protocol/wire.ts`（200 組向量比對） |
-| 封包 id 清單（180 送出 / 239 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
+| 封包 id 清單（206 送出 / 241 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
 | 伺服器骨架（連線／登入） | ✅ 完成 | `03-server.md`，端對端測試通過 |
 | 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：239 id 有 handler 與讀取序列（177 個精確） | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
 | id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |

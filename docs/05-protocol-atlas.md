@@ -34,11 +34,11 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 |---|---|
 | `ok` | 136 |
 | `—` | 99 |
-| `n/a` | 31 |
 | `list` | 30 |
+| `n/a` | 28 |
 | `cond` | 23 |
-| `reviewed` | 12 |
-| `signal` | 7 |
+| `reviewed` | 13 |
+| `signal` | 9 |
 
 ## Typed packets (registered outside the id dispatcher)
 
@@ -163,7 +163,7 @@ reply and will receive nothing further.
 | 56 | u32, u32, str16, str16 | fixed |  | on receive: str `BasketItemPrize%d`, `GachaponItemPrize%d`; config key 4 |
 | 57 | u8, str16 | fixed |  |  |
 | 59 | u8, str16, str16 | fixed |  | on receive: str `NCFailed`, `NCPWNotMatch`; config key 11 |
-| 64 | — | fixed | u16 |  |
+| 64 | stream | fixed | u16 | sub_4DB638 is a one-line wrapper; sub_61D6AF does sub_722A70(a2, stream), sub_724A50(v7) for the item count, then a loop of UserItem::possible_ctor_or_dtor_0 + sub_61C007(item, v7).  The payload is a stream, so the empty schema was wrong. The mechanical check stays CALLEE-READS for the wrapper - that is the honest state: it cannot see through the call, the hand read can. |
 | 65 | stream | fixed | u8, str16, str16, u8, str16, u8, str16, str16, u8, u8, str16 | on send: str `IsModifyInfo` |
 | 66 | stream | fixed | str16, u8 |  |
 | 67 | u16, u8 |  | u16, u32 | on send: vtable +252 |
@@ -323,10 +323,10 @@ reply and will receive nothing further.
 | 257 | — | fixed |  |  |
 | 258 | u32, n*{u32}, u32, u32, u32, str16 | fixed | — | on receive: str `ErrorBasketInfoEmpty` — on send: str `packagemap.ini` |
 | 259 | u32, n*{u32, u32}, u32, u32 | fixed |  |  |
-| 260 | — | fixed |  |  |
+| 260 | u8 | fixed |  |  |
 | 261 | u8 | fixed |  | one u8 connect result; sub_5DEC5A -> sub_4DBF05 -> sub_577CA3. |
 | 262 | u32, n*{u32, u32, str16, u32, u16} | fixed |  | u32 n then n*{u32,u32,str16,u32,u16}; sub_593DF2 forwards to sub_617874. |
-| 263 | — | fixed |  |  |
+| 263 | u8, u32 | fixed |  | signal-only |
 | 264 | str16, u8 | fixed | — | on send: str `Lobby/LB_Bt_All`, `AllTab`; config key 1/4/5/14/30/36/48/52/61 |
 | 265 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 266 | u8, u32, n*{str16} | fixed |  | u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D. |
@@ -421,7 +421,7 @@ reply and will receive nothing further.
 | 358 | u8 | fixed | u32 | One u8 gate; if set, three u8 card slots follow. |
 | 359 | u8, n*{u8}, u8, str16, u32, u8 | fixed | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
-| 362 | — | fixed |  |  |
+| 362 | str16 | fixed |  | signal-only |
 | 363 | — | fixed | u32, bytes | signal-only — on send: str `TimeGiftYouSelectedWiningUser`; config key 17/25; vtable +192,+196,+200,+212 |
 | 364 | u8, n*{u32, u32}, u8, u8, u32, u16, u32, u32 | fixed | str16, str16 | on send: str `ChoosePeriod`, `ChoosePermission`; config key 32 |
 | 365 | — | fixed | — | signal-only — on send: config key 25 |

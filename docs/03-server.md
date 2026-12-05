@@ -11,7 +11,7 @@
 cd server
 bun install          # 只有型別定義，執行期無依賴
 bun run start        # 監聽 0.0.0.0:7000
-bun test             # 142 個測試
+bun test             # 143 個測試
 ```
 
 環境變數：
@@ -37,7 +37,7 @@ server/
   src/
     protocol/wire.ts      CRC32/CRC8、chain XOR、代換表、buildPacket/parsePacket
     protocol/table.ts     Writer / Reader（u8 u16 u32 str16 bytes，全大端）
-    protocol/opcodes.ts   由 tools/ 自動產生的 180 送出 / 239 收到 opcode 表
+    protocol/opcodes.ts   由 tools/ 自動產生的 206 送出 / 241 收到 opcode 表
     protocol/decode.ts    依 opcode 表把 payload 解成欄位陣列（供 log 與 handler）
     protocol/outgoing.ts  伺服器→客戶端的封包編碼器
     net/packetSocket.ts   CPacketSocket 的替身：環形緩衝、握手、滾動 keyState

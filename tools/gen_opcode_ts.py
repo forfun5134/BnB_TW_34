@@ -17,9 +17,16 @@ for pid, patch in ovr.get('outgoing', {}).items():
 for pid, patch in ovr.get('incoming', {}).items():
     if pid.startswith('_'):
         continue
+    patch = {k: v for k, v in patch.items() if k != 'why'}
     if pid not in inc:
-        raise SystemExit(f'overrides.json: incoming id {pid} is not in incoming2.json')
-    inc[pid] = {**inc[pid], **{k: v for k, v in patch.items() if k != 'why'}}
+        # An override may ADD an id the extractor never reached.  That is only
+        # legitimate when the override brings its whole row (handler + fields);
+        # a partial patch would produce a half-invented entry.
+        if 'handler' not in patch:
+            raise SystemExit(f'overrides.json: incoming id {pid} is not in '
+                             f'incoming2.json and the override has no handler')
+        inc[pid] = {'stage': None, 'dispatcher': None, 'strs': [], 'exact': False}
+    inc[pid].update(patch)
 
 HEADER = '''/**
  * Generated from tools/outgoing3.json and tools/incoming2.json — do not edit by hand.
