@@ -59,8 +59,8 @@ export class Session implements PacketContext {
     if (config.tracePackets) {
       this.obs.trace(
         `#${this.id} <- id=${pid}${known ? '' : ' (unlisted)'} ` +
-          `len=${payload.length} ${formatFields(decoded.fields)}` +
-          (decoded.complete ? '' : ' [schema ran out]'),
+          `len=${payload.length} ${formatFields(decoded.fields)} ` +
+          `[schema ${decoded.quality}${decoded.leftover ? ` +${decoded.leftover}B` : ''}]`,
       );
     }
     this.obs.record({
@@ -70,6 +70,7 @@ export class Session implements PacketContext {
       len: payload.length,
       fields: decoded.fields.map(serialiseField),
       complete: decoded.complete,
+      quality: decoded.quality,
       state: this.state,
     });
 

@@ -17,9 +17,23 @@ export interface DecodedField {
  * we keep whatever fields already decoded and report the rest as unknown, which
  * is enough for logging and for the handlers that only look at leading fields.
  */
+/** How far the payload got relative to the schema. */
+export type DecodeQuality =
+  /** every schema field consumed and the payload ended exactly there */
+  | 'exact'
+  /** every schema field consumed, but there are bytes left over */
+  | 'trailing'
+  /** the payload ran out part-way through the schema */
+  | 'ran-out'
+  /** no sender has been recovered for this id */
+  | 'no-schema';
+
 export function decodePayload(pid: number, payload: Uint8Array, masked = true): {
   fields: DecodedField[];
   complete: boolean;
+  quality: DecodeQuality;
+  /** bytes the schema did not consume (meaningful for 'trailing') */
+  leftover: number;
 } {
   const schema = OUTGOING[pid]?.writes ?? [];
   const r = new Reader(payload, masked);
@@ -46,8 +60,15 @@ export function decodePayload(pid: number, payload: Uint8Array, masked = true): 
           break;
         }
         case 'bytes': {
-          // variable-length blobs: consume what is left
-          fields.push({ type, value: r.bytes(r.remaining) });
+          // Variable-length blob.  Every `sub_720B20` (fixed bytes) send in the
+          // client is preceded by the length it was given, so when the previous
+          // field was a u32 that fits, that u32 *is* the length
+          // (sub_65879D: u32 NumberOfBytesRead then that many bytes).  Only
+          // fall back to "everything that is left" when there is no such hint.
+          const hint = fields[fields.length - 1];
+          const n = hint && hint.type === 'u32' && typeof hint.value === 'number' &&
+            hint.value <= r.remaining ? hint.value : r.remaining;
+          fields.push({ type, value: r.bytes(n) });
           break;
         }
       }
@@ -56,7 +77,13 @@ export function decodePayload(pid: number, payload: Uint8Array, masked = true): 
       break;
     }
   }
-  return { fields, complete };
+  const leftover = r.remaining;
+  let quality: DecodeQuality;
+  if (!schema.length) quality = 'no-schema';
+  else if (!complete) quality = 'ran-out';
+  else if (leftover > 0) quality = 'trailing';
+  else quality = 'exact';
+  return { fields, complete, quality, leftover };
 }
 
 /** Render a decoded payload for the trace log. */

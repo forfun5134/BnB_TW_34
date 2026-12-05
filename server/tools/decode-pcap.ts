@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { buildStream, reassemble, type Frame } from './pcap.ts';
 import { parsePacket, DEGREE, type Parsed } from '../src/protocol/wire.ts';
 import { decodePayload, formatFields, type DecodedField } from '../src/protocol/decode.ts';
-import { INCOMING } from '../src/protocol/opcodes.ts';
+import { INCOMING, OUTGOING } from '../src/protocol/opcodes.ts';
 import { Reader } from '../src/protocol/table.ts';
 
 interface Args {
@@ -101,9 +101,16 @@ for (const [client, conn] of conns) {
         continue;
       }
       const d = decodePayload(pkt.pid, pkt.payload, true);
+      // The quality tag is the point of this tool when a real capture arrives:
+      // 'exact' means our recovered write order reproduces the payload byte for
+      // byte, 'trailing'/'ran-out' mean the schema for that id is wrong or
+      // version-gated, and 'no-schema' means we never found the sender.
+      const tag = OUTGOING[pkt.pid]?.at
+        ? `[${OUTGOING[pkt.pid].at} ${d.quality}${d.quality === 'trailing' ? ` +${d.leftover}B` : ''}]`
+        : '[no sender recovered]';
       console.log(
-        `  client -> server  id=${pkt.pid} len=${pkt.payload.length} ${formatFields(d.fields)}` +
-          (d.complete ? '' : ' [schema ran out]'),
+        `  client -> server  id=${pkt.pid} len=${pkt.payload.length} ${tag} ` +
+          formatFields(d.fields),
       );
       total++;
     }

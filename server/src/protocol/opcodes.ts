@@ -7,12 +7,18 @@ export type FieldType = 'u8' | 'u16' | 'u32' | 'str16' | 'bytes' | 'stream';
 
 /** Client -> server payload layout, in write order (see docs/02 §1.2). */
 export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
+  // `at` names the *sender* (CSendPacket id N ...).  `writes` is the packet
+  // body only: the opcode itself is a u16 written into the header, so an id
+  // whose body is empty has `writes: []`, not `['u16']`.
   3: { at: '0x4b1a3f', writes: ['str16', 'u8', 'str16'] },
   4: { at: '0x4b1cae', writes: ['u8', 'str16', 'str16', 'u8', 'str16', 'str16', 'u8', 'u8', 'str16', 'u8', 'str16', 'str16', 'u8', 'str16', 'u8', 'str16', 'u8', 'str16', 'str16', 'str16', 'str16', 'str16', 'str16', 'u8'] },
-  5: { at: '0x4c1124', writes: ['u8', 'u32', 'u16', 'u16'] },
+  // sub_4C1124: u8, u32, then u16 only when sub_6550AD(5) (client >= that
+  // version).  The trailing u16 is therefore optional on the wire.
+  5: { at: '0x4c1124', writes: ['u8', 'u32', 'u16'] },
   6: { at: '0x4e75e8', writes: ['u8', 'str16', 'u32'] },
   7: { at: '0x62d843', writes: ['str16', 'str16'] },
-  8: { at: '0x65879d', writes: ['u8', 'u32', 'bytes', 'u8', 'u32'] },
+  // sub_65879D: u8 1, u32 NumberOfBytesRead, then exactly that many bytes.
+  8: { at: '0x65879d', writes: ['u8', 'u32', 'bytes'] },
   9: { at: '0x4db48d', writes: ['u32', 'u32'] },
   10: { at: '0x5cfa34', writes: ['str16', 'u32'] },
   11: { at: '0x4e7e6a', writes: ['u8', 'str16', 'str16', 'str16', 'str16', 'str16', 'u32', 'u32', 'u8'] },
@@ -26,9 +32,14 @@ export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
   35: { at: '0x4b83f6', writes: ['str16', 'str16', 'str16', 'str16', 'str16', 'u8', 'str16', 'str16'] },
   36: { at: '0x4b8fd3', writes: ['str16', 'str16', 'u8'] },
   37: { at: '0x577b7d', writes: ['u8', 'u8', 'str16', 'u32', 'u8', 'u32'] },
-  43: { at: '0x5a3b6a', writes: ['u8', 'u32', 'u32'] },
+  // 43 is sent by CQuestWnd; 0x5a3b6a is NOT a sender (it is a UI click handler).
+  // Layout unknown -> left empty rather than guessed.
+  43: { at: '', writes: [] },
+  // sub_59F41B: sub_720A40(u8 this+304), sub_720A80(u32 a2), sub_720A80(u32 a3)
   44: { at: '0x59f41b', writes: ['u8', 'u32', 'u32'] },
-  45: { at: '0x4b0bcb', writes: ['str16', 'str16', 'str16', 'str16'] },
+  // sub_4B0BCB: str16, then str16 or (str16 + 16-byte MD5) when sub_655101(64),
+  // then str16.  Modelled as three strings; the MD5 variant is the version gate.
+  45: { at: '0x4b0bcb', writes: ['str16', 'str16', 'str16'] },
   64: { at: '0x4c4798', writes: ['u16'] },
   65: { at: '0x598bb3', writes: ['u8', 'str16', 'str16', 'u8', 'str16', 'u8', 'str16', 'str16', 'u8', 'u8', 'str16'] },
   66: { at: '0x46f6df', writes: ['str16', 'u8', 'str16', 'u8', 'str16', 'u8', 'str16', 'u8', 'u8', 'str16', 'u8', 'u8', 'str16', 'u8', 'str16', 'u8', 'str16', 'u8', 'str16', 'u8'] },

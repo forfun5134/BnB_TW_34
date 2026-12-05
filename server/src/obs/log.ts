@@ -12,6 +12,8 @@ export interface PacketEvent {
   len?: number;
   fields?: string[];
   complete?: boolean;
+  /** How the payload compared to the recovered schema (see decodePayload). */
+  quality?: 'exact' | 'trailing' | 'ran-out' | 'no-schema';
   state?: string;
   message?: string;
 }

@@ -5,6 +5,7 @@ import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
 } from '../src/protocol/outgoing.ts';
+import { decodePayload } from '../src/protocol/decode.ts';
 
 test('id 30 chat payload is u16 count + count str16 lines', () => {
   const r = new Reader(chatLines(['a', 'bb']), true);
@@ -145,4 +146,25 @@ test('id 4 error variants carry the fields their branch reads', () => {
   expect(nu.u8()).toBe(3);
   expect([nu.u8(), nu.u8(), nu.u8()]).toEqual([1, 2, 3]);
   expect(nu.remaining).toBe(0);
+});
+
+test('decodePayload reports how well the recovered schema fits', () => {
+  // An id with an empty body: schema [] and payload [] -> exact.
+  expect(decodePayload(16, new Uint8Array(0)).quality).toBe('no-schema');
+
+  // id 9 is u32 u32 (sub_4DB48D): build it from the schema and read it back.
+  const w = new Writer(true).u32(0).u32(4096).finish();
+  const d = decodePayload(9, w);
+  expect(d.quality).toBe('exact');
+  expect(d.fields.map((f) => f.value)).toEqual([0, 4096]);
+
+  // Same bytes with one extra field's worth of payload -> 'trailing'.
+  const long = new Writer(true).u32(0).u32(4096).u32(1).finish();
+  const t = decodePayload(9, long);
+  expect(t.quality).toBe('trailing');
+  expect(t.leftover).toBe(4);
+
+  // Half a payload -> 'ran-out' (the client would behave like this too).
+  const half = new Writer(true).u32(0).finish();
+  expect(decodePayload(9, half).quality).toBe('ran-out');
 });

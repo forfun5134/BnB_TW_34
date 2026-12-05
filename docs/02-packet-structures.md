@@ -610,6 +610,18 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 型別定義見 §1.2：`u8`、`u16`、`u32`、`str16`（u16 長度 + bytes）、`bytes`（固定長度）。
 `引數` 是呼叫點的實際運算式，可用來推測語意（變數名、`this+位移`、字串）。
 
+> ⚠️ 這張表是**原始抽取結果**，未經人工校正；`server/src/protocol/opcodes.ts`
+> 才是校正後的版本。已確認的兩類問題：
+>
+> * **建構點不是 sender**：例如 id 43 指向 `0x5a3b6a`，那是 `CQuestWnd` 的
+>   滑鼠點擊處理函式，不是送包的地方。該 id 在 `opcodes.ts` 中標為無 sender。
+> * **版本閘門造成的可選欄位**：id 5 的尾端 `u16` 只在 `sub_6550AD(5)` 成立時
+>   才寫，id 45 的 `str16` 在 `sub_655101(64)` 成立時後面會多 16 bytes MD5。
+>   表格列的是「兩者都成立」那條路徑。
+>
+> 校正後的 schema 有一致性測試（`server/test/schema.test.ts`）：用 schema 自己
+> 產生 payload 再用同一個 schema 解回來，180/180 必須是 `exact`。
+
 共 180 個 id，其中 180 個已附引數。
 
 | id | 建構點 | 擁有者 | payload 欄位序列 | 引數 |

@@ -71,11 +71,14 @@ server/
 | 重要送出封包的長度（id 4/30/12/50/7/73/186） | `outgoing.test.ts` | ✅ |
 | `CISmartStream` 容器（原樣 / zlib / 壞 magic） | `outgoing.test.ts` | ✅ |
 | 原樣容器的 byte 佈局與 `sub_7238D0` 一致 | `outgoing.test.ts` | ✅ |
+| 每個已還原的送出 schema 都能自我往返解碼（180/180 exact） | `schema.test.ts` | ✅ |
+| 未還原 sender 的 id 會標記而非亂猜 | `schema.test.ts` | ✅ |
+| incoming 每個 id 都有 handler | `schema.test.ts` | ✅ |
 | header byte 的交叉 salt（檢查 192 / 送出 102） | `packetSocket.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 63 pass
+ 67 pass
  0 fail
 ```
 
