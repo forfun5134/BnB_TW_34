@@ -81,7 +81,7 @@ server/
 
 ```bash
 $ bun test
- 79 pass
+ 81 pass
  0 fail
 ```
 
@@ -147,6 +147,15 @@ status 對照表（`CSelectServerStage::sub_5D7652` 的 switch）：
 `5` ErrServerNotActive、`11` ErrCheckingServer、`12` AdultOnlyCh、
 `13` NexClubRegNotice、**`14` = 通過**、`15` TournamentAlreadyStarted、
 `16` 2PCannotEnterTournament。只有 `14` 會讓客戶端繼續往下走。
+
+⚠️ 但 `case 14` 在顯示訊息**之前**會 `sub_7236A0(a2, Str)` 讀一個 `str16`。
+所以 id 7 的成功回應是 `u8 14, str16 ""`，**不是**只有一個 byte；只送 status
+會讓客戶端在 payload 邊界外讀字串。其他 status 只讀那一個 `u8`。
+`serverStatus(14, '')` 已經照這個規則產生。
+
+同樣的「條件式多讀」也出現在 **id 5（登出）**：`sub_5CE20D` 讀 `u8 status`，
+status 0 時再讀一個 `u8`（`sub_5CD8C8` 用它選 `player+3*slot+1304` 的混淆格），
+所以伺服器回 `u8 0, u8 slot` 才關閉連線。
 
 聊天（客戶端 → 伺服器 id 20，伺服器 → 客戶端 id 30）：
 

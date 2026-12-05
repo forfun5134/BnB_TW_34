@@ -187,3 +187,17 @@ test('id 44 register reply is a single status byte', () => {
   expect(r.u8()).toBe(2);
   expect(r.remaining).toBe(0);
 });
+
+test('id 7 success carries the str16 that case 14 reads', () => {
+  // CSelectServerStage::sub_5D7652: switch(status) { case 14: sub_7236A0(a2, Str) ... }
+  const ok = new Reader(serverStatus(SERVER_STATUS_OK), true);
+  expect(ok.u8()).toBe(14);
+  expect(ok.str()).toBe('');
+  expect(ok.remaining).toBe(0);
+
+  // A failure status stops after the u8 - sending a string there would be
+  // misinterpreted as the next packet's payload.
+  const nope = new Reader(serverStatus(0), true);
+  expect(nope.u8()).toBe(0);
+  expect(nope.remaining).toBe(0);
+});

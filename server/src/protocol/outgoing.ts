@@ -166,8 +166,18 @@ export function loginSuccessV5(
  */
 export const SERVER_STATUS_OK = 14;
 
-export function serverStatus(status: number): Uint8Array {
-  return new Writer(true).u8(status).finish();
+/**
+ * id 7 — "may I enter this server?" (`CSelectServerStage::sub_5D7652`).
+ *
+ * Only the success branch reads more than the status byte: case 14 does
+ * `sub_7236A0(a2, Str)` — a str16 — before showing its message, so status 14
+ * alone leaves the client reading a string that is not there.  Every other
+ * status stops after the u8.
+ */
+export function serverStatus(status: number, message = ''): Uint8Array {
+  const w = new Writer(true).u8(status);
+  if (status === SERVER_STATUS_OK) w.str(message);
+  return w.finish();
 }
 
 /**

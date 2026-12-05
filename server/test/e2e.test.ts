@@ -252,3 +252,15 @@ test('an unhandled client id shows up in the session stats', async () => {
   expect(stats.unhandled).toContain(50);
   c.close();
 });
+
+test('id 7 success reply carries the str16 that case 14 reads', async () => {
+  const c = new TestClient();
+  await c.connect();
+  c.send(7, new Uint8Array(0));
+  const res = await c.waitFor(7);
+  const r = new Reader(res.payload, true);
+  expect(r.u8()).toBe(14);
+  expect(r.str()).toBe('');
+  expect(r.remaining).toBe(0);
+  c.close();
+});

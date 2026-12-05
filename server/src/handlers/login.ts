@@ -86,17 +86,35 @@ on(64, (f, ctx) => {
 });
 
 /**
- * Client asks whether the chosen server is joinable (id 7).  The reply is a
- * single status byte; 14 means "go ahead".  The client only sends this after it
- * has picked a server from the list, so answering unconditionally is safe.
+ * Client asks whether the chosen server is joinable (id 7).  Status 14 means
+ * "go ahead" and its handler (`sub_5D7652` case 14) reads a str16 message
+ * afterwards, so the payload is `u8 14, str16 ""` rather than a lone byte.
  */
 on(7, (_f, ctx) => {
   const s = ctx as Session;
   s.send(7, serverStatus(SERVER_STATUS_OK));
 });
 
-/** Logout / disconnect request. */
-for (const pid of [5, 6, 9]) {
+/**
+ * id 5 — logout / "back to login screen".
+ *
+ * The client's handler (`sub_5CE20D`) reads a status byte, and on status 0 it
+ * reads a second u8 which selects *which* slot's obfuscated cell gets cleared
+ * (`sub_438C73(this + 3*slot + 1304, 1)`).  We therefore answer
+ * `u8 0, u8 slot` and only then drop the session, so the client has something
+ * to parse: an empty echo would leave it reading past the payload boundary.
+ */
+on(5, (f, ctx) => {
+  const s = ctx as Session;
+  const slot = num(f, 0, 0) & 0xff;
+  s.send(5, new Writer(true).u8(0).u8(slot).finish());
+  s.state = 'connected';
+  s.accountId = null;
+  s.close();
+});
+
+/** id 6 / 9 — logout and crash-dump request: keep the plain close behaviour. */
+for (const pid of [6, 9]) {
   on(pid, (_f, ctx) => {
     const s = ctx as Session;
     s.state = 'connected';
