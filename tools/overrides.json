@@ -583,8 +583,13 @@
       "why": "sub_58739C: u8 flag (or a global), u32, str16, CISmartStream via sub_722A70, then `for (Str=4; Str; --Str)` reading u32,u32 - a FIXED four repetitions, no count field."
     },
     "4": {
-      "lists": [],
-      "why": "sub_5CFA34 is one switch over the first u8; its only counted loop is inside the status-5 branch (u8 n then n x u8) which docs/03 already documents. No top-level list."
+      "fields": [
+        "u8",
+        "str16",
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_5CFA34 switches on the first u8: status 0 -> str16,u8; 5 -> u8 n + n x u8; 6/9 -> u8,u16,u16. Only the status byte is unconditional (docs/03 status table)."
     },
     "296": {
       "fields": [

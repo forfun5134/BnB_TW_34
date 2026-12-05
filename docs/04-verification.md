@@ -50,12 +50,19 @@ cd server
 bun run tools/decode-pcap.ts ../bnb.pcap --port 7000
 ```
 
-輸出範例（測試資料）：
+輸出範例（用合成 pcap 驗證過，`test/pcap.test.ts` 會重跑這個情境）：
 
 ```
 === connection 10.0.0.5:40000 ===
-  client -> server  id=4 len=12 u8=0 [schema ran out]
-  server -> client  id=30 len=9 [CChatStage sub_4CBCAD] u16=1 raw=a56896cf3bf0c90535
+  client -> server  id=4 len=10 [0x4b1cae ran-out] u8=0 str16="zoe" str16="pw"
+  server -> client  id=4 len=1 [CLoginStageChina sub_5CFA34] [partial] u8=0 raw=5a
+  server -> client  id=237 len=26 [CStage sub_4DC567] [exact] u16=3 u16=0 ... raw=...
+  server -> client  id=45 len=1 [CLoginStageChina sub_5CEC84] [partial] u8=0 raw=5a
+
+4 packets decoded from 4 frames
+
+--- work plan ---
+  client id whose schema is ran-out: 4
 ```
 
 * 兩個方向都會**解欄位**：`client -> server` 用 `OUTGOING`（寫入順序），
@@ -63,9 +70,32 @@ bun run tools/decode-pcap.ts ../bnb.pcap --port 7000
   並且都會印出 stage / handler 名稱。
 * `server -> client` 的 `<handler>` 後面若有 `✱`，代表那個 id 的讀取序列是
   由條件域推定的，不是精確命中；對不上時先懷疑這裡。
+* **`[quality]` 標籤**（兩邊都有）：
+
+  | 標籤 | 意思 |
+  |---|---|
+  | `exact` | 欄位序列完全重現 payload，這個 id 可以信任 |
+  | `trailing +NB` | 欄位都讀完了但**還剩 N bytes** → schema 少欄位 |
+  | `ran-out` | payload 用完但欄位還沒讀完 → schema 多欄位或長度錯 |
+  | `partial` | 只讀到「無條件前綴」（`require`），對這個 status 是**合法**的 |
+  | `no-schema` | 兩張表都沒有這個 id |
+
+  注意 `partial` 是成功不是失敗：id 45 的 status 0 本來就只有一個 `u8`，
+  id 4 的 status 0 只有一個位元組。**把 `partial` 當錯誤修，會把對的東西改壞。**
+* `server -> client` 會套用 `lists`（計數驅動的重複）與 `require`（條件尾巴）。
+  少了 `lists` 的支援，任何多筆清單都會在第二筆之後顯示 `ran-out`——這是
+  這個工具自己的 bug，已修並有測試。
 * 兩個方向都會附 `raw=`（原始 hex），方便手工比對。
-* `[schema ran out]` = `tools/outgoing3.json` 的欄位序列比實際 payload 短，
-  通常是該 id 在舊版客戶端多了欄位，或是我們的 attribution 沾到了別的封包。
+
+### 3.1 尾端的 work plan
+
+工具最後會把「需要處理的 id」按原因列出來，這是抓完封包後真正要看的部分：
+
+* `client id with no recovered sender` → `outgoing3.json` 缺這個 id
+* `client id whose schema is trailing/ran-out` → 欄位序列要修
+* `server id with no recovered reader` → `incoming2.json` 缺這個 id
+* `server id whose reader is trailing/ran-out` → 客戶端讀取順序要修
+* 全部 `exact` 時會印 `every packet matched its schema exactly`
 
 `--dir in|out|both` 可以只看單一方向。
 
