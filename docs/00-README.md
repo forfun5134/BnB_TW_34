@@ -22,6 +22,8 @@
 * `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
 * `tools/overrides.json` — **人工校正**的欄位，`gen_opcode_ts.py` 會合併進去；
   直接改 `opcodes.ts` 會在下次重新產生時被覆蓋。
+* `tools/regen.sh` — 一鍵重跑整條產生鏈（`stage_dispatch` → `incoming2` →
+  `opcodes.ts` → `docs/02 §4-A`）。跑兩次必須沒有 diff。
 * `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
