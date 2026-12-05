@@ -70,3 +70,18 @@ test('stage-dependent ids have a real per-stage handler somewhere', async () => 
   // id 21 must resolve to more than one distinct target across stages.
   expect((byId.get(21) ?? new Set()).size).toBeGreaterThan(1);
 });
+
+test('tools/verify_schema.py runs and finds no unresolved id', () => {
+  // This script was outside regen.sh, so when protocol_atlas.load() grew from 3
+  // to 5 return values it broke with a ValueError and nobody noticed.  Running
+  // it from the suite is the only thing that keeps it honest.
+  const p = Bun.spawnSync([process.env.PYTHON ?? 'python3', 'tools/verify_schema.py', '--strict'], {
+    cwd: new URL('../..', import.meta.url).pathname,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const out = p.stdout.toString() + p.stderr.toString();
+  expect(p.exitCode, out).toBe(0);
+  expect(out).toContain('0 unresolved of 239');
+  expect(out).toContain('0 disagreement(s) of 206');
+});

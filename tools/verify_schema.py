@@ -23,7 +23,7 @@ GOOD = {'ok', 'list', 'cond', 'reviewed', 'signal', 'n/a'}
 
 
 def main():
-    inc, out, rev = A.load()
+    inc, out, rev, _pur, _rep = A.load()
 
     print('=== server -> client ===')
     bad = []
