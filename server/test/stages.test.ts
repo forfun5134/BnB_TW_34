@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { STAGE_DEPENDENT, needsStage } from '../src/protocol/stages.ts';
 import { nationId, TW_NATION_BIT, TW_NATION_ID } from '../src/protocol/nation.ts';
+import { twHasKey, NATION_CONFIG_KEYS, NATION_BIT_TW } from '../src/protocol/config.ts';
 
 /**
  * The stage-dependency table exists because `CStage::sub_4E1393` forwards some
@@ -44,4 +45,23 @@ test('nation id follows sub_4DA9B9 exactly, including the order', () => {
   expect(nationId(1 | 8)).toBe(197); // korea wins over taiwan
   expect(nationId(0)).toBe(0);
   expect(TW_NATION_ID).toBe(nationId(TW_NATION_BIT));
+});
+
+test('TW config keys decide the packet schemas, and the absences matter', () => {
+  // These are the gates schema_audit found.  If one flips, a payload length
+  // changes, so the expectations are spelled out rather than derived.
+  expect(twHasKey(5)).toBe(false);   // id 4 loses u8,u8
+  expect(twHasKey(18)).toBe(false);  // ids 16/23/24/25/28/29 lose one read
+  expect(twHasKey(30)).toBe(true);   // id 4 keeps u16,u16 in the per-char loop
+  expect(twHasKey(11)).toBe(true);   // id 59 keeps all 3 reads
+  expect(twHasKey(41)).toBe(true);   // id 296 long branch
+  expect(twHasKey(8)).toBe(true);    // id 199 full path
+});
+
+test('the TW key table matches what the binary says', async () => {
+  const raw = await Bun.file(
+    new URL('../../tools/nation_config.json', import.meta.url).pathname,
+  ).json() as Record<string, number[]>;
+  const fromBinary = [...new Set(raw['8'])].sort((a, b) => a - b);
+  expect([...NATION_CONFIG_KEYS[NATION_BIT_TW]].sort((a, b) => a - b)).toEqual(fromBinary);
 });

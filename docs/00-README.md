@@ -28,6 +28,9 @@
   直接改 `opcodes.ts` 會在下次重新產生時被覆蓋。
 * `tools/regen.sh` — 一鍵重跑整條產生鏈（`stage_dispatch` → `incoming2` →
   `opcodes.ts` → `docs/02 §4-A`）。跑兩次必須沒有 diff。
+* `tools/nation_config.py` / `tools/nation_config.json` — 從 `sub_6553C1` 還原
+  `CNewConfig` 的 **per-nation 預設鍵表**（TW = 44 個鍵）。這是「哪些 config key 存在」
+  的答案來源，決定 id 4 等封包的實際欄位。見 `docs/02` §3.3b。
 * `tools/schema_audit.py` / `tools/schema_audit.json` — 交叉稽核扁平 schema 的三個缺陷：
   條件讀取（config key / 國別 bitmask，10 個 id）、別名讀取（3 個 id）、
   以及「case 內讀取卻被無條件串接」。見 `docs/02` §2.4。
@@ -49,7 +52,7 @@
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 123 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 125 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
