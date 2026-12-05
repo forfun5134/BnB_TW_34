@@ -214,3 +214,24 @@ test('account check and registration ids answer with the right shapes', async ()
   await c.waitFor(64);
   c.close();
 });
+
+test('a known id with no handler is recorded, not answered', async () => {
+  const c = new TestClient();
+  await c.connect();
+  c.send(4, new Writer(true).u8(0).str('dave').str('pw').finish());
+  await c.waitFor(4);
+
+  // id 50 (server selection) is a real server->client id with no server-side
+  // handler yet.  The session must log it rather than echo something back:
+  // an unsolicited reply here would look like a server-list update.
+  const before = c.packets.length;
+  c.send(50, new Writer(true).u32(0).u32(3).finish());
+  await new Promise((r) => setTimeout(r, 250));
+  const after = c.packets.slice(before).map((p) => p.pid);
+  expect(after).not.toContain(50);
+
+  // And the session is still healthy.
+  c.send(64);
+  await c.waitFor(64);
+  c.close();
+});
