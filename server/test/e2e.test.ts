@@ -191,3 +191,26 @@ test('login success carries the character list in id 4', async () => {
   c.close();
   c2.close();
 });
+
+test('account check and registration ids answer with the right shapes', async () => {
+  const c = new TestClient();
+  await c.connect();
+
+  // 43 carries (u8, u8); we always answer ErrAlreadyId so the client stops at
+  // "account exists" rather than entering a registration flow.
+  c.send(43, new Writer(true).u8(0).u8(0).finish());
+  const chk = await c.waitFor(43);
+  const cr = new Reader(chk.payload, true);
+  expect(cr.u8()).toBe(1);      // ErrAlreadyId
+  expect(cr.remaining).toBe(0); // status 1 carries no extra flag
+
+  // 44 registers: echo the status back as a single byte.
+  c.send(44, new Writer(true).u8(2).finish());
+  const reg = await c.waitFor(44);
+  expect(new Reader(reg.payload, true).u8()).toBe(2);
+
+  // The session must still work afterwards.
+  c.send(64);
+  await c.waitFor(64);
+  c.close();
+});
