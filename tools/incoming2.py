@@ -151,7 +151,16 @@ def main():
     # Dropping those ids hides real traffic, so anything the parser lost keeps
     # its previous entry, flagged `carried` and non-exact.  The carried list is
     # the work queue for the parser.
-    carried = sorted(int(k) for k in prev if k not in out)
+    # An id listed in overrides.json's `_removed` was proven NOT to be in any
+    # dispatcher.  Carry-forward must not resurrect it: it is not a parser gap,
+    # it is a known-wrong row, and "the parser could not place it" is undecidable
+    # from here (the row was hand-written, so its handler was always there).
+    try:
+        removed = set(json.load(open(os.path.join(HERE, 'overrides.json')))
+                       .get('_removed', {}).get('incoming', {}))
+    except FileNotFoundError:
+        removed = set()
+    carried = sorted(int(k) for k in prev if k not in out and k not in removed)
     for k in carried:
         e = dict(prev[str(k)])
         e['exact'] = False

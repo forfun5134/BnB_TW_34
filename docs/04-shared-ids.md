@@ -37,10 +37,6 @@
 | 64 | `u16` | `stream` |
 | 65 | `u8 str16 str16 u8 str16 u8 str16 str16 u8 u8 str16` | `stream` |
 | 66 | `str16 u8` | `stream` |
-| 67 | `u16 u32` | `u16 u8` |
-| 68 | `str16` | `u16 u8` |
-| 70 | `u8 str16` | `u16 u8` |
-| 71 | `u8` | `u16 u8` |
 | 72 | `u8 u8 u8 str16 u8 str16` | `u16 u8` |
 | 74 | `u8 u8` | `u8 str16 u8 u32 str16 u16 str16 u8` |
 | 79 | `u16` | `u32` |

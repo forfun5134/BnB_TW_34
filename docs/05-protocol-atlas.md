@@ -32,8 +32,8 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 
 | status | ids |
 |---|---|
-| `ok` | 139 |
-| `—` | 99 |
+| `—` | 103 |
+| `ok` | 88 |
 | `n/a` | 28 |
 | `list` | 27 |
 | `cond` | 23 |
@@ -73,19 +73,12 @@ only into callees that are handed the same stage.
 | 74 | 12, 73 | direct |
 | 78 | 9, 82, 365 | direct |
 | 100 | 78, 81, 368 | direct |
-| 110+112 | 92 | direct — **shared handler, cannot be pinned to one id** |
+| 112 | 92 | direct |
 | 118 | 78 | via a helper |
 | 119 | 78 | via a helper |
 | 153 | 114 | direct |
 | 199 | 1, 272 | direct |
-| 200 | 1, 74, 272, 281, 283, 287, 313 | via a helper |
-| 202 | 272 | via a helper |
 | 205 | 74 | via a helper |
-| 214 | 281, 283, 287 | via a helper |
-| 224 | 258, 280, 282 | via a helper |
-| 238 | 1, 74, 272, 281, 283, 287, 313 | via a helper |
-| 244 | 301 | via a helper |
-| 245 | 301 | via a helper |
 | 261 | 37, 98, 321 | via a helper |
 | 263 | 280 | direct |
 | 280 | 98 | via a helper |
@@ -102,7 +95,7 @@ only into callees that are handed the same stage.
 | 358 | 1, 386 | direct |
 | 359 | 1, 387 | direct |
 
-38 of 152 inbound handler rows cause the client to send
+31 of 137 inbound handler rows cause the client to send
 something afterwards. The other 111 are fire-and-forget from the client's
 point of view: they update the UI and say nothing, so the server needs no
 reply and will receive nothing further.
@@ -168,11 +161,11 @@ reply and will receive nothing further.
 | 64 | stream | fixed | u16 | sub_4DB638 is a one-line wrapper; sub_61D6AF does sub_722A70(a2, stream), sub_724A50(v7) for the item count, then a loop of UserItem::possible_ctor_or_dtor_0 + sub_61C007(item, v7).  The payload is a stream, so the empty schema was wrong. The mechanical check stays CALLEE-READS for the wrapper - that is the honest state: it cannot see through the call, the hand read can. |
 | 65 | stream | fixed | u8, str16, str16, u8, str16, u8, str16, str16, u8, u8, str16 | on send: str `IsModifyInfo` |
 | 66 | stream | fixed | str16, u8 |  |
-| 67 | u16, u8 |  | u16, u32 | on send: vtable +252 |
-| 68 | u16, u8 |  | str16 | on send: str `WaitPlease` |
+| 67 |  |  | u16, u32 | on send: vtable +252 |
+| 68 |  |  | str16 | on send: str `WaitPlease` |
 | 69 | u16, u8 | fixed |  |  |
-| 70 | u16, u8 |  | u8, str16 | on send: str `AskExWaitPlease`, `ProcessOther` |
-| 71 | u16, u8 |  | u8 |  |
+| 70 |  |  | u8, str16 | on send: str `AskExWaitPlease`, `ProcessOther` |
+| 71 |  |  | u8 |  |
 | 72 | u16, u8 | fixed | u8, u8, u8, str16, u8, str16 |  |
 | 73 |  |  | u8, u8 |  |
 | 74 | u8, str16, u8, u32, str16, u16, str16, u8 | fixed | u8, u8 | on receive: str `CannotWithSquareUser`, `/go %s`; vtable +284 |
@@ -209,7 +202,6 @@ reply and will receive nothing further.
 | 107 | u8 | fixed |  |  |
 | 108 | — |  |  |  |
 | 109 | u8 | fixed | u16, u8, u8, u16 |  |
-| 110 | u32, str16 |  |  | on receive: str `BanAgree` |
 | 111 | u16 | fixed |  |  |
 | 112 | u32, str16 | fixed |  | on receive: str `BanAgree` |
 | 113 | u8, str16, str16, str16 | fixed | u8, u16, u16 | on receive: str `SendBanMsg`, `ProcessBanMsg` |
@@ -266,60 +258,14 @@ reply and will receive nothing further.
 | 188 | — |  |  |  |
 | 190 | u8 | fixed |  |  |
 | 194 | u16, u8 | fixed |  | on receive: str `BannedByHack2`, `BannedByHack` |
-| 195 | str16, u32 |  |  |  |
-| 196 | str16, u32 |  |  |  |
-| 197 | str16, u32 |  |  |  |
-| 198 | str16, u32 |  |  |  |
 | 199 | u32, u8, str16, u8 | fixed |  | u32, then a branch: u8+str16 or one u8. Unconditional prefix is just the u32. — on receive: config key 4 |
-| 200 | u16, u16, u8 | fixed |  | on receive: str `BuyItem` |
-| 201 | str16, u32 |  |  |  |
-| 202 | u8, u32, u32 | fixed |  | on receive: str `%s?NXID=%s&CHID=CABB`, `open`; config key 1/2/4 |
 | 203 | u8, u32, u32 | fixed |  | on receive: str `SSNMismatched`, `NexonPassMismatched` |
-| 204 | str16, u32 |  |  |  |
 | 205 | u8, n*{u32}, u32, bytes, n*{u32}, u32, n*{u32, u32, u32, u32}, u32, u32, u32, u16 | fixed |  | on receive: str `UseItemCoupon`, `ValidFor`; config key 8 |
-| 206 | str16, u32 |  |  |  |
-| 207 | str16, u32 |  |  |  |
-| 208 | str16, u32 |  |  |  |
-| 209 | str16, u32 |  |  |  |
-| 210 | str16, u32 |  |  |  |
-| 211 | str16, u32 |  |  |  |
 | 212 | u8, str16, u32, u32, u32 | fixed |  | on receive: str `ResellItemClose`, `ResellItemFail` |
-| 213 | str16, u32 |  |  |  |
-| 214 | u32, u32, u32, u32, u32, u32 | fixed |  | on receive: str `QMarkSysMsgGetLucci`, `QMarkSysMsgResIdentifyQMarkError` |
-| 215 | str16, u32 |  |  |  |
-| 216 | str16, u32 |  |  |  |
-| 217 | str16, u32 |  |  |  |
-| 218 | str16, u32 |  |  |  |
-| 219 | str16, u32 |  |  |  |
-| 220 | str16, u32 |  |  |  |
-| 221 | u32, u32 | fixed |  |  |
-| 222 | str16 | fixed |  |  |
-| 223 | str16, u32 |  |  |  |
-| 224 | u8 | fixed |  |  |
-| 225 | str16, u32 |  |  |  |
-| 226 | u8, str16, u32 | fixed |  | on receive: vtable +60 |
-| 227 | u8 | fixed |  | on receive: str `CantChangeZzangId` |
-| 228 | u8, str16 | fixed |  | on receive: str `DbErrOrNotExistId`, `PmChangedOngameNet` |
-| 229 | u8, str16 | fixed |  | on receive: str `DbErrOrNotExistId`, `PmChangedNormalFromZzang` |
-| 230 | u8, str16 | fixed |  | on receive: str `NotHaveMark`, `PmChangedNormal` |
-| 231 | str16, u32 |  |  |  |
-| 232 | str16, u32 |  |  |  |
 | 233 | str16, u8, u8 | fixed |  | on receive: str `SchoolZzangNonexistentId`, `SchoolZzangAlreadyHas` |
 | 234 | str16, u32 | fixed |  |  |
-| 235 | str16, u32 |  |  |  |
-| 236 | str16, u32 |  |  |  |
 | 237 | u16, n*{u16, u16, u16, u16}, u16, u16, u16, u16 | fixed |  |  |
-| 238 | str16, u32, bytes | fixed |  |  |
-| 239 | str16, u32 |  |  |  |
-| 240 | str16, u32 |  |  |  |
-| 241 | str16, u32 |  |  |  |
-| 242 | u8 | fixed |  | on receive: str `NotEnoughLucci`, `ReceiverMsgBoxFull`; vtable +200 |
 | 243 | u8, n*{u32, str16, str16, u16, u16, u16, u16, u8}, u8, n*{u8}, u32, str16, str16, u16, u16, u16, u16, u8 | fixed |  | on receive: str `%02d/%02d %02d:%02d`, `MsgBoxIsFull` |
-| 244 | u8 | fixed |  |  |
-| 245 | u8 | fixed |  |  |
-| 246 | str16, u32 |  |  |  |
-| 247 | str16, u32 |  |  |  |
-| 248 | str16, u32 |  |  |  |
 | 249 | str16, u32, u32, u8 | fixed |  |  |
 | 255 | u8, u32, stream, n*{u32, u32}, u32, u32 | fixed |  | on receive: str `ErrorBuying`, `ErrorBuying` |
 | 257 | — | fixed |  |  |

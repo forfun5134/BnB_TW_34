@@ -41,6 +41,12 @@ def apply(path, key, dry=False):
             if not dry:
                 del table[str(pid)]
             changed.append(str(pid))
+    # `_removed` wins over an override: a row can be re-created by a later
+    # extraction, and if the id is listed as removed there is nothing to merge
+    # into.  (Deleting the override alone was the bug that left 349 and, later,
+    # 67/68/70/71 behind.)
+    for pid in removed:
+        ovr.pop(pid, None)
     for pid, patch in ovr.items():
         if pid.startswith('_'):
             continue

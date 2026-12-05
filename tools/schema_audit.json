@@ -76,9 +76,9 @@
   {
    "id": 205,
    "handler": "sub_58A45C",
-   "packet": "a2",
+   "packet": "v79",
    "also_read_via": [
-    "v79"
+    "a2"
    ]
   },
   {

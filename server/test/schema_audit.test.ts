@@ -98,7 +98,7 @@ test('stage-dependent ids have a real per-stage handler somewhere', async () => 
   expect((byId.get(21) ?? new Set()).size).toBeGreaterThan(1);
 });
 
-test('tools/verify_schema.py runs and finds no unresolved id', () => {
+test('tools/verify_schema.py runs and finds no unresolved id', async () => {
   // This script was outside regen.sh, so when protocol_atlas.load() grew from 3
   // to 5 return values it broke with a ValueError and nobody noticed.  Running
   // it from the suite is the only thing that keeps it honest.
@@ -109,7 +109,14 @@ test('tools/verify_schema.py runs and finds no unresolved id', () => {
   });
   const out = p.stdout.toString() + p.stderr.toString();
   expect(p.exitCode, out).toBe(0);
-  expect(out).toContain('0 unresolved of 240');
+  // The row count is not pinned here: it is pinned (with a floor) by
+  // inventory.test.ts, which compares against docs/04 sec 8.  What this asserts
+  // is that verify_schema and the table agree on how many rows there are - the
+  // failure mode where one tool quietly reads a stale copy of the other's input.
+  const inc = await Bun.file(
+    new URL('../../tools/incoming2.json', import.meta.url).pathname,
+  ).json() as Record<string, unknown>;
+  expect(out).toContain(`0 unresolved of ${Object.keys(inc).length}`);
   expect(out).toContain('0 disagreement(s) of 206');
 });
 
