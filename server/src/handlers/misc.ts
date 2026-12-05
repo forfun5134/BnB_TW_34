@@ -2,9 +2,15 @@ import { on } from './index.ts';
 import type { Session } from '../session.ts';
 
 /**
- * Unknown-but-harmless ids: the client expects a reply or it will retry
- * forever (or show a timeout dialog).  We answer with the same id and an empty
- * payload; a handler registered later replaces this behaviour.
+ * Ids the client sends as a "request" and then waits for the matching reply.
+ * Answering with an empty payload of the same id is the least-surprising
+ * behaviour: the client's handler reads nothing (or reads zeros and takes the
+ * failure branch) instead of hanging.  A dedicated handler in login.ts / lobby.ts
+ * replaces this by registering the same id again.
+ *
+ * NOTE: ids the *server* is supposed to send unprompted (73, 39, 4, 7, 10, 12,
+ * 50, 75, 76, 105, 113, …) must NOT be here — an unsolicited reply confuses the
+ * client's state machine.
  */
 const SILENT_ACK = [
   8, 11, 12, 13, 16, 48, 58, 65, 66, 67, 68, 72, 74, 79, 81, 91, 100, 124, 125,

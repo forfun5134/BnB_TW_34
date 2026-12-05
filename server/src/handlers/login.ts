@@ -1,6 +1,8 @@
 import { on, num, str } from './index.ts';
 import type { Session } from '../session.ts';
-import { loginResult, loginSuccess, userInfoEmpty, chat, notice, versionCheck } from '../protocol/outgoing.ts';
+import {
+  loginResult, loginSuccess, userInfoEmpty, chat, notice, serverStatus, SERVER_STATUS_OK,
+} from '../protocol/outgoing.ts';
 
 /** Client -> server login request (id 4: `u8 mode, str16 account, str16 password, …`). */
 on(4, (f, ctx) => {
@@ -73,11 +75,14 @@ for (const pid of [61, 64]) {
   });
 }
 
-/** Version check request (id 7).  We always claim compatibility. */
-on(7, (f, ctx) => {
+/**
+ * Client asks whether the chosen server is joinable (id 7).  The reply is a
+ * single status byte; 14 means "go ahead".  The client only sends this after it
+ * has picked a server from the list, so answering unconditionally is safe.
+ */
+on(7, (_f, ctx) => {
   const s = ctx as Session;
-  void f;
-  s.send(7, versionCheck(0, 0x03040000, 7000));
+  s.send(7, serverStatus(SERVER_STATUS_OK));
 });
 
 /** Logout / disconnect request. */

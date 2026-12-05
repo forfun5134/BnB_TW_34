@@ -78,9 +78,20 @@ export function loginSuccess(
   return w.finish();
 }
 
-/** id 7 — version / connect check (`CSelectServerStage::sub_5D7652`). */
-export function versionCheck(status: number, version: number, port: number): Uint8Array {
-  return new Writer(true).u8(status).u32(version).u16(port).finish();
+/**
+ * id 7 — server-selection result (`CSelectServerStage::sub_5D7652`).
+ *
+ * The handler reads exactly one u8 and switches on it:
+ *   0 ErrCannotConnect     2 PremiumRecommend   4 ErrVersionMisMatch
+ *   5 ErrServerNotActive  11 ErrCheckingServer  12 AdultOnlyCh
+ *  13 NexClubRegNotice    14 (ok / proceed)    15 TournamentAlreadyStarted
+ *  16 2PCannotEnterTournament
+ * Status 14 is the one that lets the client continue.
+ */
+export const SERVER_STATUS_OK = 14;
+
+export function serverStatus(status: number): Uint8Array {
+  return new Writer(true).u8(status).finish();
 }
 
 /**
