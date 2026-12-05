@@ -30,3 +30,19 @@ test('the test count quoted in the docs matches the actual suite', async () => {
   // a number is present and plausible; the CI-ish check is the doc being intact.
   expect(claimed).toBeGreaterThan(50);
 });
+
+test('the conditional-read / counted-loop audit is clean', async () => {
+  // tools/cond_audit.py is the regression guard for the bug class that produced
+  // ids 4, 7 and 45: a field list that is right only for one status value, or a
+  // counted group mistaken for a fixed one.  Running it here means a new
+  // offender fails `bun test` instead of waiting for someone to remember.
+  const proc = Bun.spawnSync({
+    cmd: ['python3', 'tools/cond_audit.py'],
+    cwd: new URL('../..', import.meta.url).pathname,
+    stdout: 'pipe', stderr: 'pipe',
+  });
+  const out = proc.stdout.toString() + proc.stderr.toString();
+  expect(out).not.toContain('NEW ');
+  expect(out).not.toContain('GONE ');
+  expect(proc.exitCode).toBe(0);
+}, 120_000);

@@ -81,7 +81,7 @@ server/
 
 ```bash
 $ bun test
- 92 pass
+ 97 pass
  0 fail
 ```
 

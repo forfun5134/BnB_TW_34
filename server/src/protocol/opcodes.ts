@@ -198,7 +198,9 @@ export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
 export const INCOMING: Record<
   number,
   { handler: string; stage: string; fields: FieldType[]; strs: string[];
-    exact: boolean; require?: number }
+    exact: boolean; require?: number;
+    /** count-driven list: after field `after`, repeat `of` `count` times */
+    lists?: { after: number; of: FieldType[] }[] }
 > = {
   1: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
   2: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
@@ -232,7 +234,7 @@ export const INCOMING: Record<
   30: { handler: 'sub_4CBCAD', stage: 'CChatStage', fields: ['u16'], strs: ["    "], exact: true },
   31: { handler: 'vtbl+224', stage: 'CStage', fields: [], strs: [], exact: true },
   39: { handler: 'sub_5CF04C', stage: 'CLoginStageChina', fields: ['stream'], strs: ["Client_NoticeMsg"], exact: true },
-  40: { handler: 'sub_5CB203', stage: '', fields: ['u8', 'u8', 'u32'], strs: ["000000"], exact: true },
+  40: { handler: 'sub_5CB203', stage: '', fields: ['u8', 'u8', 'u32'], strs: ["000000"], exact: true, lists: [{ after: 0, of: ['u8', 'u32'] }] },
   41: { handler: 'sub_5CCB9B', stage: '', fields: ['u8', 'u16', 'u8'], strs: ["000000"], exact: true },
   42: { handler: 'sub_5CCE90', stage: '', fields: ['u8'], strs: [], exact: true },
   43: { handler: 'sub_5CE66D', stage: 'CLoginStageChina', fields: ['u8', 'u8'], strs: ["ErrInCheckingId", "ErrAlreadyId", "ErrIdOk"], exact: true },
@@ -280,8 +282,8 @@ export const INCOMING: Record<
   122: { handler: 'sub_4CD97D', stage: 'CChatStage', fields: ['u8', 'str16', 'u16', 'u16', 'u8'], strs: ["ImperialUpgradeRoom", "EventNiceWinUp", "EventNiceExpUp", "EventNiceLucciUp"], exact: true },
   123: { handler: 'sub_4D533A', stage: 'CChattingStage', fields: ['u8'], strs: [], exact: true },
   124: { handler: 'sub_4DCE4B', stage: 'CStage', fields: ['u8', 'u32'], strs: [], exact: true },
-  125: { handler: 'sub_4DB54F', stage: 'CStage', fields: ['u8', 'u8', 'u8'], strs: [], exact: true },
-  135: { handler: 'sub_4D921F', stage: 'CSessionStage', fields: ['u8', 'u8'], strs: [], exact: true },
+  125: { handler: 'sub_4DB54F', stage: 'CStage', fields: ['u8', 'u8', 'u8'], strs: [], exact: true, lists: [{ after: 0, of: ['u8', 'u8'] }] },
+  135: { handler: 'sub_4D921F', stage: 'CSessionStage', fields: ['u8', 'u8'], strs: [], exact: true, lists: [{ after: -1, of: ['u8', 'u8'] }] },
   136: { handler: 'inline', stage: 'CSessionStage', fields: [], strs: [], exact: true },
   139: { handler: 'sub_5746EC', stage: 'CTutorialComponent', fields: ['u8', 'u16', 'u8', 'u32'], strs: [], exact: true },
   140: { handler: 'sub_5745FF', stage: 'CTutorialComponent', fields: ['u16', 'u8', 'u32', 'u32', 'u32', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u16'], strs: [], exact: true },
@@ -297,7 +299,7 @@ export const INCOMING: Record<
   163: { handler: 'sub_549345', stage: 'CStageClearComponent', fields: ['u8', 'u8', 'u32'], strs: ["SomeoneResurecction"], exact: true },
   164: { handler: 'sub_549174', stage: 'CStageClearComponent', fields: ['u8', 'u8', 'u16', 'u16', 'u32'], strs: ["SomeoneRescuedAnother"], exact: true },
   174: { handler: 'sub_5741C3', stage: 'CTutorialComponent', fields: ['u8', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
-  181: { handler: 'sub_5310DF', stage: 'CBulaComponent', fields: ['u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
+  181: { handler: 'sub_5310DF', stage: 'CBulaComponent', fields: ['u8', 'u8', 'u8', 'u8'], strs: [], exact: true, lists: [{ after: 0, of: ['u8', 'u8', 'u8'] }] },
   182: { handler: 'sub_531842', stage: 'CBulaComponent', fields: ['u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
   187: { handler: 'sub_4D4679', stage: 'CChattingStage', fields: ['u8'], strs: ["AdminControlRoom%d"], exact: true },
   188: { handler: 'vtbl+304', stage: 'CChattingStage', fields: [], strs: [], exact: true },
@@ -345,7 +347,7 @@ export const INCOMING: Record<
   234: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: true },
   235: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
   236: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
-  237: { handler: 'sub_4DC567', stage: 'CStage', fields: ['u16', 'u16', 'u16', 'u16', 'u16'], strs: [], exact: true },
+  237: { handler: 'sub_4DC567', stage: 'CStage', fields: ['u16', 'u16', 'u16', 'u16', 'u16'], strs: [], exact: true, lists: [{ after: 0, of: ['u16', 'u16', 'u16', 'u16'] }] },
   238: { handler: 'sub_58599C', stage: 'CShopStageNew', fields: ['u32', 'bytes'], strs: [], exact: true },
   239: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
   240: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
@@ -391,9 +393,9 @@ export const INCOMING: Record<
   286: { handler: 'sub_5DE1D7', stage: 'CUserMarketStage', fields: [], strs: [], exact: true },
   287: { handler: 'sub_5E0CBA', stage: 'CUserMarketStage', fields: ['u16', 'u32', 'u32'], strs: ["UMSuccessChageLucci"], exact: true },
   288: { handler: 'sub_5E0DBC', stage: 'CUserMarketStage', fields: ['u16', 'u32', 'u32', 'bytes'], strs: ["UMSuccessBuyItem"], exact: true },
-  289: { handler: 'sub_589C86', stage: 'CUserMarketStage', fields: ['u32', 'u32'], strs: ["%s[%s] ", "UMItemExpired1", "UMItemExpired2"], exact: true },
-  290: { handler: 'sub_589F59', stage: 'CUserMarketStage', fields: ['u32', 'u32', 'u32'], strs: ["[%s] ", "UMItemSold1"], exact: true },
-  291: { handler: 'sub_5DEC81', stage: 'CUserMarketStage', fields: ['u32', 'u32'], strs: [], exact: true },
+  289: { handler: 'sub_589C86', stage: 'CUserMarketStage', fields: ['str16', 'u32', 'u32'], strs: ["%s[%s] ", "UMItemExpired1", "UMItemExpired2"], exact: true, lists: [{ after: 1, of: ['u32'] }] },
+  290: { handler: 'sub_589F59', stage: 'CUserMarketStage', fields: ['str16', 'u32', 'u32'], strs: ["[%s] ", "UMItemSold1"], exact: true, lists: [{ after: 1, of: ['u32'] }] },
+  291: { handler: 'sub_5DEC81', stage: 'CUserMarketStage', fields: ['str16', 'u32', 'u32'], strs: [], exact: true, lists: [{ after: 1, of: ['u32'] }] },
   292: { handler: 'sub_5AC6F9', stage: '', fields: ['u16', 'u32', 'u8', 'u16', 'u32', 'u32', 'u32', 'u16', 'u32'], strs: [], exact: true },
   293: { handler: 'sub_5AC8D6', stage: '', fields: ['u16', 'u32', 'u8', 'u16', 'u32', 'u32', 'u32', 'u16'], strs: ["NoSearchResult"], exact: true },
   294: { handler: 'sub_5B78E7', stage: 'CStage', fields: ['u32', 'u8', 'u32', 'u16', 'u32', 'u16', 'u32', 'u32'], strs: [], exact: false },
@@ -422,7 +424,7 @@ export const INCOMING: Record<
   322: { handler: 'inline', stage: 'CStage', fields: [], strs: [], exact: true },
   323: { handler: 'inline', stage: 'CChatStage', fields: [], strs: [], exact: true },
   324: { handler: 'inline', stage: 'CChatStage', fields: [], strs: [], exact: true },
-  332: { handler: 'sub_5E9763', stage: 'CSquareStage', fields: ['u16', 'bytes'], strs: [], exact: true },
+  332: { handler: 'sub_5E9763', stage: 'CSquareStage', fields: ['u16', 'bytes'], strs: [], exact: true, lists: [{ after: 0, of: ['bytes'] }] },
   342: { handler: 'sub_5F09D7', stage: 'CSquareStage', fields: ['u8', 'u32', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
   353: { handler: 'sub_596A60', stage: '', fields: ['u8', 'u32', 'u8'], strs: ["NotGuildMember", "NotGuildMaster", "UseInvalidItem", "GuildMarkChanged"], exact: true },
   356: { handler: 'sub_596D8D', stage: '', fields: ['u8', 'u32', 'u8'], strs: ["NotGuildMember", "NotGuildMaster", "UseInvalidItem", "GuildMemberLimitChanged"], exact: true },

@@ -46,7 +46,9 @@ lines.append(
     'export const INCOMING: Record<\n'
     '  number,\n'
     '  { handler: string; stage: string; fields: FieldType[]; strs: string[];\n'
-    '    exact: boolean; require?: number }\n'
+    '    exact: boolean; require?: number;\n'
+    '    /** count-driven list: after field `after`, repeat `of` `count` times */\n'
+    '    lists?: { after: number; of: FieldType[] }[] }\n'
     '> = {\n')
 for k in sorted(inc, key=int):
     v = inc[k]
@@ -56,9 +58,15 @@ for k in sorted(inc, key=int):
     # present, the rest only on some status codes (id 45: str16 x3 iff status 2).
     req = v.get('require')
     req_s = f", require: {req}" if req is not None else ''
+    lst = v.get('lists')
+    lst_s = ''
+    if lst:
+        parts = [f"{{ after: {l['after']}, of: ["
+                 + ', '.join(f"'{t}'" for t in l['of']) + '] }' for l in lst]
+        lst_s = ', lists: [' + ', '.join(parts) + ']'
     lines.append(
         f"  {k}: {{ handler: '{v['handler']}', stage: '{v['stage']}', "
-        f"fields: {fields}, strs: {strs}, exact: {str(v['exact']).lower()}{req_s} }},\n")
+        f"fields: {fields}, strs: {strs}, exact: {str(v['exact']).lower()}{req_s}{lst_s} }},\n")
 lines.append('};\n')
 
 path = os.path.join(ROOT, 'server/src/protocol/opcodes.ts')

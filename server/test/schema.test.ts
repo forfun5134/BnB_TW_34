@@ -155,3 +155,32 @@ test('id 45 reply has an unconditional u8 prefix and a status-2 tail', () => {
   expect(registrationMessage(0).length).toBe(1);
   expect(registrationMessage(2).length).toBeGreaterThan(1);
 });
+
+/**
+ * Count-driven lists — recorded as metadata, not decoded.
+ *
+ * For these ids the client does `u8|u16 n` then loops `n` times over the field
+ * group (sub_4DB54F, sub_4DC567, sub_5310DF, sub_5CB203).  They are all
+ * server -> client, so `decodePayload` (which reads client -> server payloads)
+ * never sees them; the metadata documents the shape a reply encoder must honour.
+ * Getting this wrong truncates every multi-entry packet after its first entry.
+ */
+const LIST_SHAPES: { pid: number; group: FieldType[] }[] = [
+  { pid: 40, group: ['u8', 'u32'] },
+  { pid: 125, group: ['u8', 'u8'] },
+  { pid: 181, group: ['u8', 'u8', 'u8'] },
+  { pid: 237, group: ['u16', 'u16', 'u16', 'u16'] },
+];
+
+for (const { pid, group } of LIST_SHAPES) {
+  test(`id ${pid} is a counted list of ${group.length} fields`, () => {
+    const schema = INCOMING[pid];
+    expect(schema.lists).toHaveLength(1);
+    const l = schema.lists![0];
+    expect(l.after).toBe(0);            // the count is the leading field
+    expect(l.of).toEqual(group);
+    // The flat field list must not double-count: it holds the count plus ONE
+    // copy of the group, so it stays usable as a reference for the encoder.
+    expect(schema.fields).toEqual([schema.fields[0], ...group]);
+  });
+}

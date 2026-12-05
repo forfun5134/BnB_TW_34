@@ -24,10 +24,13 @@
   直接改 `opcodes.ts` 會在下次重新產生時被覆蓋。
 * `tools/regen.sh` — 一鍵重跑整條產生鏈（`stage_dispatch` → `incoming2` →
   `opcodes.ts` → `docs/02 §4-A`）。跑兩次必須沒有 diff。
+* `tools/cond_audit.py` — 掃出「在分支裡／在迴圈裡讀欄位」的 handler
+  （docs/02 §3.2b、§3.2c 兩類 bug 的偵測器），新的例子會讓 `bun test` 失敗。
+  基準線在 `tools/cond_baseline.json`。
 * `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 92 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 97 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---

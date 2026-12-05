@@ -1,0 +1,1530 @@
+{
+ "_comment": [
+  "Baseline for tools/cond_audit.py - every handler whose reads are not all at",
+  "brace depth <2 (i.e. at least one field is read inside an if/loop).",
+  "status='verified' means a human/agent read the branch and wrote down what",
+  "gates the extra reads. status='unreviewed' is honest: the shape is recorded",
+  "but nobody has read the condition yet. The audit fails only when an id is",
+  "*missing* here, so new conditional readers can never appear silently."
+ ],
+ "ids": {
+  "1": {
+   "handler": "sub_65D0EF",
+   "status": "unreviewed",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ]
+  },
+  "2": {
+   "handler": "sub_65D0EF",
+   "status": "unreviewed",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ]
+  },
+  "3": {
+   "handler": "sub_65D0EF",
+   "status": "unreviewed",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ]
+  },
+  "7": {
+   "handler": "sub_5D7652",
+   "status": "verified",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "note": "sub_5D7652 case 14 is the only one that reads a str16"
+  },
+  "8": {
+   "handler": "sub_65D0EF",
+   "status": "unreviewed",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ]
+  },
+  "12": {
+   "handler": "sub_5CDCEE",
+   "status": "verified",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ],
+   "note": "sub_5CDCEE: u16 count, then count*u16 only when it equals the local length"
+  },
+  "16": {
+   "handler": "sub_4DD3B1",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16",
+    "u8"
+   ]
+  },
+  "17": {
+   "handler": "sub_4D146C",
+   "status": "unreviewed",
+   "flat": [
+    "str16"
+   ],
+   "nested": [
+    "str16",
+    "u32",
+    "u8"
+   ],
+   "schema": [
+    "str16",
+    "str16",
+    "u32",
+    "u8"
+   ]
+  },
+  "23": {
+   "handler": "sub_4DD3B1",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16",
+    "u8"
+   ]
+  },
+  "24": {
+   "handler": "sub_4DD3B1",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16",
+    "u8"
+   ]
+  },
+  "25": {
+   "handler": "sub_4DD3B1",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16",
+    "u8"
+   ]
+  },
+  "28": {
+   "handler": "sub_4DD3B1",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16",
+    "u8"
+   ]
+  },
+  "29": {
+   "handler": "sub_4DD3B1",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "str16",
+    "u8"
+   ]
+  },
+  "40": {
+   "handler": "sub_5CB203",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32"
+   ]
+  },
+  "41": {
+   "handler": "sub_5CCB9B",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u16"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u16",
+    "u8"
+   ]
+  },
+  "45": {
+   "handler": "sub_5CEC84",
+   "status": "verified",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "str16",
+    "str16",
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "str16",
+    "str16"
+   ],
+   "note": "sub_5CEC84: three str16 only on status 2 -> require=1"
+  },
+  "74": {
+   "handler": "sub_4CE82E",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "str16",
+    "u8",
+    "u32",
+    "u16",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "u8",
+    "u32",
+    "u16",
+    "u8"
+   ]
+  },
+  "113": {
+   "handler": "sub_4D7F50",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "str16",
+    "str16",
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "str16",
+    "str16"
+   ]
+  },
+  "118": {
+   "handler": "sub_4D639E",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u16",
+    "u16"
+   ],
+   "schema": [
+    "u8",
+    "u16",
+    "u16"
+   ]
+  },
+  "122": {
+   "handler": "sub_4CD97D",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u16",
+    "u8"
+   ],
+   "nested": [
+    "str16",
+    "u16"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "u16",
+    "u16",
+    "u8"
+   ]
+  },
+  "125": {
+   "handler": "sub_4DB54F",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8"
+   ]
+  },
+  "139": {
+   "handler": "sub_5746EC",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u16",
+    "u8",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u16",
+    "u8",
+    "u32"
+   ]
+  },
+  "140": {
+   "handler": "sub_5745FF",
+   "status": "unreviewed",
+   "flat": [
+    "u16",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u16"
+   ],
+   "nested": [
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u16",
+    "u8",
+    "u32",
+    "u32",
+    "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u16"
+   ]
+  },
+  "163": {
+   "handler": "sub_549345",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32"
+   ]
+  },
+  "181": {
+   "handler": "sub_5310DF",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ]
+  },
+  "182": {
+   "handler": "sub_531842",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ]
+  },
+  "199": {
+   "handler": "sub_586535",
+   "status": "unreviewed",
+   "flat": [
+    "u32"
+   ],
+   "nested": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u32",
+    "u8",
+    "u8"
+   ]
+  },
+  "203": {
+   "handler": "sub_595DA6",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "u32"
+   ]
+  },
+  "205": {
+   "handler": "sub_58A45C",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u64",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "bytes",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ]
+  },
+  "212": {
+   "handler": "sub_59967C",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "str16",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "str16",
+    "u32",
+    "u32",
+    "u32"
+   ]
+  },
+  "237": {
+   "handler": "sub_4DC567",
+   "status": "unreviewed",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u16",
+    "u16",
+    "u16",
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16",
+    "u16",
+    "u16",
+    "u16"
+   ]
+  },
+  "243": {
+   "handler": "sub_49CDCF",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u32",
+    "str16",
+    "str16",
+    "u16",
+    "u16",
+    "u16",
+    "u16",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "str16",
+    "str16",
+    "u16",
+    "u16",
+    "u16",
+    "u16",
+    "u8"
+   ]
+  },
+  "255": {
+   "handler": "sub_58739C",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "stream",
+    "u32",
+    "u32"
+   ]
+  },
+  "258": {
+   "handler": "sub_646C3A",
+   "status": "unreviewed",
+   "flat": [
+    "u32"
+   ],
+   "nested": [
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ]
+  },
+  "259": {
+   "handler": "sub_64436D",
+   "status": "unreviewed",
+   "flat": [
+    "u32"
+   ],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "u32"
+   ]
+  },
+  "268": {
+   "handler": "sub_4DD5B0",
+   "status": "unreviewed",
+   "flat": [
+    "str16",
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "str16",
+    "u8",
+    "u32",
+    "u8",
+    "u8"
+   ]
+  },
+  "279": {
+   "handler": "sub_562191",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8"
+   ],
+   "nested": [
+    "u16",
+    "u16",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u16",
+    "u16",
+    "u32",
+    "u32",
+    "u32"
+   ]
+  },
+  "289": {
+   "handler": "sub_589C86",
+   "status": "unreviewed",
+   "flat": [
+    "u32"
+   ],
+   "nested": [
+    "u32"
+   ],
+   "schema": [
+    "str16",
+    "u32",
+    "u32"
+   ]
+  },
+  "290": {
+   "handler": "sub_589F59",
+   "status": "unreviewed",
+   "flat": [
+    "u32"
+   ],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "str16",
+    "u32",
+    "u32"
+   ]
+  },
+  "291": {
+   "handler": "sub_5DEC81",
+   "status": "unreviewed",
+   "flat": [
+    "u32"
+   ],
+   "nested": [
+    "u32"
+   ],
+   "schema": [
+    "str16",
+    "u32",
+    "u32"
+   ]
+  },
+  "292": {
+   "handler": "sub_5AC6F9",
+   "status": "unreviewed",
+   "flat": [
+    "u16",
+    "u32"
+   ],
+   "nested": [
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16",
+    "u32"
+   ]
+  },
+  "293": {
+   "handler": "sub_5AC8D6",
+   "status": "unreviewed",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ]
+  },
+  "296": {
+   "handler": "sub_5AEFAE",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u32"
+   ]
+  },
+  "298": {
+   "handler": "sub_4DFC86",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u32"
+   ]
+  },
+  "318": {
+   "handler": "sub_4DC913",
+   "status": "unreviewed",
+   "flat": [
+    "u16",
+    "u32"
+   ],
+   "nested": [
+    "u32"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u32"
+   ]
+  },
+  "319": {
+   "handler": "sub_4E11B6",
+   "status": "unreviewed",
+   "flat": [
+    "u16",
+    "u32"
+   ],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u32",
+    "u32"
+   ]
+  },
+  "353": {
+   "handler": "sub_596A60",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "u8"
+   ]
+  },
+  "356": {
+   "handler": "sub_596D8D",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u32",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "u8"
+   ]
+  },
+  "358": {
+   "handler": "sub_5CF44A",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8"
+   ],
+   "nested": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8"
+   ]
+  },
+  "359": {
+   "handler": "sub_5D0728",
+   "status": "unreviewed",
+   "flat": [
+    "u8"
+   ],
+   "nested": [
+    "u8",
+    "u32",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u8",
+    "u8"
+   ]
+  },
+  "364": {
+   "handler": "sub_4DF80E",
+   "status": "unreviewed",
+   "flat": [
+    "u8",
+    "u8",
+    "u8",
+    "u32",
+    "u16"
+   ],
+   "nested": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u32",
+    "u16",
+    "u32",
+    "u32"
+   ]
+  }
+ },
+ "lists": {
+  "4": {
+   "handler": "sub_5CFA34",
+   "loop": "do",
+   "in_loop": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u16",
+    "u16",
+    "u8",
+    "u8",
+    "u8",
+    "u16",
+    "u8",
+    "u32",
+    "u32",
+    "u8",
+    "u32",
+    "u8",
+    "u16",
+    "u8",
+    "u16",
+    "u16",
+    "u32",
+    "u8",
+    "u8",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "12": {
+   "handler": "sub_5CDCEE",
+   "loop": "do",
+   "in_loop": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "40": {
+   "handler": "sub_5CB203",
+   "loop": "do",
+   "in_loop": [
+    "u8",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32"
+   ],
+   "recorded": true
+  },
+  "41": {
+   "handler": "sub_5CCB9B",
+   "loop": "do",
+   "in_loop": [
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u16",
+    "u8"
+   ],
+   "recorded": false
+  },
+  "48": {
+   "handler": "sub_4BF108",
+   "loop": "do",
+   "in_loop": [
+    "u32",
+    "u8"
+   ],
+   "schema": [
+    "u32",
+    "u8"
+   ],
+   "recorded": false
+  },
+  "125": {
+   "handler": "sub_4DB54F",
+   "loop": "do",
+   "in_loop": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "recorded": true
+  },
+  "135": {
+   "handler": "sub_4D921F",
+   "loop": "for",
+   "in_loop": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8"
+   ],
+   "recorded": true
+  },
+  "139": {
+   "handler": "sub_5746EC",
+   "loop": "for",
+   "in_loop": [
+    "u16",
+    "u8",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u16",
+    "u8",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "181": {
+   "handler": "sub_5310DF",
+   "loop": "for",
+   "in_loop": [
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "recorded": true
+  },
+  "182": {
+   "handler": "sub_531842",
+   "loop": "for",
+   "in_loop": [
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "recorded": false
+  },
+  "205": {
+   "handler": "sub_58A45C",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "bytes",
+    "u32",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "237": {
+   "handler": "sub_4DC567",
+   "loop": "for",
+   "in_loop": [
+    "u16",
+    "u16",
+    "u16",
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16",
+    "u16",
+    "u16",
+    "u16"
+   ],
+   "recorded": true
+  },
+  "243": {
+   "handler": "sub_49CDCF",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "str16",
+    "str16",
+    "u16",
+    "u16",
+    "u16",
+    "u16",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "str16",
+    "str16",
+    "u16",
+    "u16",
+    "u16",
+    "u16",
+    "u8"
+   ],
+   "recorded": false
+  },
+  "255": {
+   "handler": "sub_58739C",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "stream",
+    "u32",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "258": {
+   "handler": "sub_646C3A",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "259": {
+   "handler": "sub_64436D",
+   "loop": "do",
+   "in_loop": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "289": {
+   "handler": "sub_589C86",
+   "loop": "for",
+   "in_loop": [
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32"
+   ],
+   "recorded": true
+  },
+  "290": {
+   "handler": "sub_589F59",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "recorded": true
+  },
+  "291": {
+   "handler": "sub_5DEC81",
+   "loop": "for",
+   "in_loop": [
+    "u32"
+   ],
+   "schema": [
+    "u32",
+    "u32"
+   ],
+   "recorded": true
+  },
+  "292": {
+   "handler": "sub_5AC6F9",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "293": {
+   "handler": "sub_5AC8D6",
+   "loop": "for",
+   "in_loop": [
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u8",
+    "u16",
+    "u32",
+    "u32",
+    "u32",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "319": {
+   "handler": "sub_4E11B6",
+   "loop": "for",
+   "in_loop": [
+    "u32"
+   ],
+   "schema": [
+    "u16",
+    "u32",
+    "u32",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "332": {
+   "handler": "sub_5E9763",
+   "loop": "for",
+   "in_loop": [
+    "u64"
+   ],
+   "schema": [
+    "u16",
+    "bytes"
+   ],
+   "recorded": true
+  },
+  "342": {
+   "handler": "sub_5F09D7",
+   "loop": "do",
+   "in_loop": [
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u32",
+    "u8",
+    "u8",
+    "u8",
+    "u8",
+    "u8"
+   ],
+   "recorded": false
+  },
+  "359": {
+   "handler": "sub_5D0728",
+   "loop": "for",
+   "in_loop": [
+    "u8",
+    "u32",
+    "u8"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u32",
+    "u8",
+    "u8"
+   ],
+   "recorded": false
+  },
+  "364": {
+   "handler": "sub_4DF80E",
+   "loop": "do",
+   "in_loop": [
+    "u32",
+    "u32"
+   ],
+   "schema": [
+    "u8",
+    "u8",
+    "u8",
+    "u32",
+    "u16",
+    "u32",
+    "u32"
+   ],
+   "recorded": false
+  },
+  "1": {
+   "handler": "sub_65D0EF",
+   "loop": "do",
+   "in_loop": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "2": {
+   "handler": "sub_65D0EF",
+   "loop": "do",
+   "in_loop": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "3": {
+   "handler": "sub_65D0EF",
+   "loop": "do",
+   "in_loop": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ],
+   "recorded": false
+  },
+  "8": {
+   "handler": "sub_65D0EF",
+   "loop": "do",
+   "in_loop": [
+    "u16"
+   ],
+   "schema": [
+    "u16",
+    "u16"
+   ],
+   "recorded": false
+  }
+ }
+}

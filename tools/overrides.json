@@ -80,6 +80,128 @@
       ],
       "why": "sub_5CEC84: u8 status is always read; only the status==2 branch then reads 3x sub_723680 (str16). require=1 marks the unconditional prefix so a status-0 packet decodes as exact instead of ran-out.",
       "require": 1
+    },
+    "40": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_5CB203: u8 n, then `do { u8; u32 } while (v4 < n)` - counted repetition, not a fixed u8,u8,u32 (which is only right when n==1)."
+    },
+    "125": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8",
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_4DB54F: u8 n, then `do { u8; u8 } while(--v2)` into sub_676A06."
+    },
+    "237": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16",
+            "u16",
+            "u16",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_4DC567: u16 n, then `for (i=v2; i; --i)` reading four u16 (v3,v4,v5,v7)."
+    },
+    "181": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8",
+            "u8",
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_5310DF: u8 n, then `for (i=v4; i; --i)` reading three u8 into sub_533AE9."
+    },
+    "289": {
+      "fields": [
+        "str16",
+        "u32",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 1,
+          "of": [
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_589C86/sub_589F59/sub_5DEC81 all start with sub_7236A0 (str16), then u32 n, then `for (i=n;i;--i) sub_722990`. 289/291 were missing the leading str16."
+    },
+    "290": {
+      "fields": [
+        "str16",
+        "u32",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 1,
+          "of": [
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_589C86/sub_589F59/sub_5DEC81 all start with sub_7236A0 (str16), then u32 n, then `for (i=n;i;--i) sub_722990`. 289/291 were missing the leading str16."
+    },
+    "291": {
+      "fields": [
+        "str16",
+        "u32",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 1,
+          "of": [
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_589C86/sub_589F59/sub_5DEC81 all start with sub_7236A0 (str16), then u32 n, then `for (i=n;i;--i) sub_722990`. 289/291 were missing the leading str16."
+    },
+    "135": {
+      "lists": [
+        {
+          "after": -1,
+          "of": [
+            "u8",
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_4D921F: `for (i=0;i<8;++i)` - FIXED count of 8, no count field; two u8 per row."
+    },
+    "332": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "bytes"
+          ]
+        }
+      ],
+      "why": "sub_5E9763: u16 n, then n x sub_722A50(a2,&v6,8) - 8 raw bytes each (FieldType has no u64, so 'bytes')."
     }
   }
 }
