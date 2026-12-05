@@ -32,7 +32,6 @@ test('every recovered outgoing schema decodes back exactly', () => {
   const bad: string[] = [];
   for (const pid of Object.keys(OUTGOING).map(Number).sort((a, b) => a - b)) {
     const { writes, at } = OUTGOING[pid];
-    if (writes.length === 0) continue; // no sender recovered yet (e.g. 43)
     const d = decodePayload(pid, buildPayload(writes), true);
     if (d.quality !== 'exact') {
       bad.push(`${pid} (${at}): ${d.quality}${d.leftover ? ` +${d.leftover}B` : ''}`);
@@ -41,12 +40,12 @@ test('every recovered outgoing schema decodes back exactly', () => {
   expect(bad).toEqual([]);
 });
 
-test('ids with no recovered sender are marked, not guessed', () => {
-  const unknown = Object.entries(OUTGOING)
-    .filter(([, v]) => v.writes.length === 0)
-    .map(([k]) => Number(k));
-  // 43 is sent by CQuestWnd through a path that does not name a sub_ sender.
-  expect(unknown).toContain(43);
+test('a sender that sits inside a UI dispatcher is still recorded', () => {
+  // id 43 is constructed inline in CQuestWnd::sub_5A3B6A (a click dispatcher),
+  // not in a small dedicated sender.  It must not be dropped just because the
+  // containing function does something else as well.
+  expect(OUTGOING[43].at).toBe('0x5a3b6a');
+  expect(OUTGOING[43].writes).toEqual(['u8', 'u32', 'u32']);
 });
 
 test('the incoming table has a handler for every id it lists', () => {

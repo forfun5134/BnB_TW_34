@@ -32,9 +32,9 @@ export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
   35: { at: '0x4b83f6', writes: ['str16', 'str16', 'str16', 'str16', 'str16', 'u8', 'str16', 'str16'] },
   36: { at: '0x4b8fd3', writes: ['str16', 'str16', 'u8'] },
   37: { at: '0x577b7d', writes: ['u8', 'u8', 'str16', 'u32', 'u8', 'u32'] },
-  // 43 is sent by CQuestWnd; 0x5a3b6a is NOT a sender (it is a UI click handler).
-  // Layout unknown -> left empty rather than guessed.
-  43: { at: '', writes: [] },
+  // sub_5A3B6A is CQuestWnd's click dispatcher, but it sends id 43 inline:
+  // u8 this+304, u32 quest id (sub_64A6D8), u32 slot (a2 - 1003).
+  43: { at: '0x5a3b6a', writes: ['u8', 'u32', 'u32'] },
   // sub_59F41B: sub_720A40(u8 this+304), sub_720A80(u32 a2), sub_720A80(u32 a3)
   44: { at: '0x59f41b', writes: ['u8', 'u32', 'u32'] },
   // sub_4B0BCB: str16, then str16 or (str16 + 16-byte MD5) when sub_655101(64),
