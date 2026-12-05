@@ -151,3 +151,37 @@ test('a shared id may carry a different payload in each direction', () => {
   expect(inc['79'].fields).toEqual(['u32']);
   expect(out['79'].writes).toEqual(['u16']);
 });
+
+test('every incoming handler is a real leaf of a dispatcher range that covers its id', () => {
+  // This is the invariant the 42 withdrawn rows violated: 67/68/70/71 claimed
+  // sub_4C50F2, which sub_4E1393 only reaches for `v12 == 3` (v3 == 69), and 35
+  // ids claimed sub_4C811E, which is id 234.  A row whose handler sits on a
+  // DIFFERENT id looked perfectly fine - the handler body really did read the
+  // fields - so nothing except the range check could have caught it.
+  //
+  // Rows pinned by an override are hand-read out of the binary and are exempt
+  // (23/24/25 come from CChatStage arms the constraint parser cannot narrow;
+  // 61 is a stream row; 1/2/3/8/28/29 are flagged `unproven`).
+  const stage = require('../../tools/incoming_stage.json') as Record<
+    string, { leaves: Array<{ lo: number; hi: number; excl: number[]; handler: string }> }>;
+  const inc = require('../../tools/incoming2.json') as Record<string, { handler: string; unproven?: boolean }>;
+  const pinned = require('../../tools/overrides.json').incoming as Record<string, unknown>;
+
+  const offenders: string[] = [];
+  for (const [pid, row] of Object.entries(inc)) {
+    if (pinned[pid] || row.unproven || !row.handler.startsWith('sub_')) continue;
+    const n = Number(pid);
+    let ok = false;
+    for (const d of Object.values(stage)) {
+      for (const l of d.leaves) {
+        if (l.handler === row.handler && l.lo <= n && n <= l.hi && !l.excl.includes(n)) {
+          ok = true;
+          break;
+        }
+      }
+      if (ok) break;
+    }
+    if (!ok) offenders.push(`${pid}: ${row.handler}`);
+  }
+  expect(offenders).toEqual([]);
+});

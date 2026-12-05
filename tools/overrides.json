@@ -218,63 +218,60 @@
    "why": "sub_5E9763: u16 n, then n x sub_722A50(a2,&v6,8) - 8 raw bytes each (FieldType has no u64, so 'bytes')."
   },
   "1": {
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u16"
-     ]
-    }
+   "handler": "sub_65D0EF",
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
+   "fields": [
+    "u16",
+    "u16"
    ],
-   "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+   "strs": [],
+   "exact": false,
+   "carried": true,
+   "unproven": true,
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
   },
   "2": {
+   "handler": "sub_65D0EF",
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
    "fields": [
     "u16",
     "u16"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u16"
-     ]
-    }
-   ],
-   "require": 1,
-   "why": "sub_65D0EF is the handler for ids 1, 2, 3 and 8 alike: u16 n, compared against the local table length; if it matches, a do-while reads n x u16. Same wire shape as id 1, so the four ids are indistinguishable on the wire - only the client-side table differs."
+   "strs": [],
+   "exact": false,
+   "carried": true,
+   "unproven": true,
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
   },
   "3": {
+   "handler": "sub_65D0EF",
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
    "fields": [
     "u16",
     "u16"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u16"
-     ]
-    }
-   ],
-   "require": 1,
-   "why": "sub_65D0EF is the handler for ids 1, 2, 3 and 8 alike: u16 n, compared against the local table length; if it matches, a do-while reads n x u16. Same wire shape as id 1, so the four ids are indistinguishable on the wire - only the client-side table differs."
+   "strs": [],
+   "exact": false,
+   "carried": true,
+   "unproven": true,
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
   },
   "8": {
+   "handler": "sub_65D0EF",
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
    "fields": [
     "u16",
     "u16"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u16"
-     ]
-    }
-   ],
-   "require": 1,
-   "why": "sub_65D0EF is the handler for ids 1, 2, 3 and 8 alike: u16 n, compared against the local table length; if it matches, a do-while reads n x u16. Same wire shape as id 1, so the four ids are indistinguishable on the wire - only the client-side table differs."
+   "strs": [],
+   "exact": false,
+   "carried": true,
+   "unproven": true,
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
   },
   "12": {
    "fields": [
@@ -720,7 +717,9 @@
     "str16"
    ],
    "exact": true,
-   "why": "CChatStage::sub_4D27EA: `v7 = v6 - 1` sits INSIDE the else of `if (v6 == 0)` (id 22), so `v7 == 0` is id 23 and it falls to the `else` of `if (v7 != 0)`, which is sub_4CFFF6.  sub_4CFFF6 checks `if (sub_7228C0(a2) == 0)` first - a u8 - and then sub_723680(a2, v10), a str16, on the non-zero path.  The carried value sub_4DD3B1 belonged to a different chain.  Note this reads sub_4CB8F4's label LABEL_106 for id 24, not 23; an earlier attempt at this row got them swapped."
+   "stage": "CChatStage",
+   "dispatcher": "0x4d27ea",
+   "why": "Hand-read this session from CChatStage::sub_4D27EA; see atlas_review.json. Pinned here because the constraint parser only narrows v9 to 26..27 and drops 23-25, and a dropped id takes its hand-verified schema with it."
   },
   "24": {
    "handler": "sub_4CB8F4",
@@ -729,7 +728,9 @@
     "u8"
    ],
    "exact": true,
-   "why": "chain v9 = v8 - 1; v9 == 0 falls to `v10 = v54; goto LABEL_106` -> sub_4CB8F4 (str16 then u8)."
+   "stage": "CChatStage",
+   "dispatcher": "0x4d27ea",
+   "why": "Hand-read this session from CChatStage::sub_4D27EA; see atlas_review.json. Pinned here because the constraint parser only narrows v9 to 26..27 and drops 23-25, and a dropped id takes its hand-verified schema with it."
   },
   "25": {
    "handler": "sub_4C819D",
@@ -737,9 +738,14 @@
     "str16"
    ],
    "exact": true,
-   "why": "v9 == 1 -> sub_4C819D, whose body reads exactly one sub_723680(a2, v4) = str16."
+   "stage": "CChatStage",
+   "dispatcher": "0x4d27ea",
+   "why": "Hand-read this session from CChatStage::sub_4D27EA; see atlas_review.json. Pinned here because the constraint parser only narrows v9 to 26..27 and drops 23-25, and a dropped id takes its hand-verified schema with it."
   },
   "28": {
+   "handler": "sub_4DD3B1",
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
    "fields": [
     "u8",
     "u8",
@@ -751,31 +757,16 @@
     "str16",
     "u8"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u32",
-      "u32",
-      "u32",
-      "str16"
-     ],
-     "slots": "count"
-    },
-    {
-     "after": 9,
-     "of": [
-      "u8",
-      "u32",
-      "str16"
-     ],
-     "slots": "count",
-     "inner": true
-    }
-   ],
-   "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
+   "strs": [],
+   "exact": false,
+   "carried": true,
+   "unproven": true,
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
   },
   "29": {
+   "handler": "sub_4DD3B1",
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
    "fields": [
     "u8",
     "u8",
@@ -787,29 +778,11 @@
     "str16",
     "u8"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u32",
-      "u32",
-      "u32",
-      "str16"
-     ],
-     "slots": "count"
-    },
-    {
-     "after": 9,
-     "of": [
-      "u8",
-      "u32",
-      "str16"
-     ],
-     "slots": "count",
-     "inner": true
-    }
-   ],
-   "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
+   "strs": [],
+   "exact": false,
+   "carried": true,
+   "unproven": true,
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
   },
   "113": {
    "fields": [
@@ -1152,7 +1125,10 @@
    "fields": [
     "stream"
    ],
-   "why": "same LABEL_35 landing as id 64 (`case '='` and `v3 == 64`), same stream parse in sub_61D6AF.  61 is not sent by this client at all (no CSendPacket site), so this row documents what the client could parse, not what it expects on the wire."
+   "exact": true,
+   "stage": "CStage",
+   "dispatcher": "0x4e1393",
+   "why": "CStage v3==61 joins v3==64 at LABEL_35 -> sub_4DB638 -> sub_61D6AF (CISmartStream + count loop). Pinned: the parser cannot express a stream row, so without this it is re-lost on every extraction."
   }
  },
  "_note": "Incoming corrections.  The 'inline' handler means incoming2.py found no named handler call; it is NOT evidence that the branch reads nothing (see tools/inline_payload.py).",
@@ -1167,9 +1143,7 @@
    "196": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "197": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "198": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "200": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "201": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "202": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "204": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "206": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "207": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
@@ -1178,34 +1152,21 @@
    "210": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "211": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "213": "CChatStage dispatcher has no 213 leaf; the id is served by other stages (CStage 0x4e1393 has no 213 either - see vtbl table). Carried old value.",
-   "214": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "215": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "216": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "217": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "218": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "219": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "220": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "221": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "222": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "223": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "224": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "225": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "226": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "227": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "228": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "229": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "230": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "231": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "232": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "235": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "236": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "238": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "239": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "240": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "241": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "242": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "244": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
-   "245": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "246": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "247": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",
    "248": "Not in any dispatcher's leaf set: CChatStage (0x4d27ea) only narrows to 226-230, 233 and 234; 195-248 never appear.  This row was a carried old value, and the fields/schema it carries (['str16','u32']) came from sub_4C811E, which is id 234.",

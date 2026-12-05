@@ -160,16 +160,72 @@ def main():
                        .get('_removed', {}).get('incoming', {}))
     except FileNotFoundError:
         removed = set()
-    carried = sorted(int(k) for k in prev if k not in out and k not in removed)
+    # 7 ids are carried on purpose: the CStage chain reaches sub_65D0EF
+    # (ids 1/2/3/8) and sub_4DD3B1 (16/28/29) through a range the constraint
+    # parser cannot narrow, and sub_61D6AF (61) is a stream read.  Those values
+    # were verified by hand - sub_65D0EF reads two u16, sub_4DD3B1 nine fields.
+    # The other 35 carried rows this file used to re-adopt were proven WRONG
+    # (see overrides.json `_removed` and docs/04 sec 9.6), so a carried row is
+    # only kept when it has been reviewed; otherwise carrying is how a stale
+    # table grows without anyone noticing.
+    review = {}
+    rpath = os.path.join(HERE, 'atlas_review.json')
+    if os.path.exists(rpath):
+        review = json.load(open(rpath))
+
+    def rv_of(k):
+        return review.get(k) or review.get(int(k)) or {}
+
+    # Carry-forward is now narrow on purpose:
+    #
+    #  * PROVEN-UNPROVEN ids (1/2/3/8/28/29) are kept and flagged `unproven`.
+    #    They are not leaves of any dispatcher - sub_4E1393 reaches sub_65D0EF /
+    #    sub_4DD3B1 only through the v3==12 / v3==16 arms - yet the client does
+    #    reach sub_4E1393 with them via CLoginStageChina's sub_5CCEAC /
+    #    sub_4B0339 hooks.  Dropping them would erase ids that really travel;
+    #    calling them verified would be a lie.  `unproven` is the honest state.
+    #
+    #  * A DIFFERENT class exists that this file cannot express at all: ids 23,
+    #    24 and 25 are hand-read from CChatStage::sub_4D27EA (the parser narrows
+    #    v9 to 26..27 and never sees them), so they are pinned in
+    #    overrides.json like any other hand correction instead of being carried.
+    #    That distinction matters: `carried` means "the parser produced this
+    #    before and I have no new evidence", while an override means "this was
+    #    read out of the binary by a human".
+    #
+    #  * Everything else the parser lost is dropped.  The 35 CChatStage rows and
+    #    67/68/70/71 that used to live here were shown to be WRONG (ids
+    #    195-248 are not in sub_4D27EA's chain; sub_4C811E is id 234), so
+    #    re-adopting unreviewed rows is how a stale table grows unnoticed.
+    # Rows pinned by an override are re-added by tools/apply_overrides.py right
+    # after this script, so losing them here is expected - do not report them as
+    # dropped, or every regen run prints a scary list of ids that are fine.
+    try:
+        pinned = {k for k in json.load(open(os.path.join(HERE, 'overrides.json')))
+                  .get('incoming', {}) if not k.startswith('_')}
+    except FileNotFoundError:
+        pinned = set()
+    carried, dropped = [], []
+    for k in list(prev):
+        if k in out or k in removed:
+            continue
+        if rv_of(k).get('unproven'):
+            carried.append(int(k))
+        elif k not in pinned:
+            dropped.append(int(k))
     for k in carried:
         e = dict(prev[str(k)])
         e['exact'] = False
         e['carried'] = True
+        e['unproven'] = True
         out[str(k)] = e
 
     json.dump(out, open(path, 'w'), indent=1, ensure_ascii=False)
     if carried:
-        print(f'carried {len(carried)} ids the parser could not place: {carried}')
+        print(f'carried {len(carried)} reviewed ids the parser could not place: {sorted(carried)}')
+    if dropped:
+        print(f'dropped {len(dropped)} unreviewed ids the parser could not place '
+              f'(no reason to believe them): {sorted(dropped)}')
     print(f'{len(out)} ids -> {path}')
     for pid in sorted(out, key=int):
         v = out[pid]

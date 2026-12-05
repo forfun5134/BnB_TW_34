@@ -740,7 +740,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 
 上面各節講的是**形狀類型**；每一個 id 的完整欄位請看
 **[`docs/05-protocol-atlas.md`](05-protocol-atlas.md)**。那張表是
-`tools/protocol_atlas.py` 產生的（**不要手改**），292 個 id 每個一列，
+`tools/protocol_atlas.py` 產生的（**不要手改**），307 個 id 每個一列，
 同時列出伺服器→客戶端與客戶端→伺服器兩個方向的形狀，並附一個
 **可信度狀態**：
 
@@ -794,12 +794,12 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 
 ### 3.2f 型別化封包：73 與 186 為什麼不在 id 表裡
 
-`incoming2.json` 的 189 筆來自 `CStage::sub_4E1393` 這條手工 if/switch 派發鏈，
+`incoming2.json` 的 204 筆來自 `CStage::sub_4E1393` 這條手工 if/switch 派發鏈，
 但客戶端其實有**兩個**派發器：
 
 | 派發器 | 用於 | 覆蓋 |
 |---|---|---|
-| `CStage::sub_4E1393` | 其餘全部 | 189 個 id |
+| `CStage::sub_4E1393` | 其餘全部 | 204 個 id |
 | `CPacketDispatcher`（`dword_8D8EC4`） | 型別化 `CPacket<T>` | **只有 2 個：73、186** |
 
 型別化封包用 `sub_4E0C46(8D8EC4, this, <id>, <handler>)` 註冊。全文只找到兩處：
@@ -809,7 +809,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | `0x4E0CBB` | 73 | `sub_4DB0BC` | `PUserInfoResult::sub_4374A5`（vtable +52） |
 | `0x542A80` | 186 | `sub_542762` | `sub_43852F` |
 
-**所以「189 個 id」不是全部。** 73 是整個登入流程最重要的一個（角色資訊），
+**所以「204 個 id」不是全部。** 73 是整個登入流程最重要的一個（角色資訊），
 只因為它走另一個派發器，就不會出現在任何「id → handler」表裡。任何從
 `incoming2.json` 自動產生的東西都不會包含它——`docs/05` 因此把它們獨立列一節。
 
@@ -944,7 +944,7 @@ int sub_4DA9B9() {
 
 ## 4. Opcode 完整清單
 
-### 4-A. 伺服器 → 客戶端（incoming，共 189 個 id）
+### 4-A. 伺服器 → 客戶端（incoming，共 204 個 id）
 
 由各 stage 的 `+184` 派發（見 §2.2）。`讀取欄位` 是 handler 內
 `CReceivedPacketBase` 讀取呼叫的順序（= 線路順序）；`stage` 是處理它的類別。
@@ -984,9 +984,9 @@ int sub_4DA9B9() {
 | 20 | `CSessionStage` | `sub_4D91B3` | `str16 str16 u8` |
 | 21 ✱ | `CStage` | `vtbl+212` | `（空）` |
 | 22 | `CChatStage` | `sub_4C81EB` | `str16` |
-| 23 | `CStage` | `sub_4CFFF6` | `u8 str16` |
-| 24 | `CStage` | `sub_4CB8F4` | `str16 u8` |
-| 25 | `CStage` | `sub_4C819D` | `str16` |
+| 23 | `CChatStage` | `sub_4CFFF6` | `u8 str16` |
+| 24 | `CChatStage` | `sub_4CB8F4` | `str16 u8` |
+| 25 | `CChatStage` | `sub_4C819D` | `str16` |
 | 26 | `CChatStage` | `sub_4CD76B` | `u8 str16` |
 | 27 | `CChatStage` | `sub_4C819D` | `str16` |
 | 28 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
@@ -1007,7 +1007,7 @@ int sub_4DA9B9() {
 | 56 | `CChatStage` | `sub_4CD513` | `u32 u32 str16 str16` |
 | 57 | `CLoginStage` | `sub_5D2565` | `u8 str16` |
 | 59 | `CLoginStage` | `sub_5D59B3` | `u8 str16 str16` |
-| 61 ◦ | （未命名） | `sub_4DB638` | `stream` |
+| 61 | `CStage` | `sub_4DB638` | `stream` |
 | 64 | `CStage` | `sub_4DB638` | `stream` |
 | 65 | `CStage` | `sub_4DB594` | `stream` |
 | 66 | `CStage` | `sub_4DB677` | `stream` |
@@ -1062,13 +1062,28 @@ int sub_4DA9B9() {
 | 190 | `CSessionStage` | `sub_4D9264` | `u8` |
 | 194 | `CChatStage` | `sub_4CED17` | `u16 u8` |
 | 199 | `CShopStageNew` | `sub_586535` | `u32 u8 str16 u8` |
+| 200 | （未命名） | `sub_59998F` | `u16 u16 u8` |
+| 202 | `CShopStageNew` | `sub_60F3F8` | `u8 u32 u32` |
 | 203 | （未命名） | `sub_595DA6` | `u8 u32 u32` |
 | 205 | `CShopStageNew` | `sub_58A45C` | `u8 u32 bytes u32 u32 u32 u32 u16` |
 | 212 | （未命名） | `sub_59967C` | `u8 str16 u32 u32 u32` |
+| 214 | `CShopStageNew` | `sub_58991E` | `u32 u32 u32 u32 u32 u32` |
+| 221 | （未命名） | `sub_58D3EB` | `u32 u32` |
+| 222 | （未命名） | `sub_58DBB5` | `str16` |
+| 224 | （未命名） | `sub_598B49` | `u8` |
+| 226 | `CChatStage` | `sub_4C801D` | `u8 str16 u32` |
+| 227 | `CChatStage` | `sub_4C7909` | `u8` |
+| 228 | `CChatStage` | `sub_4C7A0A` | `u8 str16` |
+| 229 | `CChatStage` | `sub_4C7BDC` | `u8 str16` |
+| 230 | `CChatStage` | `sub_4C7DAE` | `u8 str16` |
 | 233 | `CChatStage` | `sub_4CA8CA` | `str16 u8 u8` |
 | 234 | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 237 | `CStage` | `sub_4DC567` | `u16 u16 u16 u16 u16` |
+| 238 | `CShopStageNew` | `sub_58599C` | `str16 u32 bytes` |
+| 242 | （未命名） | `sub_49C1ED` | `u8` |
 | 243 | （未命名） | `sub_49CDCF` | `u8 u8 u32 str16 str16 u16 u16 u16 u16 u8` |
+| 244 | （未命名） | `sub_497DFC` | `u8` |
+| 245 | （未命名） | `sub_497E13` | `u8` |
 | 249 | `CChatStage` | `sub_4CC866` | `str16 u32 u32 u8` |
 | 255 | `CShopStageNew` | `sub_58739C` | `u8 u32 stream u32 u32` |
 | 257 | （未命名） | `inline` | `（空）` |

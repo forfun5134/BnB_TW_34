@@ -10,7 +10,7 @@
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
 | [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表、覆蓋率與分派表交叉驗證 |
 | [`04-shared-ids.md`](04-shared-ids.md) | **同 id 雙向**：107 個共享 id 中 68 個兩個方向欄位不同（機器產生的清單）|
-| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：292 個 id × 兩個方向 × 可信度狀態 |
+| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：307 個 id × 兩個方向 × 可信度狀態 |
 
 可執行的驗證物：
 
@@ -25,7 +25,7 @@
   所以這些 id 沒有單一 handler。見 `docs/02` §2.2a、`docs/04` §9.4。
   它以前**不在 `regen.sh`** 裡，`SLOT_IDS` 把 `+192` 記成 id 12（應為 13）好幾輪
   都沒人發現，而 `stages.test.ts` 讀的就是那份手動產生的 JSON。
-* `tools/incoming2.py` / `tools/incoming2.json` — 189 個收到封包的 stage + handler + 欄位。
+* `tools/incoming2.py` / `tools/incoming2.json` — 204 個收到封包的 stage + handler + 欄位。
 * `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
 * `tools/overrides.json` — **人工校正**的欄位，`gen_opcode_ts.py` 會合併進去；
   直接改 `opcodes.ts` 會在下次重新產生時被覆蓋。
@@ -67,7 +67,7 @@
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 146 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 147 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
@@ -152,7 +152,7 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 | 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` + `server/src/protocol/wire.ts`（200 組向量比對） |
 | 封包 id 清單（206 送出 / 241 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
 | 伺服器骨架（連線／登入） | ✅ 完成 | `03-server.md`，端對端測試通過 |
-| 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：189 id 有 handler 與讀取序列（161 個有具名 handler，其中 151 個讀取序列已確認為 exact） | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
+| 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：204 id 有 handler 與讀取序列 | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
 | id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |
 | 遊戲邏輯（房間、對戰、道具） | ⛔ 未開始 | 骨架已就緒（`server/src/handlers`），缺各封包的欄位語意 |
 | 加密握手 salt 交換的完整時序 | 🟡 公式已還原，缺少實機封包對照 | 建議用 loopback 攔截驗證 |

@@ -66,7 +66,58 @@
  },
  "61": {
   "status": "reviewed",
-  "at": "sub_61D6AF",
-  "note": "same LABEL_35 landing as 64, identical stream parse."
+  "at": "sub_4DB638 -> sub_61D6AF",
+  "why": "CStage: v3 == 61 and v3 == 64 share `goto LABEL_35` -> sub_4DB638 -> sub_61D6AF, which parses a CISmartStream (sub_722A70) with a count loop (sub_724A50). The row is a stream schema, which incoming2.py's flat fields[] cannot express, so it is pinned in overrides.json rather than carried."
+ },
+ "1": {
+  "status": "reviewed",
+  "at": "sub_4E1393 (fall-through)",
+  "why": "Carried row, re-checked this round. It is NOT a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY through the `v3==12` / `v3==16` arms, so those two handlers are ids 12 and 16. These ids instead fall through the <=0x20 chain to CStage::sub_4E1393's end, and in CLoginStageChina sub_5D0E7A they reach it through the sub_5CCEAC / sub_4B0339 hooks, which look for 40/41/42 and 60 and pass everything else on with a2[7]=0.  The fields are real but they belong to sub_65D0EF's own format - the attribution to THIS id is not proven. Kept (the id does reach a parser) but marked non-exact and carried, so it stays visible as unproven instead of looking verified.",
+  "unproven": true
+ },
+ "2": {
+  "status": "reviewed",
+  "at": "sub_4E1393 (fall-through)",
+  "why": "Carried row, re-checked this round. It is NOT a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY through the `v3==12` / `v3==16` arms, so those two handlers are ids 12 and 16. These ids instead fall through the <=0x20 chain to CStage::sub_4E1393's end, and in CLoginStageChina sub_5D0E7A they reach it through the sub_5CCEAC / sub_4B0339 hooks, which look for 40/41/42 and 60 and pass everything else on with a2[7]=0.  The fields are real but they belong to sub_65D0EF's own format - the attribution to THIS id is not proven. Kept (the id does reach a parser) but marked non-exact and carried, so it stays visible as unproven instead of looking verified.",
+  "unproven": true
+ },
+ "3": {
+  "status": "reviewed",
+  "at": "sub_4E1393 (fall-through)",
+  "why": "Carried row, re-checked this round. It is NOT a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY through the `v3==12` / `v3==16` arms, so those two handlers are ids 12 and 16. These ids instead fall through the <=0x20 chain to CStage::sub_4E1393's end, and in CLoginStageChina sub_5D0E7A they reach it through the sub_5CCEAC / sub_4B0339 hooks, which look for 40/41/42 and 60 and pass everything else on with a2[7]=0.  The fields are real but they belong to sub_65D0EF's own format - the attribution to THIS id is not proven. Kept (the id does reach a parser) but marked non-exact and carried, so it stays visible as unproven instead of looking verified.",
+  "unproven": true
+ },
+ "8": {
+  "status": "reviewed",
+  "at": "sub_4E1393 (fall-through)",
+  "why": "Carried row, re-checked this round. It is NOT a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY through the `v3==12` / `v3==16` arms, so those two handlers are ids 12 and 16. These ids instead fall through the <=0x20 chain to CStage::sub_4E1393's end, and in CLoginStageChina sub_5D0E7A they reach it through the sub_5CCEAC / sub_4B0339 hooks, which look for 40/41/42 and 60 and pass everything else on with a2[7]=0.  The fields are real but they belong to sub_65D0EF's own format - the attribution to THIS id is not proven. Kept (the id does reach a parser) but marked non-exact and carried, so it stays visible as unproven instead of looking verified.",
+  "unproven": true
+ },
+ "28": {
+  "status": "reviewed",
+  "at": "sub_4E1393 (fall-through)",
+  "why": "Carried row, re-checked this round. It is NOT a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY through the `v3==12` / `v3==16` arms, so those two handlers are ids 12 and 16. These ids instead fall through the <=0x20 chain to CStage::sub_4E1393's end, and in CLoginStageChina sub_5D0E7A they reach it through the sub_5CCEAC / sub_4B0339 hooks, which look for 40/41/42 and 60 and pass everything else on with a2[7]=0.  The fields are real but they belong to sub_65D0EF's own format - the attribution to THIS id is not proven. Kept (the id does reach a parser) but marked non-exact and carried, so it stays visible as unproven instead of looking verified.",
+  "unproven": true
+ },
+ "29": {
+  "status": "reviewed",
+  "at": "sub_4E1393 (fall-through)",
+  "why": "Carried row, re-checked this round. It is NOT a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY through the `v3==12` / `v3==16` arms, so those two handlers are ids 12 and 16. These ids instead fall through the <=0x20 chain to CStage::sub_4E1393's end, and in CLoginStageChina sub_5D0E7A they reach it through the sub_5CCEAC / sub_4B0339 hooks, which look for 40/41/42 and 60 and pass everything else on with a2[7]=0.  The fields are real but they belong to sub_65D0EF's own format - the attribution to THIS id is not proven. Kept (the id does reach a parser) but marked non-exact and carried, so it stays visible as unproven instead of looking verified.",
+  "unproven": true
+ },
+ "23": {
+  "status": "reviewed",
+  "at": "sub_4CFFF6",
+  "why": "Read by hand from CChatStage::sub_4D27EA. v6 = v5 - 2; v7 = v6 - 1 inside the else of `if (v6 == 0)`, so v7 == 0 is id 23, and it is the else of `if (v7 != 0)`. sub_4CFFF6 reads u8 and then a str16 only when that u8 != 0. (sub_4C81EB is the `v6 == 2` arm, id 22 - a label's owner is not the previous branch's handler.)"
+ },
+ "24": {
+  "status": "reviewed",
+  "at": "sub_4CB8F4",
+  "why": "v8 = v7 - 2; v9 = v8 - 1; v9 == 0 -> `v10 = v54; goto LABEL_106` -> sub_4CB8F4, which reads str16 then u8. LABEL_106 belongs to the v9 arm, not to id 23."
+ },
+ "25": {
+  "status": "reviewed",
+  "at": "sub_4C819D",
+  "why": "Same v9 chain, v9 == 1 -> sub_4C819D, which performs one sub_723680 (str16) read."
  }
 }

@@ -1251,6 +1251,81 @@
    }
   }
  },
+ "200": {
+  "in": {
+   "at": "sub_59998F",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "BuyItem"
+   ],
+   "ver": [],
+   "via": {
+    "sub_5960BD": {
+     "strs": [
+      "ProcessOther"
+     ]
+    },
+    "sub_612C03": {
+     "strs": [
+      "ErrorBuying",
+      "ErrorBuying2",
+      "CantBuyExceed2",
+      "NotRegisteredUser",
+      "DuplicatedItem",
+      "PresentFor2",
+      "PresentFor1",
+      "CantPresentExceed",
+      "GiftLimitOver",
+      "GiftUnderAge",
+      "NotReadyFunction",
+      "SSNMismatched"
+     ],
+     "ver": [
+      1
+     ]
+    }
+   }
+  }
+ },
+ "202": {
+  "in": {
+   "at": "sub_60F3F8",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "%s?NXID=%s&CHID=CABB",
+    "open",
+    "%s?domain=%d&key1=%d&key2=%d&n1=%d&n2=%d&nxid=%s&gameid=%s",
+    "open"
+   ],
+   "ver": [
+    1,
+    2,
+    4
+   ],
+   "via": {
+    "sub_47D4EE": {
+     "strs": [
+      "Shop/S_DlgRechargeCash",
+      "Tutorial/end-button",
+      "ErrCantReadData"
+     ],
+     "ver": [
+      4
+     ]
+    },
+    "sub_622BFE": {
+     "strs": [
+      "LastMultiServerSN"
+     ],
+     "ver": [
+      4
+     ]
+    }
+   }
+  }
+ },
  "203": {
   "in": {
    "at": "sub_595DA6",
@@ -1368,6 +1443,29 @@
    "ver": []
   }
  },
+ "214": {
+  "in": {
+   "at": "sub_58991E",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "QMarkSysMsgGetLucci",
+    "QMarkSysMsgResIdentifyQMarkError"
+   ],
+   "ver": [],
+   "via": {
+    "sub_58263D": {
+     "strs": [
+      "ProcessOther"
+     ],
+     "ver": [
+      21,
+      33
+     ]
+    }
+   }
+  }
+ },
  "22": {
   "in": {
    "at": "sub_4C81EB",
@@ -1396,6 +1494,94 @@
    "ver": []
   }
  },
+ "221": {
+  "in": {
+   "at": "sub_58D3EB",
+   "slots": [],
+   "state": [],
+   "strs": [],
+   "ver": [],
+   "via": {
+    "sub_4BA9D3": {
+     "strs": [
+      "AutoEmotionCouple",
+      "AutoEmotion"
+     ]
+    }
+   }
+  }
+ },
+ "222": {
+  "in": {
+   "at": "sub_58DBB5",
+   "slots": [],
+   "state": [],
+   "strs": [],
+   "ver": []
+  }
+ },
+ "224": {
+  "in": {
+   "at": "sub_598B49",
+   "slots": [],
+   "state": [],
+   "strs": [],
+   "ver": [],
+   "via": {
+    "sub_595CD2": {
+     "ver": [
+      18
+     ]
+    }
+   }
+  }
+ },
+ "226": {
+  "in": {
+   "at": "sub_4C801D",
+   "slots": [
+    60
+   ],
+   "state": [],
+   "strs": [],
+   "ver": []
+  }
+ },
+ "227": {
+  "in": {
+   "at": "sub_4C7909",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "CantChangeZzangId"
+   ],
+   "ver": []
+  }
+ },
+ "228": {
+  "in": {
+   "at": "sub_4C7A0A",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "DbErrOrNotExistId",
+    "PmChangedOngameNet"
+   ],
+   "ver": []
+  }
+ },
+ "229": {
+  "in": {
+   "at": "sub_4C7BDC",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "DbErrOrNotExistId",
+    "PmChangedNormalFromZzang"
+   ],
+   "ver": []
+  }
+ },
  "23": {
   "in": {
    "at": "sub_4CFFF6",
@@ -1403,6 +1589,18 @@
    "state": [],
    "strs": [
     "NotInSameChannel"
+   ],
+   "ver": []
+  }
+ },
+ "230": {
+  "in": {
+   "at": "sub_4C7DAE",
+   "slots": [],
+   "state": [],
+   "strs": [
+    "NotHaveMark",
+    "PmChangedNormal"
    ],
    "ver": []
   }
@@ -1442,12 +1640,70 @@
    "ver": []
   }
  },
+ "238": {
+  "in": {
+   "at": "sub_58599C",
+   "slots": [],
+   "state": [],
+   "strs": [],
+   "ver": [],
+   "via": {
+    "sub_58263D": {
+     "strs": [
+      "ProcessOther"
+     ],
+     "ver": [
+      21,
+      33
+     ]
+    },
+    "sub_612C03": {
+     "strs": [
+      "ErrorBuying",
+      "ErrorBuying2",
+      "CantBuyExceed2",
+      "NotRegisteredUser",
+      "DuplicatedItem",
+      "PresentFor2",
+      "PresentFor1",
+      "CantPresentExceed",
+      "GiftLimitOver",
+      "GiftUnderAge",
+      "NotReadyFunction",
+      "SSNMismatched"
+     ],
+     "ver": [
+      1
+     ]
+    }
+   }
+  }
+ },
  "24": {
   "in": {
    "at": "sub_4CB8F4",
    "slots": [],
    "state": [],
    "strs": [],
+   "ver": []
+  }
+ },
+ "242": {
+  "in": {
+   "at": "sub_49C1ED",
+   "slots": [
+    200
+   ],
+   "state": [],
+   "strs": [
+    "NotEnoughLucci",
+    "ReceiverMsgBoxFull",
+    "WrongLengthSMS",
+    "CannotSendMsgMySelf",
+    "WrongIDForSMS",
+    "MessageSuccessCouple",
+    "MessageSuccess"
+   ],
    "ver": []
   }
  },
@@ -1468,6 +1724,24 @@
      ]
     }
    }
+  }
+ },
+ "244": {
+  "in": {
+   "at": "sub_497DFC",
+   "slots": [],
+   "state": [],
+   "strs": [],
+   "ver": []
+  }
+ },
+ "245": {
+  "in": {
+   "at": "sub_497E13",
+   "slots": [],
+   "state": [],
+   "strs": [],
+   "ver": []
   }
  },
  "249": {
