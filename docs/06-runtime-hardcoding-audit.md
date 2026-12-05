@@ -237,3 +237,22 @@ socket 登入測試亦透過 HTTP 驗證 n=0/-1 都不回事件。當前 165 項
 當前 169 項測試及 noEmit 通過。尚未解決：輸出 backpressure、輸入緩衝／連線
 限額、未知業務 payload、未證實回覆方向及認證／API 授權等，不因 wire 邊界檢查
 而視為完整安全。
+
+## 16. 後續欄位邊界：Reader 計數與 str16 常數核實
+
+`Reader.bytes(n)` 先前只有上界檢查，負數可使 off 倒退，小數使 off 非整數，
+NaN 則污染游標；subarray 的隱含轉換不會保護獨立更新的 off。現於任何讀取與
+游標修改前要求非負 safe integer。超過剩餘 bytes 的合法整數仍以原 read-past-end
+路徑拒絕，零長度仍合法。此為本機 reader API 的防禦性修復；目前 decodePayload
+呼叫點使用 remaining 或已讀出的 u32，未證實外部封包可傳入負數／NaN。
+
+重新直接核對 `CA.exe.c` lines 712044–712109 的 `CSendPacketBase::sub_722DC0`：
+以 bytes 差值算長度，<=0x7fff 寫 u16 長度與資料，超界則寫零長度並回傳 2。
+因此 Writer.str 的 0x7fff 與超長變空是已恢復的 writer 行為，不改為猜測的截斷
+或拋錯。這不是字串業務上限、字元數限制，也不證明 UTF-8 就是 retail 文字編碼；
+目前 JS 字串的 UTF-8 轉碼只是 server 實作選擇。
+
+新增三項測試覆蓋 masked/plain reader 無效計數與游標保全、合法邊界、str16
+0x7fff/0x8000 bytes 及多位元組字串。當前共 172 項與 noEmit 通過。
+Reader.str 截斷失敗會已消耗長度前綴，未新增恢復語意；decodePayload 的 incomplete
+業務派送問題亦未在本輪改動。

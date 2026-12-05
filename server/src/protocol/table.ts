@@ -118,6 +118,10 @@ export class Reader {
   }
 
   bytes(n: number): Uint8Array {
+    // Reject invalid counts before subarray coercion or cursor mutation.
+    if (!Number.isSafeInteger(n) || n < 0) {
+      throw new RangeError('byte count must be a non-negative safe integer');
+    }
     if (this.off + n > this.b.length) throw new Error(`read past end (${n} bytes)`);
     const v = this.b.subarray(this.off, this.off + n);
     this.off += n;

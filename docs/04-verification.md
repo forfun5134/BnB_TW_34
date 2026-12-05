@@ -643,3 +643,10 @@ noEmit。backpressure、限額、timeout 與業務 payload 驗證等限制見 do
 拒絕 payload>65533，避免 u16 body 長度回繞。四項新測試涵蓋八種 framing 與
 transport terminal 路徑；Python reference 的 raw-framing 最大長度／超界比較亦
 通過，degree-0 substitution 的方向限制見 docs/06 §15。共 169 項與 noEmit 通過。
+
+### 9.25 Reader 計數驗證與 str16 常數交叉確認
+
+Reader.bytes 拒絕負數、小數、NaN／Infinity 與不安全整數，避免游標倒退或污染；
+當前 decoder 呼叫點未發現可傳入該類值的封包路徑。直接核對 sub_722DC0 的
+0x7fff bytes／超長寫空分支，保留現有行為而非任意改限額。三項新測試、總計
+172 項與 noEmit 通過；文字編碼及失敗讀取語意限制見 docs/06 §16。
