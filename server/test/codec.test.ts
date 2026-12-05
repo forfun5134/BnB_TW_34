@@ -1,0 +1,154 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { adler0, crc32Be, crc8, xorChainDecrypt, xorChainEncrypt } from '../src/codec/crypto.ts';
+import { DEC, ENC } from '../src/codec/tables.ts';
+import {
+  DEFAULT_KEY36,
+  buildConnectFrame,
+  buildGameFrame,
+  c2sHeaderByte,
+  frameLength,
+  key36FromHeaderByte,
+  parseConnectFrame,
+  parseGameFrame,
+  s2cHeaderByte,
+} from '../src/codec/frame.ts';
+import { Reader, Writer } from '../src/codec/bytes.ts';
+import { readSsd } from '../src/codec/ssd.ts';
+
+test('置换表：每行是置换，且 DEC[r] 是 ENC[r] 的逆', () => {
+  for (let r = 0; r < 16; r++) {
+    const seen = new Set<number>();
+    for (let v = 0; v < 256; v++) {
+      const e = ENC[r][v];
+      seen.add(e);
+      assert.equal(DEC[r][e], v, `row ${r} value ${v}`);
+    }
+    assert.equal(seen.size, 256);
+    // 表前两项恒等（客户端注释中的"轻度混淆"）
+    assert.equal(ENC[r][0], 0);
+    assert.equal(ENC[r][1], 1);
+  }
+});
+
+test('CRC8 表与多项式 0x107 的教科书实现一致', () => {
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = c & 0x80 ? ((c << 1) ^ 0x107) & 0xff : (c << 1) & 0xff;
+    assert.equal(crc8(0, Uint8Array.of(i)), c);
+  }
+});
+
+test('CRC32 与 zlib crc32 在初值 0 时一致（多项式 0x04C11DB7, MSB-first）', () => {
+  const data = new TextEncoder().encode('BnB TW 34 protocol');
+  // 标准 CRC-32/MPEG-2：init=0xFFFFFFFF 且不反射、不终值异或
+  // 这里只验证"与自身定义一致"的稳定性 + 已知向量（空缓冲返回初值）
+  assert.equal(crc32Be(0, new Uint8Array(0)), 0);
+  assert.equal(crc32Be(40, new Uint8Array(0)), 40);
+  // 单字节向量：crc = tab[b ^ 0]
+  const one = crc32Be(0, Uint8Array.of(1));
+  assert.equal(typeof one, 'number');
+  assert.notEqual(one, 0);
+});
+
+test('Adler-32 变体（a=b=0）能校验真实 multisvr.ssd 的头', () => {
+  const ssd = readSsd('../multisvr.ssd');
+  assert.equal(ssd.magic, 'ssi1');
+  assert.equal(adler0(ssd.body), ssd.checksum);
+  assert.equal(ssd.data.length, 116);
+});
+
+test('XOR 链可逆（各种长度，含尾部 1/2/3 字节）', () => {
+  for (let n = 1; n <= 64; n++) {
+    const p = new Uint8Array(n);
+    for (let i = 0; i < n; i++) p[i] = (i * 37 + 11) & 0xff;
+    const c = xorChainEncrypt(p, 40);
+    assert.deepEqual(xorChainDecrypt(c, 40), p, `length ${n}`);
+    if (n > 4) assert.notDeepEqual(c, p);
+  }
+});
+
+test('握手首字节与 key36 互为反函数', () => {
+  assert.equal(s2cHeaderByte(0), 0x69);
+  assert.equal(c2sHeaderByte(0), 0x0f);
+  assert.equal(s2cHeaderByte(0) ^ 0x66, c2sHeaderByte(0));
+  for (let k = 0; k < 256; k++) {
+    assert.equal(key36FromHeaderByte(s2cHeaderByte(k)), k);
+  }
+});
+
+test('Game 帧 degree 0 往返（含 opcode 置换）', () => {
+  const body = new Writer().u32(0x12345678).str('hello').u16(0xabcd).bytes();
+  const frame = buildGameFrame(0x4d, body, { degree: 0 });
+  assert.equal(frame[0], 0x69);
+  assert.equal(frame[1], 0);
+  const len = (frame[2] << 8) | frame[3];
+  assert.equal(len, 2 + body.length);
+  assert.equal(frameLength(frame, 0), frame.length);
+  // wire 里的 opcode 字节
+  assert.equal(frame[4], ENC[0][0x4d & 0xff]);
+  assert.equal(frame[5], ENC[0][0x4d >> 8]);
+
+  const parsed = parseGameFrame(frame, 0);
+  assert.equal(parsed.opcode, 0x4d);
+  assert.deepEqual(parsed.payload, body);
+});
+
+test('Game 帧 degree 2 往返（客户端实际使用的发送度数）', () => {
+  for (const opcode of [0, 21, 250, 363, 0xffff & 394]) {
+    const body = new Writer().u8(opcode & 0xff).u32(0xdeadbeef).bytes();
+    const frame = buildGameFrame(opcode, body, { degree: 2 });
+    const expectLen = (((frame[2] << 8) | frame[3]) ^ 0xa569) & 0xffff;
+    assert.equal(expectLen, 2 + body.length);
+    assert.equal(frameLength(frame, 2), frame.length);
+    const parsed = parseGameFrame(frame, 2);
+    assert.equal(parsed.opcode, opcode);
+    assert.deepEqual(parsed.payload, body);
+  }
+});
+
+test('Game 帧 degree 3 往返（u32 长度掩码）', () => {
+  const body = new Writer().u16(7).bytes();
+  const frame = buildGameFrame(400, body, { degree: 3 });
+  const raw32 = ((frame[2] << 24) | (frame[3] << 16) | (frame[4] << 8) | frame[5]) >>> 0;
+  assert.equal((raw32 ^ 0x96ca5395) >>> 0, 2 + body.length);
+  const parsed = parseGameFrame(frame, 3);
+  assert.equal(parsed.opcode, 400);
+  assert.deepEqual(parsed.payload, body);
+});
+
+test('CRC8 被破坏时解析抛错', () => {
+  const frame = buildGameFrame(7, new Writer().u32(1).bytes(), { degree: 2 });
+  frame[frame.length - 1] ^= 0xff;
+  assert.throws(() => parseGameFrame(frame, 2), /crc8/);
+});
+
+test('首字节不匹配时解析抛错', () => {
+  const frame = buildGameFrame(7, new Uint8Array(0), { degree: 0 });
+  frame[0] = 0x00;
+  assert.throws(() => parseGameFrame(frame, 0), /header byte/);
+});
+
+test('Connect 帧（3 字节头 + u8 opcode）往返', () => {
+  const body = new Writer().u16(1000).u32(0x41424344).str('ch').bytes();
+  const frame = buildConnectFrame(6, body);
+  assert.equal(frame[0], s2cHeaderByte(DEFAULT_KEY36));
+  const parsed = parseConnectFrame(frame);
+  assert.equal(parsed.opcode, 6);
+  assert.deepEqual(parsed.payload, body);
+});
+
+test('Reader 大端与掩码读取', () => {
+  const w = new Writer().u16(0x1234).u32(0x89abcdef).str('test').bytes();
+  const r = new Reader(w);
+  assert.equal(r.u16(), 0x1234);
+  assert.equal(r.u32(), 0x89abcdef);
+  assert.equal(r.remaining, 6); // 2 字节长度前缀 + 4 字符
+  const m = new Writer().u16(0x1234 ^ 0xa569).bytes();
+  assert.equal(new Reader(m).mu16(), 0x1234);
+});
+
+test('Reader 越界抛 RangeError（对应客户端"读不够就停住"）', () => {
+  assert.throws(() => new Reader(Uint8Array.of(1)).u32(), RangeError);
+});

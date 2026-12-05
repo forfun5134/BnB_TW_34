@@ -1,0 +1,17 @@
+{
+  "name": "bnb-tw34-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BnB TW 34 私服重写（TypeScript + SQLite），协议实现见 docs/",
+  "engines": {
+    "bun": ">=1.4.0",
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types --no-warnings src/main.ts",
+    "start:bun": "bun run src/main.ts",
+    "test": "node --experimental-strip-types --no-warnings --test test/",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,3402 @@
+[
+{
+"op": 0,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32",
+"u32",
+"u32",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_626F1D"
+],
+"cons": 1
+},
+{
+"op": 2,
+"deg": [
+0
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u16",
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_512114"
+],
+"cons": 1
+},
+{
+"op": 3,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4B1A3F",
+"sub_4B334B"
+],
+"cons": 1
+},
+{
+"op": 4,
+"deg": [
+0,
+2
+],
+"seq": [
+"u8",
+"u16"
+],
+"nsites": 4,
+"names": [
+"sub_5FB97B",
+"bool__thiscallsub_5FC085",
+"sub_4B1CAE",
+"sub_4B35B1"
+],
+"cons": 2
+},
+{
+"op": 5,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u16",
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_4C1124"
+],
+"cons": 1
+},
+{
+"op": 6,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_4E75E8"
+],
+"cons": 1
+},
+{
+"op": 7,
+"deg": [
+0,
+2
+],
+"seq": [
+"str"
+],
+"nsites": 3,
+"names": [
+"sub_51AFAE",
+"sub_62D843",
+"sub_6589AD"
+],
+"cons": 2
+},
+{
+"op": 8,
+"deg": [
+0,
+2
+],
+"seq": [
+"u8",
+"u16",
+"u8",
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_51B146",
+"sub_65879D",
+"sub_65941E"
+],
+"cons": 1
+},
+{
+"op": 9,
+"deg": [
+0,
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 3,
+"names": [
+"sub_516D81",
+"sub_4DB48D",
+"sub_5D346B"
+],
+"cons": 2
+},
+{
+"op": 10,
+"deg": [
+0,
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_51B249",
+"sub_5CFA34",
+"sub_5D5042"
+],
+"cons": 1
+},
+{
+"op": 11,
+"deg": [
+0,
+2
+],
+"seq": [
+"u8",
+"sub_720B50"
+],
+"nsites": 2,
+"names": [
+"sub_51B323",
+"sub_4E7E6A"
+],
+"cons": 1
+},
+{
+"op": 12,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 3,
+"names": [
+"sub_4CE82E",
+"CLobbyStage::sub_4E325D",
+"sub_5EA1E7"
+],
+"cons": 3
+},
+{
+"op": 13,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_62F4F7"
+],
+"cons": 1
+},
+{
+"op": 20,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str",
+"u32",
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_4CF61D"
+],
+"cons": 1
+},
+{
+"op": 21,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32",
+"str",
+"u8",
+"str"
+],
+"nsites": 4,
+"names": [
+"CChattingStage::sub_4D6F47",
+"CPrepareStage::sub_5034D7",
+"CExchangeStage::sub_5C779E",
+"sub_6747FF"
+],
+"cons": 1
+},
+{
+"op": 22,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str"
+],
+"nsites": 9,
+"names": [
+"sub_453F3B",
+"sub_4D45BD",
+"CChattingStage::sub_4D55D0",
+"sub_4FB92C",
+"CPrepareStage::sub_500FC8",
+"CItemBoxOwner::sub_51CB58"
+],
+"cons": 9
+},
+{
+"op": 29,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_4778C7"
+],
+"cons": 1
+},
+{
+"op": 32,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"str",
+"u8",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5CB203"
+],
+"cons": 1
+},
+{
+"op": 34,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str"
+],
+"nsites": 2,
+"names": [
+"sub_4B7EB9",
+"sub_4B80E3"
+],
+"cons": 2
+},
+{
+"op": 35,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str",
+"str",
+"str",
+"u8",
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_4B83F6"
+],
+"cons": 1
+},
+{
+"op": 36,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_4B8FD3"
+],
+"cons": 1
+},
+{
+"op": 37,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"str",
+"u32",
+"u8",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_577B7D"
+],
+"cons": 1
+},
+{
+"op": 43,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"CQuestWnd::sub_5A3B6A"
+],
+"cons": 1
+},
+{
+"op": 44,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_59F41B"
+],
+"cons": 1
+},
+{
+"op": 45,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_4B0BCB"
+],
+"cons": 1
+},
+{
+"op": 64,
+"deg": [
+2
+],
+"seq": [
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_4C4798"
+],
+"cons": 1
+},
+{
+"op": 65,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"str",
+"u8",
+"str",
+"u8",
+"str",
+"str",
+"u8",
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_598BB3"
+],
+"cons": 1
+},
+{
+"op": 66,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u8"
+],
+"nsites": 9,
+"names": [
+"CGameIdListDlg::sub_46F6DF",
+"CRoomDetailInfoDialog::sub_49473C",
+"CStage::sub_4DC8B4",
+"CStage::sub_4DE34D",
+"CStage::sub_4DE3F0",
+"sub_5AFB70"
+],
+"cons": 7
+},
+{
+"op": 67,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32"
+],
+"nsites": 2,
+"names": [
+"sub_4E3EEB",
+"CLobbyStage::sub_4E70F2"
+],
+"cons": 2
+},
+{
+"op": 68,
+"deg": [
+2
+],
+"seq": [
+"str"
+],
+"nsites": 4,
+"names": [
+"CChatStage::sub_4CC4B0",
+"sub_4DCF57",
+"sub_58D287",
+"sub_59B61E"
+],
+"cons": 4
+},
+{
+"op": 70,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"u8",
+"str",
+"u8",
+"str",
+"u8",
+"str"
+],
+"nsites": 3,
+"names": [
+"CChatStage::sub_4D036A",
+"CChatStage::sub_4D185E"
+],
+"cons": 2
+},
+{
+"op": 71,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_4C6177"
+],
+"cons": 1
+},
+{
+"op": 72,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"str",
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_4C2765"
+],
+"cons": 1
+},
+{
+"op": 73,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4DBD68",
+"sub_59601C"
+],
+"cons": 2
+},
+{
+"op": 74,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_67698A"
+],
+"cons": 1
+},
+{
+"op": 75,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"u8",
+"u8",
+"u8",
+"u8",
+"u32"
+],
+"nsites": 7,
+"names": [
+"sub_4F0D01",
+"sub_4F165D",
+"sub_4F22C1",
+"sub_4F3409",
+"sub_4F3F60",
+"sub_5EE727"
+],
+"cons": 4
+},
+{
+"op": 76,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32",
+"u8",
+"str",
+"u8",
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_4E6C69",
+"sub_4EA384",
+"sub_5EC6B5"
+],
+"cons": 1
+},
+{
+"op": 77,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_4E86E4"
+],
+"cons": 1
+},
+{
+"op": 78,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_62F476"
+],
+"cons": 1
+},
+{
+"op": 79,
+"deg": [
+2
+],
+"seq": [
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_4C4815"
+],
+"cons": 1
+},
+{
+"op": 80,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u32"
+],
+"nsites": 1,
+"names": [
+"CNormalLobbyStrategy::sub_4F2D3A"
+],
+"cons": 1
+},
+{
+"op": 81,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32"
+],
+"nsites": 2,
+"names": [
+"sub_584602",
+"sub_5DEEF0"
+],
+"cons": 2
+},
+{
+"op": 82,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_4DB48D"
+],
+"cons": 1
+},
+{
+"op": 83,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"u8",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4FDDDB",
+"sub_4FDEBA"
+],
+"cons": 1
+},
+{
+"op": 85,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4D3A76",
+"sub_4FCF18"
+],
+"cons": 1
+},
+{
+"op": 86,
+"deg": [
+2
+],
+"seq": [
+"u16"
+],
+"nsites": 2,
+"names": [
+"sub_4D3BA3",
+"sub_4F9562"
+],
+"cons": 1
+},
+{
+"op": 87,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4D9FBE",
+"sub_4F95F2"
+],
+"cons": 2
+},
+{
+"op": 88,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_4DA048",
+"sub_4F7327",
+"sub_4F9697"
+],
+"cons": 3
+},
+{
+"op": 89,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 4,
+"names": [
+"sub_505BD7",
+"sub_506254",
+"sub_507D72",
+"sub_50803B"
+],
+"cons": 4
+},
+{
+"op": 90,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4DA0C5",
+"sub_4F975D"
+],
+"cons": 2
+},
+{
+"op": 91,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4D69C8",
+"sub_5031B5"
+],
+"cons": 2
+},
+{
+"op": 92,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_4D6180",
+"sub_502AE6"
+],
+"cons": 2
+},
+{
+"op": 93,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_4FD1C5"
+],
+"cons": 1
+},
+{
+"op": 94,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32",
+"str",
+"u8",
+"str"
+],
+"nsites": 3,
+"names": [
+"CChattingStage::sub_4D6F47",
+"CPrepareStage::sub_5034D7",
+"CExchangeStage::sub_5C779E"
+],
+"cons": 1
+},
+{
+"op": 95,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u16"
+],
+"nsites": 6,
+"names": [
+"sub_4D36EE",
+"sub_4FA218",
+"CItemBoxOwner::sub_5196EB",
+"CItemBoxOwner::sub_51CB58",
+"sub_51D674",
+"CItemBoxOwner::sub_5C3261"
+],
+"cons": 6
+},
+{
+"op": 96,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_4F7858"
+],
+"cons": 1
+},
+{
+"op": 97,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str",
+"u32",
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_4CF61D"
+],
+"cons": 1
+},
+{
+"op": 98,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_4DAB2E"
+],
+"cons": 1
+},
+{
+"op": 99,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u16",
+"u32",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_4D4213"
+],
+"cons": 1
+},
+{
+"op": 100,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5C37AD"
+],
+"cons": 1
+},
+{
+"op": 101,
+"deg": [
+2
+],
+"seq": [
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_5C42F1"
+],
+"cons": 1
+},
+{
+"op": 103,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CMyPageDialog::sub_593DFD"
+],
+"cons": 1
+},
+{
+"op": 104,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_4E1D7C"
+],
+"cons": 1
+},
+{
+"op": 105,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u16",
+"u8",
+"str",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_488713"
+],
+"cons": 1
+},
+{
+"op": 106,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_4BB968"
+],
+"cons": 1
+},
+{
+"op": 109,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8",
+"u8",
+"u16"
+],
+"nsites": 5,
+"names": [
+"sub_44BDB6",
+"sub_452B96",
+"CGOGameBomb::sub_459D15",
+"CGOGameBomber::sub_45A4E9",
+"sub_51A58A"
+],
+"cons": 4
+},
+{
+"op": 113,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u16",
+"u16",
+"u8",
+"u8"
+],
+"nsites": 13,
+"names": [
+"sub_44D5A7",
+"CGOBomber::sub_44E3EC",
+"sub_44F6C0",
+"sub_452DB5",
+"sub_453F3B",
+"sub_4541DC"
+],
+"cons": 3
+},
+{
+"op": 114,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16",
+"u16",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_548D82"
+],
+"cons": 1
+},
+{
+"op": 115,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16"
+],
+"nsites": 5,
+"names": [
+"CGONpcAttackMon::sub_552F46",
+"CGONpcBasicMon::sub_553F3D",
+"sub_555340",
+"sub_556322",
+"sub_557217"
+],
+"cons": 5
+},
+{
+"op": 116,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16"
+],
+"nsites": 1,
+"names": [
+"CGONpcAttackMon::sub_55217B"
+],
+"cons": 1
+},
+{
+"op": 117,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u8",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16",
+"u8",
+"u16",
+"u16",
+"u16",
+"u16"
+],
+"nsites": 21,
+"names": [
+"CScriptObject::sub_462DCB",
+"sub_555817",
+"CGONpcIceMon::sub_555AD1",
+"sub_556524",
+"sub_5565B7",
+"sub_55868C"
+],
+"cons": 14
+},
+{
+"op": 118,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 5,
+"names": [
+"sub_5169B1",
+"sub_516A31",
+"sub_516ABB",
+"sub_516B45",
+"CGONpcBombMissile::sub_554DB5"
+],
+"cons": 3
+},
+{
+"op": 122,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_518CAA"
+],
+"cons": 1
+},
+{
+"op": 123,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"CGOBomber::sub_452B11"
+],
+"cons": 1
+},
+{
+"op": 124,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_452FC9"
+],
+"cons": 1
+},
+{
+"op": 126,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_51A70F"
+],
+"cons": 1
+},
+{
+"op": 127,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"CStageClearComponent::sub_548BF5"
+],
+"cons": 1
+},
+{
+"op": 128,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_516906"
+],
+"cons": 1
+},
+{
+"op": 129,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_450204",
+"sub_453DDB"
+],
+"cons": 2
+},
+{
+"op": 130,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_51A93E"
+],
+"cons": 1
+},
+{
+"op": 131,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_51A83A"
+],
+"cons": 1
+},
+{
+"op": 132,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16",
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_520B4F",
+"sub_520CD3"
+],
+"cons": 2
+},
+{
+"op": 133,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u16",
+"u16",
+"u8",
+"u16",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_51D530"
+],
+"cons": 1
+},
+{
+"op": 134,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u32",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CGOTileStaticLucci::sub_546DFF"
+],
+"cons": 1
+},
+{
+"op": 136,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32",
+"u32",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5176EA"
+],
+"cons": 1
+},
+{
+"op": 137,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"mem"
+],
+"nsites": 1,
+"names": [
+"sub_5FB44C"
+],
+"cons": 1
+},
+{
+"op": 138,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5FC494"
+],
+"cons": 1
+},
+{
+"op": 139,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_514BC6"
+],
+"cons": 1
+},
+{
+"op": 140,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_533807"
+],
+"cons": 1
+},
+{
+"op": 141,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_53401D"
+],
+"cons": 1
+},
+{
+"op": 142,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_608911"
+],
+"cons": 1
+},
+{
+"op": 144,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_60A86F"
+],
+"cons": 1
+},
+{
+"op": 145,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_53B635",
+"sub_5406F8",
+"sub_548A16"
+],
+"cons": 3
+},
+{
+"op": 146,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5167AB"
+],
+"cons": 1
+},
+{
+"op": 147,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 7,
+"names": [
+"sub_542671",
+"sub_542714",
+"sub_5438E1",
+"sub_5445A2",
+"sub_544688",
+"CTimebombDetermining::sub_5448E6"
+],
+"cons": 4
+},
+{
+"op": 148,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CUDPPeerMan::sub_5FE581"
+],
+"cons": 1
+},
+{
+"op": 149,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u32",
+"u8",
+"u32"
+],
+"nsites": 3,
+"names": [
+"CBombOwner::sub_439531",
+"sub_517D8C"
+],
+"cons": 2
+},
+{
+"op": 150,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CUDPPeerMan::sub_5FE581"
+],
+"cons": 1
+},
+{
+"op": 151,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_4F8958"
+],
+"cons": 1
+},
+{
+"op": 154,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16"
+],
+"nsites": 2,
+"names": [
+"CGOGameBomber::sub_45A05E",
+"CGOGameBomber::sub_45A0D0"
+],
+"cons": 2
+},
+{
+"op": 155,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u8",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_55868C"
+],
+"cons": 1
+},
+{
+"op": 156,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16",
+"u16"
+],
+"nsites": 4,
+"names": [
+"CPrepareStrategyAIBattle::sub_507A86",
+"CAIBattleComponent::sub_561C45",
+"CAIBattleComponent::sub_561ED6"
+],
+"cons": 2
+},
+{
+"op": 157,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16",
+"u16"
+],
+"nsites": 2,
+"names": [
+"sub_50D681",
+"sub_50F769"
+],
+"cons": 1
+},
+{
+"op": 158,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_4F89AF"
+],
+"cons": 1
+},
+{
+"op": 159,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u16",
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_561B10"
+],
+"cons": 1
+},
+{
+"op": 258,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_6186BD"
+],
+"cons": 1
+},
+{
+"op": 264,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"CLobbyStage::sub_4EF2D0"
+],
+"cons": 1
+},
+{
+"op": 272,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 3,
+"names": [
+"CShopStageNew::sub_5844F1",
+"sub_586535",
+"sub_60CF9C"
+],
+"cons": 3
+},
+{
+"op": 274,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"str",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_602373"
+],
+"cons": 1
+},
+{
+"op": 275,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u16",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_619D29"
+],
+"cons": 1
+},
+{
+"op": 277,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 6,
+"names": [
+"sub_474790",
+"sub_5840BC",
+"sub_5841E3",
+"CShopStageNew::sub_584313",
+"CShopStageNew::sub_58BD9E",
+"CMyPageDialog::sub_593DFD"
+],
+"cons": 4
+},
+{
+"op": 278,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u32",
+"str"
+],
+"nsites": 4,
+"names": [
+"sub_590677",
+"sub_6191B0",
+"sub_63E8AC",
+"sub_63EAD7"
+],
+"cons": 4
+},
+{
+"op": 279,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u32",
+"str"
+],
+"nsites": 1,
+"names": [
+"CShopTextDlg::sub_4A77DC"
+],
+"cons": 1
+},
+{
+"op": 280,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_618615"
+],
+"cons": 1
+},
+{
+"op": 281,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_60CF5B"
+],
+"cons": 1
+},
+{
+"op": 282,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_61875C"
+],
+"cons": 1
+},
+{
+"op": 283,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"str",
+"str",
+"str",
+"str",
+"u8"
+],
+"nsites": 2,
+"names": [
+"sub_57A0BB",
+"sub_612C03"
+],
+"cons": 1
+},
+{
+"op": 284,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str"
+],
+"nsites": 2,
+"names": [
+"sub_4AA48D",
+"sub_4AEF28"
+],
+"cons": 2
+},
+{
+"op": 285,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_50903B"
+],
+"cons": 1
+},
+{
+"op": 286,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_610886"
+],
+"cons": 1
+},
+{
+"op": 287,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"str"
+],
+"nsites": 3,
+"names": [
+"sub_4DF000"
+],
+"cons": 3
+},
+{
+"op": 288,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_63AFFB"
+],
+"cons": 1
+},
+{
+"op": 289,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_639D3A"
+],
+"cons": 1
+},
+{
+"op": 291,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32",
+"u32",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_585EFA"
+],
+"cons": 1
+},
+{
+"op": 292,
+"deg": [
+2
+],
+"seq": [
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_598DF5"
+],
+"cons": 1
+},
+{
+"op": 293,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_58D1EB"
+],
+"cons": 1
+},
+{
+"op": 297,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_4E2C22"
+],
+"cons": 1
+},
+{
+"op": 299,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_4C487E"
+],
+"cons": 1
+},
+{
+"op": 300,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_499935"
+],
+"cons": 1
+},
+{
+"op": 301,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u8",
+"str",
+"u8"
+],
+"nsites": 3,
+"names": [
+"sub_497D38",
+"sub_66D3F8"
+],
+"cons": 2
+},
+{
+"op": 302,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_498569"
+],
+"cons": 1
+},
+{
+"op": 303,
+"deg": [
+2
+],
+"seq": [
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_497DA0"
+],
+"cons": 1
+},
+{
+"op": 304,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"CLobbyStage::sub_4EF2D0"
+],
+"cons": 1
+},
+{
+"op": 305,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"CStage::sub_4DE3F0"
+],
+"cons": 1
+},
+{
+"op": 306,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 3,
+"names": [
+"CStage::sub_4DCD28",
+"*__thiscallsub_587D68",
+"sub_5A3A11"
+],
+"cons": 3
+},
+{
+"op": 307,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_63DCD3"
+],
+"cons": 1
+},
+{
+"op": 308,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_63DA1C"
+],
+"cons": 1
+},
+{
+"op": 309,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_63E8AC"
+],
+"cons": 1
+},
+{
+"op": 310,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"CGachaponDlg::sub_647DC8"
+],
+"cons": 1
+},
+{
+"op": 311,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 2,
+"names": [
+"sub_643199",
+"CGachaponDlg::sub_6471C1"
+],
+"cons": 2
+},
+{
+"op": 313,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_612C03"
+],
+"cons": 1
+},
+{
+"op": 314,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 3,
+"names": [
+"sub_4C48B5",
+"sub_596A60",
+"sub_596D8D"
+],
+"cons": 3
+},
+{
+"op": 315,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u32",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_646201"
+],
+"cons": 1
+},
+{
+"op": 316,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"CBasketDlg::sub_6451E1"
+],
+"cons": 1
+},
+{
+"op": 318,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_643138"
+],
+"cons": 1
+},
+{
+"op": 320,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_57780C"
+],
+"cons": 1
+},
+{
+"op": 321,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_577B7D"
+],
+"cons": 1
+},
+{
+"op": 324,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CUserMarketStage::sub_5DEE00"
+],
+"cons": 1
+},
+{
+"op": 325,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"CChatStage::sub_4D27EA"
+],
+"cons": 1
+},
+{
+"op": 326,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CStage::sub_4DE6C3"
+],
+"cons": 1
+},
+{
+"op": 327,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"CUserMarketStage::sub_5DECBD"
+],
+"cons": 1
+},
+{
+"op": 328,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u16",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5DD664"
+],
+"cons": 1
+},
+{
+"op": 329,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5E2669"
+],
+"cons": 1
+},
+{
+"op": 330,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5DB948"
+],
+"cons": 1
+},
+{
+"op": 331,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u16",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5DBA7A"
+],
+"cons": 1
+},
+{
+"op": 332,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5DF3EA"
+],
+"cons": 1
+},
+{
+"op": 333,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5E491F"
+],
+"cons": 1
+},
+{
+"op": 335,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5BCCD0"
+],
+"cons": 1
+},
+{
+"op": 336,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5AA269"
+],
+"cons": 1
+},
+{
+"op": 337,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_5B5B42"
+],
+"cons": 1
+},
+{
+"op": 338,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u32"
+],
+"nsites": 4,
+"names": [
+"sub_5B62E8",
+"sub_5B64EA",
+"sub_5B8C89",
+"sub_5B8E87"
+],
+"cons": 2
+},
+{
+"op": 339,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u16",
+"str"
+],
+"nsites": 4,
+"names": [
+"sub_5B24D4",
+"sub_5B25B5",
+"sub_5B4334"
+],
+"cons": 2
+},
+{
+"op": 340,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32"
+],
+"nsites": 2,
+"names": [
+"sub_5B882F",
+"sub_5C24AA"
+],
+"cons": 2
+},
+{
+"op": 341,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5BA0E0"
+],
+"cons": 1
+},
+{
+"op": 342,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str",
+"str",
+"str",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5ADB8B"
+],
+"cons": 1
+},
+{
+"op": 343,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str"
+],
+"nsites": 2,
+"names": [
+"sub_5AA412",
+"sub_5BC5BF"
+],
+"cons": 1
+},
+{
+"op": 344,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_5B9FCE"
+],
+"cons": 1
+},
+{
+"op": 345,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32",
+"u32"
+],
+"nsites": 2,
+"names": [
+"sub_5B9DD6",
+"sub_5BA3B7"
+],
+"cons": 2
+},
+{
+"op": 346,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32",
+"u32"
+],
+"nsites": 2,
+"names": [
+"sub_5AF6C2",
+"sub_5B2699"
+],
+"cons": 2
+},
+{
+"op": 347,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5B0E34"
+],
+"cons": 1
+},
+{
+"op": 348,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32"
+],
+"nsites": 2,
+"names": [
+"sub_5BC7C1",
+"sub_5BCA52"
+],
+"cons": 2
+},
+{
+"op": 349,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_5ACDC9"
+],
+"cons": 1
+},
+{
+"op": 350,
+"deg": [
+2
+],
+"seq": [
+"str",
+"u32"
+],
+"nsites": 3,
+"names": [
+"sub_5B7637",
+"sub_5C1AE2",
+"sub_5C28D0"
+],
+"cons": 2
+},
+{
+"op": 352,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u8",
+"str",
+"u32",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_5B0968"
+],
+"cons": 1
+},
+{
+"op": 353,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"str",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5C1AE2"
+],
+"cons": 1
+},
+{
+"op": 354,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5C173B"
+],
+"cons": 1
+},
+{
+"op": 355,
+"deg": [
+2
+],
+"seq": [
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_5BFED0"
+],
+"cons": 1
+},
+{
+"op": 356,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"str",
+"u32",
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_5B1FCB"
+],
+"cons": 1
+},
+{
+"op": 357,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str",
+"str",
+"u8",
+"str",
+"str",
+"u8",
+"str",
+"str",
+"u8",
+"str",
+"str"
+],
+"nsites": 4,
+"names": [
+"sub_4E0571"
+],
+"cons": 4
+},
+{
+"op": 358,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_4DBF28"
+],
+"cons": 1
+},
+{
+"op": 359,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_4DC9E8"
+],
+"cons": 1
+},
+{
+"op": 363,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"mem"
+],
+"nsites": 1,
+"names": [
+"CStage::sub_4E1393"
+],
+"cons": 1
+},
+{
+"op": 364,
+"deg": [
+2
+],
+"seq": [
+"str",
+"str"
+],
+"nsites": 3,
+"names": [
+"sub_488713",
+"CChatStage::sub_4D2F23",
+"sub_585EFA"
+],
+"cons": 3
+},
+{
+"op": 365,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_4DB48D"
+],
+"cons": 1
+},
+{
+"op": 366,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"CSquareStage::sub_5EE8B4"
+],
+"cons": 1
+},
+{
+"op": 367,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"sub_5F08BF"
+],
+"cons": 1
+},
+{
+"op": 368,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 5,
+"names": [
+"sub_5E9BA6",
+"sub_62F4B5"
+],
+"cons": 5
+},
+{
+"op": 371,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"CGOSquareBomber::sub_5E6595"
+],
+"cons": 1
+},
+{
+"op": 373,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8",
+"u16"
+],
+"nsites": 2,
+"names": [
+"CItemBoxOwner::sub_5EA44F",
+"CItemBoxOwner::sub_5EA5F6"
+],
+"cons": 2
+},
+{
+"op": 374,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5E9547"
+],
+"cons": 1
+},
+{
+"op": 375,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5EBB42"
+],
+"cons": 1
+},
+{
+"op": 376,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u32",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"CGOSquareBomber::sub_5E632C"
+],
+"cons": 1
+},
+{
+"op": 377,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32"
+],
+"nsites": 2,
+"names": [
+"CInventoryWndStrategyMyInfo::sub_60278F",
+"CInventoryWndStrategyMyInfo::sub_602B74"
+],
+"cons": 2
+},
+{
+"op": 378,
+"deg": [
+2
+],
+"seq": [
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_5EE11E"
+],
+"cons": 1
+},
+{
+"op": 379,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16"
+],
+"nsites": 1,
+"names": [
+"sub_5EBA2C"
+],
+"cons": 1
+},
+{
+"op": 380,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u16",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5EF20B"
+],
+"cons": 1
+},
+{
+"op": 382,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u16",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5EB200"
+],
+"cons": 1
+},
+{
+"op": 383,
+"deg": [
+2
+],
+"seq": [
+"u32",
+"u32"
+],
+"nsites": 2,
+"names": [
+"CInventoryWndStrategyMyInfo::sub_60278F",
+"CInventoryWndStrategyMyInfo::sub_602B74"
+],
+"cons": 2
+},
+{
+"op": 384,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u32",
+"u32",
+"str",
+"str"
+],
+"nsites": 3,
+"names": [
+"sub_436D08",
+"sub_436E77",
+"sub_436FC9"
+],
+"cons": 3
+},
+{
+"op": 385,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5CF2CD"
+],
+"cons": 1
+},
+{
+"op": 386,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5CF44A"
+],
+"cons": 1
+},
+{
+"op": 387,
+"deg": [
+2
+],
+"seq": [
+"u8",
+"u8",
+"str"
+],
+"nsites": 1,
+"names": [
+"sub_5D0728"
+],
+"cons": 1
+},
+{
+"op": 388,
+"deg": [
+2
+],
+"seq": [],
+"nsites": 1,
+"names": [
+"CLobbyStage::sub_4E4E45"
+],
+"cons": 1
+},
+{
+"op": 389,
+"deg": [
+2
+],
+"seq": [
+"u32"
+],
+"nsites": 1,
+"names": [
+"sub_630792"
+],
+"cons": 1
+},
+{
+"op": 391,
+"deg": [
+2
+],
+"seq": [
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5E9A2E"
+],
+"cons": 1
+},
+{
+"op": 392,
+"deg": [
+2
+],
+"seq": [
+"u16",
+"u8"
+],
+"nsites": 1,
+"names": [
+"sub_5FA01B"
+],
+"cons": 1
+},
+{
+"op": 394,
+"deg": [
+2
+],
+"seq": [
+"u16"
+],
+"nsites": 2,
+"names": [
+"sub_473B9D",
+"sub_482D39"
+],
+"cons": 2
+}
+]
