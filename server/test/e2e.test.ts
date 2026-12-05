@@ -135,6 +135,10 @@ test('client can connect, log in and receive user info', async () => {
   const eventsText = await fetch(`http://127.0.0.1:${PORT + 1}/api/events?n=500`).then((r) => r.text());
   expect(eventsText).not.toContain(password);
   expect(eventsText).toContain('[REDACTED]');
+  for (const n of ['0', '-1']) {
+    const empty = await fetch(`http://127.0.0.1:${PORT + 1}/api/events?n=${n}`).then((r) => r.json()) as { events: unknown[] };
+    expect(empty.events).toEqual([]);
+  }
   expect(log).not.toContain(password);
 
 

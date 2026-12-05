@@ -629,3 +629,10 @@ noEmit。backpressure、限額、timeout 與業務 payload 驗證等限制見 do
 身分；修復重登入覆寫 row id 導致舊紀錄遺失，以及 DB 寫入失敗前先切帳號的
 不一致。四項真實 SQLite／handler 測試包含 trigger 強制失敗與 rollback；共 162
 項，TypeScript noEmit 通過。登入政策與未定義狀態清理仍有範圍限制，見 docs/06 §13。
+
+### 9.23 觀測參數與快照隔離
+
+修正 recent(0) 因 slice(-0) 回整個緩衝，及非有限／負數／小數參數的隱含行為；
+並隔離 event fields 與 sent-id 的可變參照，避免呼叫端改寫留存資料與覆蓋率。
+三項單元測試及既有 HTTP 路徑驗證，共 165 項，TypeScript noEmit 通過。
+查詢範圍政策與未認證 API 的剩餘風險見 docs/06 §14。

@@ -199,3 +199,19 @@ accountId/accountName/sessionRowId/state；失敗時不會先切身分或發成�
 尚未定義。建立帳號與 session 替換不是同一交易；若開啟 auto-create，後續 session
 寫入失敗仍可能留下新帳號。普通 close 的 DB 失敗對帳亦未實作。資料庫異常目前
 由既有 Session handler-error 路徑記錄，未新增猜測的登入狀態碼。
+
+## 14. 後續觀測邊界：零筆查詢與可變參照已修復
+
+`Observers.recent(0)` 原本使用 `slice(-0)`，實際回傳整個事件緩衝；NaN 等參數
+亦可能回全部。現在統一正規化：有限數值截斷小數，負數與 0 回空清單，最多
+MAX_EVENTS=500；非有限數值回預設 100。HTTP `n` 先轉 number，因此空字串視為
+0、非數字字串視為 NaN。500 是既有保留上限，100 是既有查詢預設，不是協定常數。
+
+另外，record 的 fields 陣列、recent 回傳事件物件／fields 與 sentIdSet 原本
+與內部狀態共享參照。現對可變欄位複製，sent-id 回傳獨立 Set，避免呼叫端修改
+資料造成歷史或 pushGaps 覆蓋率失真。這不是 HTTP client 可以直接修改 server
+記憶體的漏洞，而是程式內 API 的封裝缺口。
+
+新增三項單元測試涵蓋參數邊界、輸入與回傳快照修改、sent-id 統計隔離，既有
+socket 登入測試亦透過 HTTP 驗證 n=0/-1 都不回事件。當前 165 項測試與 noEmit
+檢查通過。API 本身仍未認證；正規化參數不能防止他人主動查詢允許範圍的事件。

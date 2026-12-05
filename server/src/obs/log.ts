@@ -51,7 +51,9 @@ export class Observers {
   /** Client ids we could not route, keyed by why (see UNROUTED_REASONS). */
 
   private push(ev: Omit<PacketEvent, 'at'>) {
-    this.events.push({ at: new Date().toISOString(), ...ev });
+    // Keep caller-owned field arrays out of the retained event history.
+    this.events.push({ at: new Date().toISOString(), ...ev,
+      ...(ev.fields ? { fields: [...ev.fields] } : {}) });
     if (this.events.length > MAX_EVENTS) this.events.shift();
     if (ev.direction === 'in' && ev.pid !== undefined) {
       this.packetCount.set(ev.pid, (this.packetCount.get(ev.pid) ?? 0) + 1);
@@ -95,7 +97,13 @@ export class Observers {
   }
 
   recent(limit = 100): PacketEvent[] {
-    return this.events.slice(-limit);
+    // slice(-0) means the ENTIRE buffer, not zero events. Normalize external
+    // query values here so non-HTTP callers receive the same bounded behavior.
+    const requested = Number.isFinite(limit) ? Math.trunc(limit) : 100;
+    const n = Math.max(0, Math.min(MAX_EVENTS, requested));
+    if (n === 0) return [];
+    return this.events.slice(-n).map((event) => ({ ...event,
+      ...(event.fields ? { fields: [...event.fields] } : {}) }));
   }
 
   counts(): Record<number, number> {
@@ -109,7 +117,7 @@ export class Observers {
 
   /** Ids we have actually sent this process (not "ids some handler answers"). */
   sentIdSet(): Set<number> {
-    return this.sentIds;
+    return new Set(this.sentIds);
   }
 
   /**
