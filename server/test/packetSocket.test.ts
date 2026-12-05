@@ -25,6 +25,7 @@ function fakeClient() {
     expectedHeaders,
     /** Build a client -> server packet with the client's own header rule. */
     make(pid: number, payload = new Uint8Array(0)): Uint8Array {
+      // sub_724FA0: the *sending* side uses salt B (192).
       const b0 = ((keyIdx + 231) ^ (192 + sendKeyState)) & 0xff;
       const wire = buildPacket(pid, payload, { degree: DEGREE.CRC8, keystate: sendKeyState, headerByte: b0 });
       sendKeyState = (sendKeyState + 3) & 0xff;
@@ -34,6 +35,7 @@ function fakeClient() {
     read(wire: Uint8Array): Parsed {
       const b0 = wire[0];
       if (!handshakeDone) {
+        // sub_724F30: the *receiving* side uses salt A (102).
         keyIdx = ((b0 ^ (102 + recvKeyState)) - 231) & 0xff;
         handshakeDone = true;
       }
@@ -43,6 +45,26 @@ function fakeClient() {
     },
   };
 }
+
+describe('header byte salts', () => {
+  // sub_724FA0 (send) uses 192, sub_724F30 (recv) uses 102 — asymmetric on
+  // purpose.  A server checks with the client's send salt and sends with the
+  // client's recv salt; getting this backwards breaks from packet #2 onward.
+  test('server checks with 192 and sends with 102', () => {
+    const out: Uint8Array[] = [];
+    const sock = new PacketSocket(
+      { write: (b: Uint8Array) => { out.push(b); return b.length; }, end: () => {} } as never,
+      DEGREE.CRC8, () => {}, () => {},
+    );
+    // client's first packet: b0 = (keyIdx + 231) ^ (192 + 40)
+    const b0 = ((0 + 231) ^ (192 + 40)) & 0xff;
+    sock.push(buildPacket(3, new Uint8Array(0), { degree: DEGREE.CRC8, keystate: 40, headerByte: b0 }));
+
+    sock.send(10);
+    // client checks our header with 102: b0 = (keyIdx + 231) ^ (102 + 40)
+    expect(out[0][0]).toBe(((0 + 231) ^ (102 + 40)) & 0xff);
+  });
+});
 
 describe('PacketSocket', () => {
   test('accepts a rolling stream of client packets', () => {
