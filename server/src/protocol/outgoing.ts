@@ -30,23 +30,42 @@ export interface CharacterInfo {
 }
 
 /**
- * id 4 status 0 — the full login success payload (0x5CFA34 @ 410908-411050).
+ * id 4 status 0 — login success, as read by `sub_5CFA34` (offset 410908+).
+ *
+ * Verified read order (only the `status == 0` branch, and only the reads the
+ * client makes unconditionally or behind version gates we can satisfy with
+ * zeros):
  *
  * ```
- * u8  flag                     (only when version >= 5: two more u8s first)
- * u8  ...
- * u16 serverIndex
+ * [u8 a, u8 b]                    // only when the client's version >= 5
+ * u8  c                           // dword_8D1AC0 + 88
+ * u16 serverIndex                 // -> dword_8D1790
  * str16 accountName
- * u8  characterCount
- * characterCount × {
- *   u32 id, u32 skin, str16 name, str16 a, str16 b, u8 c, str16 d,
- *   u32 e, u8 f, u16 g, u8 h, (u16, u16 when version >= 30), u32 i
+ * u8  n                           // character count
+ * n × {
+ *   u32   id
+ *   u32   skin                  // second identity the client stores separately
+ *   str16 name
+ *   str16 guild
+ *   str16 title
+ *   u8    flag                  // -> CLocalUserInfo+...f[0]
+ *   str16 partner
+ *   u32   level
+ *   u8    sub                   // -> sub_5CD8AE
+ *   u16   unknown               // -> sub_676A5F
+ *   u8    slot                  // -> sub_676A06
+ *   [u16, u16]                  // only when version >= 30  (sub_4DC7EC / sub_4DC7A6)
+ *   u32   tail                  // -> sub_6623E7
  * }
- * u8  ..., (version >= 8 extras), u8 ..., u16 ...
+ * u8  d                           // dword_8D1790 + 292
+ * [version >= 8 payload]          // sub_6631A6: u32 n2 + n2×(u32,u16,u8,str16,u8)
+ * u8  e                           // + 368
+ * u16 f                           // + 512
  * ```
  *
- * Only the stable part is emitted here: sending a character list with all
- * optional tails zeroed keeps the client's reads in sync for any version.
+ * Because the version gates are driven by `init.xml`, the server sends the
+ * *lowest* variant (all gate bytes 0) — that is what the client reads when its
+ * version table is absent, and it keeps the packet short and unambiguous.
  */
 export function loginSuccess(
   serverIndex: number,
@@ -54,19 +73,19 @@ export function loginSuccess(
   characters: CharacterInfo[],
 ): Uint8Array {
   const w = new Writer(true);
-  w.u8(0);                       // flag / country byte
+  w.u8(0);                       // version >= 5 gate, left closed
   w.u8(0);                       // dword_8D1AC0 + 88
   w.u16(serverIndex);
   w.str(accountName);
   w.u8(characters.length);
   for (const c of characters) {
     w.u32(c.id);
-    w.u32(c.id);                 // "skin" — the client stores it separately
+    w.u32(c.id);                 // skin
     w.str(c.name);
-    w.str(c.extra?.[0] ?? '');
-    w.str(c.extra?.[1] ?? '');
+    w.str(c.extra?.[0] ?? '');   // guild
+    w.str(c.extra?.[1] ?? '');   // title
     w.u8(0);
-    w.str(c.extra?.[2] ?? '');
+    w.str(c.extra?.[2] ?? '');   // partner
     w.u32(c.level);
     w.u8(0);
     w.u16(0);
@@ -74,9 +93,33 @@ export function loginSuccess(
     w.u32(0);
   }
   w.u8(0);                       // dword_8D1790 + 292
+  w.u8(0);                       // version >= 8 payload left empty
   w.u8(0);                       // + 368
   w.u16(0);                      // + 512
   return w.finish();
+}
+
+/**
+ * id 4 status 0 — the *variant* the retail client shows a character picker
+ * with.  Identical to `loginSuccess` except that the version >= 5 gate is open,
+ * which makes the client read two extra bytes right after the status byte.
+ * Use it only against a client whose init.xml declares version >= 5.
+ */
+export function loginSuccessV5(
+  serverIndex: number,
+  accountName: string,
+  characters: CharacterInfo[],
+  a = 0,
+  b = 0,
+): Uint8Array {
+  const plain = loginSuccess(serverIndex, accountName, characters);
+  const out = new Uint8Array(plain.length + 2);
+  // status byte (masked) is at 0; insert the two gated bytes after it
+  out[0] = plain[0];
+  out[1] = (a ^ 0x5a) & 0xff;
+  out[2] = (b ^ 0x5a) & 0xff;
+  out.set(plain.subarray(1), 3);
+  return out;
 }
 
 /**

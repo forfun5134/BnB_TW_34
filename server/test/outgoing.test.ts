@@ -3,7 +3,7 @@ import { Reader, Writer } from '../src/protocol/table.ts';
 import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
-  timebomb, notice,
+  timebomb, notice, loginSuccess, loginSuccessV5,
 } from '../src/protocol/outgoing.ts';
 
 test('id 30 chat payload is u16 count + count str16 lines', () => {
@@ -74,4 +74,44 @@ test('deflated smart stream round-trips', () => {
 test('smart stream rejects a wrong magic byte the way the client does', () => {
   const bad = new Writer(true).u32(3).bytes(new Uint8Array([0x19, 1, 2])).finish();
   expect(() => openSmartStream(bad, true)).toThrow('wrong magic number');
+});
+
+test('id 4 login success read order matches sub_5CFA34', () => {
+  const r = new Reader(loginSuccess(3, 'acct', [
+    { id: 11, level: 7, name: 'bob', extra: ['g', 't', 'p'] },
+  ]), true);
+  expect(r.u8()).toBe(0);   // version gate closed
+  expect(r.u8()).toBe(0);   // dword_8D1AC0 + 88
+  expect(r.u16()).toBe(3);  // server index
+  expect(r.str()).toBe('acct');
+  expect(r.u8()).toBe(1);   // one character
+  expect(r.u32()).toBe(11); // id
+  expect(r.u32()).toBe(11); // skin
+  expect(r.str()).toBe('bob');
+  expect(r.str()).toBe('g');
+  expect(r.str()).toBe('t');
+  expect(r.u8()).toBe(0);
+  expect(r.str()).toBe('p');
+  expect(r.u32()).toBe(7);  // level
+  expect(r.u8()).toBe(0);
+  expect(r.u16()).toBe(0);
+  expect(r.u8()).toBe(0);
+  expect(r.u32()).toBe(0);
+  expect(r.u8()).toBe(0);   // + 292
+  expect(r.u8()).toBe(0);   // version >= 8 block, empty
+  expect(r.u8()).toBe(0);   // + 368
+  expect(r.u16()).toBe(0);  // + 512
+  expect(r.remaining).toBe(0);
+});
+
+test('loginSuccessV5 only differs by the two gated bytes', () => {
+  const a = loginSuccess(0, 'x', []);
+  const b = loginSuccessV5(0, 'x', [], 7, 9);
+  expect(b.length).toBe(a.length + 2);
+  expect(b[0]).toBe(a[0]);
+  const r = new Reader(b, true);
+  r.u8();
+  expect(r.u8()).toBe(7);
+  expect(r.u8()).toBe(9);
+  expect(r.u8()).toBe(0); // dword_8D1AC0 + 88
 });

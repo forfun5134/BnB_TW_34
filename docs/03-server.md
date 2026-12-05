@@ -68,12 +68,12 @@ server/
 | id 4 登入成功封包帶著角色清單 | `e2e.test.ts` | ✅ |
 | 錯誤密碼被拒但不斷線 | `e2e.test.ts` | ✅ |
 | pcap 重組 + 線上封包解碼 | `pcap.test.ts` | ✅ |
-| 重要送出封包的長度（id 30/12/50/7/73/186） | `outgoing.test.ts` | ✅ |
+| 重要送出封包的長度（id 4/30/12/50/7/73/186） | `outgoing.test.ts` | ✅ |
 | `CISmartStream` 容器（原樣 / zlib / 壞 magic） | `outgoing.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 58 pass
+ 60 pass
  0 fail
 ```
 
@@ -86,10 +86,30 @@ client                          server
   │  id 4  u8 mode, str16 id, str16 pw
   ├──────────────────────────────►│  找帳號（可自動建立）→ 開 session 列
   │                               │
-  │◄──────────────────────────────┤  id 4   u8 status（0 = ok）
+  │◄──────────────────────────────┤  id 4   u8 status（0 = ok）+ 角色清單
   │◄──────────────────────────────┤  id 73  u32 count = 0（PUserInfoResult 空包）
-  │◄──────────────────────────────┤  id 39  str16 公告文字
+  │◄──────────────────────────────┤  id 39  CISmartStream（公告文字）
 ```
+
+**id 4 成功封包的實際讀取順序**（`sub_5CFA34`，status = 0 分支）：
+
+| 順序 | 型別 | 去向／條件 |
+|---|---|---|
+| 1 | `u8 status` | 0 = 成功 |
+| 2 | `u8 a`, `u8 b` | **僅當客戶端版本 ≥ 5**（`sub_6550AD(5)`） |
+| 3 | `u8 c` | `dword_8D1AC0 + 88` |
+| 4 | `u16 serverIndex` | `dword_8D1790` |
+| 5 | `str16 accountName` | |
+| 6 | `u8 n` | 角色數量 |
+| 7 | n × 角色 | `u32 id, u32 skin, str16 name, str16 guild, str16 title, u8, str16 partner, u32 level, u8, u16, u8, [u16 u16 當版本 ≥ 30], u32` |
+| 8 | `u8 d` | `dword_8D1790 + 292` |
+| 9 | 版本 ≥ 8 區塊 | `u32 n2 + n2×(u32,u16,u8,str16,u8)`；本專案送 `u8 0` 關閉 |
+| 10 | `u8 e` | `+ 368` |
+| 11 | `u16 f` | `+ 512` |
+
+版本閘門由 `init.xml` 決定，所以伺服器採「全部關閉」的最低變體
+（`loginSuccess()`）；若目標客戶端宣告版本 ≥ 5，改用 `loginSuccessV5()`
+（多兩個 `u8`，其餘相同）。
 
 選伺服器階段：
 
