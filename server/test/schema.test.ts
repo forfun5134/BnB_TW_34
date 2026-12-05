@@ -58,3 +58,41 @@ test('the incoming table has a handler for every id it lists', () => {
   expect(noStage.length).toBeLessThan(30);
   expect(noStage.every((k) => INCOMING[k].handler.startsWith('sub_'))).toBe(true);
 });
+
+/**
+ * Id-space consistency, checked both ways.
+ *
+ * A handler registered for an id the *client* never sends is usually a
+ * misread opcode, and a client id we have no handler for silently does
+ * nothing (session.unknown only logs).  Both are cheap to catch here.
+ */
+test('no handler is registered for an id the client never sends', async () => {
+  // handlers register at import time, so import them for this check
+  await import('../src/handlers/login.ts');
+  await import('../src/handlers/misc.ts');
+  const { registry } = await import('../src/handlers/index.ts');
+  const stray = [...registry.keys()].filter((p) => OUTGOING[p] === undefined).sort((a, b) => a - b);
+  expect(stray).toEqual([]);
+});
+
+test('a silent ack is never sent for a server -> client only id', async () => {
+  // 19 ids used to sit in SILENT_ACK that the client only ever *receives*
+  // (channel notices, the timebomb, session refreshes).  Echoing those back
+  // impersonates a server push.  handlers/misc.ts must keep them out.
+  await import('../src/handlers/login.ts');
+  await import('../src/handlers/misc.ts');
+  const { registry } = await import('../src/handlers/index.ts');
+  const pushIds = [...registry.keys()].filter(
+    (p) => OUTGOING[p] === undefined && INCOMING[p] !== undefined,
+  );
+  expect(pushIds).toEqual([]);
+});
+
+test('every incoming schema id is a real dispatched id', () => {
+  // Sanity both ways: nothing in the incoming table should claim to be an id
+  // whose client-side handler we failed to find (all entries have one).
+  const bad = Object.entries(INCOMING)
+    .filter(([, v]) => !/^(sub_[0-9A-F]+|vtbl\+\d+)$/.test(v.handler))
+    .map(([k]) => k);
+  expect(bad).toEqual([]);
+});

@@ -23,7 +23,7 @@
 * `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 71 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 74 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---

@@ -52,6 +52,9 @@ export class Session implements PacketContext {
     );
   }
 
+  /** Client ids seen this session that had no registered handler. */
+  private readonly unhandled = new Set<number>();
+
   private onPacket(pid: number, payload: Uint8Array): void {
     const decoded = decodePayload(pid, payload);
     const known = OUTGOING[pid] !== undefined;
@@ -88,7 +91,19 @@ export class Session implements PacketContext {
   }
 
   unknown(pid: number): void {
-    this.obs.trace(`#${this.id} id ${pid} has no handler yet`);
+    // A client id we cannot route is worth surfacing, not just tracing: it
+    // means either a missing handler or (more likely) an id we mis-recovered.
+    // Logged once per id per session so a chatty client cannot flood the log.
+    if (this.unhandled.has(pid)) return;
+    this.unhandled.add(pid);
+    this.obs.warn(`#${this.id} client id ${pid} has no handler (ignored)`);
+    this.obs.record({
+      direction: 'system',
+      session: this.id,
+      pid,
+      message: 'unhandled client id',
+      state: this.state,
+    });
   }
 
   /** Send a server -> client packet.  `payload` is everything after the u16 id. */

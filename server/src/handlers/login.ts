@@ -1,5 +1,6 @@
 import { on, num, str } from './index.ts';
 import type { Session } from '../session.ts';
+import { Writer } from '../protocol/table.ts';
 import {
   loginResult, LOGIN_STATUS, loginForbidden, loginSuccess, userInfoEmpty, chat, notice,
   serverStatus, SERVER_STATUS_OK,
@@ -73,12 +74,16 @@ on(20, (f, ctx) => {
   s.send(30, chat(`<${s.accountName || 'guest'}> ${text}`));
 });
 
-/** Ping-ish keepalive: ids 61/64 come in pairs, answer with the same id. */
-for (const pid of [61, 64]) {
-  on(pid, (_f, ctx) => {
-    (ctx as Session).send(pid);
-  });
-}
+/**
+ * Keepalive.  Only id 64 exists: `sub_4C4798` sends it with a u16 payload and
+ * the sender fires once (`*(this+1049) = 1` guards a repeat).  Echo the same
+ * u16 back so the client's round-trip accounting stays balanced.  Id 61 is not
+ * a packet at all — `sub_65539A(…, 61)` writes a row into a config table.
+ */
+on(64, (f, ctx) => {
+  const s = ctx as Session;
+  s.send(64, new Writer(true).u16(num(f, 0, 0)).finish());
+});
 
 /**
  * Client asks whether the chosen server is joinable (id 7).  The reply is a

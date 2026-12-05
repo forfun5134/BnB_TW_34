@@ -15,7 +15,19 @@ import type { Session } from '../session.ts';
  */
 const SILENT_ACK = [
   /*
-   * Deliberately absent (server-initiated or crash-report traffic):
+   * Only ids the client actually *sends* belong here: an echo tells the client
+   * "request accepted, nothing to say".  Two classes were being registered by
+   * mistake and are now excluded (test/schema.test.ts enforces both):
+   *
+   *   - ids that only appear in the server -> client table (`INCOMING`):
+   *     16, 125, 196, 198, 201, 204, 206, 208, 211, 224, 235, 237, 240, 248,
+   *     267, 268, 269, 294, 297.  Answering them pretends to be a server push
+   *     (a channel notice, a timebomb, a session refresh), which is far worse
+   *     than staying quiet.
+   *   - ids no `CSendPacket` constructor ever uses: 48, 58, 61, 189, 191, 250,
+   *     251, 252, 253, 254, 256, 314, 317, 322, 362, 365, 366, 367, 381.
+   *
+   * Deliberately absent for the same reason (server-initiated or crash traffic):
    *   7, 8   crash log / minidump upload (sub_62D843, sub_65879D) — echoing
    *          them back would look like "upload again" to the client
    *   9      crash dump offset request (client sends u32 in sub_4DB48D); the
@@ -25,10 +37,8 @@ const SILENT_ACK = [
    *   11     session notice stream, 13 is a per-stage vtable hook
    *   186    server -> client typed packet (PTimebombServer), never inbound
    */
-  16, 48, 58, 65, 66, 67, 68, 72, 74, 79, 81, 91, 100, 124, 125,
-  189, 191, 196, 198, 201, 204, 206, 208, 211, 224, 235, 237, 240, 248,
-  250, 251, 252, 253, 254, 256, 267, 268, 269, 294, 297, 300, 301, 302, 303,
-  309, 314, 316, 317, 320, 322, 326, 362, 363, 365, 366, 367, 374, 381,
+  65, 66, 67, 68, 72, 74, 79, 81, 91, 100, 124,
+  300, 301, 302, 303, 309, 316, 320, 326, 363, 374,
 ];
 
 for (const pid of SILENT_ACK) {
