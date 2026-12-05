@@ -69,8 +69,8 @@
 | 286 | `u32 u32` | `u16` |
 | 287 | `u8 str16 str16` | `u16 u32 u32` |
 | 289 | `u32` | `str16 u32 u32` |
-| 291 | `u32 u32 u32 u32 u32` | `str16 u32 u32` |
-| 292 | `str16` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16` |
+| 291 | `u32 u32 u32 u32 u32` | `u32 u32` |
+| 292 | `str16` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16 u32` |
 | 293 | `str16 str16 str16` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16` |
 | 301 | `str16 u8` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 302 | `str16 u32` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |

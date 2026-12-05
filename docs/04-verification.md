@@ -356,3 +356,39 @@ docs/04 §9 開頭那個問題的第三次出現。
 
 > 教訓：**hand-推出來的鏈，要在原文裡指出那個減法運算式的位置**。我推得出 349，
 > 只證明我可以在腦中構造一條鏈，不證明 C 裡有它。
+
+### 9.9 本體讀取、呼叫端前綴與條件格式再核對
+
+本輪將 dispatch、handler 本體、callee 與既有 schema 交叉比對，不能將
+「本體有幾個 reader 呼叫」直接當成 wire 欄位數：列表會重複、分支互斥，
+而呼叫端可能已經消耗前綴。以下修正保存在 `tools/overrides.json`：
+
+| id | 證據與修正 |
+|---|---|
+| 1/2/3/8 | 恢復 pin override 時遺失的 `lists`；沿用未證實 incoming 身分，不因此提高可信度。 |
+| 10 | `sub_65D2A1 → sub_65CE39` 讀 u8，非零才讀 stream；取消 `exact:true`。 |
+| 20 | `sub_4D91B3` 是跳至 `sub_4D1115` 的 jmp thunk；保留 thunk/dispatch_at。本體先讀 str16，僅首字串為 `//` 且尚有資料才再讀 str16，最後讀 u8；`require:1, exact:false`。 |
+| 255 | `sub_58739C`：u8 後條件讀 u32、**str16、stream**，再固定四組 (u32,u32)。舊表漏掉 stream 前的字串。 |
+| 266 | dispatcher 先讀 u8；非零才讀 u32 n，n>0 才呼叫 `sub_46F88D`。callee 讀一個標題 str16，再讀 min(n,1024) 個 str16。`sub_437E70` 是複製字串，不是 atoi；本輪最初將標題誤判為字串計數，經呼叫端交叉核對後已撤回。`lists.count_from=1` 註記計數來自較早的 u32，並非 title。 |
+| 290 | `sub_589F59`：str16、u32 n、n 組 **(u32,u32)**；舊表每組僅記一個 u32。 |
+| 291 | `sub_5DEC81`：**u32 n、n 個 u32**，沒有 str16。 |
+| 292 | `sub_5AC6F9`：u16 n、n 筆既有十欄記錄，列表外還有無條件 **u32 total**；n=0 也讀。 |
+
+61、64 的 `sub_4DB638` 雖無直接 reader，但轉呼叫 `sub_61D6AF`，確實先讀
+stream；不得因 wrapper 本體沒有 reader 就改成空 payload。
+
+**仍未完整建模，不算已解決：**
+
+- **358** `sub_5CF44A` 的 `v10=a2`：最多兩槽，各讀 present u8，非零時再讀
+  u8 與三個 u8；對話框取消可提前退出。目前 `fields:[u8]` 只是保守前綴，
+  已設 `exact:false`，不是完整 wire schema。
+- **359** `sub_5D0728`：既有 lists 只涵蓋 status 0 的兩槽條件資料；status 4
+  另讀兩組 flag u8 + 條件 str16（經 `v42` alias）。status 1/2/3 等僅讀狀態。
+  已設 `require:1, exact:false`，完整多分支表示法尚待補齊。
+- `lists.count_from/max_count` 是分析中繼資料，不代表 server 已有通用 decoder
+  執行這些限制；上述 flat fields 仍是路徑摘要，不可當固定長度序列直接串接。
+
+`tools/schema_body_check.py` 僅固定核對 **255/266/290/291 四條人工審閱路徑**，
+並以四個舊錯誤形狀做 mutation regression，確保不是一律放行；已接進 regen
+與測試。它**不是全表、跨函式或控制流程完整性證明**。其餘未納入的 id 不因
+此工具顯示零錯誤而視為已驗證。

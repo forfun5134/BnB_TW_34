@@ -58,6 +58,14 @@ test('the conditional-read / counted-loop audit is clean', async () => {
   const out = proc.stdout.toString() + proc.stderr.toString();
   expect(out).not.toContain('NEW ');
   expect(out).not.toContain('GONE ');
+  // The loop-count line is the one that regressed silently: pinning ids 1/2/3/8
+  // in overrides.json replaced their rows wholesale and dropped `lists`, so the
+  // schema said "two u16" where the wire is "count + n x u16".  cond_audit knew
+  // (it printed 27 of 32) but nothing failed.  Only id 4 is allowed to be a
+  // loop without lists[] - its count IS the field, see docs/02 sec 3.2d.
+  const m = out.match(/loop reads but schema has no lists\[\] \(allowed exception, id\): ([0-9, ]+)/);
+  expect(m, out.slice(-400)).not.toBeNull();
+  expect(m![1].split(',').map((x) => x.trim()).filter(Boolean)).toEqual(['4']);
   expect(proc.exitCode).toBe(0);
 }, 120_000);
 

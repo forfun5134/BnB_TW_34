@@ -35,9 +35,9 @@ A row is only trustworthy when it is `ok`/`list` *and* its id appears in
 | `—` | 103 |
 | `ok` | 100 |
 | `n/a` | 28 |
-| `list` | 24 |
 | `reviewed` | 23 |
-| `cond` | 20 |
+| `cond` | 22 |
+| `list` | 22 |
 | `signal` | 9 |
 
 ## Typed packets (registered outside the id dispatcher)
@@ -111,16 +111,16 @@ reply and will receive nothing further.
 
 | id | S→C schema | bytes | C→S schema | purpose evidence |
 |---:|---|---:|---|---|
-| 1 | u16, u16 |  |  |  |
-| 2 | u16, u16 |  |  |  |
-| 3 | u16, u16 |  | str16, u8 | on send: str `ErrWrongId`, `DescID` |
+| 1 | u16, n*{u16}, u16 |  |  |  |
+| 2 | u16, n*{u16}, u16 |  |  |  |
+| 3 | u16, n*{u16}, u16 |  | str16, u8 | on send: str `ErrWrongId`, `DescID` |
 | 4 | u8, str16, u8 |  | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
 | 5 | u8, u8 | fixed | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
 | 6 | u8 | fixed | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
 | 7 | u8, str16, u8, u32, u32, u16 | fixed | str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |
-| 8 | u16, u16 |  | u8, u32, bytes | on send: str `%s\\%s`, `Crash_CA.dmp` |
+| 8 | u16, n*{u16}, u16 |  | u8, u32, bytes | on send: str `%s\\%s`, `Crash_CA.dmp` |
 | 9 | u32 | fixed | u32 | on send: config key 25 |
-| 10 | u8, stream | fixed | str16, u32 | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. — on send: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 |
+| 10 | u8, stream |  | str16, u32 | u8 flag then CISmartStream; read in sub_65CE39, not the handler body. — on send: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 |
 | 11 | stream | fixed | u8, str16, str16, str16, str16, str16, u32, u32, u8 | on send: str `%s%s%s%s%s` |
 | 12 | u16, n*{u16}, u16 | fixed | — | on send: str `CannotWithSquareUser`, `/go %s`; vtable +284 |
 | 13 | — |  | u32, u32, u32, u32 | on send: config key 36/53 |
@@ -130,7 +130,7 @@ reply and will receive nothing further.
 | 17 | str16, str16, u32, u8 | fixed |  | on receive: str ` : `, `      ` |
 | 18 | — |  |  |  |
 | 19 | — |  |  |  |
-| 20 | str16, str16, u8 | fixed | str16, str16 | on receive: str ` : `, `      `; vtable +340 — on send: str `NotValidCommand`, `CantChat30Sec`; vtable +340 |
+| 20 | str16, str16, u8 |  | str16, str16 | on receive: str ` : `, `      `; vtable +340 — on send: str `NotValidCommand`, `CantChat30Sec`; vtable +340 |
 | 21 | — |  | u16, u32, str16, u8 | on send: str `NotValidUserId`, `CantInviteSelf` |
 | 22 | str16 | fixed | u8, str16 | on receive: str `\n      ` — on send: vtable +304,+308 |
 | 23 | u8, str16 | fixed |  | on receive: str `NotInSameChannel` |
@@ -289,7 +289,7 @@ reply and will receive nothing further.
 | 244 | u8 | fixed |  |  |
 | 245 | u8 | fixed |  |  |
 | 249 | str16, u32, u32, u8 | fixed |  |  |
-| 255 | u8, u32, stream, n*{u32, u32}, u32, u32 | fixed |  | on receive: str `ErrorBuying`, `ErrorBuying` |
+| 255 | u8, u32, str16, stream, n*{u32, u32}, u32, u32 |  |  | on receive: str `ErrorBuying`, `ErrorBuying` |
 | 257 | — | fixed |  |  |
 | 258 | u32, n*{u32}, u32, u32, u32, str16 | fixed | — | on receive: str `ErrorBasketInfoEmpty` — on send: str `packagemap.ini` |
 | 259 | u32, n*{u32, u32}, u32, u32 | fixed |  |  |
@@ -299,7 +299,7 @@ reply and will receive nothing further.
 | 263 | u8, u32 | fixed |  | signal-only — on receive: str `fxstock.ini` |
 | 264 | str16, u8 | fixed | — | on send: str `Lobby/LB_Bt_All`, `AllTab`; config key 1/4/5/14/30/36/48/52/61 |
 | 265 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
-| 266 | u8, u32, n*{str16} | fixed |  | u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D. |
+| 266 | u8, u32, str16, n*{str16}, str16 |  |  | u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D. |
 | 267 | u8 | fixed |  |  |
 | 268 | str16, u8, u32, u8, u8 | fixed |  |  |
 | 269 | u16 | fixed |  |  |
@@ -323,9 +323,9 @@ reply and will receive nothing further.
 | 287 | u16, u32, u32 | fixed | u8, str16, str16 | on receive: str `UMSuccessChageLucci` — on send: str `VinaIDRegUrl`, `http://www.boom.com.vn` |
 | 288 | u16, u32, u32, bytes | fixed | — | on receive: str `UMSuccessBuyItem` — on send: str `Shop/S_BtStopAni` |
 | 289 | str16, u32, n*{u32}, u32 | fixed | u32 | on receive: str `%s[%s] `, `UMItemExpired1` — on send: str `DeleteDC`, `DeleteDC` |
-| 290 | str16, u32, n*{u32}, u32 | fixed |  | on receive: str `[%s] `, `UMItemSold1` |
-| 291 | str16, u32, n*{u32}, u32 | fixed | u32, u32, u32, u32, u32 | on send: str `/sc`, `UpdateFxItem` |
-| 292 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16 | on send: str `Female`, `Male`; config key 4/30 |
+| 290 | str16, u32, n*{u32, u32}, u32, u32 |  |  | on receive: str `[%s] `, `UMItemSold1` |
+| 291 | u32, n*{u32}, u32 |  | u32, u32, u32, u32, u32 | on send: str `/sc`, `UpdateFxItem` |
+| 292 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16, u32 |  | str16 | on send: str `Female`, `Male`; config key 4/30 |
 | 293 | u16, n*{u32, str16, str16, u8, u16, u32, str16, u32, u32, u16}, u32, str16, str16, u8, u16, u32, str16, u32, u32, u16 | fixed | str16, str16, str16 | on receive: str `NoSearchResult` |
 | 294 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
 | 295 | u32, str16, str16, str16, u8, u32, u16, str16, u32, u16, u32, u32 |  |  |  |
@@ -388,8 +388,8 @@ reply and will receive nothing further.
 | 355 |  |  | str16 | on send: str `WannaCancelGuildJoinWait` |
 | 356 | u8, u32, u8 | fixed | u32, str16, u32, u32 | on receive: str `NotGuildMember`, `NotGuildMaster` — on send: str `MyInfo/MP_Back_GuildControl-entry`, `MyInfo/MP_BtGuildControl-approval` |
 | 357 | u8, u8 | fixed | u8, str16, str16 | on send: str `ReceiveGuildInvite` |
-| 358 | u8 | fixed | u32 | One u8 gate; if set, three u8 card slots follow. |
-| 359 | u8, n*{u8}, u8, str16, u32, u8 | fixed | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
+| 358 | u8 |  | u32 | One u8 gate; if set, three u8 card slots follow. |
+| 359 | u8, n*{u8}, u8, str16, u32, u8 |  | u32 | on receive: str `ECardPWAuthFail`, `ECardLockedWait` |
 | 361 | u8, u8, str16 | fixed |  | on receive: str `TimeGiftWinningMsg` |
 | 362 | str16 | fixed |  | signal-only — on receive: str `Etc/Dlg_Notice`, `Notice Dialog` |
 | 363 | — | fixed | u32, bytes | signal-only — on send: str `TimeGiftYouSelectedWiningUser`; config key 17/25; vtable +192,+196,+200,+212 |

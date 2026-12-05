@@ -51,5 +51,7 @@ python3 tools/verify_schema.py --strict > /dev/null
 # schema_audit.json is asserted by schema_audit.test.ts.  It was hand-committed
 # and kept listing ids 23/24/25 against sub_4DD3B1 after they were re-attributed.
 python3 tools/schema_audit.py --json tools/schema_audit.json > /dev/null
+# Bounded regression checks for four manually reviewed payload paths.
+python3 tools/schema_body_check.py > /dev/null
 # server_gap.py reads the running bun registry, so it is advisory only and is
 # NOT part of the deterministic chain.

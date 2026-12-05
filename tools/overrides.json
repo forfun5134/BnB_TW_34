@@ -163,8 +163,10 @@
    "why": "sub_589C86/sub_589F59/sub_5DEC81 all start with sub_7236A0 (str16), then u32 n, then `for (i=n;i;--i) sub_722990`. 289/291 were missing the leading str16."
   },
   "290": {
+   "handler": "sub_589F59",
    "fields": [
     "str16",
+    "u32",
     "u32",
     "u32"
    ],
@@ -172,27 +174,34 @@
     {
      "after": 1,
      "of": [
+      "u32",
       "u32"
      ]
     }
    ],
-   "why": "sub_589C86/sub_589F59/sub_5DEC81 all start with sub_7236A0 (str16), then u32 n, then `for (i=n;i;--i) sub_722990`. 289/291 were missing the leading str16."
+   "exact": false,
+   "stage": "CUserMarketStage",
+   "why": "sub_589F59: str16, then u32 n, then n x (u32,u32).  The table listed only one of the two per-entry u32s inside the list, so every entry after the first would mis-parse.",
+   "require": 2
   },
   "291": {
+   "handler": "sub_5DEC81",
    "fields": [
-    "str16",
     "u32",
     "u32"
    ],
    "lists": [
     {
-     "after": 1,
+     "after": 0,
      "of": [
       "u32"
      ]
     }
    ],
-   "why": "sub_589C86/sub_589F59/sub_5DEC81 all start with sub_7236A0 (str16), then u32 n, then `for (i=n;i;--i) sub_722990`. 289/291 were missing the leading str16."
+   "exact": false,
+   "stage": "CUserMarketStage",
+   "why": "sub_5DEC81: u32 n, then n x u32 (sub_61CC71 per entry).  The table claimed 'str16,u32,u32' - there is no string read anywhere in the function.",
+   "require": 1
   },
   "135": {
    "lists": [
@@ -229,7 +238,16 @@
    "exact": false,
    "carried": true,
    "unproven": true,
-   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified.  Wire format (sub_65D0EF, read in full): u16 n; if (n == sub_438F32(local list)) then n x u16 - so require:1 + lists[{after:0, of:[u16]}], never `exact`. The `n == local length` test is an equality, not a bound, which is why the schema must stay non-exact: a mismatch consumes zero more bytes.",
+   "require": 1,
+   "lists": [
+    {
+     "after": 0,
+     "of": [
+      "u16"
+     ]
+    }
+   ]
   },
   "2": {
    "handler": "sub_65D0EF",
@@ -243,7 +261,16 @@
    "exact": false,
    "carried": true,
    "unproven": true,
-   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified.  Wire format (sub_65D0EF, read in full): u16 n; if (n == sub_438F32(local list)) then n x u16 - so require:1 + lists[{after:0, of:[u16]}], never `exact`. The `n == local length` test is an equality, not a bound, which is why the schema must stay non-exact: a mismatch consumes zero more bytes.",
+   "require": 1,
+   "lists": [
+    {
+     "after": 0,
+     "of": [
+      "u16"
+     ]
+    }
+   ]
   },
   "3": {
    "handler": "sub_65D0EF",
@@ -257,7 +284,16 @@
    "exact": false,
    "carried": true,
    "unproven": true,
-   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified.  Wire format (sub_65D0EF, read in full): u16 n; if (n == sub_438F32(local list)) then n x u16 - so require:1 + lists[{after:0, of:[u16]}], never `exact`. The `n == local length` test is an equality, not a bound, which is why the schema must stay non-exact: a mismatch consumes zero more bytes.",
+   "require": 1,
+   "lists": [
+    {
+     "after": 0,
+     "of": [
+      "u16"
+     ]
+    }
+   ]
   },
   "8": {
    "handler": "sub_65D0EF",
@@ -271,7 +307,16 @@
    "exact": false,
    "carried": true,
    "unproven": true,
-   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified."
+   "why": "Not a leaf of any dispatcher: sub_4E1393 reaches sub_65D0EF / sub_4DD3B1 ONLY via the v3==12 / v3==16 arms (so those handlers ARE ids 12 and 16), and in CLoginStageChina sub_5D0E7A these ids reach sub_4E1393 through sub_5CCEAC / sub_4B0339, which look for 40/41/42 and 60 and pass the rest on with a2[7]=0. The field list is sub_65D0EF's real format, but the ATTRIBUTION to this id is unproven, so the row is kept non-exact and flagged unproven instead of being dropped or being called verified.  Wire format (sub_65D0EF, read in full): u16 n; if (n == sub_438F32(local list)) then n x u16 - so require:1 + lists[{after:0, of:[u16]}], never `exact`. The `n == local length` test is an equality, not a bound, which is why the schema must stay non-exact: a mismatch consumes zero more bytes.",
+   "require": 1,
+   "lists": [
+    {
+     "after": 0,
+     "of": [
+      "u16"
+     ]
+    }
+   ]
   },
   "12": {
    "fields": [
@@ -406,6 +451,8 @@
    "why": "sub_64436D: u32 n then `do { u32; u32 } while`."
   },
   "292": {
+   "dispatcher": "0x5acb65",
+   "exact": false,
    "fields": [
     "u16",
     "u32",
@@ -417,8 +464,10 @@
     "str16",
     "u32",
     "u32",
-    "u16"
+    "u16",
+    "u32"
    ],
+   "handler": "sub_5AC6F9",
    "lists": [
     {
      "after": 0,
@@ -436,7 +485,10 @@
      ]
     }
    ],
-   "why": "sub_5AC6F9: u16 n, then n x the 10-field row above. The extracted schema listed no str16 at all and only 7-9 fields - the row has three sub_7236A0 reads."
+   "stage": "",
+   "strs": [],
+   "require": 1,
+   "why": "sub_5AC6F9: u16 n; n x the ten-field entry listed in lists[0].of; then unconditional u32 total after the list, even when n=0. The previous schema omitted this trailing u32. Flat fields is only a path summary, not a fixed-size packet."
   },
   "342": {
    "lists": [
@@ -459,6 +511,8 @@
    "why": "sub_5F09D7: u32 n then n x u32; u8 m then `do` m x {u8 x4}."
   },
   "359": {
+   "dispatcher": "0x5d0e7a",
+   "exact": false,
    "fields": [
     "u8",
     "u8",
@@ -466,14 +520,15 @@
     "u32",
     "u8"
    ],
+   "handler": "sub_5D0728",
    "lists": [
     {
      "after": 0,
      "of": [
       "u8"
      ],
-     "slots": 2,
      "optional": true,
+     "slots": 2,
      "then": [
       "str16",
       "u32",
@@ -481,7 +536,15 @@
      ]
     }
    ],
-   "why": "sub_5D0728: u8 mode; if 0, `for (Buf2=0;Buf2<2;++Buf2)` reads a PRESENCE u8 per slot and, only when it is non-zero, str16 + u32 + u8. Earlier schemas had this as a flat u8,u8,u32,u8,u8."
+   "stage": "CLoginStageChina",
+   "strs": [
+    "ECardPWAuthFail",
+    "ECardLockedWait",
+    "ECardPWLengthShort",
+    "ECardNeedECardNumber"
+   ],
+   "require": 1,
+   "why": "sub_5D0728: status u8. Status 0: two slots of u8 present, then str16,u32,u8 when present. Status 1/2/3 (and unknown values except 4) return with no more reads. Status 4: two slots of u8 flag plus conditional str16, using v42 alias of a2. Existing lists describes status 0 only; status 4 remains unmodelled. Not an exact whole-packet schema."
   },
   "364": {
    "lists": [
@@ -602,16 +665,18 @@
    "why": "sub_4E11B6: u16 n (sub_442833 sizes a vector with it); then THREE separate loops each iterating sub_438F32(v18) == n times and reading one u32 per iteration. So the payload is 3n u32, not 3."
   },
   "255": {
+   "handler": "sub_58739C",
    "fields": [
     "u8",
     "u32",
+    "str16",
     "stream",
     "u32",
     "u32"
    ],
    "lists": [
     {
-     "after": 2,
+     "after": 3,
      "of": [
       "u32",
       "u32"
@@ -619,7 +684,10 @@
      "slots": 4
     }
    ],
-   "why": "sub_58739C: u8, u32, str16, CISmartStream (sub_722A70), then `for (Str=4; Str; --Str)` reading u32,u32 - fixed 4 repetitions."
+   "exact": false,
+   "stage": "CShopStageNew",
+   "why": "sub_58739C, read in order: u8 (sub_7228C0), u32, str16 (sub_7236A0), THEN the CISmartStream (sub_722A70), then a fixed 4-slot loop of (u32,u32).  The table said fields[2]='stream' and omitted the str16 - so the stream was in the string's slot and everything after it was off by one field.",
+   "require": 1
   },
   "4": {
    "fields": [
@@ -905,12 +973,17 @@
    "why": "sub_562191: two u8; the u16,u16,u32,u32,u32,str16 block only runs when the second u8 is non-zero."
   },
   "358": {
+   "dispatcher": "0x5d0e7a",
+   "exact": false,
    "fields": [
     "u8"
    ],
-   "require": 1,
+   "handler": "sub_5CF44A",
    "lists": [],
-   "why": "sub_5CF44A: ONE u8 gate; if 0 it replies 386 with u8 0. If 1, the next three u8 are read but those are the card slots, not a fixed part of the packet."
+   "require": 1,
+   "stage": "CLoginStageChina",
+   "strs": [],
+   "why": "sub_5CF44A: v10 aliases a2. Up to two slots: u8 present, if nonzero u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a conservative prefix, NOT complete; full branch/interaction schema remains open."
   },
   "140": {
    "fields": [
@@ -957,7 +1030,8 @@
     "stream"
    ],
    "require": 1,
-   "why": "sub_65D2A1 body reads nothing; it calls sub_65CE39 which does sub_7228C0 then sub_722A70 (CISmartStream). u8 flag, then a length-prefixed opaque block. Prefer sending u8 0 on its own."
+   "why": "sub_65D2A1 body reads nothing; it calls sub_65CE39 which does sub_7228C0 then sub_722A70 (CISmartStream). u8 flag, then a length-prefixed opaque block. Prefer sending u8 0 on its own.",
+   "exact": false
   },
   "81": {
    "fields": [
@@ -996,19 +1070,27 @@
    "why": "sub_593DF2 -> sub_617874: u32 n, then n * {u32 id, u32, str16 name, u32, u16} (sub_617874 reads the count with sub_722990 - a u32, not a u16). Same row shape as the guild/member lists."
   },
   "266": {
+   "handler": "sub_46F88D",
    "fields": [
     "u8",
-    "u32"
+    "u32",
+    "str16",
+    "str16"
    ],
    "lists": [
     {
-     "after": 1,
+     "after": 2,
      "of": [
       "str16"
-     ]
+     ],
+     "count_from": 1,
+     "max_count": 1024
     }
    ],
-   "why": "CChatStage sub_4D27EA reads the u8 gate, then u32 n and calls sub_46F88D(dlg,n,stream); that function reads n str16. Count lives in the CALLER, which is why the table had no fields."
+   "exact": false,
+   "stage": "CChatStage",
+   "why": "CChatStage::sub_4D27EA id 266 first reads u8; only if nonzero reads u32 n. Only n>0 calls sub_46F88D(this,n,a2), which clamps n to 1024, reads one title str16, then min(n,1024) str16 entries. sub_437E70 copies strings; it does NOT parse the count. fields is a path summary, not an unconditional sequence; require=1, exact=false. lists.after=2 is the title preceding entries; count_from=1 identifies the earlier u32 count.",
+   "require": 1
   },
   "283": {
    "fields": [
@@ -1078,13 +1160,22 @@
    "why": "CChatStage sub_4CBCAD: u16 n then `for (i=n;i;--i) sub_7236A0` - n event-log lines. The strings are joined with a leading '    ' and the stage ends with a literal '    --- end of events ---' line that is NOT on the wire."
   },
   "20": {
+   "handler": "sub_4D1115",
+   "thunk": "sub_4D91B3",
+   "dispatch_at": "0x4d91b3",
    "fields": [
     "str16",
     "str16",
     "u8"
    ],
-   "require": 2,
-   "why": "Dispatch names sub_4D91B3, which is a thunk (E9 5D 7F FF FF -> jmp 0x4D1115); the CChatStage table lists sub_4D1115 for id 20 itself, so the resolution is confirmed twice. sub_4D1115: str16 text; if the text starts with '//' AND more bytes remain, a SECOND str16 replaces it; then one u8. So the second str16 is conditional on the text, not on a flag - require=2 covers text+flag."
+   "require": 1,
+   "exact": false,
+   "stage": "CSessionStage",
+   "dispatcher": "0x4d9538",
+   "strs": [
+    "      "
+   ],
+   "why": "sub_4D9538 computes v4 = v3 - 7 - 13, so v4 == 0 is id 20, and its handler is `sub_4D91B3` - which is NOT a function: the bytes at 0x4D91B3 are `E9 5D 7F FF FF`, a jmp thunk to sub_4D1115.  Hex-Rays never emits the thunk as a function, so the address merely lands inside the neighbouring constructor's body and tools that look it up in FUNCS report BAD-ADDR.  Writing the resolved name keeps the row usable; `thunk`/`dispatch_at` keep the dispatch-side identity so nothing is lost.  Also: the second str16 is conditional - sub_4D1115 reads str16, then only when that string equals \"//\" and `a2[6] > a2[7]` (bytes remain) does it read a second str16, then an unconditional u8.  So require:1 and exact:false, not 2/true."
   },
   "64": {
    "handler": "sub_4DB638",

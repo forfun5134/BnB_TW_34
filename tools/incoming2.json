@@ -8,13 +8,22 @@
    "u16"
   ],
   "handler": "sub_65D0EF",
+  "lists": [
+   {
+    "after": 0,
+    "of": [
+     "u16"
+    ]
+   }
+  ],
+  "require": 1,
   "stage": "CStage",
   "strs": [],
   "unproven": true
  },
  "10": {
   "dispatcher": "0x4e1393",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "stream"
@@ -748,24 +757,35 @@
    "u16"
   ],
   "handler": "sub_65D0EF",
+  "lists": [
+   {
+    "after": 0,
+    "of": [
+     "u16"
+    ]
+   }
+  ],
+  "require": 1,
   "stage": "CStage",
   "strs": [],
   "unproven": true
  },
  "20": {
+  "dispatch_at": "0x4d91b3",
   "dispatcher": "0x4d9538",
-  "exact": true,
+  "exact": false,
   "fields": [
    "str16",
    "str16",
    "u8"
   ],
-  "handler": "sub_4D91B3",
-  "require": 2,
+  "handler": "sub_4D1115",
+  "require": 1,
   "stage": "CSessionStage",
   "strs": [
    "      "
-  ]
+  ],
+  "thunk": "sub_4D91B3"
  },
  "200": {
   "dispatcher": "0x59a573",
@@ -1202,10 +1222,11 @@
  },
  "255": {
   "dispatcher": "0x58bd9e",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u32",
+   "str16",
    "stream",
    "u32",
    "u32"
@@ -1213,7 +1234,7 @@
   "handler": "sub_58739C",
   "lists": [
    {
-    "after": 2,
+    "after": 3,
     "of": [
      "u32",
      "u32"
@@ -1221,6 +1242,7 @@
     "slots": 4
    }
   ],
+  "require": 1,
   "stage": "CShopStageNew",
   "strs": [
    "ErrorBuying"
@@ -1383,20 +1405,25 @@
  },
  "266": {
   "dispatcher": "0x4d27ea",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
-   "u32"
+   "u32",
+   "str16",
+   "str16"
   ],
   "handler": "sub_46F88D",
   "lists": [
    {
-    "after": 1,
+    "after": 2,
+    "count_from": 1,
+    "max_count": 1024,
     "of": [
      "str16"
     ]
    }
   ],
+  "require": 1,
   "stage": "CChatStage",
   "strs": []
  },
@@ -1832,9 +1859,10 @@
  },
  "290": {
   "dispatcher": "0x5e140a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "str16",
+   "u32",
    "u32",
    "u32"
   ],
@@ -1843,10 +1871,12 @@
    {
     "after": 1,
     "of": [
+     "u32",
      "u32"
     ]
    }
   ],
+  "require": 2,
   "stage": "CUserMarketStage",
   "strs": [
    "[%s] ",
@@ -1855,27 +1885,27 @@
  },
  "291": {
   "dispatcher": "0x5e140a",
-  "exact": true,
+  "exact": false,
   "fields": [
-   "str16",
    "u32",
    "u32"
   ],
   "handler": "sub_5DEC81",
   "lists": [
    {
-    "after": 1,
+    "after": 0,
     "of": [
      "u32"
     ]
    }
   ],
+  "require": 1,
   "stage": "CUserMarketStage",
   "strs": []
  },
  "292": {
   "dispatcher": "0x5acb65",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u16",
    "u32",
@@ -1887,7 +1917,8 @@
    "str16",
    "u32",
    "u32",
-   "u16"
+   "u16",
+   "u32"
   ],
   "handler": "sub_5AC6F9",
   "lists": [
@@ -1907,6 +1938,7 @@
     ]
    }
   ],
+  "require": 1,
   "stage": "",
   "strs": []
  },
@@ -2065,6 +2097,15 @@
    "u16"
   ],
   "handler": "sub_65D0EF",
+  "lists": [
+   {
+    "after": 0,
+    "of": [
+     "u16"
+    ]
+   }
+  ],
+  "require": 1,
   "stage": "CStage",
   "strs": [],
   "unproven": true
@@ -2523,7 +2564,7 @@
  },
  "358": {
   "dispatcher": "0x5d0e7a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8"
   ],
@@ -2535,7 +2576,7 @@
  },
  "359": {
   "dispatcher": "0x5d0e7a",
-  "exact": true,
+  "exact": false,
   "fields": [
    "u8",
    "u8",
@@ -2559,6 +2600,7 @@
     ]
    }
   ],
+  "require": 1,
   "stage": "CLoginStageChina",
   "strs": [
    "ECardPWAuthFail",
@@ -3097,6 +3139,15 @@
    "u16"
   ],
   "handler": "sub_65D0EF",
+  "lists": [
+   {
+    "after": 0,
+    "of": [
+     "u16"
+    ]
+   }
+  ],
+  "require": 1,
   "stage": "CStage",
   "strs": [],
   "unproven": true

@@ -655,11 +655,13 @@
    "schema": [
     "u8",
     "u32",
+    "str16",
     "stream",
     "u32",
     "u32"
    ],
-   "note": "sub_58739C: fixed 4 x {u32,u32}, no count field"
+   "note": "Read in order: u8, u32, str16, CISmartStream, then a fixed 4-slot loop of (u32,u32). The old row put 'stream' in the str16's slot.",
+   "conclusion": "Read in order: u8, u32, str16, CISmartStream, then a fixed 4-slot loop of (u32,u32). The old row put 'stream' in the str16's slot."
   },
   "258": {
    "handler": "sub_646C3A",
@@ -778,9 +780,11 @@
    "schema": [
     "str16",
     "u32",
+    "u32",
     "u32"
    ],
-   "note": "sub_589F59: str16, u32 n, n x u32"
+   "note": "str16, then u32 n, then n x (u32,u32). Old row listed only one u32 per entry.",
+   "conclusion": "str16, then u32 n, then n x (u32,u32). Old row listed only one u32 per entry."
   },
   "291": {
    "handler": "sub_5DEC81",
@@ -792,11 +796,11 @@
     "u32"
    ],
    "schema": [
-    "str16",
     "u32",
     "u32"
    ],
-   "note": "sub_5DEC81: str16, u32 n, n x u32"
+   "note": "u32 n, then n x u32. Old row claimed a str16 that the function never reads.",
+   "conclusion": "u32 n, then n x u32. Old row claimed a str16 that the function never reads."
   },
   "292": {
    "handler": "sub_5AC6F9",
@@ -828,9 +832,11 @@
     "str16",
     "u32",
     "u32",
-    "u16"
+    "u16",
+    "u32"
    ],
-   "note": "sub_5AC6F9: u16 n then n x 10-field row with three str16"
+   "note": "sub_5AC6F9: u16 n; n x the ten-field entry listed in lists[0].of; then unconditional u32 total after the list, even when n=0. The previous schema omitted this trailing u32. Flat fields is only a path summary, not a fixed-size packet.",
+   "conclusion": "sub_5AC6F9: u16 n; n x the ten-field entry listed in lists[0].of; then unconditional u32 total after the list, even when n=0. The previous schema omitted this trailing u32. Flat fields is only a path summary, not a fixed-size packet."
   },
   "293": {
    "handler": "sub_5AC8D6",
@@ -986,7 +992,8 @@
    "schema": [
     "u8"
    ],
-   "note": "sub_5CF44A: up to 2 slots, each u8 presence then u8 + 3x u8 if present"
+   "note": "sub_5CF44A: v10 aliases a2. Up to two slots: u8 present, if nonzero u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a conservative prefix, NOT complete; full branch/interaction schema remains open.",
+   "conclusion": "sub_5CF44A: v10 aliases a2. Up to two slots: u8 present, if nonzero u8 plus three u8 challenge bytes. Dialog cancellation exits early. Existing fields=[u8] is only a conservative prefix, NOT complete; full branch/interaction schema remains open."
   },
   "359": {
    "handler": "sub_5D0728",
@@ -1009,7 +1016,8 @@
     "u32",
     "u8"
    ],
-   "note": "sub_5D0728: 2 fixed slots, each u8-then-optional {str16,u32,u8}"
+   "note": "sub_5D0728: status u8. Status 0: two slots of u8 present, then str16,u32,u8 when present. Status 1/2/3 (and unknown values except 4) return with no more reads. Status 4: two slots of u8 flag plus conditional str16, using v42 alias of a2. Existing lists describes status 0 only; status 4 remains unmodelled. Not an exact whole-packet schema.",
+   "conclusion": "sub_5D0728: status u8. Status 0: two slots of u8 present, then str16,u32,u8 when present. Status 1/2/3 (and unknown values except 4) return with no more reads. Status 4: two slots of u8 flag plus conditional str16, using v42 alias of a2. Existing lists describes status 0 only; status 4 remains unmodelled. Not an exact whole-packet schema."
   },
   "364": {
    "handler": "sub_4DF80E",
@@ -1061,10 +1069,30 @@
    ],
    "schema": [
     "u8",
-    "u32"
+    "u32",
+    "str16",
+    "str16"
    ],
    "status": "verified",
-   "note": "u8 gate then u32 n + n x str16; body reads the str16 in a loop, count read by the CChatStage caller. Was wrongly listed as signal-only."
+   "note": "CChatStage::sub_4D27EA id 266 first reads u8; only if nonzero reads u32 n. Only n>0 calls sub_46F88D(this,n,a2), which clamps n to 1024, reads one title str16, then min(n,1024) str16 entries. sub_437E70 copies strings; it does NOT parse the count. fields is a path summary, not an unconditional sequence; require=1, exact=false. lists.after=2 is the title preceding entries; count_from=1 identifies the earlier u32 count.",
+   "conclusion": "CChatStage::sub_4D27EA id 266 first reads u8; only if nonzero reads u32 n. Only n>0 calls sub_46F88D(this,n,a2), which clamps n to 1024, reads one title str16, then min(n,1024) str16 entries. sub_437E70 copies strings; it does NOT parse the count. fields is a path summary, not an unconditional sequence; require=1, exact=false. lists.after=2 is the title preceding entries; count_from=1 identifies the earlier u32 count."
+  },
+  "20": {
+   "handler": "sub_4D1115",
+   "flat": [
+    "str16"
+   ],
+   "nested": [
+    "str16",
+    "u8"
+   ],
+   "schema": [
+    "str16",
+    "str16",
+    "u8"
+   ],
+   "status": "verified",
+   "conclusion": "sub_4D1115 (id 20, reached via the sub_4D91B3 jmp thunk): str16, then a second str16 ONLY when the first equals \"//\" and bytes remain, then an unconditional u8. require:1, exact:false - the flat schema is a superset for the common case."
   }
  },
  "lists": {
@@ -1260,6 +1288,7 @@
    "schema": [
     "u8",
     "u32",
+    "str16",
     "stream",
     "u32",
     "u32"
@@ -1306,7 +1335,9 @@
    ],
    "schema": [
     "u8",
-    "u32"
+    "u32",
+    "str16",
+    "str16"
    ],
    "recorded": true
   },
@@ -1333,6 +1364,7 @@
    "schema": [
     "str16",
     "u32",
+    "u32",
     "u32"
    ],
    "recorded": true
@@ -1344,7 +1376,6 @@
     "u32"
    ],
    "schema": [
-    "str16",
     "u32",
     "u32"
    ],
@@ -1376,7 +1407,8 @@
     "str16",
     "u32",
     "u32",
-    "u16"
+    "u16",
+    "u32"
    ],
    "recorded": true
   },

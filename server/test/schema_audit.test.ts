@@ -185,3 +185,15 @@ test('every incoming handler is a real leaf of a dispatcher range that covers it
   }
   expect(offenders).toEqual([]);
 });
+
+test('reviewed payload paths and known-bad mutations stay guarded', () => {
+  // Bounded evidence check: includes dispatcher prefix for 266 and stream for
+  // 255. This does not claim whole-program schema coverage.
+  const p = Bun.spawnSync(
+    [process.env.PYTHON ?? 'python3', 'tools/schema_body_check.py'],
+    { cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe' },
+  );
+  const out = p.stdout.toString() + p.stderr.toString();
+  expect(out).toContain('reviewed schema regressions: 0');
+  expect(p.exitCode, out).toBe(0);
+});
