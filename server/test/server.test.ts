@@ -17,6 +17,7 @@ import {
   parseGameFrame,
 } from '../src/codec/frame.ts';
 import { Writer } from '../src/codec/bytes.ts';
+import { readSsd, readStringTable, unpackBlob } from '../src/codec/ssd.ts';
 
 setLevel('error');
 
@@ -117,6 +118,8 @@ test('Game 通道：登录推送 192→2→1→51，频道、聊天、心跳、�
     // 192/2 是 degree 0；收到 2 之后客户端切到 degree 3，故 1/51 用 degree 3 解析
     const ops3 = c.game.map((f) => f.opcode);
     for (const want of [1, 51]) assert.ok(ops3.includes(want), `expect ${want} in ${ops3}`);
+    // 登录成功后必须紧跟 S2C 78（docs/10）：客户端回上行 9/82 的触发器
+    assert.ok(ops3.includes(78), `expect 78 in ${ops3}`);
 
     // 192 的 payload = u8 存在标志 + blob(u32 长度 + 0x18 魔数 ...)
     const acc = c.game.find((f) => f.opcode === 192)!;
@@ -187,5 +190,41 @@ test('首字节错误 → 连接被服务端关闭', async () => {
   } finally {
     await listener.stop();
     store.close();
+  }
+});
+
+test('登录 opcode 2 可整表下发（压缩 blob 解出 5335 条字串表）', async () => {
+  process.env.BNB_STRING_TABLE = 'full';
+  const cfg = { ...loadConfig(), port: 0, host: '127.0.0.1', dbPath: ':memory:', key36: 0 };
+  const store = new Store(':memory:');
+  const listener = new Listener(cfg, store, 'game');
+  await listener.start();
+  try {
+    const c = new Client(await connectTo(listener.port));
+    await sleep(100);
+    c.connectPhase = false;
+    c.sendGame(0, new Writer().u32(1).u32(2).u32(3).u32(4).u32(0xabc).u32(0));
+    await sleep(400);
+    const f = c.game.find((x) => x.opcode === 2);
+    assert.ok(f, '应收到 opcode 2');
+    assert.equal(f!.payload[0], 1);
+    // degree 0 的包长字段只有 u16（sub_7219D0 case 0）→ 单包 payload ≤ 65535，
+    // 整表压缩后 82 KB 放不下，只能尽量塞满 + 压缩下发。
+    // payload = u8 present | u32 BE blobLen | 0x18 | u32 LE (5+compLen) | 0x01 | u32 LE rawLen | zlib
+    assert.equal(f!.payload[5], 0x18, 'blob 魔数');
+    assert.equal(f!.payload[10], 1, '压缩标志');
+    assert.ok(f!.payload.length <= 0xffff, `payload ${f!.payload.length} 应 ≤ 65535`);
+    const { payload } = unpackBlob(f!.payload.subarray(1), true);
+    const table = readStringTable(payload);
+    assert.ok(table.count > 4000, `至少塞进 4000 条，实际 ${table.count}`);
+    assert.ok(table.count <= 5335);
+    // 前若干条键与本地文件一致
+    const local = readStringTable(readSsd('../csysstr.ssd').data);
+    assert.equal(table.entries[0].key, local.entries[0].key);
+    c.close();
+  } finally {
+    await listener.stop();
+    store.close();
+    delete process.env.BNB_STRING_TABLE;
   }
 });

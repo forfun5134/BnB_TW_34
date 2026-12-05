@@ -21,9 +21,12 @@ import {
   readServerList,
   readSsd,
   readSsdBuffer,
+  MAX_PACKET,
   readStringTable,
   writeServerList,
   writeSsd,
+  unpackBlob,
+  wrapBlobForNetwork,
   writeStringTable,
 } from '../src/codec/ssd.ts';
 
@@ -228,4 +231,21 @@ test('opcode 2 補丁 blob：u16 條目數 + (u32 len + bytes) × 2', () => {
   let o = 2;
   const n1 = blob[o] | (blob[o + 1] << 8) | (blob[o + 2] << 16) | (blob[o + 3] << 24);
   assert.equal(Buffer.from(blob.subarray(o + 4, o + 4 + n1)).toString('latin1'), 'NickName');
+});
+
+test('整張字串表壓縮後仍在單包上限內，且可 inflate 還原', () => {
+  const t = readStringTable(readSsd('../csysstr.ssd').data);
+  const raw = writeStringTable(
+    t.entries.map((e) => ({ key: e.key, value: Uint8Array.from(Buffer.from(e.value, 'latin1')) })),
+  );
+  const plain = wrapBlobForNetwork(raw, false);
+  const comp = wrapBlobForNetwork(raw, true);
+  // 未壓縮超過 CClientSocket 的 0x1FFFE 緩衝 → 必須壓縮
+  assert.ok(plain.length > MAX_PACKET, `未壓縮 ${plain.length} 應超過 ${MAX_PACKET}`);
+  assert.ok(comp.length < MAX_PACKET, `壓縮後 ${comp.length} 應小於 ${MAX_PACKET}`);
+  const back = unpackBlob(comp, true);
+  assert.equal(back.payload.length, raw.length);
+  assert.equal(back.consumed, comp.length);
+  // 還原後仍是同一張表
+  assert.equal(readStringTable(back.payload).count, t.count);
 });

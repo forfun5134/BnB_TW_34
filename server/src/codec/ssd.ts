@@ -214,8 +214,8 @@ function flagged(v: number): number {
 }
 
 /** 把 blob 包成"网络字段"形式：u32 BE 外层长度 + blob（对应 sub_7216B0 / sub_722A70 的写侧） */
-export function wrapBlobForNetwork(payload: Uint8Array): Uint8Array {
-  const blob = packBlob(payload, false);
+export function wrapBlobForNetwork(payload: Uint8Array, compress = false): Uint8Array {
+  const blob = packBlob(payload, compress);
   const out = new Uint8Array(4 + blob.length);
   out[0] = (blob.length >>> 24) & 0xff;
   out[1] = (blob.length >>> 16) & 0xff;
@@ -229,6 +229,22 @@ export function wrapBlobForNetwork(payload: Uint8Array): Uint8Array {
 // ---------------------------------------------------------------------------
 // 字串表（csysstr.ssd / CStringMan）
 // ---------------------------------------------------------------------------
+
+/**
+ * 兩個不同的上限，別混用：
+ * - `MAX_PACKET` = 0x1FFFE：CClientSocket 的收發緩衝大小
+ *   （sub_5FB053 → `CPacketSocket::possible_ctor_or_dtor(this, 0x1FFFEu, 0xC000u, …)`）。
+ * - `MAX_PAYLOAD_DEG0` = 0xFFFF：**degree 0 的長度欄位只有 u16**
+ *   （sub_7219D0 case 0：`(u16)sub_6F2720(a2+2) + 4`），所以單包 payload 實際上限是 65535。
+ *   登录阶段全部走 degree 0 → 65535 才是真上限。
+ */
+export const MAX_PACKET = 0x1fffe;
+export const MAX_PAYLOAD_DEG0 = 0xffff;
+
+/** 壓縮 blob 後、整包（u8 present + u32 長 + blob）仍能放進 degree 0 嗎 */
+export function fitsDegree0(payload: Uint8Array): boolean {
+  return 1 + wrapBlobForNetwork(payload, true).length <= MAX_PAYLOAD_DEG0;
+}
 
 export type StringTableEntry = { key: string; value: string };
 export type StringTable = {
@@ -296,4 +312,30 @@ export function encodeAsciiOnly(s: string): Uint8Array {
  */
 export function buildStringPatch(pairs: [string, Uint8Array][]): Uint8Array {
   return writeStringTable(pairs.map(([key, value]) => ({ key, value })));
+}
+
+/**
+ * 整張字串表（226,599 B）走 opcode 2 時必須壓縮：未壓縮會超過 MAX_PACKET。
+ * 壓縮分支（flag=1）的 blob 佈局 = [0x18][u32 LE (5+compLen)][0x01][u32 LE rawLen][zlib]，
+ * 對應 sub_7238D0 → sub_6DE570(a1, &rawLen, ptr, compLen) 的 inflate 路徑。
+ */
+/**
+ * 取字串表的前 n 條（bisect）使其壓縮後仍能塞進 degree 0 的單包。
+ * 客戶端本地已有完整 csysstr.ssd，缺的鍵會沿用本地值，所以截斷是安全的。
+ */
+export function fitStringTable(
+  entries: { key: string; value: Uint8Array }[],
+): { payload: Uint8Array; used: number; dropped: number } {
+  const build = (n: number) => writeStringTable(entries.slice(0, n));
+  if (fitsDegree0(build(entries.length))) {
+    return { payload: build(entries.length), used: entries.length, dropped: 0 };
+  }
+  let lo = 0;
+  let hi = entries.length;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (fitsDegree0(build(mid))) lo = mid;
+    else hi = mid - 1;
+  }
+  return { payload: build(lo), used: lo, dropped: entries.length - lo };
 }

@@ -3,7 +3,10 @@
 export const C2S = {
   LoginReport: 0,
   ServerListRequest: 6,
-  SessionId: 9,
+  /** 9：请求崩溃转储分片（u32 偏移）— 见 docs/10，不是「切会话」 */
+  CrashDumpRequest: 9,
+  /** 8：崩溃转储分片上传（u8 flag + u32 长度 + 数据）— 见 docs/10 */
+  CrashDumpChunk: 8,
   Heartbeat: 13,
   ChannelRequest: 4,
   Chat: 21,
@@ -15,8 +18,8 @@ export const C2S = {
   Udp10: 10,
   Udp11: 11,
   SelectChannel: 51,
-  HeartbeatSignal: 78,
-  LoginRotate: 82,
+  /** 82：纯信号（收到 S2C 78 后回发） */
+  Signal82: 82,
   Unknown98: 98,
 } as const;
 

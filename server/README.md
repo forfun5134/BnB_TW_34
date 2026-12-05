@@ -40,7 +40,7 @@ bun run src/main.ts
 node --experimental-strip-types --no-warnings --test "test/*.test.ts"
 ```
 
-22 个用例覆盖：置换表互逆性、CRC8/CRC32/Adler-32 变体、`multisvr.ssd` 真实文件回归（16 条记录、端口 3838/3848）、`ssi1` 往返、XOR 链往返、握手首字节反函数、degree 0/2/3 组帧往返、Connect 帧、端到端登录→频道→聊天→心跳→回声、登录包 blob 结构断言、`csysstr.ssd` 5335 条字串表解析/往返、opcode 2 补丁编码、错误首字节断连。
+24 个用例覆盖：置换表互逆性、CRC8/CRC32/Adler-32 变体、`multisvr.ssd` 真实文件回归（16 条记录、端口 3838/3848）、`ssi1` 往返、XOR 链往返、握手首字节反函数、degree 0/2/3 组帧往返、Connect 帧、端到端登录→频道→聊天→心跳→回声、登录包 blob 结构断言、`csysstr.ssd` 5335 条字串表解析/往返、opcode 2 补丁编码与「截断到单包上限」、错误首字节断连。
 
 ## 目录
 
@@ -73,6 +73,7 @@ C2S 0 ──────────────▶ S2C 192 (degree 0)  u8(1) + 
                       ★ 客户端 socket degree → 3（此后不再切回）
                       S2C 1   (degree 3)  u8(1)+blob(服务器表)[×2]
                       S2C 51  (degree 3)  u8(1) + blob(u16 0)
+                      S2C 78  (degree 3)  无字段  ← 触发客户端回上行 9/82
 ```
 
 服务端会自动从 `../multisvr.ssd` / `../fxdynimginfo.ssd` 读真实内容并改写成本机地址

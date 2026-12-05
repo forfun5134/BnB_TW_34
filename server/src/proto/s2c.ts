@@ -15,6 +15,7 @@ export const S2C = {
   LobbyStateA: 68,
   LobbyStateB: 72,
   UserInfo: 73,
+  /** 78：心跳应答（客户端 13 → 78）也是登录成功后的第一批触发包（docs/10） */
   HeartbeatAck: 78,
   ChannelRefresh: 79,
   Signal81: 81,
@@ -170,9 +171,10 @@ const enc: Record<number, Encoder> = {
   [S2C.LoginAccount]: (w, p: { payload?: Uint8Array; present?: number }) => {
     w.u8(p.present ?? 1).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
   },
-  [S2C.LoginUserInfo]: (w, p: { payload?: Uint8Array; present?: number }) => {
-    // sub_657FB5：u16 LE 条目数 + N × (str key, str value)
-    w.u8(p.present ?? 1).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
+  [S2C.LoginUserInfo]: (w, p: { payload?: Uint8Array; present?: number; compress?: boolean }) => {
+    // sub_657FB5：u32 LE 条目数 + N × (str key, str value)（详见 docs/09）
+    // 整表 226,599 B 时未压缩超出 0x1FFFE，须走压缩分支（82 KB）。
+    w.u8(p.present ?? 1).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0]), p.compress ?? false));
   },
   [S2C.LoginServerInfo]: (w, p: { lists?: Uint8Array[]; present?: number }) => {
     // sub_660D5A：每段 = u8(1) + blob；flag68 关闭时只有一段

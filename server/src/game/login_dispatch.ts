@@ -21,8 +21,16 @@ export function handleGameLogin(session: Session, store: Store, opcode: number, 
       startLoginSequence(session, store, fields);
       return true;
     }
-    case C2S.SessionId:
-      log.debug(`sess#${session.id}`, `session id ${fields.sessionId}`);
+    case C2S.CrashDumpRequest:
+      // docs/10：客户端要 %WINDIR%\Crash_CA.dmp 的第 N 字节起的分片。
+      // 默认不回应 → 客户端静默结束（不读文件、不影响大廳流程）。
+      log.debug(`sess#${session.id}`, `crash-dump request @${fields.offset ?? 0}（忽略）`);
+      return true;
+    case C2S.CrashDumpChunk:
+      log.warn(`sess#${session.id}`, `crash-dump chunk 意外上行（${fields.length ?? 0}B）`);
+      return true;
+    case C2S.Signal82:
+      log.debug(`sess#${session.id}`, 'signal 82');
       return true;
     default:
       return false;
