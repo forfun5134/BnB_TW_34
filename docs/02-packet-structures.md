@@ -301,6 +301,17 @@ if ( *v3 != 0 ) { ...一整串... }     // 只有 count != 0 才繼續讀
 
 ### 3.2 id 186 — `PTimebombServer`（size `0x24`）
 
+讀取 = vtable slot `+52` → `sub_43852F`，**只有兩個欄位**：
+
+```c
+sub_43732D(this, this+28, 4);                 // u32 kind
+if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
+  sub_43732D(this, this+32, 4);               // u32 參數
+```
+
+即 `u32 kind`（kind ∈ {2,3} 時再讀 `u32`）。handler `sub_542762` 只是轉呼叫
+`CStage` 的 vtable slot 3。
+
 `PTimebombServer::possible_ctor_or_dtor`（`malloc(0x24)`）+ `sub_43852F` 讀取。
 
 ### 3.3 版本閘門 `sub_6550AD(n)`

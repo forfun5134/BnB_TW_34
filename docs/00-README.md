@@ -21,7 +21,7 @@
 * `tools/incoming2.py` / `tools/incoming2.json` — 181 個收到封包的 stage + handler + 欄位。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 49 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 53 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
