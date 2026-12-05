@@ -17,7 +17,7 @@ bun run src/main.ts
 | 通道 | 端口 | 说明 |
 |---|---:|---|
 | 登录服（Connect，u8 opcode） | `BNB_PORT` (18000) | 服务端先发首帧，客户端据此推导 key36 |
-| 游戏服（Game，u16 opcode） | `BNB_PORT+1` (18001) | 登录推送 192 → 2 → 1 → 51 |
+| 游戏服（Game，u16 opcode） | `BNB_PORT+1` (18001) | 登录推送 192 → 2 → 1 → 51（192/2 用 degree 0，1/51 起用 **degree 3**） |
 | UDP | `BNB_UDP_PORT` (同 BNB_PORT) | 游戏内实时同步 |
 
 ## 环境变量
@@ -40,7 +40,7 @@ bun run src/main.ts
 node --experimental-strip-types --no-warnings --test "test/*.test.ts"
 ```
 
-17 个用例覆盖：置换表互逆性、CRC8/CRC32/Adler-32 变体、`multisvr.ssd` 真实文件回归、XOR 链往返、握手首字节反函数、degree 0/2/3 组帧往返、Connect 帧、端到端登录→频道→聊天→心跳→回声、错误首字节断连。
+20 个用例覆盖：置换表互逆性、CRC8/CRC32/Adler-32 变体、`multisvr.ssd` 真实文件回归（16 条记录、端口 3838/3848）、`ssi1` 往返、XOR 链往返、握手首字节反函数、degree 0/2/3 组帧往返、Connect 帧、端到端登录→频道→聊天→心跳→回声、登录包 blob 结构断言、错误首字节断连。
 
 ## 目录
 
@@ -65,6 +65,19 @@ src/
     ├── login.ts  lobby.ts  chat.ts  game.ts  udp_handler.ts
 ```
 
+## 登录链路（依据 `docs/08`）
+
+```
+C2S 0 ──────────────▶ S2C 192 (degree 0)  u8(1) + blob(fxdynimginfo.ssd)
+                      S2C 2   (degree 0)  u8(1) + blob(u16 0)
+                      ★ 客户端 socket degree → 3（此后不再切回）
+                      S2C 1   (degree 3)  u8(1)+blob(服务器表)[×2]
+                      S2C 51  (degree 3)  u8(1) + blob(u16 0)
+```
+
+服务端会自动从 `../multisvr.ssd` / `../fxdynimginfo.ssd` 读真实内容并改写成本机地址
+（`BNB_CLIENT_DIR` 可改目录，`BNB_ADVERTISE_HOST` 可改下发 IP）。
+
 ## 客户端对接
 
 把客户端目录里的 `multisvr.ssd` 替换为指向本机（见 `src/codec/ssd.ts` 的 `buildLocalServerListSsd`）：
@@ -80,6 +93,8 @@ writeFileSync('multisvr.ssd', buildLocalServerListSsd('127.0.0.1', 18184));
 
 ## 已知限制
 
-- S2C 192/2/1/51 的**字段语义**仍是"最小可用推断"（见 `docs/05` §3），需靠客户端日志迭代。
+- S2C 192 的 blob 内容会照抄 `fxdynimginfo.ssd`；若客户端缓存版本号不匹配仍会登录失败（`sub_4BBD2A` 的版本校验）。
+- S2C 2（玩家资料键值表）目前发空表；键名需从 UI 代码反查（`sub_54B4C1` 的调用点）。
+- S2C 1 的第二个 blob（备用服表）暂未发送，可通过 `BNB_STRICT_CRC` 之外的环境变量开启。
 - UDP 只实现回声（C2S 363），其余 opcode 仅记日志。
 - 未实现房间/游戏逻辑（S2C 16/65/66/117/186）、商店（272–357）、物品箱（384–386）。

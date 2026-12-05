@@ -15,8 +15,9 @@ export function handleLobby(session: Session, _store: Store, opcode: number, fie
       const channelId = Number(fields.b ?? fields.a ?? 1);
       session.data.channelId = channelId;
       session.sendGame(S2C.ChannelInfo, { channelId });
-      // 成员列表：最小实现，只报自己
-      session.sendGame(S2C.ChannelUsers, { users: [0] });
+      // 成员列表：最小实现，只报自己。注意：客户端 sub_65D0EF 要求元素个数与本地频道容量**完全相等**，
+      // 否则整包丢弃，所以 count 必须等于真实频道槽位数（先用 8 个空槽）。
+      session.sendGame(S2C.ChannelUsers, { users: new Array(8).fill(0) });
       return true;
     }
     case C2S.SelectChannel: {
@@ -26,7 +27,7 @@ export function handleLobby(session: Session, _store: Store, opcode: number, fie
       log.info(`sess#${session.id}`, `select channel ${channelId}`);
       session.sendGame(S2C.ChannelRefresh, { channelId });
       session.sendGame(S2C.ChannelInfo, { channelId });
-      session.sendGame(S2C.ChannelUsers, { users: [0] });
+      session.sendGame(S2C.ChannelUsers, { users: new Array(8).fill(0) });
       return true;
     }
     default:

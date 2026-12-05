@@ -14,6 +14,7 @@ import { log } from '../log.ts';
 import type { Store } from '../db.ts';
 import { FrameSplitter } from '../codec/frame.ts';
 import { buildConnectFrame, buildGameFrame, parseConnectFrame, parseGameFrame, s2cHeaderByte } from '../codec/frame.ts';
+import type { Degree } from '../codec/frame.ts';
 import { encodeS2C, S2C } from '../proto/s2c.ts';
 import { parseC2S } from '../proto/c2s_parse.ts';
 import { C2S } from '../proto/c2s_ops.ts';
@@ -77,9 +78,27 @@ export class Session {
     this.write(buildConnectFrame(opcode, body, this.cfg.key36));
   }
 
-  sendGame(opcode: number, payload?: unknown): void {
+  /**
+   * 下发 Game 通道包。
+   * degree 默认 0，但登录流程在发完 192/2/67 后会把**客户端的入站 degree 切成 3**
+   * （sub_626F1D：`socket->vtbl[7](3)`），因此 opcode 1 与 51 必须用 degree 3 发送。
+   * 详见 docs/08 §6。
+   */
+  sendGame(opcode: number, payload?: unknown, degree?: Degree): void {
     const body = encodeS2C(opcode, payload);
-    this.write(buildGameFrame(opcode, body, { degree: 0, key36: this.cfg.key36 }));
+    const d = degree ?? this.s2cDegree;
+    this.write(buildGameFrame(opcode, body, { degree: d, key36: this.cfg.key36 }));
+  }
+
+  /**
+   * 客户端入站 degree。登录序列里 `sub_626F1D` 会调用 `socket->vtbl[7](3)` 把它切到 3，
+   * **此后不会再切回**（全代码库只有这一处调用 SetDegree）。所以 1/51 之后的所有 S2C 都用 3 发。
+   */
+  private s2cDegree: Degree = 0;
+
+  /** 进入"degree 3"阶段（发 opcode 1 之前调用，见 docs/08 §6） */
+  useDegree3(): void {
+    this.s2cDegree = 3;
   }
 
   private write(buf: Uint8Array): void {

@@ -15,7 +15,7 @@ import {
   s2cHeaderByte,
 } from '../src/codec/frame.ts';
 import { Reader, Writer } from '../src/codec/bytes.ts';
-import { readSsd } from '../src/codec/ssd.ts';
+import { readServerList, readSsd, readSsdBuffer, writeServerList, writeSsd } from '../src/codec/ssd.ts';
 
 test('置换表：每行是置换，且 DEC[r] 是 ENC[r] 的逆', () => {
   for (let r = 0; r < 16; r++) {
@@ -151,4 +151,44 @@ test('Reader 大端与掩码读取', () => {
 
 test('Reader 越界抛 RangeError（对应客户端"读不够就停住"）', () => {
   assert.throws(() => new Reader(Uint8Array.of(1)).u32(), RangeError);
+});
+
+test('multisvr.ssd：正确的服务器列表布局（u8 名称数 + u16 记录数 + 7 字节记录）', () => {
+  const ssd = readSsd('../multisvr.ssd');
+  const list = readServerList(ssd.data);
+  assert.equal(list.names.length, 0);
+  assert.equal(list.entries.length, 16);
+  assert.equal(list.tail, 0);
+  // 前 8 条端口 3838，后 8 条 3848；IP 为 210.208.92.71..78
+  for (let i = 0; i < 16; i++) {
+    const e = list.entries[i];
+    assert.equal(e.ip, `210.208.92.${71 + (i % 8)}`);
+    assert.equal(e.port, i < 8 ? 3838 : 3848);
+    assert.equal(e.flag, 0);
+  }
+});
+
+test('ssi1 写出后可被自身读回（含 adler0 范围）', () => {
+  const payload = new Uint8Array(300);
+  for (let i = 0; i < payload.length; i++) payload[i] = (i * 7) & 0xff;
+  const ssd = writeSsd(payload);
+  assert.equal(Buffer.from(ssd.subarray(0, 4)).toString('latin1'), 'ssi1');
+  const compLen = ssd[8] | (ssd[9] << 8) | (ssd[10] << 16) | (ssd[11] << 24);
+  assert.equal(ssd.length, 18 + compLen + 2, '头部 18B + zlib 流 + 2B 尾部填充');
+  const back = readSsdBuffer(ssd);
+  assert.deepEqual(back.data, payload);
+});
+
+test('服务器列表写出后可读回（含端口/IP/标志）', () => {
+  const list = {
+    names: [{ name: 'Ch1', desc: 'first', id: 7 }],
+    entries: [
+      { port: 3838, ip: '127.0.0.1', flag: 0 },
+      { port: 3848, ip: '127.0.0.1', flag: 1 },
+    ],
+    tail: 0,
+  };
+  const round = readServerList(writeServerList(list));
+  assert.deepEqual(round.names, list.names);
+  assert.deepEqual(round.entries, list.entries);
 });

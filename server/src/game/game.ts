@@ -7,7 +7,7 @@ import { S2C } from '../proto/s2c.ts';
 import { C2S } from '../proto/c2s_ops.ts';
 import { isKnownC2S } from '../proto/c2s.ts';
 import type { Session } from '../net/session.ts';
-import { handleGameLogin } from './login.ts';
+import { handleGameLogin } from './login_dispatch.ts';
 import { handleLobby } from './lobby.ts';
 import { handleChat } from './chat.ts';
 

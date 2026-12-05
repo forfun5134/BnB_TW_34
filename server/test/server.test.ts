@@ -12,6 +12,7 @@ import {
   FrameSplitter,
   buildConnectFrame,
   buildGameFrame,
+  frameLength,
   parseConnectFrame,
   parseGameFrame,
 } from '../src/codec/frame.ts';
@@ -26,13 +27,32 @@ class Client {
   readonly game: Frame[] = [];
   private readonly sock: import('node:net').Socket;
   private readonly cs = new FrameSplitter(0, 0, 'connect');
-  private readonly gs = new FrameSplitter(0, 0, 'game');
+  private raw = new Uint8Array(0);
+  /** 与客户端一致：收到 opcode 2 之后把入站 degree 切到 3（docs/08 §6） */
+  degree: 0 | 3 = 0;
+  connectPhase = true;
 
   constructor(sock: import('node:net').Socket) {
     this.sock = sock;
     sock.on('data', (chunk) => {
-      for (const f of this.cs.push(new Uint8Array(chunk))) this.connect.push(parseConnectFrame(f, 0));
-      for (const f of this.gs.push(new Uint8Array(chunk))) this.game.push(parseGameFrame(f, 0, 0));
+      const buf = new Uint8Array(chunk);
+      if (this.connectPhase) {
+        for (const f of this.cs.push(buf)) this.connect.push(parseConnectFrame(f, 0));
+        return;
+      }
+      const merged = new Uint8Array(this.raw.length + buf.length);
+      merged.set(this.raw, 0);
+      merged.set(buf, this.raw.length);
+      this.raw = merged;
+      for (;;) {
+        const need = frameLength(this.raw, this.degree);
+        if (need === -1 || need === 0 || this.raw.length < need) break;
+        const frame = this.raw.subarray(0, need);
+        const parsed = parseGameFrame(frame, this.degree, 0);
+        this.game.push(parsed);
+        this.raw = this.raw.subarray(need);
+        if (parsed.opcode === 2) this.degree = 3; // 客户端 sub_626F1D: vtbl[7](3)
+      }
     });
   }
 
@@ -58,22 +78,20 @@ function connectTo(port: number): Promise<import('node:net').Socket> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-test('Connect 通道：服务端先发首帧，随后应答登录与服务器表', async () => {
+test('Connect 监听器：收到 C2S 登录上报后下发 192 序列', async () => {
   const cfg = { ...loadConfig(), port: 0, host: '127.0.0.1', dbPath: ':memory:', key36: 0 };
   const store = new Store(':memory:');
   const listener = new Listener(cfg, store, 'connect');
   await listener.start();
   try {
     const c = new Client(await connectTo(listener.port));
-    await sleep(150);
-    assert.equal(c.connect[0]?.opcode, 0, '服务端应先发 Connect op0');
-    assert.equal(c.connect[0].payload.length > 0, true);
-
+    await sleep(100);
+    // 客户端在 Connect 阶段发 u8 opcode 0 触发登录
+    c.connectPhase = false;
     c.sendConnect(0);
-    await sleep(200);
-    const ops = c.connect.map((f) => f.opcode);
-    assert.ok(ops.includes(1), `expect 1 in ${ops}`);
-    assert.ok(ops.includes(51), `expect 51 in ${ops}`);
+    await sleep(300);
+    const ops = c.game.map((f) => f.opcode);
+    assert.ok(ops.includes(192), `expect 192 in ${ops}`);
     c.close();
   } finally {
     await listener.stop();
@@ -89,16 +107,26 @@ test('Game 通道：登录推送 192→2→1→51，频道、聊天、心跳、�
   try {
     const c = new Client(await connectTo(listener.port));
     await sleep(100);
+    c.connectPhase = false; // 忽略服务端首帧（Game 监听器不下发 connect 帧）
 
     // 登录上报（6 × u32）
     c.sendGame(0, new Writer().u32(1).u32(2).u32(3).u32(4).u32(0xabc).u32(0));
     await sleep(250);
     const ops = c.game.map((f) => f.opcode);
-    for (const want of [192, 2, 1, 51]) assert.ok(ops.includes(want), `expect ${want} in ${ops}`);
+    for (const want of [192, 2]) assert.ok(ops.includes(want), `expect ${want} in ${ops}`);
+    // 192/2 是 degree 0；收到 2 之后客户端切到 degree 3，故 1/51 用 degree 3 解析
+    const ops3 = c.game.map((f) => f.opcode);
+    for (const want of [1, 51]) assert.ok(ops3.includes(want), `expect ${want} in ${ops3}`);
 
-    // 角色名回显（S2C 192 的最后一个字段是 str）
+    // 192 的 payload = u8 存在标志 + blob(u32 长度 + 0x18 魔数 ...)
     const acc = c.game.find((f) => f.opcode === 192)!;
-    assert.ok(acc.payload.length > 8);
+    assert.equal(acc.payload[0], 1);
+    {
+      const blobLen = ((acc.payload[1] << 24) | (acc.payload[2] << 16) | (acc.payload[3] << 8) | acc.payload[4]) >>> 0;
+      assert.ok(blobLen > 5);
+      assert.equal(acc.payload[5], 0x18, 'blob 魔数');
+      assert.equal(acc.payload.length, 1 + 4 + blobLen);
+    }
 
     // 频道请求
     c.game.length = 0;

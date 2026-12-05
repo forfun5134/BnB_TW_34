@@ -34,7 +34,11 @@ function u16le(b: Uint8Array, o: number): number {
 }
 
 export function readSsd(path: string): Ssd {
-  const file = new Uint8Array(readFileSync(path));
+  return readSsdBuffer(new Uint8Array(readFileSync(path)));
+}
+
+export function readSsdBuffer(file: Uint8Array): Ssd {
+  file = new Uint8Array(file);
   const magic = Buffer.from(file.subarray(0, 4)).toString('latin1');
   if (magic !== SSI_MAGIC) throw new Error(`bad ssd magic: ${magic}`);
   const checksum = u32le(file, 4);
@@ -79,46 +83,73 @@ export function writeSsd(data: Uint8Array): Uint8Array {
 // ---------------------------------------------------------------------------
 
 export type ServerEntry = { port: number; ip: string; flag: number };
+export type ServerList = { names: { name: string; desc: string; id: number }[]; entries: ServerEntry[]; tail: number };
 
 /**
- * 解压后布局：u8 count，然后 count × 7 字节 { u16 LE port, IPv4 4 字节, u8 flag }
- * 实测：flags 0xFE 组端口 18430..20222（步长 256），flags 0x08 组 18184..19976。
+ * 解压后布局（对应 sub_6606F1 的读取顺序）：
+ *   u8   nameCount            → nameCount × { str 名称, str 描述, u32 id }
+ *   u16  LE recCount          → recCount × { IPv4 4 字节, u16 LE 端口, u8 标志 }
+ *   u8   tail                 （写入 CMultiServer+11）
+ *
+ * 实测 multisvr.ssd（116 字节）：nameCount=0，recCount=16，端口 **3838**（8 条）/ **3848**（8 条），
+ * IP 210.208.92.71–78，标志全 0，tail=0。3838 与 CMultiServer 构造里的默认端口 `*(this+100)=3838` 一致。
  */
-export function readServerList(data: Uint8Array): ServerEntry[] {
-  const count = data[0];
-  const out: ServerEntry[] = [];
-  for (let i = 0; i < count; i++) {
-    const o = 1 + i * 7;
-    const port = u16le(data, o);
-    const ip = `${data[o + 2]}.${data[o + 3]}.${data[o + 4]}.${data[o + 5]}`;
-    out.push({ port, ip, flag: data[o + 6] });
+export function readServerList(data: Uint8Array): ServerList {
+  let o = 0;
+  const nameCount = data[o++];
+  const names: { name: string; desc: string; id: number }[] = [];
+  for (let i = 0; i < nameCount; i++) {
+    const n1 = u16le(data, o);
+    o += 2;
+    const name = Buffer.from(data.subarray(o, o + n1)).toString('latin1');
+    o += n1;
+    const n2 = u16le(data, o);
+    o += 2;
+    const desc = Buffer.from(data.subarray(o, o + n2)).toString('latin1');
+    o += n2;
+    const id = u32le(data, o);
+    o += 4;
+    names.push({ name, desc, id });
   }
-  return out;
+  const recCount = u16le(data, o);
+  o += 2;
+  const entries: ServerEntry[] = [];
+  for (let i = 0; i < recCount; i++) {
+    const ip = `${data[o]}.${data[o + 1]}.${data[o + 2]}.${data[o + 3]}`;
+    const port = u16le(data, o + 4);
+    const flag = data[o + 6];
+    entries.push({ port, ip, flag });
+    o += 7;
+  }
+  const tail = o < data.length ? data[o] : 0;
+  return { names, entries, tail };
 }
 
-export function writeServerList(entries: ServerEntry[]): Uint8Array {
-  const out = new Uint8Array(1 + entries.length * 7);
-  out[0] = entries.length;
-  entries.forEach((e, i) => {
-    const o = 1 + i * 7;
-    out[o] = e.port & 0xff;
-    out[o + 1] = (e.port >>> 8) & 0xff;
-    const parts = e.ip.split('.').map(Number);
-    out[o + 2] = parts[0] & 0xff;
-    out[o + 3] = parts[1] & 0xff;
-    out[o + 4] = parts[2] & 0xff;
-    out[o + 5] = parts[3] & 0xff;
-    out[o + 6] = e.flag & 0xff;
-  });
-  return out;
+export function writeServerList(list: ServerList): Uint8Array {
+  const parts: number[] = [];
+  parts.push(list.names.length & 0xff);
+  for (const n of list.names) {
+    const nb = Buffer.from(n.name, 'latin1');
+    parts.push(nb.length & 0xff, (nb.length >>> 8) & 0xff, ...nb); // 长度是小端（sub_724A50 = memcpy 原生序）
+    const db = Buffer.from(n.desc, 'latin1');
+    parts.push(db.length & 0xff, (db.length >>> 8) & 0xff, ...db);
+    parts.push(n.id & 0xff, (n.id >>> 8) & 0xff, (n.id >>> 16) & 0xff, (n.id >>> 24) & 0xff);
+  }
+  parts.push(list.entries.length & 0xff, (list.entries.length >>> 8) & 0xff); // u16 LE
+  for (const e of list.entries) {
+    const p = e.ip.split('.').map(Number);
+    parts.push(p[0] & 0xff, p[1] & 0xff, p[2] & 0xff, p[3] & 0xff, e.port & 0xff, (e.port >>> 8) & 0xff, e.flag & 0xff);
+  }
+  parts.push(list.tail & 0xff);
+  return Uint8Array.from(parts);
 }
 
-/** 生成一份指向本机的 multisvr.ssd（8 个"频道"，与原版结构一致） */
+/** 生成一份指向本机的 multisvr.ssd：两组各 8 个"频道"，与原版结构一致（端口 +10） */
 export function buildLocalServerListSsd(host: string, basePort: number): Uint8Array {
   const entries: ServerEntry[] = [];
-  for (let i = 0; i < 8; i++) entries.push({ port: basePort + i * 256, ip: host, flag: 0xfe });
-  for (let i = 0; i < 8; i++) entries.push({ port: basePort - 246 + i * 256, ip: host, flag: 0x08 });
-  return writeSsd(writeServerList(entries));
+  for (let i = 0; i < 8; i++) entries.push({ port: basePort, ip: host, flag: 0 });
+  for (let i = 0; i < 8; i++) entries.push({ port: basePort + 10, ip: host, flag: 0 });
+  return writeSsd(writeServerList({ names: [], entries, tail: 0 }));
 }
 
 // ---------------------------------------------------------------------------
@@ -128,6 +159,7 @@ export function buildLocalServerListSsd(host: string, basePort: number): Uint8Ar
 /** 打包 blob： [0x18][u32 len][flag][payload]；flag=0 原始，flag=1 压缩 */
 export function packBlob(payload: Uint8Array, compress = false): Uint8Array {
   if (!compress) {
+    // sub_7239D0 未压缩分支：[0x18][u32 LE = payloadLen+1][0x00][payload]，总长 payloadLen+6
     const out = new Uint8Array(6 + payload.length);
     out[0] = BLOB_MAGIC;
     out[1] = (payload.length + 1) & 0xff;
@@ -154,17 +186,42 @@ export function packBlob(payload: Uint8Array, compress = false): Uint8Array {
   return out;
 }
 
-/** 解开 blob（对应 sub_724640 / sub_7238D0） */
-export function unpackBlob(blob: Uint8Array): Uint8Array {
-  if (blob[0] !== BLOB_MAGIC) throw new Error('blob: wrong magic number');
-  const len = u32le(blob, 1);
-  if (blob.length < 5 + len) throw new Error('blob: truncated');
-  const flag = blob[5];
-  if (flag === 0) return blob.subarray(6, 5 + len);
-  if (flag !== 1) throw new Error(`blob: unknown flag ${flag}`);
-  const rawLen = u32le(blob, 6);
-  const out = new Uint8Array(inflateSync(blob.subarray(10, 5 + len)));
-  if (out.length !== rawLen) throw new Error('blob: rawLen mismatch');
+/**
+ * 解开 blob（对应 sub_721BE0 读 4 字节外层长度 → sub_724640 → sub_7238D0）。
+ * @param withOuterLength 外层还有 4 字节长度前缀（网络包里的 `sub_722A70` 路径）
+ */
+export function unpackBlob(blob: Uint8Array, withOuterLength = false): { payload: Uint8Array; consumed: number } {
+  const base = withOuterLength ? 4 : 0;
+  if (blob[base] !== BLOB_MAGIC) throw new Error('blob: wrong magic number');
+  const len = u32le(blob, base + 1);          // payload 总长（含 flag 字节）
+  if (blob.length < base + 5 + len) throw new Error('blob: truncated');
+  const flag = blob[base + 5];
+  let payload: Uint8Array;
+  if (flag === 0) {
+    payload = blob.subarray(base + 6, base + 5 + len);
+  } else if (flag === 1) {
+    const rawLen = u32le(blob, base + 6);
+    payload = new Uint8Array(inflateSync(blob.subarray(base + 10, base + 5 + len)));
+    if (payload.length !== rawLen) throw new Error('blob: rawLen mismatch');
+  } else {
+    throw new Error(`blob: unknown flag ${flagged(flag)}`);
+  }
+  return { payload, consumed: base + 5 + len };
+}
+
+function flagged(v: number): number {
+  return v;
+}
+
+/** 把 blob 包成"网络字段"形式：u32 BE 外层长度 + blob（对应 sub_7216B0 / sub_722A70 的写侧） */
+export function wrapBlobForNetwork(payload: Uint8Array): Uint8Array {
+  const blob = packBlob(payload, false);
+  const out = new Uint8Array(4 + blob.length);
+  out[0] = (blob.length >>> 24) & 0xff;
+  out[1] = (blob.length >>> 16) & 0xff;
+  out[2] = (blob.length >>> 8) & 0xff;
+  out[3] = blob.length & 0xff;
+  out.set(blob, 4);
   return out;
 }
 

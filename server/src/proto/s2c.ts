@@ -2,6 +2,7 @@
 // 未列出的 opcode 不存在；每个编码器返回纯业务字段（不含 opcode）。
 
 import { Writer } from '../codec/bytes.ts';
+import { wrapBlobForNetwork } from '../codec/ssd.ts';
 
 export type Encoder = (w: Writer, p: any) => void;
 
@@ -164,33 +165,29 @@ const enc: Record<number, Encoder> = {
   [S2C.ItemBoxClose]: () => {},
   [S2C.ItemBoxRefresh]: () => {},
 
+  // ---- 登录引导：全部是「u8 存在标志 + CISmartStream blob」 ----
+  // 依据 docs/08：sub_4BBE30 / sub_65814A / sub_64F1EA / sub_660D5A 的第一件事都是 sub_7228C0 读 u8。
+  [S2C.LoginAccount]: (w, p: { payload?: Uint8Array; present?: number }) => {
+    w.u8(p.present ?? 1).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
+  },
+  [S2C.LoginUserInfo]: (w, p: { payload?: Uint8Array; present?: number }) => {
+    // sub_657FB5：u16 LE 条目数 + N × (str key, str value)
+    w.u8(p.present ?? 1).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
+  },
+  [S2C.LoginServerInfo]: (w, p: { lists?: Uint8Array[]; present?: number }) => {
+    // sub_660D5A：每段 = u8(1) + blob；flag68 关闭时只有一段
+    const lists = p.lists ?? [new Uint8Array([0, 0, 0])];
+    for (const l of lists) w.u8(p.present ?? 1).raw(wrapBlobForNetwork(l));
+  },
+  [S2C.LoginDone]: (w, p: { payload?: Uint8Array; present?: number }) => {
+    w.u8(p.present ?? 1).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
+  },
+
   // ---- Connect 通道（u8 opcode） ----
   [0]: (w, p: { result: number; accountId: number; charId: number; name: string }) => {
     w.u16(p.result).u32(p.accountId).u32(p.charId).str(p.name);
   },
 
-  // ---- 登录引导 ----
-  [S2C.LoginAccount]: (w, p: { result: number; accountId: number; charId: number; name: string }) => {
-    w.u16(p.result).u32(p.accountId).u32(p.charId).str(p.name);
-  },
-  [S2C.LoginUserInfo]: (w, p: any) => {
-    // 【推断】最小实现：result=0 + 若干 u32 + 两个字符串（见 docs/05 §3.1）
-    w.u16(p.result ?? 0)
-      .u16(p.serverId ?? 1)
-      .u32(p.accountUid ?? 0)
-      .u32(p.charUid ?? 0)
-      .u32(0)
-      .u32(0)
-      .str(p.charName ?? 'GM')
-      .str(p.guildName ?? '');
-  },
-  [S2C.LoginServerInfo]: (w, p: { channels: { name: string; id: number; port: number }[] }) => {
-    w.u8(p.channels.length);
-    for (const c of p.channels) w.str(c.name).u32(c.id).u16(c.port);
-  },
-  [S2C.LoginDone]: (w, p: { code?: number }) => {
-    w.u32(p.code ?? 0);
-  },
 };
 
 export function encodeS2C(opcode: number, payload?: unknown): Uint8Array {
