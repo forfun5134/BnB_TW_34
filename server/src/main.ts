@@ -4,7 +4,6 @@ import { Observers } from './obs/log.ts';
 import { Session } from './session.ts';
 import './handlers/login.ts';
 import './handlers/misc.ts';
-import { registry } from './handlers/index.ts';
 import { INCOMING } from './protocol/opcodes.ts';
 
 const obs = new Observers();
@@ -70,13 +69,10 @@ const http = Bun.serve({
         packets: obs.counts(),
         unhandled: obs.unhandledIds(),
         unrouted: obs.unroutedByReason(),
-        // Ids the receive table describes but we have no handler for: each one
-        // is a possible "client waits forever" spot, so listing them beats
-        // discovering them one at a time from a capture.
-        pushGaps: Object.keys(INCOMING)
-          .map(Number)
-          .filter((p) => !registry.has(p))
-          .sort((a, b) => a - b),
+        // Receive-table ids never sent this process: each is a possible
+        // "client waits forever" spot.  Based on the wire, not on handlers -
+        // 39/12/10 are sent without one.
+        pushGaps: obs.pushGaps(Object.keys(INCOMING).map(Number)),
       });
     }
     if (url.pathname === '/api/events') {

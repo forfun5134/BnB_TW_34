@@ -286,3 +286,21 @@ test('id 7 success reply carries the str16 that case 14 reads', async () => {
   expect(r.remaining).toBe(0);
   c.close();
 });
+
+test('pushGaps is based on what was actually sent, not on handlers', async () => {
+  // ids 12 and 39 are sent without ever having a handler.  A handler-based
+  // list used to report them as gaps, which is wrong in a way that would send
+  // someone chasing a non-problem.
+  const c = new TestClient();
+  await c.connect();
+  c.send(4, new Writer(true).u8(0).str('kai').str('pw').finish());
+  await c.waitFor(4);
+  await c.waitFor(39);   // login sends a notice
+
+  const stats = await fetch(`http://127.0.0.1:${PORT + 1}/api/stats`).then((r) => r.json()) as {
+    pushGaps: number[];
+  };
+  expect(stats.pushGaps).not.toContain(39);
+  expect(stats.pushGaps).toContain(10);   // never sent by us
+  c.close();
+});

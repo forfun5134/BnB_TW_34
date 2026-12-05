@@ -3,7 +3,7 @@ import type { Session } from '../session.ts';
 import { Writer } from '../protocol/table.ts';
 import {
   loginResult, LOGIN_STATUS, loginForbidden, loginSuccess, userInfoEmpty, chat, notice,
-  serverStatus, SERVER_STATUS_OK, userInfoSingle,
+  serverStatus, SERVER_STATUS_OK, userInfoSingle, signal, sessionMode,
 } from '../protocol/outgoing.ts';
 
 /** Client -> server login request (id 4: `u8 mode, str16 account, str16 password, …`). */
@@ -58,6 +58,14 @@ on(4, (f, ctx) => {
       })),
     ),
   );
+  // CSessionStage is entered right after character selection.  id 190 reads a
+  // single u8 mode selector (`sub_4D9264`), so it is cheap and safe to send.
+  //
+  // id 136 is NOT sent: its handler is recorded as `inline` (no recovered body),
+  // so "reads nothing" is unverified rather than confirmed.  Sending an empty
+  // payload on an unverified id is the id-7 failure mode in reverse, and the
+  // guard in signal() refuses it - which is why this line is a comment.
+  s.send(190, sessionMode(0));
   // id 73: send the real record when the account has a character, otherwise the
   // empty list.  The full-record path is the one that exercises the 34-field
   // layout; without a character there is nothing to describe, and `u32 0` is a

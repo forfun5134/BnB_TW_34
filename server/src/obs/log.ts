@@ -34,6 +34,8 @@ export class Observers {
   private events: PacketEvent[] = [];
   private errors: string[] = [];
   private packetCount = new Map<number, number>();
+  /** Every id we have ever put on the wire, regardless of payload. */
+  private sentIds = new Set<number>();
   /** Client ids that arrived with no handler (the work queue for a real client). */
   private unhandled = new Set<number>();
   /** Split of the same ids by reason, so the operator can tell a missing
@@ -46,6 +48,9 @@ export class Observers {
     if (this.events.length > MAX_EVENTS) this.events.shift();
     if (ev.direction === 'in' && ev.pid !== undefined) {
       this.packetCount.set(ev.pid, (this.packetCount.get(ev.pid) ?? 0) + 1);
+    }
+    if (ev.direction === 'out' && ev.pid !== undefined) {
+      this.sentIds.add(ev.pid);
     }
     // Keyed on the reason code, not the message text: the message is prose and
     // has already been reworded once, which silently emptied /api/stats.
@@ -93,6 +98,22 @@ export class Observers {
   /** Sorted client ids that were received without a handler. */
   unhandledIds(): number[] {
     return [...this.unhandled].sort((a, b) => a - b);
+  }
+
+  /** Ids we have actually sent this process (not "ids some handler answers"). */
+  sentIdSet(): Set<number> {
+    return this.sentIds;
+  }
+
+  /**
+   * Receive-table ids we have never sent.
+   *
+   * Keyed on what went on the wire rather than on handler registration: ids
+   * like 39 and 12 are *sent* without ever having a handler, so a
+   * registration-based list would libel them as gaps.
+   */
+  pushGaps(all: number[]): number[] {
+    return all.filter((pid) => !this.sentIds.has(pid)).sort((a, b) => a - b);
   }
 
   /** The same ids split by why they could not be routed. */

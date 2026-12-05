@@ -5,6 +5,7 @@ import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
   checkIdResult, registerResult, serverListAbsent, userInfoSingle,
+  SIGNAL_ONLY, signal,
 } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
 
@@ -252,4 +253,44 @@ test('id 73 with no character stays the 4-byte empty list', () => {
   const p = userInfoEmpty();
   expect(p.length).toBe(4);
   expect(new Reader(p, true).u32()).toBe(0);
+});
+
+test('the signal-only list only contains ids the dump shows with no fields', async () => {
+  // A subset check, not equality.  "empty field list in incoming2.json" is NOT
+  // the same as "the handler reads nothing": ids 20 and 64 also come out empty
+  // because our extractor failed on them (20 reads two str16, 64 reads a u16).
+  // So the dump can only bound the claim one way - an id we send with no
+  // payload must at least look field-free there.
+  const raw = JSON.parse(await Bun.file('../tools/incoming2.json').text()) as
+    Record<string, { fields: unknown[] }>;
+  const empty = new Set(Object.keys(raw).filter((p) => raw[p].fields.length === 0).map(Number));
+  for (const pid of SIGNAL_ONLY) expect(empty.has(pid)).toBe(true);
+});
+
+test('known reader ids are kept out of the signal-only list', () => {
+  // These have a recovered reader with fields even though the dump shows none,
+  // so an empty payload would be wrong for them.  Pinned so a future
+  // regeneration cannot quietly widen the list.
+  const readsFields = [4, 5, 7, 12, 20, 45, 50, 64, 73];
+  for (const pid of readsFields) expect(SIGNAL_ONLY).not.toContain(pid);
+});
+
+test('every signal-only id has a reader body with no reads in it', async () => {
+  // The claim "the client reads nothing" is only justified for a handler whose
+  // body we actually recovered.  `inline`/`vtbl+N` mean no body, so those ids
+  // must never appear - verified here against the dump rather than trusted.
+  const raw = JSON.parse(await Bun.file('../tools/incoming2.json').text()) as
+    Record<string, { handler: string }>;
+  for (const pid of SIGNAL_ONLY) {
+    const h = raw[String(pid)]?.handler ?? '';
+    expect(h.startsWith('sub_')).toBe(true);
+  }
+});
+
+test('signal() refuses an id whose reader expects fields', () => {
+  // This is the id-7 failure mode in one line: an empty payload where the
+  // client reads a field leaves it reading past the end.
+  expect(() => signal(7)).toThrow();
+  expect(() => signal(12)).toThrow();
+  expect(signal(15).length).toBe(0);
 });

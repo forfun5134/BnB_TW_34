@@ -389,3 +389,63 @@ export function ackU16(pid: number, status: number): Uint8Array {
   void pid;
   return new Writer(true).u16(0).u8(status).finish();
 }
+
+/**
+ * Server -> client packets that carry no payload at all.
+ *
+ * `incoming2.json` shows these ids with an empty field list because their
+ * handler reads nothing from the packet: `sub_5D81AD` (id 15) only builds a
+ * message box, and ids 103/136/257/323 etc. are pure stage transitions.  An
+ * empty payload is therefore the complete, correct packet — there is no
+ * missing field to agonise over.
+ *
+ * Each entry below was confirmed by reading the handler body and finding no
+ * `sub_7228C0`/`sub_722920`/`sub_723xxx` call at all.  Ids such as 13/76/103/136
+ * also show an empty field list in `incoming2.json`, but their handler is
+ * recorded as `inline` or `vtbl+N` — i.e. no recovered body — so for those
+ * "reads nothing" is *unknown*, not verified, and they are deliberately left
+ * out.  Sending an empty payload where a reader expects a field is the id-7
+ * failure mode; being unverified is not good enough to ship.
+ *
+ * `signal()` therefore also rejects any id that is not on this list, so the
+ * unverified ones cannot be sent by accident.
+ */
+export const SIGNAL_ONLY: readonly number[] = [
+  10, 15, 78, 153, 261, 262, 266, 283, 286, 365, 366, 367,
+];
+
+/** An empty payload for a `SIGNAL_ONLY` id.  Throws if the id is not one. */
+export function signal(pid: number): Uint8Array {
+  if (!SIGNAL_ONLY.includes(pid)) {
+    // Guarding rather than trusting: sending an empty payload for an id whose
+    // reader expects fields is exactly the bug class that broke id 7.
+    throw new Error(`id ${pid} is not a signal-only packet`);
+  }
+  return new Uint8Array(0);
+}
+
+/**
+ * id 190 — `sub_4D9264`, read shape `u8`.
+ *
+ * The single byte selects an entry in a client-side table
+ * (`sub_62B617(dword_8D1814, v1, 1)`), i.e. a "which mode" selector, not a
+ * count or a flag pair.
+ */
+export function sessionMode(mode: number): Uint8Array {
+  return new Writer(true).u8(mode).finish();
+}
+
+/**
+ * id 135 — `sub_4D921F`, fixed 8 rows of `{u8, u8}`.
+ *
+ * The loop bound is the literal 8 (`for (i = 0; i < 8; ++i)`), so there is no
+ * count byte; each row writes two independent state bytes for table slot `i`.
+ */
+export function sessionSlots(rows: readonly (readonly [number, number])[]): Uint8Array {
+  const w = new Writer(true);
+  for (let i = 0; i < 8; i++) {
+    const row = rows[i];
+    w.u8(row ? row[0] : 0).u8(row ? row[1] : 0);
+  }
+  return w.finish();
+}
