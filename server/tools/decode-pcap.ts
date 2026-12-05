@@ -17,7 +17,9 @@
 import { readFileSync } from 'node:fs';
 import { buildStream, reassemble, type Frame } from './pcap.ts';
 import { parsePacket, DEGREE, type Parsed } from '../src/protocol/wire.ts';
-import { decodePayload, formatFields } from '../src/protocol/decode.ts';
+import { decodePayload, formatFields, type DecodedField } from '../src/protocol/decode.ts';
+import { INCOMING } from '../src/protocol/opcodes.ts';
+import { Reader } from '../src/protocol/table.ts';
 
 interface Args {
   file: string;
@@ -115,12 +117,45 @@ for (const [client, conn] of conns) {
         console.log(`  server -> client  [decode error] ${new TextDecoder().decode(pkt.payload)}`);
         continue;
       }
-      console.log(`  server -> client  id=${pkt.pid} len=${pkt.payload.length} ${hex(pkt.payload)}`);
+      const info = INCOMING[pkt.pid];
+      const decoded = decodeIncoming(pkt.pid, pkt.payload);
+      console.log(
+        `  server -> client  id=${pkt.pid} len=${pkt.payload.length} ` +
+          (info ? `[${info.stage || '?'} ${info.handler}${info.exact ? '' : ' ✱'}] ` : '[no schema] ') +
+          formatFields(decoded.fields) +
+          (decoded.complete ? '' : ' [schema ran out]') +
+          ` raw=${hex(pkt.payload)}`,
+      );
       total++;
     }
   }
 }
 console.log(`\n${total} packets decoded from ${frames.length} frames`);
+
+/**
+ * Server -> client payload decode using the per-id read sequence recovered from
+ * the client's own handler (`tools/incoming2.json` -> `INCOMING`).  Entries
+ * flagged `exact: false` are range-inferred, so a mismatch there is expected.
+ */
+function decodeIncoming(pid: number, payload: Uint8Array): { fields: DecodedField[]; complete: boolean } {
+  const fields = INCOMING[pid]?.fields ?? [];
+  const r = new Reader(payload, true);
+  const out: DecodedField[] = [];
+  for (const type of fields) {
+    try {
+      switch (type) {
+        case 'u8': out.push({ type, value: r.u8() }); break;
+        case 'u16': out.push({ type, value: r.u16() }); break;
+        case 'u32': out.push({ type, value: r.u32() }); break;
+        case 'str16': out.push({ type, value: r.str() }); break;
+        default: out.push({ type, value: r.bytes(r.remaining) }); break;
+      }
+    } catch {
+      return { fields: out, complete: false };
+    }
+  }
+  return { fields: out, complete: true };
+}
 
 function hex(b: Uint8Array): string {
   return Buffer.from(b).toString('hex');

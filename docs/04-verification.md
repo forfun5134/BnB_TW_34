@@ -55,14 +55,15 @@ bun run tools/decode-pcap.ts ../bnb.pcap --port 7000
 ```
 === connection 10.0.0.5:40000 ===
   client -> server  id=4 len=12 u8=0 [schema ran out]
-  client -> server  id=20 len=7  [schema ran out]
-  server -> client  id=4 len=1 5a
-  server -> client  id=10 len=4 96c93bfc
+  server -> client  id=30 len=9 [CChatStage sub_4CBCAD] u16=1 raw=a56896cf3bf0c90535
 ```
 
-* `client -> server` 的欄位是**已還原**的（遮罩、chain XOR、id 遮罩都已解掉）。
-* `server -> client` 目前只印原始 bytes（hex），因為送出方向的欄位語意還沒標註完；
-  長度與 id 仍會正確解出，足以確認「客戶端接受了哪些包」。
+* 兩個方向都會**解欄位**：`client -> server` 用 `OUTGOING`（寫入順序），
+  `server -> client` 用 `INCOMING`（客戶端 handler 的讀取順序），
+  並且都會印出 stage / handler 名稱。
+* `server -> client` 的 `<handler>` 後面若有 `✱`，代表那個 id 的讀取序列是
+  由條件域推定的，不是精確命中；對不上時先懷疑這裡。
+* 兩個方向都會附 `raw=`（原始 hex），方便手工比對。
 * `[schema ran out]` = `tools/outgoing3.json` 的欄位序列比實際 payload 短，
   通常是該 id 在舊版客戶端多了欄位，或是我們的 attribution 沾到了別的封包。
 
