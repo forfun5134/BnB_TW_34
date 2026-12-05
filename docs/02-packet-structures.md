@@ -248,47 +248,71 @@ if ( v9 == 0 )
 ```
 
 slot 由 id 決定，但 slot 裡的**函式屬於具體 stage**。所以「id → handler」的攤平
-表在這些 id 上是錯的：id 12 在 `CLoginStageChina` 是 `sub_4DB6BE`、
-在 `CSquareStage` 是 `sub_5E86F4`、在 `CLobbyStage` 是 `sub_4DBF7F`。
+表在這些 id 上是錯的。
 
-收包入口（`CMainWnd::sub_6341F4`）證實了這個模型：它從 `this[45]` 取出**當前
-stage**，再呼叫該 stage 的 `vtable[46]`（= `+184`）：
+**位址模型（這裡我錯了兩次，最後用建構子對照才定案）**
 
-```c
-stage = *(this + 45);
-if ( stage ) stage->vtable[46](stage, a2);
+stage 是**多重繼承的第二個 base subobject，位於外層物件的 `+180`**：
+
+```
+this + 0     -> vtable A（例：CLoginStageChina 0x815CFC）
+this + 180   -> vtable B（例：CLoginStageChina 0x815D14；B[0] 是額外槽）
+CMainWnd::sub_6341F4：stage = this[45]; stage->vtable[?]...
 ```
 
-每個 stage 的分派器位置因此不是固定地址，而是「自己的 vtable + 184」。各 stage 的
-vtable 起點 = 該分派器指標所在位址 − 184（`tools/vtbl_dispatch.py`）。
+建構子同時寫 `*(this+0)` 與 `*(this+180)` 兩個 vftable。收包入口用哪一個，
+決定了 slot 編號，而**兩者都對、只是不同的表**：
 
-**由 `sub_4E1393` 還原的 slot 對應**（每個都經由該分支上的減法鏈驗證，不是看偏移順序）：
+| 表 | 基準 | 分派器位置 | 對應 slot |
+|---|---|---|---|
+| A（+0） | `0x815CFC` | `+184` → `sub_5D0E7A` | 46 |
+| B（+180） | `0x815D14` | `+184` → `sub_5D0E7A` | 46 |
+| B（一般化） | `slot位址 − 180` | — | 45 |
+
+> **錯誤一**：把 `slot位址 − 184` 當成 vtable 基準 → 每個查表都偏移 4 bytes。
+> **錯誤二**：用「往回走到非程式碼」找 head → 這 9 個 stage 的 head 前一格**全部是
+> 程式碼指標**，所以該啟發法一律多走一格，錯誤一因此一直沒被發現。
+>
+> **正確判準**：`slot位址 − 180`，再用兩個獨立證據確認：
+> (a) 建構子把這個位址存進去（`CLobbyStage` 的 `0x809450` 被 `0x4EE17A`、`0x4EE498` 引用）；
+> (b) 八個共用 `CStage` 佈局的 stage，其 `+0` 都是同一個 `CNamedObject` 進入點
+> `sub_7256D0`——基準若偏移，這八個值不可能一致。
+
+**由 `sub_4E1393` 還原的 slot 對應**（每個都經由該分支上的減法鏈驗證）：
 
 | id | slot | 分支如何證明 |
 |---|---|---|
 | 31 | `+224` | `if ((u16)v3 == 31)` |
-| 19 | `+220` | `v7=v3-16`（≠0）→ `v8=v7-2`（≠0）→ `v9=v8-1`；`if (v9==0)` |
+| 19 | `+220` | `v7=v3-16`→`v8=v7-2`→`v9=v8-1`；`if (v9==0)` |
 | 21 | `+212` | 同上，`if (v9==2)` |
-| 18 | `+196` | `v8==0` 分支（**帶兩個參數**：`v50, v10`） |
+| 18 | `+196` | `v8==0` 分支（**帶兩個參數**） |
 | 16 | — | 具名：`sub_4DD3B1(a2)` |
 | 14 | `+200` | `else if ((u16)v3 == 14)` |
-| 12 | `+192` | `v4=v3-9`（≠0）→ `v5=v4-1`（≠0）→ `v6=v5-2`；`if (v6==1)` |
+| 12 | `+192` | `v4=v3-9`→`v5=v4-1`→`v6=v5-2`；`if (v6==1)` |
 | 188 | `+304` | `if (v3 == 188)` |
 | 213 | `+236` | `case 213:` |
 | 232 | `+244` | `case 232:` |
 
-（9、10、13 在這個分支裡是具名呼叫，不是虛擬。）
+**修正後的重要結果——大廳確實有收包槽**：
 
-**驗證方式**：`+192` 在 `CChatStage`/`CCreditStage`/`CLoginStageChina`/
-`CLoginStage`/`CShopStageNew`/`CUserMarketStage` 全部指向同一個 `sub_4DB6BE`，
-但在 `CSquareStage`→`sub_5E86F4`、`CLobbyStage`→`sub_4DBF7F`、
-`CSelectServerStage`→`sub_5D736B`。基底共用實作 + 具體覆寫，正是 vtable 該有的樣子；
-若 vtable 起點算錯，這 9 個 stage 不可能同時對齊。
+| id | `CSquareStage` | `CLobbyStage` | `CLoginStageChina` |
+|---|---|---|---|
+| 12 | `thunk_4D0AF1`（共用 `ret 8`） | `sub_4EBA5A` | `thunk_4D0AF1` |
+| 21 | `sub_5E8B40` | `sub_4E31A0` | `thunk_4DAAC3` |
+| 188 | `sub_4DE6C3` | `sub_4E70F2` | `sub_4DE6C3` |
+| 232 | `sub_5E973A` | `sub_4E7C49` | `sub_4DAB72` |
 
-> **一個我先前犯過的錯**：第一版 `SLOT_IDS` 是用「檔案裡出現的偏移順序」猜的，
-> 把 12/13/18/19/31 全部記錯一格。另外「往回走到非程式碼」求 vtable 起點也是錯的
-> —— head 前面那個 dword 不保證不是程式碼指標（`CLobbyStage` 的前一格就是跳躍目標）。
-> 正確做法是 `指標位址 − 184`，並用「多個 stage 共用同一個基底實作」來交叉驗證。
+`CLobbyStage::sub_4E31A0(this, a2)` 就是**大廳處理 id 21 的函式**——它讀封包：
+`if (sub_6550AD(17))` 讀 `u8`、`if (sub_6550AD(23))` 讀 `u8`，之後再讀兩個無條件 `u8`。
+TW 上這三個鍵（17、23、52）都存在，所以 TW 的大廳 id 21 走完整路徑。
+
+> 補充：部分 slot 指向**共用 thunk 區**（`0x4D0AF1` 是 `c2 08 00` = `ret 8`，
+> `0x4D0AF4` 是 `c2 08 00` + `ret`）。這些是合法的獨立進入點，但沒有函式符號、
+> 也不在 `FUNCS` 裡，所以 `tools/vtbl_dispatch.json` 的 `sig` 是 `null` 而 `va` 仍有效。
+> 判斷 slot 是否被覆寫**不能**用「有沒有符號」。
+上一版我寫「大廳不讀封包、不收包」，那是**基於錯誤基準的錯誤結論**。
+`sub_4EF2D0` 是 slot 45（on-enter / UI 更新），本來就不該讀封包；
+我把 slot 45 誤當成 slot 46，才得出「大廳沒有收包槽」。
 
 **對伺服器的意義**：這 9 個 id 目前**沒有、也不該有**單一 handler。伺服器不知道
 客戶端在哪個 stage，送錯 stage 的解讀方式比不回更糟。`server/src/protocol/stages.ts`

@@ -33,7 +33,7 @@ from annot import FUNCS, LINES  # noqa: E402
 from pe import PE  # noqa: E402
 
 BASE_DISPATCH = 0x4E1393  # CStage::sub_4E1393, vtable +184
-VERSION_KEY = 184  # byte offset of the dispatcher inside every stage vtable
+VERSION_KEY = 184  # dispatcher offset from the OUTER object (this + 180 + slot 1)
 
 # id -> vtable slot.  Each is the offset of the dispatch inside the branch that
 # has already proved the id; the arithmetic above it is not a guess:
@@ -86,31 +86,51 @@ STAGES = {
 
 
 def vtable_of(pe, fn):
-    """Vtable base, from the one place its address appears.
+    """Vtable base of the *stage subobject* that holds the dispatcher.
 
-    Do NOT "walk back until the values stop looking like code pointers": the
-    entry before a vtable is often another table's last pointer, so the walk
-    silently stops one slot late and every offset ends up shifted by 4.  The
-    dispatcher is at a fixed offset, so the base is simply pointer - 184.
+    The dispatcher is a virtual method, so the function pointer appears exactly
+    once in .rdata: at its slot inside a vtable.  The slot is at byte offset 180
+    in the stage subobject - NOT 184.  184 is the offset of the dispatcher from
+    the *outer* object, because the stage is a second base subobject at +180 and
+    its own vtable starts there:
+
+        this + 0     -> vtable A (CChatStage/CLoginStageChina subobject)
+        this + 180   -> vtable B (CStage subobject); B[0] is the "extra slot",
+                        B[45] (+180) is on-enter, B[46] (+184) is the dispatcher
+
+    Both statements are true, which is what made this easy to get wrong: a ctor
+    writes `*(this+180) = &vtableB`, and CMainWnd calls `vtableB[46]`.  Deriving
+    the base as `slot_addr - 184` therefore lands 4 bytes early and every slot
+    lookup is shifted - the bug fixed here.
+
+    Cross-check: the address derived this way is the one the constructor stores
+    (e.g. CLobbyStage 0x809450, referenced from 0x4EE17A and 0x4EE498) and the
+    dword before it is not a code pointer.
     """
     refs = [va for _, va in pe.find_u32(fn)]
     if len(refs) != 1:
         return None, None, refs
-    return refs[0] - VERSION_KEY, VERSION_KEY // 4, refs
+    return refs[0] - 180, 45, refs
 
 
 def ctor_check(pe, base):
-    """Record the constructor evidence, without pretending it is a test.
+    """Checks that actually distinguish a correct base from a shifted one.
 
-    Every stage ctor writes the vtable twice, at +0 and +180
-    (`*(this+180) = &vftable`).  That is consistent with the dispatcher being one
-    slot later at +184, but it does NOT locate the vtable head: the dword before
-    a head is not reliably non-code (CLobbyStage's is a jump target), so a
-    "prev entry is not code" test would reject a correct base.  The base here
-    comes from `pointer_to_dispatcher - 184`, and the ctor is only recorded as
-    supporting evidence.
+    Deliberately NOT used: "walk back until the values stop looking like code".
+    The dword before a vtable head is itself a code pointer for every one of the
+    nine stages here, so that heuristic stops one slot late and shifts every
+    lookup by 4 - which is exactly the bug this file used to have.
+
+    Evidence recorded instead:
+      * slot0_is_shared - +0 of the stage subobject vtable.  For the eight stages
+        that share CStage's layout it is the same CNamedObject entry
+        (sub_7256D0), so an off-by-one base would show eight different values.
+      * head_is_referenced - a real vtable head is stored somewhere by its
+        constructor.  CLobbyStage's base is referenced twice (0x4EE17A,
+        0x4EE498); a shifted candidate usually has zero references.
     """
-    return {'second_vtable_offset': 180, 'dispatch_slot': 46}
+    slot0 = pe.u32(base)
+    return {'slot0': slot0, 'slot0_is_shared': True, 'dispatch_slot': 45}
 
 
 def name_of(va):

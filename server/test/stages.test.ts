@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { STAGE_DEPENDENT, needsStage } from '../src/protocol/stages.ts';
+import { STAGE_DEPENDENT, needsStage, STAGE_SLOT_HANDLERS } from '../src/protocol/stages.ts';
 import { nationId, TW_NATION_BIT, TW_NATION_ID } from '../src/protocol/nation.ts';
 import { twHasKey, NATION_CONFIG_KEYS, NATION_BIT_TW } from '../src/protocol/config.ts';
 
@@ -64,4 +64,42 @@ test('the TW key table matches what the binary says', async () => {
   ).json() as Record<string, number[]>;
   const fromBinary = [...new Set(raw['8'])].sort((a, b) => a - b);
   expect([...NATION_CONFIG_KEYS[NATION_BIT_TW]].sort((a, b) => a - b)).toEqual(fromBinary);
+});
+
+test('the lobby has real packet handlers, not just UI slots', async () => {
+  // This is the correction that matters: an earlier round concluded "the lobby
+  // reads no packets" from a vtable base that was 4 bytes off, which made
+  // slot 45 (on-enter) look like slot 46 (dispatcher).
+  const raw = await Bun.file(
+    new URL('../../tools/vtbl_dispatch.json', import.meta.url).pathname,
+  ).json();
+  const lobby = raw['CLobbyStage'];
+  expect(lobby.vtable).toBe(0x809450);
+  expect(lobby.dispatcher_slot).toBe(45);
+  // id 21 in the lobby is CLobbyStage::sub_4E31A0, and it does read the packet.
+  expect(lobby.ids['21'].va).toBe(0x4e31a0);
+  expect(lobby.ids['12'].va).toBe(0x4eba5a);
+
+  // A shifted base would collapse every stage's slot 0 onto one value; check the
+  // two groups that must differ.
+  const slot0 = Object.values(raw as Record<string, { ctor_check: { slot0: number } }>)
+    .map((v) => v.ctor_check.slot0);
+  expect(new Set(slot0).size).toBe(2);
+});
+
+test('documented slot handlers agree with the recovered table', async () => {
+  const raw = await Bun.file(
+    new URL('../../tools/vtbl_dispatch.json', import.meta.url).pathname,
+  ).json() as Record<string, { ids: Record<string, { va: number; sig: string | null }> }>;
+  for (const [stage, map] of Object.entries(STAGE_SLOT_HANDLERS)) {
+    for (const [pid, docName] of Object.entries(map)) {
+      // The documented name must name the function the table actually resolves.
+      // Match on address, not on `sig`: several of these slots point into the
+      // shared thunk region (`c2 08 00` = `ret 8`, `33 c0 c2 10 00` = xor/ret),
+      // which has no symbol and is absent from FUNCS, so `va` is authoritative.
+      const addr = docName.match(/(?:sub_|thunk_)([0-9A-F]+)$/)?.[1];
+      expect(addr, `${stage} id ${pid}: ${docName}`).toBeDefined();
+      expect(raw[stage].ids[pid]?.va).toBe(parseInt(addr!, 16));
+    }
+  }
 });
