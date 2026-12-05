@@ -141,7 +141,7 @@ id 拆成四個彼此獨立的軸，並印出每個軸失敗的 id 清單：
 | purpose | **190 / 338** | 有字串／設定閘門／state／vtable slot 證據 |
 | handled | 40 / 338 | 伺服器實際有處理（client→server） |
 
-四項全過：**31 個**。
+四項全過：**31 個**。這些數字由 `server/test/inventory.test.ts` 斷言，文件不會與程式碼分岔。
 
 方向分布：雙向 107、只有 client→server 99、只有 server→client 132。
 
