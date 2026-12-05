@@ -33,7 +33,37 @@
    "ver": [
     5,
     30
-   ]
+   ],
+   "via": {
+    "sub_489435": {
+     "slots": [
+      152
+     ]
+    },
+    "sub_622BFE": {
+     "strs": [
+      "LastMultiServerSN"
+     ],
+     "ver": [
+      4
+     ]
+    },
+    "sub_624096": {
+     "strs": [
+      "%s%02d",
+      "LastSelectedPTId",
+      "%s%02d",
+      "LastSelectedId",
+      "%s%02d",
+      "LastSelectedTab"
+     ]
+    },
+    "sub_65CB84": {
+     "strs": [
+      "channel2_%03d%s.ssd"
+     ]
+    }
+   }
   }
  },
  "100": {
@@ -74,7 +104,32 @@
    "ver": [
     0,
     1
-   ]
+   ],
+   "via": {
+    "sub_4B9E00": {
+     "slots": [
+      12
+     ]
+    },
+    "sub_592BE2": {
+     "ver": [
+      30
+     ]
+    },
+    "sub_593759": {
+     "ver": [
+      30
+     ]
+    },
+    "sub_6047F4": {
+     "slots": [
+      32,
+      36,
+      40,
+      68
+     ]
+    }
+   }
   }
  },
  "104": {
@@ -132,7 +187,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D3523": {
+     "strs": [
+      "Prepare/PRE_Bt_Slot-Open",
+      "Prepare/PRE_Bt_Slot-Close"
+     ]
+    }
+   }
   }
  },
  "108": {
@@ -144,7 +207,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D3523": {
+     "strs": [
+      "Prepare/PRE_Bt_Slot-Open",
+      "Prepare/PRE_Bt_Slot-Close"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_44BDB6",
@@ -160,7 +231,24 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_489452": {
+     "slots": [
+      152
+     ]
+    },
+    "sub_63D399": {
+     "strs": [
+      "PPL/PPL_%03d"
+     ]
+    },
+    "sub_724C30": {
+     "strs": [
+      "[CISmartStream::DecodeStr] not enough decode buffer"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4E7E6A",
@@ -169,7 +257,28 @@
    "strs": [
     "%s%s%s%s%s"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_745960": {
+     "strs": [
+      "%7.0f"
+     ]
+    },
+    "sub_745AF0": {
+     "strs": [
+      "Win32s",
+      "Win95",
+      "OSR2",
+      "Win98",
+      "WinME",
+      "UNKNOWN",
+      "Win2000",
+      "WinXP",
+      "Win2003",
+      "WinNT"
+     ]
+    }
+   }
   }
  },
  "110": {
@@ -180,7 +289,19 @@
    "strs": [
     "BanAgree"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_47B6E7": {
+     "slots": [
+      100,
+      132
+     ],
+     "strs": [
+      "Etc/Dlg_Notice_Ret",
+      "RetNotice Dialog"
+     ]
+    }
+   }
   }
  },
  "111": {
@@ -189,7 +310,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D3523": {
+     "strs": [
+      "Prepare/PRE_Bt_Slot-Open",
+      "Prepare/PRE_Bt_Slot-Close"
+     ]
+    }
+   }
   }
  },
  "112": {
@@ -200,7 +329,19 @@
    "strs": [
     "BanAgree"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_47B6E7": {
+     "slots": [
+      100,
+      132
+     ],
+     "strs": [
+      "Etc/Dlg_Notice_Ret",
+      "RetNotice Dialog"
+     ]
+    }
+   }
   }
  },
  "113": {
@@ -392,7 +533,14 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_527AA0": {
+     "slots": [
+      88
+     ]
+    }
+   }
   }
  },
  "125": {
@@ -439,7 +587,15 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_466420": {
+     "slots": [
+      88,
+      92
+     ]
+    }
+   }
   }
  },
  "13": {
@@ -461,7 +617,20 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_43D2FA": {
+     "slots": [
+      12,
+      20,
+      92
+     ],
+     "strs": [
+      "Bonus/BONUSSTAGE!!",
+      "Effect/BonusStage"
+     ]
+    }
+   }
   }
  },
  "131": {
@@ -473,7 +642,21 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_43D57A": {
+     "slots": [
+      12,
+      92
+     ],
+     "strs": [
+      "Effect/StageChangeMonPen",
+      "Effect/StageChangeMonSeal",
+      "Effect/StageChangeMonRobot",
+      "Effect/StageChangeMonster"
+     ]
+    }
+   }
   }
  },
  "132": {
@@ -533,7 +716,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_720B20": {
+     "slots": [
+      88
+     ]
+    }
+   }
   }
  },
  "138": {
@@ -553,7 +743,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5740A6": {
+     "strs": [
+      "%s(%d, %p)",
+      "CTutorialComponent::SetEvent"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_514BC6",
@@ -572,7 +770,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5740A6": {
+     "strs": [
+      "%s(%d, %p)",
+      "CTutorialComponent::SetEvent"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_533807",
@@ -647,7 +853,16 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_53AC84": {
+     "slots": [
+      12,
+      92,
+      100
+     ]
+    }
+   }
   }
  },
  "146": {
@@ -688,7 +903,24 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4482AB": {
+     "slots": [
+      12,
+      16,
+      20,
+      92,
+      100
+     ],
+     "strs": [
+      "Bomb/Bomb",
+      "BombDeco/",
+      "Bomb/Bomb",
+      "Bomb/Bomb"
+     ]
+    }
+   }
   }
  },
  "15": {
@@ -747,7 +979,19 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_46261A": {
+     "slots": [
+      104
+     ]
+    },
+    "sub_462652": {
+     "slots": [
+      108
+     ]
+    }
+   }
   }
  },
  "156": {
@@ -756,7 +1000,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_507915": {
+     "strs": [
+      "list::sort"
+     ]
+    }
+   }
   }
  },
  "157": {
@@ -765,7 +1016,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_449B77": {
+     "ver": [
+      4
+     ]
+    }
+   }
   }
  },
  "158": {
@@ -796,7 +1054,29 @@
    "strs": [],
    "ver": [
     18
-   ]
+   ],
+   "via": {
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6186BD": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61875C": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_63D2B1": {
+     "strs": [
+      "qmarksfn.ssd"
+     ]
+    }
+   }
   }
  },
  "162": {
@@ -864,7 +1144,23 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_532B40": {
+     "slots": [
+      88,
+      128
+     ]
+    },
+    "sub_533470": {
+     "slots": [
+      92
+     ],
+     "strs": [
+      "Tile15_Static/Aft%02d"
+     ]
+    }
+   }
   }
  },
  "187": {
@@ -994,7 +1290,24 @@
     "DenyAllChatOn",
     "%s\\n"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4CEF0A": {
+     "slots": [
+      280
+     ],
+     "strs": [
+      "CurseUseNumber1P",
+      "CurseChattingBanNotice",
+      "CurseChattingBanNotice",
+      "CurseChattingBan",
+      "CurseUseNumber2P",
+      "CurseChattingBanNotice",
+      "CurseChattingBanNotice",
+      "CurseChattingBan"
+     ]
+    }
+   }
   }
  },
  "200": {
@@ -1005,7 +1318,33 @@
    "strs": [
     "BuyItem"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5960BD": {
+     "strs": [
+      "ProcessOther"
+     ]
+    },
+    "sub_612C03": {
+     "strs": [
+      "ErrorBuying",
+      "ErrorBuying2",
+      "CantBuyExceed2",
+      "NotRegisteredUser",
+      "DuplicatedItem",
+      "PresentFor2",
+      "PresentFor1",
+      "CantPresentExceed",
+      "GiftLimitOver",
+      "GiftUnderAge",
+      "NotReadyFunction",
+      "SSNMismatched"
+     ],
+     "ver": [
+      1
+     ]
+    }
+   }
   }
  },
  "201": {
@@ -1032,7 +1371,27 @@
     1,
     2,
     4
-   ]
+   ],
+   "via": {
+    "sub_47D4EE": {
+     "strs": [
+      "Shop/S_DlgRechargeCash",
+      "Tutorial/end-button",
+      "ErrCantReadData"
+     ],
+     "ver": [
+      4
+     ]
+    },
+    "sub_622BFE": {
+     "strs": [
+      "LastMultiServerSN"
+     ],
+     "ver": [
+      4
+     ]
+    }
+   }
   }
  },
  "203": {
@@ -1078,7 +1437,30 @@
    ],
    "ver": [
     8
-   ]
+   ],
+   "via": {
+    "sub_586148": {
+     "strs": [
+      "Item/AdvMotionBlur"
+     ]
+    },
+    "sub_588A62": {
+     "strs": [
+      "ErrorCoupon",
+      "UsedCoupon",
+      "InvalidForAWhileCoupon",
+      "NotYetCoupon",
+      "ExpiredCoupon",
+      "WrongCouponNo",
+      "InvalidIDCoupon",
+      "CantUseCoupon",
+      "WrongCouponNo",
+      "UpdateNotYetCoupon",
+      "UpdateInconsistentIDCoupon",
+      "UpdateAlreadyCoupon"
+     ]
+    }
+   }
   }
  },
  "206": {
@@ -1136,7 +1518,29 @@
     "CurseWarnMsg",
     "CurseWarnMsg"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D2F23": {
+     "slots": [
+      356,
+      360
+     ]
+    },
+    "sub_4D69C8": {
+     "strs": [
+      "SureToBan",
+      "ProcessOther",
+      "CantRequestBanned"
+     ]
+    },
+    "sub_65AFDE": {
+     "ver": [
+      2,
+      4,
+      8
+     ]
+    }
+   }
   }
  },
  "210": {
@@ -1188,7 +1592,18 @@
     "QMarkSysMsgGetLucci",
     "QMarkSysMsgResIdentifyQMarkError"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_58263D": {
+     "strs": [
+      "ProcessOther"
+     ],
+     "ver": [
+      21,
+      33
+     ]
+    }
+   }
   }
  },
  "215": {
@@ -1244,7 +1659,14 @@
    "strs": [
     "\\n      "
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_659EB6": {
+     "strs": [
+      ", :\\t\\n"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_453F3B",
@@ -1272,7 +1694,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4BA9D3": {
+     "strs": [
+      "AutoEmotionCouple",
+      "AutoEmotion"
+     ]
+    }
+   }
   }
  },
  "222": {
@@ -1299,7 +1729,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_595CD2": {
+     "ver": [
+      18
+     ]
+    }
+   }
   }
  },
  "225": {
@@ -1365,7 +1802,29 @@
    "strs": [],
    "ver": [
     18
-   ]
+   ],
+   "via": {
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6186BD": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61875C": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_63D2B1": {
+     "strs": [
+      "qmarksfn.ssd"
+     ]
+    }
+   }
   }
  },
  "230": {
@@ -1457,7 +1916,37 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_58263D": {
+     "strs": [
+      "ProcessOther"
+     ],
+     "ver": [
+      21,
+      33
+     ]
+    },
+    "sub_612C03": {
+     "strs": [
+      "ErrorBuying",
+      "ErrorBuying2",
+      "CantBuyExceed2",
+      "NotRegisteredUser",
+      "DuplicatedItem",
+      "PresentFor2",
+      "PresentFor1",
+      "CantPresentExceed",
+      "GiftLimitOver",
+      "GiftUnderAge",
+      "NotReadyFunction",
+      "SSNMismatched"
+     ],
+     "ver": [
+      1
+     ]
+    }
+   }
   }
  },
  "239": {
@@ -1477,7 +1966,29 @@
    "strs": [],
    "ver": [
     18
-   ]
+   ],
+   "via": {
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6186BD": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61875C": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_63D2B1": {
+     "strs": [
+      "qmarksfn.ssd"
+     ]
+    }
+   }
   }
  },
  "240": {
@@ -1526,7 +2037,14 @@
     "%02d/%02d %02d:%02d",
     "MsgBoxIsFull"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_498BCA": {
+     "ver": [
+      8
+     ]
+    }
+   }
   }
  },
  "244": {
@@ -1591,7 +2109,29 @@
    "strs": [],
    "ver": [
     18
-   ]
+   ],
+   "via": {
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6186BD": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61875C": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_63D2B1": {
+     "strs": [
+      "qmarksfn.ssd"
+     ]
+    }
+   }
   }
  },
  "255": {
@@ -1603,7 +2143,14 @@
     "ErrorBuying",
     "ErrorBuying"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_6430A2": {
+     "slots": [
+      1992
+     ]
+    }
+   }
   }
  },
  "257": {
@@ -1626,7 +2173,24 @@
    "strs": [
     "packagemap.ini"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_60C508": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61852D": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_724870": {
+     "strs": [
+      "ssi1"
+     ]
+    }
+   }
   }
  },
  "259": {
@@ -1710,7 +2274,86 @@
     48,
     52,
     61
-   ]
+   ],
+   "via": {
+    "sub_47DBAA": {
+     "strs": [
+      "etc/Dlg_Notice_NoBt",
+      "Notice Dialog"
+     ]
+    },
+    "sub_4C7567": {
+     "strs": [
+      "Dialog/SpeakerIcon"
+     ]
+    },
+    "sub_4C843A": {
+     "strs": [
+      "%s\\n"
+     ]
+    },
+    "sub_4C99CD": {
+     "strs": [
+      "Lobby/LB_CT_Tab-L",
+      "ChatFilterWhole",
+      "Lobby/LB_CT_Tab-R",
+      "ChatFilterGuild"
+     ],
+     "ver": [
+      30
+     ]
+    },
+    "sub_4CCDCB": {
+     "strs": [
+      "WhisperLog/BtWhisperLogArrow",
+      "BtWhisperLogArrow",
+      "WhisperLog/BtWhisperLogBottom",
+      "BtWhisperLogItem1",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem2",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem3",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem4",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem5"
+     ]
+    },
+    "sub_4E7E6A": {
+     "strs": [
+      "%s%s%s%s%s"
+     ]
+    },
+    "sub_4EE724": {
+     "strs": [
+      "GlobalUI/Glob_ToolTip",
+      "ShowAllRoomToolTip",
+      "ShowWaitRoomToolTip",
+      "CreatePracticeRoomToolTip",
+      "ShowAllRoomToolTip",
+      "ShowWaitRoomToolTip",
+      "CreateRoomToolTip",
+      "AutoJoinToolTip",
+      "CreateNpcRoomToolTip",
+      "AutoNpcJoinToolTip",
+      "CreatePracticeRoomToolTip",
+      "ShoutToolTip"
+     ],
+     "ver": [
+      61
+     ]
+    },
+    "sub_636D90": {
+     "strs": [
+      "GradeDeco_S%03d_%02d"
+     ]
+    },
+    "sub_6379DB": {
+     "strs": [
+      "IDDeco/"
+     ]
+    }
+   }
   }
  },
  "265": {
@@ -1728,7 +2371,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_72D43D": {
+     "slots": [
+      44
+     ]
+    }
+   }
   }
  },
  "267": {
@@ -1794,14 +2444,36 @@
     "AIBattleNpcName%02d",
     " : "
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_56391A": {
+     "strs": [
+      "AIBattleSay_AIDie_%d_%d",
+      "AIBattleSay_UserDie_%d_%d",
+      "AIBattleSay_AIUseItemNeedle_%d_%d",
+      "AIBattleSay_AIUseItemShield_%d_%d",
+      "AIBattleSay_AIUseItemSpring_%d_%d",
+      "AIBattleSay_AIWin_%d_%d",
+      "AIBattleSay_AILose_%d_%d",
+      "AIBattleSay_Prepare_%d_%d"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_5844F1",
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4DE4F2": {
+     "strs": [
+      "NXClubHasChanged",
+      "ErrInChangeNXClub"
+     ]
+    }
+   }
   }
  },
  "273": {
@@ -1892,7 +2564,22 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_47DFC3": {
+     "strs": [
+      "Lobby/Dlg_LB-SelectExchangeUser"
+     ]
+    },
+    "sub_6047F4": {
+     "slots": [
+      32,
+      36,
+      40,
+      68
+     ]
+    }
+   }
   }
  },
  "278": {
@@ -1922,7 +2609,25 @@
     "AIBattleEventNpcRewardForDate",
     "AIBattleEventNpcReward"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_43A170": {
+     "strs": [
+      "Item/Lucci"
+     ]
+    },
+    "sub_440CEF": {
+     "strs": [
+      "Item/AIBattleE_RewardEffect",
+      "Item/BattleRewardEffect"
+     ]
+    },
+    "sub_61BEE2": {
+     "ver": [
+      4
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4A77DC",
@@ -1931,7 +2636,14 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4A772A": {
+     "slots": [
+      12
+     ]
+    }
+   }
   }
  },
  "28": {
@@ -1942,7 +2654,29 @@
    "strs": [],
    "ver": [
     18
-   ]
+   ],
+   "via": {
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6186BD": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61875C": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_63D2B1": {
+     "strs": [
+      "qmarksfn.ssd"
+     ]
+    }
+   }
   }
  },
  "280": {
@@ -1962,7 +2696,24 @@
    "strs": [
     "fxstock.ini"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_60C496": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6182B2": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_724870": {
+     "strs": [
+      "ssi1"
+     ]
+    }
+   }
   }
  },
  "281": {
@@ -1996,7 +2747,24 @@
    "strs": [
     "stringtable.ini"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_60C424": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_6183F4": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_724870": {
+     "strs": [
+      "ssi1"
+     ]
+    }
+   }
   }
  },
  "283": {
@@ -2021,7 +2789,14 @@
    "ver": [
     1,
     4
-   ]
+   ],
+   "via": {
+    "sub_653575": {
+     "strs": [
+      "%02X"
+     ]
+    }
+   }
   }
  },
  "284": {
@@ -2032,7 +2807,25 @@
    "strs": [
     "UMSuccessRegisterItemToMarket"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5DFE6D": {
+     "strs": [
+      "UMErrInvalidSellingItem",
+      "UMErrNeedTicket",
+      "UMErrInvalidItem",
+      "UMErrFullMarketLucci",
+      "UMErrInvalidUser",
+      "UMErrInvalidPrice",
+      "UMErrInsufficientLucci",
+      "UMErrFullItemBag",
+      "UMErrAlreadyHaveItem",
+      "UMErrAlreadySoldOut",
+      "UMErrNotEnoughLucci",
+      "UMErrFullLucciBank"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4AA48D",
@@ -2052,7 +2845,25 @@
    "strs": [
     "UMSuccessStopSelling"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5DFE6D": {
+     "strs": [
+      "UMErrInvalidSellingItem",
+      "UMErrNeedTicket",
+      "UMErrInvalidItem",
+      "UMErrFullMarketLucci",
+      "UMErrInvalidUser",
+      "UMErrInvalidPrice",
+      "UMErrInsufficientLucci",
+      "UMErrFullItemBag",
+      "UMErrAlreadyHaveItem",
+      "UMErrAlreadySoldOut",
+      "UMErrNotEnoughLucci",
+      "UMErrFullLucciBank"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_50903B",
@@ -2068,7 +2879,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5DD92F": {
+     "strs": [
+      "UMItemNotFound"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_610886",
@@ -2089,7 +2907,25 @@
    "strs": [
     "UMSuccessChageLucci"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5DFE6D": {
+     "strs": [
+      "UMErrInvalidSellingItem",
+      "UMErrNeedTicket",
+      "UMErrInvalidItem",
+      "UMErrFullMarketLucci",
+      "UMErrInvalidUser",
+      "UMErrInvalidPrice",
+      "UMErrInsufficientLucci",
+      "UMErrFullItemBag",
+      "UMErrAlreadyHaveItem",
+      "UMErrAlreadySoldOut",
+      "UMErrNotEnoughLucci",
+      "UMErrFullLucciBank"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4DF000",
@@ -2102,7 +2938,14 @@
     "iexplore.exe",
     "http://www.nexon.com/nx/register/CA_Register.html"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_47C38D": {
+     "strs": [
+      "ErrCantReadData"
+     ]
+    }
+   }
   }
  },
  "288": {
@@ -2113,7 +2956,25 @@
    "strs": [
     "UMSuccessBuyItem"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5DFE6D": {
+     "strs": [
+      "UMErrInvalidSellingItem",
+      "UMErrNeedTicket",
+      "UMErrInvalidItem",
+      "UMErrFullMarketLucci",
+      "UMErrInvalidUser",
+      "UMErrInvalidPrice",
+      "UMErrInsufficientLucci",
+      "UMErrFullItemBag",
+      "UMErrAlreadyHaveItem",
+      "UMErrAlreadySoldOut",
+      "UMErrNotEnoughLucci",
+      "UMErrFullLucciBank"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_63AFFB",
@@ -2156,14 +3017,43 @@
    "strs": [],
    "ver": [
     18
-   ]
+   ],
+   "via": {
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_6186BD": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    },
+    "sub_61875C": {
+     "strs": [
+      "stringtable.ini"
+     ]
+    },
+    "sub_63D2B1": {
+     "strs": [
+      "qmarksfn.ssd"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4778C7",
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_653575": {
+     "strs": [
+      "%02X"
+     ]
+    }
+   }
   }
  },
  "290": {
@@ -2219,7 +3109,47 @@
    "ver": [
     4,
     30
-   ]
+   ],
+   "via": {
+    "sub_58EA53": {
+     "strs": [
+      "CoupleDate",
+      "CoupleEmptyDefaultMyMsg",
+      "CoupleEmptyDefaultUserMsg",
+      "CoupleEmptyCoupleMessage"
+     ]
+    },
+    "sub_59D742": {
+     "strs": [
+      "Private",
+      "WinDrawLose",
+      "%d / %d",
+      "Infinity",
+      "%d/%d",
+      "%2d.%01d%%",
+      "FirstGrade",
+      "FirstGrade",
+      "NoGrade",
+      "PreGrade",
+      "%d%s",
+      "AnyGrade"
+     ],
+     "ver": [
+      3
+     ]
+    },
+    "sub_5A602C": {
+     "ver": [
+      8
+     ]
+    },
+    "sub_5A9B2D": {
+     "strs": [
+      "WinDrawLose",
+      "%.2f%%"
+     ]
+    }
+   }
   }
  },
  "293": {
@@ -2332,7 +3262,15 @@
     "ErrWrongId",
     "DescID"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B185E": {
+     "ver": [
+      2,
+      4
+     ]
+    }
+   }
   }
  },
  "30": {
@@ -2449,7 +3387,86 @@
     48,
     52,
     61
-   ]
+   ],
+   "via": {
+    "sub_47DBAA": {
+     "strs": [
+      "etc/Dlg_Notice_NoBt",
+      "Notice Dialog"
+     ]
+    },
+    "sub_4C7567": {
+     "strs": [
+      "Dialog/SpeakerIcon"
+     ]
+    },
+    "sub_4C843A": {
+     "strs": [
+      "%s\\n"
+     ]
+    },
+    "sub_4C99CD": {
+     "strs": [
+      "Lobby/LB_CT_Tab-L",
+      "ChatFilterWhole",
+      "Lobby/LB_CT_Tab-R",
+      "ChatFilterGuild"
+     ],
+     "ver": [
+      30
+     ]
+    },
+    "sub_4CCDCB": {
+     "strs": [
+      "WhisperLog/BtWhisperLogArrow",
+      "BtWhisperLogArrow",
+      "WhisperLog/BtWhisperLogBottom",
+      "BtWhisperLogItem1",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem2",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem3",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem4",
+      "WhisperLog/BtWhisperLogMiddle",
+      "BtWhisperLogItem5"
+     ]
+    },
+    "sub_4E7E6A": {
+     "strs": [
+      "%s%s%s%s%s"
+     ]
+    },
+    "sub_4EE724": {
+     "strs": [
+      "GlobalUI/Glob_ToolTip",
+      "ShowAllRoomToolTip",
+      "ShowWaitRoomToolTip",
+      "CreatePracticeRoomToolTip",
+      "ShowAllRoomToolTip",
+      "ShowWaitRoomToolTip",
+      "CreateRoomToolTip",
+      "AutoJoinToolTip",
+      "CreateNpcRoomToolTip",
+      "AutoNpcJoinToolTip",
+      "CreatePracticeRoomToolTip",
+      "ShoutToolTip"
+     ],
+     "ver": [
+      61
+     ]
+    },
+    "sub_636D90": {
+     "strs": [
+      "GradeDeco_S%03d_%02d"
+     ]
+    },
+    "sub_6379DB": {
+     "strs": [
+      "IDDeco/"
+     ]
+    }
+   }
   }
  },
  "305": {
@@ -2487,7 +3504,19 @@
    ],
    "ver": [
     1
-   ]
+   ],
+   "via": {
+    "sub_473E95": {
+     "ver": [
+      24
+     ]
+    },
+    "sub_4DBB60": {
+     "ver": [
+      15
+     ]
+    }
+   }
   }
  },
  "307": {
@@ -2596,7 +3625,15 @@
    ],
    "ver": [
     1
-   ]
+   ],
+   "via": {
+    "sub_605370": {
+     "strs": [
+      "Item/Niddle",
+      "Item/NiddlePlus"
+     ]
+    }
+   }
   }
  },
  "314": {
@@ -2683,7 +3720,33 @@
    "strs": [
     "000000"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B711A": {
+     "slots": [
+      25
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm1P",
+      "LoginStage/DlgEkeyServiceConfirm1P",
+      "EKeyInputChallenge4",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    },
+    "sub_4B73BF": {
+     "slots": [
+      100
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm2P",
+      "LoginStage/DlgEkeyServiceConfirm2P",
+      "EKeyInputChallenge",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    }
+   }
   }
  },
  "320": {
@@ -2741,7 +3804,179 @@
     "NoSearchResult",
     "DbErrOrNotExistId"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C7909": {
+     "strs": [
+      "CantChangeZzangId"
+     ]
+    },
+    "sub_4C7A0A": {
+     "strs": [
+      "DbErrOrNotExistId",
+      "PmChangedOngameNet"
+     ]
+    },
+    "sub_4C7BDC": {
+     "strs": [
+      "DbErrOrNotExistId",
+      "PmChangedNormalFromZzang"
+     ]
+    },
+    "sub_4C7DAE": {
+     "strs": [
+      "NotHaveMark",
+      "PmChangedNormal"
+     ]
+    },
+    "sub_4C801D": {
+     "slots": [
+      60
+     ]
+    },
+    "sub_4C81EB": {
+     "strs": [
+      "\\n      "
+     ]
+    },
+    "sub_4C89B0": {
+     "strs": [
+      "OPEN  = Not defined\\n",
+      "OPEN  = %02d:%02d\\n",
+      "CLOSE = Not defined\\n",
+      "CLOSE = %02d:%02d\\n",
+      "RANKGEN START  = %02d:%02d\\nRANKGEN FINISH = %02d:%02d\\n",
+      "SERVER FROZE   = %02d:%02d\\nSERVER RELEASE = %02d:%02d\\n",
+      "SERVER TIME = %02d:%02d\\n\\n"
+     ]
+    },
+    "sub_4CA8CA": {
+     "strs": [
+      "SchoolZzangNonexistentId",
+      "SchoolZzangAlreadyHas",
+      "SchoolZzangDoesntHave",
+      "SchoolZzangGiveSuccess",
+      "SchoolZzangTakeSuccess",
+      "SchoolZzangGiveFail",
+      "SchoolZzangTakeFail"
+     ]
+    },
+    "sub_4CBCAD": {
+     "strs": [
+      ", (int)&Buf1);\n        LOBYTE(v15) = 1;\n        v5 = sub_40274F(v10, ",
+      "    --- end of events ---\\n"
+     ]
+    },
+    "sub_4CD513": {
+     "strs": [
+      "BasketItemPrize%d",
+      "GachaponItemPrize%d"
+     ],
+     "ver": [
+      4
+     ]
+    },
+    "sub_4CD76B": {
+     "strs": [
+      "eventGoldFlag",
+      "eventCoupon"
+     ]
+    },
+    "sub_4CD97D": {
+     "slots": [
+      280
+     ],
+     "strs": [
+      "ImperialUpgradeRoom",
+      "EventNiceWinUp",
+      "EventNiceExpUp",
+      "EventNiceLucciUp"
+     ]
+    },
+    "sub_4CDD43": {
+     "strs": [
+      "LoggedToLoginServer2",
+      "LoggedToBnBShopServer2",
+      "UsingChannelSquare",
+      "UsingChannelWaitRoom",
+      "UsingGameNow",
+      "Exchange",
+      "Practice",
+      "UsingGameRoom4",
+      "UsingGameRoom2",
+      "ConnectedTo2",
+      "NotLogged2",
+      "NotRegisteredId"
+     ]
+    },
+    "sub_4CE82E": {
+     "slots": [
+      284
+     ],
+     "strs": [
+      "CannotWithSquareUser",
+      "/go %s",
+      "NeedJumpChannel",
+      "NotRegisteredId"
+     ]
+    },
+    "sub_4CED17": {
+     "strs": [
+      "BannedByHack2",
+      "BannedByHack"
+     ]
+    },
+    "sub_4CFFF6": {
+     "strs": [
+      "NotInSameChannel"
+     ]
+    },
+    "sub_4D025E": {
+     "strs": [
+      "TimeGiftWinningMsg"
+     ]
+    },
+    "sub_4D1115": {
+     "slots": [
+      340
+     ],
+     "strs": [
+      " : ",
+      "      ",
+      "\\n      "
+     ]
+    },
+    "sub_4D146C": {
+     "strs": [
+      " : ",
+      "      ",
+      "\\n      "
+     ]
+    },
+    "sub_4E1393": {
+     "slots": [
+      192,
+      196,
+      200,
+      212,
+      216,
+      220,
+      224,
+      236,
+      244,
+      304,
+      312,
+      316
+     ],
+     "strs": [
+      "TimeGiftYouSelectedWiningUser"
+     ],
+     "ver": [
+      17,
+      25
+     ]
+    }
+   }
   }
  },
  "326": {
@@ -2801,7 +4036,43 @@
    "strs": [
     "000000"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B711A": {
+     "slots": [
+      25
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm1P",
+      "LoginStage/DlgEkeyServiceConfirm1P",
+      "EKeyInputChallenge4",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    },
+    "sub_4B73BF": {
+     "slots": [
+      100
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm2P",
+      "LoginStage/DlgEkeyServiceConfirm2P",
+      "EKeyInputChallenge",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    },
+    "sub_5CCA49": {
+     "strs": [
+      "%s, %s"
+     ]
+    },
+    "sub_720AF0": {
+     "slots": [
+      84
+     ]
+    }
+   }
   }
  },
  "330": {
@@ -2830,7 +4101,21 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_44E85E": {
+     "slots": [
+      88,
+      92,
+      104,
+      108,
+      152,
+      156,
+      172,
+      204
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_5DF3EA",
@@ -2861,7 +4146,61 @@
    "strs": [
     "MyInfo/MP_Back_Guild"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5B30D0": {
+     "strs": [
+      "MyInfo/MP_BtguildControl-Tab",
+      "Button Join Admin",
+      "GuildJoinAdmin",
+      "Button User Admin",
+      "GuildUserAdmin",
+      "Button Etc Admin",
+      "GuildEtcAdmin"
+     ]
+    },
+    "sub_5B6944": {
+     "strs": [
+      "MyInfo/MP_Back_Guildboard",
+      "MyInfo/MP_Btboardenter",
+      "Button Write BBS Content",
+      "MyInfo/MP_BtScrLeft",
+      "Button Left",
+      "MyInfo/MP_BtScrRight",
+      "Button Right",
+      "MyInfo/MP_BtguildScrNumBack",
+      "Page Button",
+      "MyInfo/MP_GuildScrNum",
+      "MyInfo/MP_Btboarddelet",
+      "Button delete"
+     ]
+    },
+    "sub_5BA3B7": {
+     "strs": [
+      "MyInfo/MP_Back_GuildMemberList",
+      "MyInfo/MP_BtMemberSearch",
+      "Button Member Search",
+      "MyInfo/MP_BtMemberReload",
+      "Button MemberList Refresh",
+      "MyInfo/MP_BtMembersecede",
+      "Button Quit Guild",
+      "MyInfo/MP_BtScrLeft",
+      "Button Left",
+      "MyInfo/MP_BtScrRight",
+      "Button Right",
+      "MyInfo/MP_BtguildMBListScrNumBack"
+     ]
+    },
+    "sub_5BCA52": {
+     "strs": [
+      "MyInfo/MP_Back_Guildinfo",
+      "MyInfo/MP_Btnoticewrit",
+      "Button WriteNotice",
+      "MyInfo/MP_BarGuildNotice",
+      "MyInfo/MP_Img"
+     ]
+    }
+   }
   }
  },
  "336": {
@@ -2971,7 +4310,18 @@
     4,
     12,
     41
-   ]
+   ],
+   "via": {
+    "sub_4DF000": {
+     "strs": [
+      "VinaIDRegUrl",
+      "http://www.boom.com.vn",
+      "open",
+      "iexplore.exe",
+      "http://www.nexon.com/nx/register/CA_Register.html"
+     ]
+    }
+   }
   }
  },
  "343": {
@@ -3169,7 +4519,23 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B5004": {
+     "strs": [
+      "LoginStage/ECardNo01",
+      "LoginStage/ECardNo00",
+      "%c%d"
+     ]
+    },
+    "sub_5CDF83": {
+     "strs": [
+      "ErrNoUDP",
+      "ErrBadNetwork",
+      "ErrBadNetwork"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4E0571",
@@ -3187,14 +4553,41 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B5004": {
+     "strs": [
+      "LoginStage/ECardNo01",
+      "LoginStage/ECardNo00",
+      "%c%d"
+     ]
+    },
+    "sub_5CDF83": {
+     "strs": [
+      "ErrNoUDP",
+      "ErrBadNetwork",
+      "ErrBadNetwork"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4DBF28",
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4DA9B9": {
+     "ver": [
+      1,
+      2,
+      4,
+      8,
+      16
+     ]
+    }
+   }
   }
  },
  "359": {
@@ -3210,7 +4603,16 @@
     "ECardNeedECardNumber",
     "ECardNumberWrong"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5CDF83": {
+     "strs": [
+      "ErrNoUDP",
+      "ErrBadNetwork",
+      "ErrBadNetwork"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4DC9E8",
@@ -3280,7 +4682,76 @@
    "ver": [
     17,
     25
-   ]
+   ],
+   "via": {
+    "sub_4BBE30": {
+     "strs": [
+      "fxdynimginfo.ssd"
+     ]
+    },
+    "sub_4DB48D": {
+     "ver": [
+      25
+     ]
+    },
+    "sub_4DD3B1": {
+     "ver": [
+      18
+     ]
+    },
+    "sub_4DE88D": {
+     "strs": [
+      "UMCannotConnectToUserMarket"
+     ]
+    },
+    "sub_4DFC86": {
+     "strs": [
+      "CannotJoinGuild",
+      "GuildJoinSuccess",
+      "GuildWaitRequest",
+      "CannotJoinLevellimit",
+      "CannotJoinOverflow"
+     ]
+    },
+    "sub_4E0571": {
+     "strs": [
+      "ReceiveGuildInvite"
+     ]
+    },
+    "sub_4E092D": {
+     "strs": [
+      "RefuseGuildInvite",
+      "RefuseGuildInviteBySquare",
+      "RefuseGuildInviteByOption"
+     ]
+    },
+    "sub_50BED9": {
+     "strs": [
+      "fxdynmapinfo.ssd"
+     ]
+    },
+    "sub_59A573": {
+     "slots": [
+      152
+     ],
+     "strs": [
+      "CancelGuildJoinWait"
+     ],
+     "ver": [
+      30
+     ]
+    },
+    "sub_618615": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    },
+    "sub_720B20": {
+     "slots": [
+      88
+     ]
+    }
+   }
   }
  },
  "364": {
@@ -3289,7 +4760,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_488713",
@@ -3344,7 +4822,61 @@
     "Square/SQ_StageBgLeftRight",
     "Square/SQ_StageBgUpDown"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C7567": {
+     "strs": [
+      "Dialog/SpeakerIcon"
+     ]
+    },
+    "sub_5E8CF8": {
+     "ver": [
+      22
+     ]
+    },
+    "sub_5ED38A": {
+     "strs": [
+      "Square/SQ_ChatBg",
+      "Square/SQ_ChatLine",
+      "Square/SQ_ChatEditBg",
+      "Square/SQ_ChatScrollBg",
+      "Square/SQ_BtChat00",
+      "Chat00",
+      "Square/SQ_BtChat01",
+      "Chat01"
+     ]
+    },
+    "sub_5ED5FE": {
+     "slots": [
+      104
+     ],
+     "strs": [
+      "Square/SQ_MiniMap",
+      "Square/SQ_MiniMapLine",
+      "Square/SQ_MiniMapUserView",
+      "Square/SQ_MiniMapIconMy",
+      "Square/SQ_MiniMapIconCouple",
+      "Square/SQ_MiniMapIconObject",
+      "Square/SQ_BtMiniMap00",
+      "MiniMap"
+     ]
+    },
+    "sub_5ED75D": {
+     "strs": [
+      "Square/SQ_UserListBg",
+      "Square/SQ_BtUserList00",
+      "Portrait",
+      "Square/SQ_BtAllUser",
+      "AllTab",
+      "Square/SQ_BtGuild",
+      "GuildTab",
+      "MyInfo/MP_BtEventLeft",
+      "PortraitLeft",
+      "MyInfo/MP_BtEventRight",
+      "PortraitRight"
+     ]
+    }
+   }
   }
  },
  "367": {
@@ -3364,7 +4896,31 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_44A330": {
+     "slots": [
+      104
+     ],
+     "strs": [
+      "Game/SelfIndicator%02d",
+      "Game/StartIndicator2P_LayerAdjust",
+      "Game/StartIndicator2P_LayerStatic",
+      "Game/StartIndicator1P_LayerAdjust",
+      "Game/StartIndicator1P_LayerStatic",
+      "Game/SelfIndicator",
+      "Game/StartIndicator"
+     ],
+     "ver": [
+      59
+     ]
+    },
+    "sub_4C633A": {
+     "slots": [
+      72
+     ]
+    }
+   }
   }
  },
  "368": {
@@ -3373,7 +4929,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C1124": {
+     "ver": [
+      5
+     ]
+    }
+   }
   }
  },
  "37": {
@@ -3409,7 +4972,16 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_44B64D": {
+     "slots": [
+      140,
+      156,
+      180
+     ]
+    }
+   }
   }
  },
  "374": {
@@ -3446,7 +5018,24 @@
    "strs": [
     "DominoDisablePos"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_439334": {
+     "slots": [
+      24,
+      28,
+      52,
+      56
+     ]
+    },
+    "sub_439431": {
+     "slots": [
+      24,
+      28,
+      52
+     ]
+    }
+   }
   }
  },
  "377": {
@@ -3463,7 +5052,21 @@
    "ver": [
     1,
     30
-   ]
+   ],
+   "via": {
+    "sub_602373": {
+     "strs": [
+      "SureToBoundEkey",
+      "Item/AdvMotionBlur",
+      "SureToDelMotionBlur",
+      "SureToDelete"
+     ],
+     "ver": [
+      4,
+      21
+     ]
+    }
+   }
   }
  },
  "378": {
@@ -3474,7 +5077,23 @@
    "strs": [],
    "ver": [
     1
-   ]
+   ],
+   "via": {
+    "sub_667AD7": {
+     "ver": [
+      1,
+      2,
+      4,
+      8,
+      16
+     ]
+    },
+    "sub_66A5EA": {
+     "slots": [
+      16
+     ]
+    }
+   }
   }
  },
  "379": {
@@ -3525,7 +5144,21 @@
    "ver": [
     1,
     30
-   ]
+   ],
+   "via": {
+    "sub_602373": {
+     "strs": [
+      "SureToBoundEkey",
+      "Item/AdvMotionBlur",
+      "SureToDelMotionBlur",
+      "SureToDelete"
+     ],
+     "ver": [
+      4,
+      21
+     ]
+    }
+   }
   }
  },
  "384": {
@@ -3545,7 +5178,23 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B5004": {
+     "strs": [
+      "LoginStage/ECardNo01",
+      "LoginStage/ECardNo00",
+      "%c%d"
+     ]
+    },
+    "sub_5CDF83": {
+     "strs": [
+      "ErrNoUDP",
+      "ErrBadNetwork",
+      "ErrBadNetwork"
+     ]
+    }
+   }
   }
  },
  "386": {
@@ -3554,7 +5203,23 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B5004": {
+     "strs": [
+      "LoginStage/ECardNo01",
+      "LoginStage/ECardNo00",
+      "%c%d"
+     ]
+    },
+    "sub_5CDF83": {
+     "strs": [
+      "ErrNoUDP",
+      "ErrBadNetwork",
+      "ErrBadNetwork"
+     ]
+    }
+   }
   }
  },
  "387": {
@@ -3570,7 +5235,16 @@
     "ECardNeedECardNumber",
     "ECardNumberWrong"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5CDF83": {
+     "strs": [
+      "ErrNoUDP",
+      "ErrBadNetwork",
+      "ErrBadNetwork"
+     ]
+    }
+   }
   }
  },
  "388": {
@@ -3601,7 +5275,14 @@
    "strs": [
     "Client_NoticeMsg"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_724C30": {
+     "strs": [
+      "[CISmartStream::DecodeStr] not enough decode buffer"
+     ]
+    }
+   }
   }
  },
  "391": {
@@ -3654,7 +5335,37 @@
    "ver": [
     5,
     30
-   ]
+   ],
+   "via": {
+    "sub_489435": {
+     "slots": [
+      152
+     ]
+    },
+    "sub_622BFE": {
+     "strs": [
+      "LastMultiServerSN"
+     ],
+     "ver": [
+      4
+     ]
+    },
+    "sub_624096": {
+     "strs": [
+      "%s%02d",
+      "LastSelectedPTId",
+      "%s%02d",
+      "LastSelectedId",
+      "%s%02d",
+      "LastSelectedTab"
+     ]
+    },
+    "sub_65CB84": {
+     "strs": [
+      "channel2_%03d%s.ssd"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4B1CAE",
@@ -3666,7 +5377,15 @@
    ],
    "ver": [
     4
-   ]
+   ],
+   "via": {
+    "sub_4B185E": {
+     "ver": [
+      2,
+      4
+     ]
+    }
+   }
   }
  },
  "40": {
@@ -3677,7 +5396,33 @@
    "strs": [
     "000000"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B711A": {
+     "slots": [
+      25
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm1P",
+      "LoginStage/DlgEkeyServiceConfirm1P",
+      "EKeyInputChallenge4",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    },
+    "sub_4B73BF": {
+     "slots": [
+      100
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm2P",
+      "LoginStage/DlgEkeyServiceConfirm2P",
+      "EKeyInputChallenge",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    }
+   }
   }
  },
  "41": {
@@ -3688,7 +5433,43 @@
    "strs": [
     "000000"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4B711A": {
+     "slots": [
+      25
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm1P",
+      "LoginStage/DlgEkeyServiceConfirm1P",
+      "EKeyInputChallenge4",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    },
+    "sub_4B73BF": {
+     "slots": [
+      100
+     ],
+     "strs": [
+      "LoginStage/DlgEkeyConfirm2P",
+      "LoginStage/DlgEkeyServiceConfirm2P",
+      "EKeyInputChallenge",
+      "NewEKeyInputChallenge",
+      "EKey Dialog"
+     ]
+    },
+    "sub_5CCA49": {
+     "strs": [
+      "%s, %s"
+     ]
+    },
+    "sub_720AF0": {
+     "slots": [
+      84
+     ]
+    }
+   }
   }
  },
  "42": {
@@ -3721,7 +5502,29 @@
     "open",
     "iexplore.exe"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_59F4C6": {
+     "ver": [
+      57
+     ]
+    },
+    "sub_5A075A": {
+     "slots": [
+      12
+     ]
+    },
+    "sub_5A391C": {
+     "strs": [
+      "OnShowQuest"
+     ]
+    },
+    "sub_5A3985": {
+     "strs": [
+      "OnNaviButtonClicked"
+     ]
+    }
+   }
   }
  },
  "44": {
@@ -3734,7 +5537,24 @@
     "ErrInRegisteringId",
     "ErrAlreadyId"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5CD8F6": {
+     "slots": [
+      200
+     ]
+    },
+    "sub_624096": {
+     "strs": [
+      "%s%02d",
+      "LastSelectedPTId",
+      "%s%02d",
+      "LastSelectedId",
+      "%s%02d",
+      "LastSelectedTab"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_59F41B",
@@ -3761,7 +5581,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_653575": {
+     "strs": [
+      "%02X"
+     ]
+    }
+   }
   }
  },
  "47": {
@@ -3888,7 +5715,23 @@
     "CantConnectChannel",
     "CantConnectChannel"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_631F28": {
+     "strs": [
+      "ConnFailedOnWait",
+      "errError",
+      "ConnFailedOnWait",
+      "ConnFailedOnInit",
+      "errError",
+      "ConnFailedOnInit",
+      "ConnFailedAtLogin",
+      "errError",
+      "ConnFailedAtServer",
+      "errError"
+     ]
+    }
+   }
   }
  },
  "64": {
@@ -3907,7 +5750,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_6182B2": {
+     "strs": [
+      "fxstock.ini"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_598BB3",
@@ -3916,7 +5766,18 @@
    "strs": [
     "IsModifyInfo"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_59665D": {
+     "strs": [
+      "CurseWarningProfile",
+      "CurseWarningCoupleNotice",
+      "CurseWarningCoupleNotice",
+      "CurseWarningName",
+      "CurseWarningBirthday"
+     ]
+    }
+   }
   }
  },
  "66": {
@@ -3925,14 +5786,28 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_61852D": {
+     "strs": [
+      "packagemap.ini"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_46F6DF",
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_72C9AA": {
+     "slots": [
+      36
+     ]
+    }
+   }
   }
  },
  "67": {
@@ -3941,7 +5816,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4E3EEB",
@@ -3950,7 +5832,14 @@
    ],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4E3D63": {
+     "slots": [
+      392
+     ]
+    }
+   }
   }
  },
  "68": {
@@ -3959,7 +5848,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4CC4B0",
@@ -3977,7 +5873,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   }
  },
  "7": {
@@ -3999,7 +5902,34 @@
     "TournamentChannelChecking",
     "ErrCannotConnect"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_5DAFF6": {
+     "strs": [
+      "SelectServerStage/CH_Loading_Dlg",
+      "Wait Dialog"
+     ]
+    },
+    "sub_631F28": {
+     "strs": [
+      "ConnFailedOnWait",
+      "errError",
+      "ConnFailedOnWait",
+      "ConnFailedOnInit",
+      "errError",
+      "ConnFailedOnInit",
+      "ConnFailedAtLogin",
+      "errError",
+      "ConnFailedAtServer",
+      "errError"
+     ]
+    },
+    "sub_66189D": {
+     "ver": [
+      50
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_62D843",
@@ -4018,7 +5948,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4D036A",
@@ -4037,7 +5974,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4C6177",
@@ -4053,7 +5997,20 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4C4908": {
+     "ver": [
+      4,
+      30
+     ]
+    },
+    "sub_4C4D20": {
+     "ver": [
+      30
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4C2765",
@@ -4117,7 +6074,16 @@
    ],
    "ver": [
     25
-   ]
+   ],
+   "via": {
+    "sub_5CAF6B": {
+     "strs": [
+      "CheckRestrictIP",
+      "CheckUDPChecking",
+      "CheckUDPError"
+     ]
+    }
+   }
   }
  },
  "77": {
@@ -4133,7 +6099,16 @@
    "ver": [
     25,
     61
-   ]
+   ],
+   "via": {
+    "sub_5CAF6B": {
+     "strs": [
+      "CheckRestrictIP",
+      "CheckUDPChecking",
+      "CheckUDPError"
+     ]
+    }
+   }
   }
  },
  "78": {
@@ -4186,7 +6161,14 @@
     "%s\\\\%s",
     "Crash_CA.dmp"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_720B20": {
+     "slots": [
+      88
+     ]
+    }
+   }
   }
  },
  "80": {
@@ -4202,7 +6184,19 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_50B00C": {
+     "ver": [
+      4
+     ]
+    },
+    "sub_50B127": {
+     "strs": [
+      "LastSelectedDynamicMapIdx"
+     ]
+    }
+   }
   }
  },
  "81": {
@@ -4247,7 +6241,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D3523": {
+     "strs": [
+      "Prepare/PRE_Bt_Slot-Open",
+      "Prepare/PRE_Bt_Slot-Close"
+     ]
+    }
+   }
   }
  },
  "86": {
@@ -4256,7 +6258,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D3523": {
+     "strs": [
+      "Prepare/PRE_Bt_Slot-Open",
+      "Prepare/PRE_Bt_Slot-Close"
+     ]
+    }
+   }
   }
  },
  "87": {
@@ -4274,7 +6284,14 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_676B16": {
+     "ver": [
+      46
+     ]
+    }
+   }
   }
  },
  "89": {
@@ -4292,7 +6309,15 @@
    "slots": [],
    "state": [],
    "strs": [],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_65879D": {
+     "strs": [
+      "%s\\\\%s",
+      "Crash_CA.dmp"
+     ]
+    }
+   }
   },
   "out": {
    "at": "sub_4DB48D",
@@ -4341,7 +6366,19 @@
    "strs": [
     "BanAgree"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_47B6E7": {
+     "slots": [
+      100,
+      132
+     ],
+     "strs": [
+      "Etc/Dlg_Notice_Ret",
+      "RetNotice Dialog"
+     ]
+    }
+   }
   }
  },
  "93": {
@@ -4352,7 +6389,39 @@
    "strs": [
     "InvalidGradeToStart"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4F92AA": {
+     "ver": [
+      31
+     ]
+    },
+    "sub_4FBF83": {
+     "strs": [
+      "CantDecideMap",
+      "AllMustReady",
+      "SmallPlayerNo",
+      "SmallMapPlayer",
+      "SmallTeamNo",
+      "TeamDoesntMatch",
+      "PremiumOnly",
+      "IsNotLadderMap",
+      "IsNotGradeOK",
+      "CantSelExtMapWithoutPremium",
+      "IsNotLucciOK",
+      "CantStartGameForLowerLevel"
+     ]
+    },
+    "sub_50B1C6": {
+     "slots": [
+      32,
+      40
+     ],
+     "strs": [
+      "map/"
+     ]
+    }
+   }
   }
  },
  "94": {
@@ -4373,7 +6442,29 @@
     "CurseWarnMsg",
     "CurseWarnMsg"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4D2F23": {
+     "slots": [
+      356,
+      360
+     ]
+    },
+    "sub_4D69C8": {
+     "strs": [
+      "SureToBan",
+      "ProcessOther",
+      "CantRequestBanned"
+     ]
+    },
+    "sub_65AFDE": {
+     "ver": [
+      2,
+      4,
+      8
+     ]
+    }
+   }
   }
  },
  "95": {
@@ -4414,7 +6505,24 @@
     "DenyAllChatOn",
     "%s\\n"
    ],
-   "ver": []
+   "ver": [],
+   "via": {
+    "sub_4CEF0A": {
+     "slots": [
+      280
+     ],
+     "strs": [
+      "CurseUseNumber1P",
+      "CurseChattingBanNotice",
+      "CurseChattingBanNotice",
+      "CurseChattingBan",
+      "CurseUseNumber2P",
+      "CurseChattingBanNotice",
+      "CurseChattingBanNotice",
+      "CurseChattingBan"
+     ]
+    }
+   }
   }
  },
  "98": {

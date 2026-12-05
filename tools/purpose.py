@@ -56,8 +56,35 @@ def callees(addr: int) -> list[int]:
     return out
 
 
+# How many distinct construction sites call each callee.  Computed once from
+# the whole dump: a helper used by hundreds of senders is infrastructure, not
+# an explanation of any one of them.
+SHARED_LIMIT = 40
+_CALLERS = None
+
+
+def _build_caller_counts():
+    from collections import Counter
+    c = Counter()
+    for addr in FUNCS:
+        for callee in callees(addr):
+            c[callee] += 1
+    return c
+
+
 def describe(addr: int, depth: int = 0) -> dict:
-    """Evidence found in one function (and, shallowly, its callees)."""
+    """Evidence found in one function, plus its direct callees.
+
+    The callee walk is the difference between "this sender contains a string"
+    and "this sender calls the function that contains a string".  Without it,
+    most senders come back empty - a packet builder is usually just a list of
+    writes, and the meaning lives one frame down.  `depth` is capped: evidence
+    from a grandchild is already weak, and two levels is enough to catch the
+    `sub_X(Src, "Key")` shape that dominates this codebase.
+    """
+    global _CALLERS
+    if _CALLERS is None:
+        _CALLERS = _build_caller_counts()
     txt = fn_text(addr)
     joined = '\n'.join(txt)
     code = '\n'.join(re.sub(r'//.*', '', ln) for ln in txt)
@@ -73,6 +100,29 @@ def describe(addr: int, depth: int = 0) -> dict:
     res['slots'] = sorted({int(x) for x in VT.findall(code)})
     # keep the strings that look like an identifier the client would look up
     res['strs'] = res['strs'][:12]
+    if depth > 0:
+        seen = []
+        for callee in callees(addr):
+            # Skip callees that are wire plumbing rather than meaning.  A
+            # writer such as sub_720A40 (u8) is called by 128 different ids, so
+            # anything it "says" is true of every packet and therefore says
+            # nothing about this one.  Same for the packet ctor/dtor and the
+            # byte-level readers.
+            if _CALLERS.get(callee, 0) > SHARED_LIMIT:
+                continue
+            if callee in seen:
+                continue
+            seen.append(callee)
+            sub = describe(callee, depth - 1)
+            # Attribute inherited evidence to where it was found, never to the
+            # caller: a string in a callee may belong to a different packet
+            # built by the same helper.
+            found = {k: sub[k] for k in ('strs', 'ver', 'state', 'slots') if sub[k]}
+            # An empty entry is worse than no entry: a reader counting "ids with
+            # evidence" would score `via: {sub_X: {}}` as a hit when the callee
+            # said nothing at all.
+            if found:
+                res.setdefault('via', {})['sub_%X' % callee] = found
     return res
 
 
@@ -85,12 +135,12 @@ def main():
         if not h.startswith('sub_'):
             res[pid] = {'in': None}
             continue
-        res[pid] = {'in': describe(R.resolve(int(h[4:], 16)))}
+        res[pid] = {'in': describe(R.resolve(int(h[4:], 16)), depth=2)}
     for pid, v in sorted(out.items(), key=lambda kv: int(kv[0])):
         at = v.get('at') or ''
         if not at.startswith('0x'):
             continue
-        res.setdefault(pid, {})['out'] = describe(int(at, 16))
+        res.setdefault(pid, {})['out'] = describe(int(at, 16), depth=2)
     if '--json' in sys.argv:
         dest = sys.argv[sys.argv.index('--json') + 1]
         json.dump(res, open(dest, 'w'), indent=1, sort_keys=True, ensure_ascii=False)

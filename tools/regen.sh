@@ -9,6 +9,7 @@
 #   tools/purpose.py         -> tools/purpose.json  (per-id string/gate evidence)
 #   tools/replies.py         -> tools/replies.json  (what the client sends back)
 #   tools/protocol_atlas.py  -> docs/05-protocol-atlas.md
+#   tools/inventory.py       -> tools/inventory.json (per-id knowledge grade)
 #
 # Hand corrections live in tools/overrides.json and are merged by
 # gen_opcode_ts.py; editing the generated files directly gets reverted.
@@ -22,9 +23,12 @@ python3 tools/incoming2.py      > /dev/null
 python3 tools/gen_opcode_ts.py
 python3 tools/gen_shapes_ts.py
 python3 tools/gen_docs_4a.py
-python3 tools/purpose.py --json tools/purpose.json > /dev/null
+python3 tools/purpose.py --json tools/purpose.json
 python3 tools/replies.py --json tools/replies.json > /dev/null
 python3 tools/protocol_atlas.py
+# Coverage accounting is part of the chain so the numbers in docs 04 cannot
+# quietly describe a tree that no longer exists.
+python3 tools/inventory.py --json > /dev/null
 # Self-check: every stored schema and every variant shape must still map to a
 # real function in the dump.  This used to live outside regen.sh and rotted
 # silently while the repo reported green, so it is now a hard gate.
