@@ -95,14 +95,24 @@ def main():
     out = {}
     for pid, owners in sorted(per_stage.items()):
         # exact matches first, then the most-derived stage
-        owners.sort(key=lambda o: (not o[3],
+        # exact before range-inferred; a concrete handler before an `inline`
+        # branch (that only means "this id does something which ignores the
+        # payload"); then the most-derived stage.  `inline` must still beat
+        # `vtbl+N`, because it is an affirmative "empty payload" where the
+        # vtable route only says "unknown".
+        rank = {'inline': 0, 'vtbl': 1, 'sub': 2}
+        def handler_rank(h):
+            return rank['inline'] if h.startswith('inline') else (
+                rank['vtbl'] if h.startswith('vtbl+') else rank['sub'])
+        owners.sort(key=lambda o: (not o[3], -handler_rank(o[1]),
                                    STAGE_ORDER.index(o[0]) if o[0] in STAGE_ORDER else 99))
         cls, handler, disp, exact = owners[0]
         # `vtbl+N`: the base stage routes this id through its own vtable, so the
         # concrete handler depends on the stage instance and cannot be read off
-        # the dispatcher.  Fields are unknown (the reader consumes them in the
-        # derived class), hence no read sequence.
-        if handler.startswith('vtbl+'):
+        # the dispatcher.  `inline[+..]`: the branch handles the id without
+        # touching the payload at all.  In both cases the client stops after the
+        # u16 opcode, so the payload layout is [] (not "unknown").
+        if handler.startswith('vtbl+') or handler.startswith('inline'):
             seq, strs = [], []
         else:
             addr = int(handler.split('_')[1], 16)

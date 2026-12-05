@@ -137,6 +137,16 @@
     "cond": "v23 == 0"
    },
    {
+    "lo": 324,
+    "hi": 324,
+    "excl": [
+     266,
+     323
+    ],
+    "handler": "inline",
+    "cond": "CDialogWnd::sub_732B0A(v58, 0, 1, 1) != 3"
+   },
+   {
     "lo": 361,
     "hi": 361,
     "excl": [
@@ -148,11 +158,90 @@
     "cond": "v27 == 36"
    },
    {
+    "lo": 323,
+    "hi": 323,
+    "excl": [
+     266
+    ],
+    "handler": "inline",
+    "cond": "!v25 != 0"
+   },
+   {
     "lo": 266,
     "hi": 266,
     "excl": [],
     "handler": "sub_46F88D",
     "cond": "(int)v53 > 0"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v38[5] == v38 + 4"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!v38[5] == v38 + 4"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!dword_8D1928 != 0"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v55[1] & 8) != 0"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v55[1] & 4) != 0"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v35[5] == v35 + 4"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!v35[5] == v35 + 4"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!dword_8D1928 != 0"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v55[1] & 2) != 0"
+   },
+   {
+    "lo": 266,
+    "hi": 266,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v55[1] & 1) != 0"
    },
    {
     "lo": 194,
@@ -515,6 +604,15 @@
     "cond": "v7 == 0"
    },
    {
+    "lo": 136,
+    "hi": 136,
+    "excl": [
+     7
+    ],
+    "handler": "inline",
+    "cond": "v8 == 0"
+   },
+   {
     "lo": 190,
     "hi": 190,
     "excl": [
@@ -670,6 +768,17 @@
     "cond": "v42 == 0"
    },
    {
+    "lo": 381,
+    "hi": 381,
+    "excl": [
+     363,
+     364,
+     374
+    ],
+    "handler": "inline",
+    "cond": "v43 == 7"
+   },
+   {
     "lo": 374,
     "hi": 374,
     "excl": [
@@ -694,6 +803,57 @@
     "excl": [],
     "handler": "sub_4DBFD2",
     "cond": "!v38 != 0"
+   },
+   {
+    "lo": 362,
+    "hi": 362,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v35[5] != v35 + 4"
+   },
+   {
+    "lo": 362,
+    "hi": 362,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!dword_8D1928 != 0"
+   },
+   {
+    "lo": 362,
+    "hi": 362,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v63 != &v62"
+   },
+   {
+    "lo": 362,
+    "hi": 362,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v51 & 2) != 0"
+   },
+   {
+    "lo": 362,
+    "hi": 362,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v51 & 1) != 0"
+   },
+   {
+    "lo": 362,
+    "hi": 362,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v59 != &v58"
+   },
+   {
+    "lo": 317,
+    "hi": 317,
+    "excl": [
+     315
+    ],
+    "handler": "inline",
+    "cond": "v29 == 0"
    },
    {
     "lo": 318,
@@ -721,6 +881,24 @@
     ],
     "handler": "sub_4DC9E8",
     "cond": "v32 == 0"
+   },
+   {
+    "lo": 322,
+    "hi": 322,
+    "excl": [
+     315
+    ],
+    "handler": "inline",
+    "cond": "!v33 != 0"
+   },
+   {
+    "lo": 263,
+    "hi": 263,
+    "excl": [
+     311
+    ],
+    "handler": "inline",
+    "cond": "v21 == 0"
    },
    {
     "lo": 269,
@@ -787,6 +965,15 @@
     ],
     "handler": "sub_4DBF1D",
     "cond": "!v22 != 0"
+   },
+   {
+    "lo": 260,
+    "hi": 260,
+    "excl": [
+     311
+    ],
+    "handler": "inline",
+    "cond": "v3 == 260"
    },
    {
     "lo": 237,
@@ -909,6 +1096,15 @@
     ],
     "handler": "sub_4C50F2",
     "cond": "v12 == 3"
+   },
+   {
+    "lo": 64,
+    "hi": 64,
+    "excl": [
+     72
+    ],
+    "handler": "inline",
+    "cond": "v3 == 64"
    }
   ]
  },
@@ -974,6 +1170,113 @@
     "excl": [],
     "handler": "sub_5310DF",
     "cond": "!v3 != 0"
+   }
+  ]
+ },
+ "0x53bcd5": {
+  "class": "CPracticeComponent",
+  "sig": "char __thiscall CPracticeComponent::sub_53BCD5(char *this, _DWORD *a2)",
+  "leaves": [
+   {
+    "lo": 174,
+    "hi": 174,
+    "excl": [
+     149,
+     162
+    ],
+    "handler": "inline",
+    "cond": "!v11 != 0"
+   },
+   {
+    "lo": 162,
+    "hi": 162,
+    "excl": [
+     149
+    ],
+    "handler": "inline",
+    "cond": "!v10 != 0"
+   },
+   {
+    "lo": 149,
+    "hi": 149,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!v9 != 0"
+   },
+   {
+    "lo": 147,
+    "hi": 147,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v3 == 147"
+   },
+   {
+    "lo": 144,
+    "hi": 144,
+    "excl": [
+     139,
+     140,
+     142,
+     143,
+     147
+    ],
+    "handler": "inline",
+    "cond": "v8 == 0"
+   },
+   {
+    "lo": 143,
+    "hi": 143,
+    "excl": [
+     139,
+     140,
+     142,
+     147
+    ],
+    "handler": "inline",
+    "cond": "!v7 != 0"
+   },
+   {
+    "lo": 142,
+    "hi": 142,
+    "excl": [
+     139,
+     140,
+     147
+    ],
+    "handler": "inline",
+    "cond": "!v6 != 0"
+   },
+   {
+    "lo": 140,
+    "hi": 140,
+    "excl": [
+     139,
+     147
+    ],
+    "handler": "inline",
+    "cond": "!v5 != 0"
+   },
+   {
+    "lo": 139,
+    "hi": 139,
+    "excl": [
+     147
+    ],
+    "handler": "inline",
+    "cond": "!v4 != 0"
+   }
+  ]
+ },
+ "0x540f3c": {
+  "class": "CSurvivalComponent",
+  "sig": "void *__thiscall CSurvivalComponent::sub_540F3C(_DWORD *this, _DWORD *a2)",
+  "leaves": [
+   {
+    "lo": 155,
+    "hi": 155,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v3 == 0"
    }
   ]
  },
@@ -1432,6 +1735,69 @@
     "excl": [],
     "handler": "sub_59998F",
     "cond": "!v5 != 0"
+   },
+   {
+    "lo": 296,
+    "hi": 296,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v11 == 0"
+   },
+   {
+    "lo": 298,
+    "hi": 298,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v24 == 1 && v25 == nullptr"
+   },
+   {
+    "lo": 299,
+    "hi": 299,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v13 == 0"
+   },
+   {
+    "lo": 300,
+    "hi": 300,
+    "excl": [],
+    "handler": "inline",
+    "cond": "sub_7228C0(a2) != 3 || v19 == 0"
+   },
+   {
+    "lo": 313,
+    "hi": 313,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v16[5] == v16 + 4"
+   },
+   {
+    "lo": 313,
+    "hi": 313,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!v16[5] == v16 + 4"
+   },
+   {
+    "lo": 313,
+    "hi": 313,
+    "excl": [],
+    "handler": "inline",
+    "cond": "!dword_8D1928 != 0"
+   },
+   {
+    "lo": 313,
+    "hi": 313,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v26[1] & 2) != 0"
+   },
+   {
+    "lo": 313,
+    "hi": 313,
+    "excl": [],
+    "handler": "inline",
+    "cond": "(v26[1] & 1) != 0"
    },
    {
     "lo": 316,
@@ -1954,6 +2320,40 @@
     ],
     "handler": "sub_5E9763",
     "cond": "v3 == 332"
+   },
+   {
+    "lo": 69,
+    "hi": 69,
+    "excl": [
+     332,
+     342
+    ],
+    "handler": "inline",
+    "cond": "v3 == 69"
+   },
+   {
+    "lo": 72,
+    "hi": 72,
+    "excl": [
+     69,
+     332,
+     342
+    ],
+    "handler": "inline",
+    "cond": "v3 == 72"
+   }
+  ]
+ },
+ "0x5fc817": {
+  "class": "",
+  "sig": "char __thiscall sub_5FC817(_DWORD *this, _DWORD *a2)",
+  "leaves": [
+   {
+    "lo": 4,
+    "hi": 4,
+    "excl": [],
+    "handler": "inline",
+    "cond": "v3 == 4"
    }
   ]
  },
@@ -1981,6 +2381,15 @@
     ],
     "handler": "sub_646C3A",
     "cond": "!v5 != 0"
+   },
+   {
+    "lo": 257,
+    "hi": 257,
+    "excl": [
+     200
+    ],
+    "handler": "inline",
+    "cond": "!v4 != 0"
    },
    {
     "lo": 200,

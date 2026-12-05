@@ -318,7 +318,20 @@ def leaf_calls(nodes):
         m = CALL.match(t)
         if m and m.group(2) not in NOT_A_HANDLER and 'a2' in t[m.end(2):]:
             consuming.append(m.group(2))
-    return consuming[0] if len(consuming) == 1 else None
+    if len(consuming) == 1:
+        return consuming[0]
+
+    # A branch that touches no packet at all is still a *handled id*: the client
+    # accepts it and ignores the payload (CChatStage's NexonClub / ToggleItem
+    # branches do exactly that).  Reporting it as unhandled would hide the fact
+    # that the id is safe to send.  Only accept it for a tightly constrained id.
+    if not consuming:
+        # The branch handles the id but never touches the packet (a UI action,
+        # like the NexonClub button ids 323/324).  The client stops after the
+        # u16 opcode, so the payload is empty — that is a real answer, not a
+        # gap.  Only trusted for ids pinned down to a single value.
+        return 'inline'
+    return None
 
 
 def walk(nodes, domain, idvar, offsets, out):
@@ -334,12 +347,14 @@ def walk(nodes, domain, idvar, offsets, out):
             then_dom = domain
 
         fn = leaf_calls(nd.body)
+        if fn and fn.startswith('inline') and (then_dom is None or then_dom[1] != then_dom[0]):
+            fn = None  # only trust `inline` when the branch pins a single id
         if fn:
             lo, hi, ex = then_dom
             # An unconstrained path (the whole 16-bit space) tells us nothing
             # about which id reaches the handler, so recording it would invent
             # a mapping.  incoming2.py applies the same 64-wide rule.
-            if hi - lo <= 64:
+            if hi - lo <= 64 or (fn == 'inline' and lo == hi):
                 out.append((lo, hi, sorted(ex), fn, cond))
         else:
             walk(nd.body, then_dom, idvar, offsets, out)
@@ -351,6 +366,8 @@ def walk(nodes, domain, idvar, offsets, out):
                 neg = apply([(INV[o], n)], domain)
             else_dom = neg or domain
             fn = leaf_calls(nd.orelse)
+            if fn and fn.startswith('inline') and (else_dom is None or else_dom[1] != else_dom[0]):
+                fn = None
             if fn:
                 lo, hi, ex = else_dom
                 out.append((lo, hi, sorted(ex), fn, '!' + cond))

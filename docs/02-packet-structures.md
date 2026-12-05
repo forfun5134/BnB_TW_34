@@ -357,7 +357,7 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 
 ## 4. Opcode 完整清單
 
-### 4-A. 伺服器 → 客戶端（incoming，共 224 個 id）
+### 4-A. 伺服器 → 客戶端（incoming，共 239 個 id）
 
 由各 stage 的 `+184` 派發（見 §2.2）。`讀取欄位` 是 handler 內
 `CReceivedPacketBase` 讀取呼叫的順序（= 線路順序）；`stage` 是處理它的類別。
@@ -367,11 +367,11 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 * `◦` — 本次解析沒能定位（走的是非 id 條件的分支），沿用上一版的條目。
 * `vtbl+N` — base stage 用**自己的 vtable**（`*this + N`）轉呼叫，
   真正的 handler 由實際 stage 物件決定，因此欄位未知。
+* `inline` — 該分支**完全不讀 payload**。客戶端讀完 `u16` opcode 就停，
+  所以 payload 是**確定為空**，不是「未知」——這是可以安全送出的 id。
 
 > 本表由 `tools/gen_docs_4a.py` 從 `tools/incoming2.json` 產生，**請勿手改**；
-> 改讀取規則請改 `tools/incoming2.py` 的 `READ`（或 `tools/overrides.json`
-> 做單點人工校正），再依序跑 `stage_dispatch.py` → `incoming2.py` →
-> `gen_opcode_ts.py` → `gen_docs_4a.py`。
+> 改讀取規則請改 `tools/incoming2.py` 的 `READ`，再跑兩個腳本。
 
 | id | stage | 處理函式 | 讀取欄位 |
 |---|---|---|---|
@@ -420,6 +420,7 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 56 | `CChatStage` | `sub_4CD513` | `u32 u32 str16 str16` |
 | 57 | `CLoginStage` | `sub_5D2565` | `u8` |
 | 59 | `CLoginStage` | `sub_5D59B3` | `u8` |
+| 64 | `CStage` | `inline` | `（空）` |
 | 65 | `CStage` | `sub_4DB594` | `stream` |
 | 66 | `CStage` | `sub_4DB677` | `stream` |
 | 67 ◦ | `CStage` | `sub_4C50F2` | `u16 u8` |
@@ -437,7 +438,7 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 91 | `CStage` | `sub_4DB9A9` | `u8 u32` |
 | 100 | `CUserMarketStage` | `sub_5DEEF0` | `u16` |
 | 103 | `CSessionStage` | `vtbl+364` | `（空）` |
-| 104 | `CSessionStage` | `vtbl+372` | `（空）` |
+| 104 | `CShopStageNew` | `sub_5845A7` | `u8 u32` |
 | 105 | `CChattingStage` | `vtbl+388` | `（空）` |
 | 106 | `CAIBattleComponent` | `sub_5618D3` | `u16 u8 u16 u16` |
 | 107 | `CChattingStage` | `sub_4D37FF` | `u8` |
@@ -456,13 +457,18 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 124 | `CStage` | `sub_4DCE4B` | `u8 u32` |
 | 125 | `CStage` | `sub_4DB54F` | `u8 u8 u8` |
 | 135 | `CSessionStage` | `sub_4D921F` | `u8 u8` |
+| 136 | `CSessionStage` | `inline` | `（空）` |
 | 139 | `CTutorialComponent` | `sub_5746EC` | `u8 u16 u8 u32` |
 | 140 | `CTutorialComponent` | `sub_5745FF` | `u16 u8 u32 u32 u32 u8 u8 u8 u8 u8 u8 u8 u16` |
 | 142 | `CTutorialComponent` | `sub_573E6C` | `u8 u16 u8 u8 u8 u8` |
 | 143 | `CTutorialComponent` | `sub_573E09` | `u8 u8 u8 u8 u8 u8` |
 | 144 | `CTutorialComponent` | `sub_573DC5` | `u8 u8 u8 u8 u8` |
 | 145 | `CTutorialComponent` | `sub_573EDE` | `u8 u8 u8` |
+| 147 | `CPracticeComponent` | `inline` | `（空）` |
+| 149 | `CPracticeComponent` | `inline` | `（空）` |
 | 153 | `CStageClearComponent` | `sub_548D82` | `（空）` |
+| 155 | `CSurvivalComponent` | `inline` | `（空）` |
+| 162 | `CPracticeComponent` | `inline` | `（空）` |
 | 163 | `CStageClearComponent` | `sub_549345` | `u8 u8 u32` |
 | 164 | `CStageClearComponent` | `sub_549174` | `u8 u8 u16 u16 u32` |
 | 174 | `CTutorialComponent` | `sub_5741C3` | `u8 u8 u8 u8 u8 u8` |
@@ -528,11 +534,13 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 248 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 249 | `CChatStage` | `sub_4CC866` | `u32 u32 u8` |
 | 255 | `CShopStageNew` | `sub_58739C` | `u8 u32 stream u32 u32` |
+| 257 | （未命名） | `inline` | `（空）` |
 | 258 | （未命名） | `sub_646C3A` | `u32 u32 u32 u32` |
 | 259 | （未命名） | `sub_64436D` | `u32 u32 u32` |
+| 260 | `CStage` | `inline` | `（空）` |
 | 261 | `CUserMarketStage` | `sub_5DEC5A` | `（空）` |
 | 262 | （未命名） | `sub_593DF2` | `（空）` |
-| 263 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
+| 263 | `CStage` | `inline` | `（空）` |
 | 264 | `CChatStage` | `sub_4CB8F4` | `str16 u8` |
 | 265 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
 | 266 | `CChatStage` | `sub_46F88D` | `（空）` |
@@ -568,8 +576,8 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 296 | （未命名） | `sub_5AEFAE` | `u8 u32` |
 | 297 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
 | 298 | `CStage` | `sub_4DFC86` | `u8 u8 u32 u32` |
-| 299 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 300 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
+| 299 | （未命名） | `inline` | `（空）` |
+| 300 | （未命名） | `inline` | `（空）` |
 | 301 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
 | 302 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
 | 303 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
@@ -580,10 +588,15 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 308 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
 | 309 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
 | 310 | （未命名） | `sub_5BFE59` | `u32` |
+| 313 | （未命名） | `inline` | `（空）` |
 | 316 | （未命名） | `vtbl+152` | `（空）` |
+| 317 | `CStage` | `inline` | `（空）` |
 | 318 | `CStage` | `sub_4DC913` | `u16 u32 u32` |
 | 319 | `CStage` | `sub_4E11B6` | `u16 u32 u32 u32` |
 | 320 | `CStage` | `sub_4DC9E8` | `（空）` |
+| 322 | `CStage` | `inline` | `（空）` |
+| 323 | `CChatStage` | `inline` | `（空）` |
+| 324 | `CChatStage` | `inline` | `（空）` |
 | 332 | `CSquareStage` | `sub_5E9763` | `u16 bytes` |
 | 342 | `CSquareStage` | `sub_5F09D7` | `u8 u32 u8 u8 u8 u8 u8` |
 | 353 | （未命名） | `sub_596A60` | `u8 u32 u8` |
@@ -592,6 +605,7 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 358 | `CLoginStageChina` | `sub_5CF44A` | `u8 u8 u8` |
 | 359 | `CLoginStageChina` | `sub_5D0728` | `u8 u8 u32 u8 u8` |
 | 361 | `CChatStage` | `sub_4D025E` | `u8 u8` |
+| 362 | `CStage` | `inline` | `（空）` |
 | 363 | `CStage` | `sub_4DBFD2` | `（空）` |
 | 364 | `CStage` | `sub_4DF80E` | `u8 u8 u8 u32 u16 u32 u32` |
 | 365 | `CStage` | `sub_4DC058` | `（空）` |
@@ -599,6 +613,7 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 | 367 | `CStage` | `sub_4DC06A` | `（空）` |
 | 372 | `CShopStageNew` | `sub_618B11` | `u8` |
 | 374 | `CStage` | `vtbl+216` | `（空）` |
+| 381 | `CStage` | `inline` | `（空）` |
 
 > 完整機器可讀版本：`tools/incoming2.json`。
 

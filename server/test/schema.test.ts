@@ -56,8 +56,9 @@ test('the incoming table has a handler for every id it lists', () => {
   // that Hex-Rays could not attribute to a class, so all we know is the handler.
   const noStage = Object.entries(INCOMING).filter(([, v]) => !v.stage).map(([k]) => Number(k));
   expect(noStage.length).toBeLessThan(40);
-  // Either a concrete function or a vtable slot; nothing else is meaningful.
-  expect(noStage.every((k) => /^(sub_[0-9A-F]+|vtbl\+\d+)$/.test(INCOMING[k].handler))).toBe(true);
+  // A concrete function, a vtable slot, or an `inline` branch (one that handles
+  // the id without reading the payload); nothing else is meaningful.
+  expect(noStage.every((k) => /^(sub_[0-9A-F]+|vtbl\+\d+|inline)$/.test(INCOMING[k].handler))).toBe(true);
 });
 
 /**
@@ -89,11 +90,19 @@ test('a silent ack is never sent for a server -> client only id', async () => {
   expect(pushIds).toEqual([]);
 });
 
+test('an inline handler means the client stops after the opcode', () => {
+  // CChatStage's NexonClub button ids (323/324) are handled without the client
+  // reading anything, so their payload must be empty - not "unknown".
+  const inline = Object.entries(INCOMING).filter(([, v]) => v.handler === 'inline');
+  expect(inline.length).toBeGreaterThan(0);
+  expect(inline.every(([, v]) => v.fields.length === 0)).toBe(true);
+});
+
 test('every incoming schema id is a real dispatched id', () => {
   // Sanity both ways: nothing in the incoming table should claim to be an id
   // whose client-side handler we failed to find (all entries have one).
   const bad = Object.entries(INCOMING)
-    .filter(([, v]) => !/^(sub_[0-9A-F]+|vtbl\+\d+)$/.test(v.handler))
+    .filter(([, v]) => !/^(sub_[0-9A-F]+|vtbl\+\d+|inline)$/.test(v.handler))
     .map(([k]) => k);
   expect(bad).toEqual([]);
 });

@@ -459,6 +459,14 @@
   ],
   "exact": true
  },
+ "64": {
+  "handler": "inline",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "65": {
   "handler": "sub_4DB594",
   "stage": "CStage",
@@ -597,10 +605,13 @@
   "exact": true
  },
  "104": {
-  "handler": "vtbl+372",
-  "stage": "CSessionStage",
-  "dispatcher": "0x4d9538",
-  "fields": [],
+  "handler": "sub_5845A7",
+  "stage": "CShopStageNew",
+  "dispatcher": "0x58bd9e",
+  "fields": [
+   "u8",
+   "u32"
+  ],
   "strs": [],
   "exact": true
  },
@@ -811,6 +822,14 @@
   "strs": [],
   "exact": true
  },
+ "136": {
+  "handler": "inline",
+  "stage": "CSessionStage",
+  "dispatcher": "0x4d9538",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "139": {
   "handler": "sub_5746EC",
   "stage": "CTutorialComponent",
@@ -902,10 +921,42 @@
   "strs": [],
   "exact": true
  },
+ "147": {
+  "handler": "inline",
+  "stage": "CPracticeComponent",
+  "dispatcher": "0x53bcd5",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "149": {
+  "handler": "inline",
+  "stage": "CPracticeComponent",
+  "dispatcher": "0x53bcd5",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "153": {
   "handler": "sub_548D82",
   "stage": "CStageClearComponent",
   "dispatcher": "0x5494bf",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "155": {
+  "handler": "inline",
+  "stage": "CSurvivalComponent",
+  "dispatcher": "0x540f3c",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "162": {
+  "handler": "inline",
+  "stage": "CPracticeComponent",
+  "dispatcher": "0x53bcd5",
   "fields": [],
   "strs": [],
   "exact": true
@@ -1381,6 +1432,14 @@
   ],
   "exact": true
  },
+ "257": {
+  "handler": "inline",
+  "stage": "",
+  "dispatcher": "0x646db8",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "258": {
   "handler": "sub_646C3A",
   "stage": "",
@@ -1408,6 +1467,14 @@
   "strs": [],
   "exact": true
  },
+ "260": {
+  "handler": "inline",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "261": {
   "handler": "sub_5DEC5A",
   "stage": "CUserMarketStage",
@@ -1425,21 +1492,12 @@
   "exact": true
  },
  "263": {
-  "handler": "sub_5B78E7",
+  "handler": "inline",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "264": {
   "handler": "sub_4CB8F4",
@@ -1937,38 +1995,20 @@
   "exact": true
  },
  "299": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "inline",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "300": {
-  "handler": "sub_5B78E7",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
-  ],
+  "handler": "inline",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "301": {
   "handler": "sub_5B78E7",
@@ -2129,10 +2169,26 @@
   "strs": [],
   "exact": true
  },
+ "313": {
+  "handler": "inline",
+  "stage": "",
+  "dispatcher": "0x59a573",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "316": {
   "handler": "vtbl+152",
   "stage": "",
   "dispatcher": "0x59a573",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "317": {
+  "handler": "inline",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
   "fields": [],
   "strs": [],
   "exact": true
@@ -2166,6 +2222,30 @@
   "handler": "sub_4DC9E8",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "322": {
+  "handler": "inline",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "323": {
+  "handler": "inline",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "324": {
+  "handler": "inline",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [],
   "strs": [],
   "exact": true
@@ -2286,6 +2366,14 @@
   ],
   "exact": true
  },
+ "362": {
+  "handler": "inline",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
  "363": {
   "handler": "sub_4DBFD2",
   "stage": "CStage",
@@ -2346,6 +2434,14 @@
  },
  "374": {
   "handler": "vtbl+216",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "381": {
+  "handler": "inline",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [],

@@ -128,7 +128,10 @@ for (const [client, conn] of conns) {
       const decoded = decodeIncoming(pkt.pid, pkt.payload);
       console.log(
         `  server -> client  id=${pkt.pid} len=${pkt.payload.length} ` +
-          (info ? `[${info.stage || '?'} ${info.handler}${info.exact ? '' : ' ✱'}] ` : '[no schema] ') +
+          (info
+ ? `[${info.stage || '?'} ${info.handler}${info.exact ? '' : ' ✱'}` +
+   `${info.handler === 'inline' ? ' (opcode only)' : ''}] `
+ : '[no schema] ') +
           formatFields(decoded.fields) +
           (decoded.complete ? '' : ' [schema ran out]') +
           ` raw=${hex(pkt.payload)}`,

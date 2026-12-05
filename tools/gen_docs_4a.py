@@ -27,6 +27,8 @@ HEADER = """### 4-A. 伺服器 → 客戶端（incoming，共 {n} 個 id）
 * `◦` — 本次解析沒能定位（走的是非 id 條件的分支），沿用上一版的條目。
 * `vtbl+N` — base stage 用**自己的 vtable**（`*this + N`）轉呼叫，
   真正的 handler 由實際 stage 物件決定，因此欄位未知。
+* `inline` — 該分支**完全不讀 payload**。客戶端讀完 `u16` opcode 就停，
+  所以 payload 是**確定為空**，不是「未知」——這是可以安全送出的 id。
 
 > 本表由 `tools/gen_docs_4a.py` 從 `tools/incoming2.json` 產生，**請勿手改**；
 > 改讀取規則請改 `tools/incoming2.py` 的 `READ`，再跑兩個腳本。"""

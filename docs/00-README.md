@@ -6,7 +6,7 @@
 |---|---|
 | **本檔** | 全域地圖：程式架構、封包流程、實作決策、進度 |
 | [`01-wire-protocol.md`](01-wire-protocol.md) | 位元組級線路格式（**已驗證**，可直接實作） |
-| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（180 送出 / 224 收到） |
+| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（180 送出 / 239 收到） |
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
 | [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表 |
 
@@ -18,7 +18,7 @@
 * `tools/annot.py` — 反編譯索引：`FUNCS`（位址 → 行範圍 + 簽名）、`show(addr)`。
 * `tools/outgoing3.py` / `tools/outgoing3.json` — 自動抽取的 180 個送出封包欄位序列（已修正 forwarder 型別）。
 * `tools/stage_dispatch.py` / `tools/incoming_stage.json` — 解析每個 stage 的 id 鏈。
-* `tools/incoming2.py` / `tools/incoming2.json` — 224 個收到封包的 stage + handler + 欄位。
+* `tools/incoming2.py` / `tools/incoming2.json` — 239 個收到封包的 stage + handler + 欄位。
 * `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
 * `tools/overrides.json` — **人工校正**的欄位，`gen_opcode_ts.py` 會合併進去；
   直接改 `opcodes.ts` 會在下次重新產生時被覆蓋。
@@ -108,9 +108,9 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 | 項目 | 狀態 | 說明 |
 |---|---|---|
 | 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` + `server/src/protocol/wire.ts`（200 組向量比對） |
-| 封包 id 清單（180 送出 / 224 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
+| 封包 id 清單（180 送出 / 239 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
 | 伺服器骨架（連線／登入） | ✅ 完成 | `03-server.md`，端對端測試通過 |
-| 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：224 id 有 handler 與讀取序列（159 個精確） | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
+| 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：239 id 有 handler 與讀取序列（177 個精確） | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
 | id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |
 | 遊戲邏輯（房間、對戰、道具） | ⛔ 未開始 | 骨架已就緒（`server/src/handlers`），缺各封包的欄位語意 |
 | 加密握手 salt 交換的完整時序 | 🟡 公式已還原，缺少實機封包對照 | 建議用 loopback 攔截驗證 |
