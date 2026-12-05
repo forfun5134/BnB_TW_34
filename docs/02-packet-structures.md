@@ -108,14 +108,22 @@ CPacketFactory<enum enGeneralServerPacket>  vftable 0x81A620
 | `sub_722990` | u32 | |
 | `sub_7229F0` | u64 | |
 | `sub_722A50(pkt, dst, n)` | n bytes | |
-| `sub_722A70` | CISmartStream | |
+| `sub_722A70` | CISmartStream | 見 `01-wire-protocol.md` §6（`0x18` magic） |
 | `sub_722A90` | 8×u16 | |
 | `sub_722B00` | 6×u16 + u32 | |
 | `sub_721B80` | raw copy | |
 | `sub_721BE0` | blob（4-byte 長度前綴） | |
 
 **每個 handler 內「讀取呼叫的出現順序」就是線路上的欄位順序** —— 這是本文件
-§4-B 欄位表格的推導方法（腳本 `tools/outgoing2.py` 自動化）。
+§4-A 欄位表格的推導方法（`tools/incoming2.py` 自動化）。
+
+注意兩個容易踩的坑：
+
+* **連續重複要保留**：`sub_722920` 連呼三次是三個 `u16`，不是一個。
+  舊版腳本把連續同型別壓成一個，造成 §4-A 有 97 個 id 的長度被低估；
+  現版已修正（`tools/incoming2.py` 的 `handler_info`）。
+* **同一函式會被多個 id 共用**（例如 `sub_65D0EF` 之於 id 1–3、8–10、13），
+  它們的欄位序列相同是正常的，差別在 id 本身。
 
 ---
 
