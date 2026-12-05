@@ -260,7 +260,7 @@ export const INCOMING: Record<number, ServerToClient> = {
   1: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, lists: [{ after: 0, of: ['u16'] }] },
   2: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, require: 1, lists: [{ after: 0, of: ['u16'] }] },
   3: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, require: 1, lists: [{ after: 0, of: ['u16'] }] },
-  4: { handler: 'sub_5CFA34', stage: 'CLoginStageChina', fields: ['u8', 'str16', 'u8'], strs: ["ErrWrongReservedPwd", "ErrLoginConnectionForbiddenUntil", "ErrLoginConnectionForbidden", "ErrLoginUnknown"], exact: true, require: 1 },
+  4: { handler: 'sub_5CFA34', stage: 'CLoginStageChina', fields: ['u8', 'str16', 'u8'], strs: ["ErrWrongReservedPwd", "ErrLoginConnectionForbiddenUntil", "ErrLoginConnectionForbidden", "ErrLoginUnknown"], exact: false, require: 1 },
   5: { handler: 'sub_5CE20D', stage: 'CLoginStageChina', fields: ['u8', 'u8'], strs: ["ErrInCheckingId", "ErrAlreadyId", "ErrIdOk"], exact: true },
   6: { handler: 'sub_5CE457', stage: 'CLoginStageChina', fields: ['u8'], strs: ["ErrInRegisteringId", "ErrAlreadyId"], exact: true },
   7: { handler: 'sub_5D7652', stage: 'CSelectServerStage', fields: ['u8', 'str16', 'u8', 'u32', 'u32', 'u16'], strs: ["ErrDisconnect", "ErrCannotConnect", "PremiumRecommend", "ErrVersionMisMatch"], exact: true },

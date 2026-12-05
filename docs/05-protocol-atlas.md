@@ -114,7 +114,7 @@ reply and will receive nothing further.
 | 1 | u16, n*{u16}, u16 |  |  |  |
 | 2 | u16, n*{u16}, u16 |  |  |  |
 | 3 | u16, n*{u16}, u16 |  | str16, u8 | on send: str `ErrWrongId`, `DescID` |
-| 4 | u8, str16, u8 | fixed | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
+| 4 | u8, str16, u8 |  | u8, str16, str16, u8, str16, str16, u8, u8, str16, u8, str16, str16, u8, str16, u8, str16, u8, str16 | on receive: str `ErrWrongReservedPwd`, `ErrLoginConnectionForbiddenUntil`; config key 5/30 — on send: str `DescID`, `ErrWrongId`; config key 4 |
 | 5 | u8, u8 | fixed | u8, u32, u16 | on receive: str `ErrInCheckingId`, `ErrAlreadyId` — on send: config key 5 |
 | 6 | u8 | fixed | u8, str16, u32 | on receive: str `ErrInRegisteringId`, `ErrAlreadyId` — on send: str `CantConnectChannel`, `CantConnectChannel` |
 | 7 | u8, str16, u8, u32, u32, u16 | fixed | str16 | on receive: str `ErrDisconnect`, `ErrCannotConnect` — on send: str `%s\\%s`, `CA_Crash_info.nfo` |

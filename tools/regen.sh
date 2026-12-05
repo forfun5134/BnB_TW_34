@@ -48,5 +48,8 @@ python3 tools/direction_diff.py --md > /dev/null
 # real function in the dump.  This used to live outside regen.sh and rotted
 # silently while the repo reported green, so it is now a hard gate.
 python3 tools/verify_schema.py --strict > /dev/null
+# schema_audit.json is asserted by schema_audit.test.ts.  It was hand-committed
+# and kept listing ids 23/24/25 against sub_4DD3B1 after they were re-attributed.
+python3 tools/schema_audit.py --json tools/schema_audit.json > /dev/null
 # server_gap.py reads the running bun registry, so it is advisory only and is
 # NOT part of the deterministic chain.

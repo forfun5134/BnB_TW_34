@@ -60,3 +60,23 @@ test('the conditional-read / counted-loop audit is clean', async () => {
   expect(out).not.toContain('GONE ');
   expect(proc.exitCode).toBe(0);
 }, 120_000);
+
+test('overrides.json post-dates the tables it is supposed to be merged into', async () => {
+  // overrides.json is the source of truth for every hand correction, and it is
+  // merged in a separate step (tools/apply_overrides.py) from the extraction
+  // that rewrites the tables underneath it.  Run the extraction without the
+  // merge and a corrected row silently reverts to its raw shape - id 4, for
+  // instance, goes back from the true 3-field status-0 reply to a 29-field
+  // union of seven different status branches, while opcodes.ts keeps the
+  // corrected one.  No test would notice.
+  //
+  // The invariant that catches it: every generated table must be at least as
+  // new as the hand-written correction meant to be in it.
+  const stat = (p: string) => Bun.file(new URL(p, import.meta.url).pathname).lastModified;
+  const ovr = stat('../../tools/overrides.json');
+  for (const t of ['../../tools/incoming2.json', '../../tools/outgoing3.json',
+                   '../../server/src/protocol/opcodes.ts']) {
+    expect(stat(t), `${t} is older than tools/overrides.json - run tools/regen.sh`)
+      .toBeGreaterThanOrEqual(ovr);
+  }
+});

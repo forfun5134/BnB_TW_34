@@ -10,14 +10,29 @@ import { expect, test } from 'bun:test';
  * These are baselines, not approvals.  If the count goes up, a handler now
  * depends on something the schema cannot say - investigate before bumping.
  */
+// Regenerate rather than trusting the committed JSON: this file is one more
+// generated artefact that was being edited by hand.  It still listed ids 23/24/
+// 25 against sub_4DD3B1 long after they were re-attributed to sub_4CFFF6 /
+// sub_4CB8F4 / sub_4C819D (and 23 reads no config gate at all any more), so the
+// suite was pinning a table that described a handler those ids no longer use.
+// `tools/schema_audit.py` is deterministic and reads incoming2.json, which
+// tools/apply_overrides.py has just reconciled.
+const auditProc = Bun.spawnSync(
+  [process.env.PYTHON ?? 'python3', 'tools/schema_audit.py', '--json', 'tools/schema_audit.json'],
+  { cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe' },
+);
+expect(auditProc.exitCode, auditProc.stdout.toString() + auditProc.stderr.toString()).toBe(0);
 const audit = await Bun.file(
   new URL('../../tools/schema_audit.json', import.meta.url).pathname,
 ).json();
 
 test('no new conditional reads are hidden behind a config or nation gate', () => {
-  // Known: id 4 (config keys 5/30), 16/23-25/28/29 (18), 59 (11), 199 (tw), 205 (tw).
+  // Known: id 4 (config key 5), 16/28/29 (18), 59 (11), 199 (tw), 205 (tw).
+  // 23/24/25 used to be here as sub_4DD3B1; they are now sub_4CFFF6 /
+  // sub_4CB8F4 / sub_4C819D, none of which contains a config gate - so their
+  // absence is a correction, not a lost field.
   const ids = (audit.conditional_reads as Array<{ id: number }>).map((e) => e.id);
-  expect(ids.sort((a, b) => a - b)).toEqual([4, 16, 23, 24, 25, 28, 29, 59, 199, 205]);
+  expect(ids.sort((a, b) => a - b)).toEqual([4, 16, 28, 29, 59, 199, 205]);
 });
 
 test('id 4 is known to depend on config key 5 and a per-character loop', () => {

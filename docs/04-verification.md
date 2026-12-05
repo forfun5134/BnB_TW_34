@@ -251,7 +251,34 @@ JSON」，所以測試一直是綠的——它驗證的是自己的輸入。這�
 > 教訓：**一個工具不在 `regen.sh` 裡，它的輸出就是手寫的。** 而手寫的 JSON 一旦被
 > 測試當成輸入，測試就只是在確認「我上次存了什麼」。
 
-### 9.5 一個「加了又刪」的 id：349
+### 9.5 三個「手動產生的 JSON 被測試當成事實」的地方
+
+§9.4 的 `SLOT_IDS` 不是唯一一個。把 `server/test/*.ts` 讀的每一個 `tools/*.json`
+拿去對 `regen.sh` 之後，又找到兩個：
+
+| 檔案 | 誰讀它 | 錯在哪 |
+|---|---|---|
+| `tools/vtbl_dispatch.json` | `stages.test.ts` | §9.4：`+192` 記成 id 12 |
+| `tools/schema_audit.json` | `schema_audit.test.ts` | 仍把 id **23/24/25** 掛在 `sub_4DD3B1`，並說它們受 config key 18 閘門影響；那三個 id 已經改成 `sub_4CFFF6` / `sub_4CB8F4` / `sub_4C819D`，**這三個函式裡一個 `sub_6550AD` 都沒有** |
+| `tools/incoming2.json` | 多處 | id 4 的 override 被記成 `exact: true`，但它自己的理由說「只有 status byte 是無條件的」——`exact` 與 `require: 1` 是在講反話 |
+
+第三個不是「過期」，是**自相矛盾**：一條 `exact: true` 的紀錄說「客戶端讀的正好是
+這些」，而同一列的 `require: 1` 說「只有第一個欄位是無條件的」。ids 2/3/8 同一個
+handler（`sub_65D0EF`）都是 `exact: false, require: 1`，只有 4 是 `exact: true`。
+已改成 `false`。
+
+修法一致：**這三個檔案都進 `regen.sh`，而且 `schema_audit.test.ts` 現在會自己
+呼叫 `schema_audit.py --json`**，不再相信磁碟上的舊檔。測試若讀的是「上次有人手動
+存的檔」，它驗證的是歷史，不是現在。
+
+另外加了一條**跨檔案的新鮮度斷言**（`docs.test.ts`）：
+`incoming2.json`、`outgoing3.json`、`opcodes.ts` 的 mtime 必須不早於
+`overrides.json`。理由是這三個檔案是由**兩個步驟**產生的（`incoming2.py` 重寫表格、
+`apply_overrides.py` 再把人工修正疊上去），中間任何一次「只跑了前一步」都會讓
+override 靜默失效，而 `opcodes.ts` 卻仍帶著修正值——兩張表各說各話，正是
+docs/04 §9 開頭那個問題的第三次出現。
+
+### 9.6 一個「加了又刪」的 id：349
 
 本輪我從 `sub_59A573` 的鏈 `v30 = v - 321 - 4 - 28 - 1 - 1` 推論出 id 349 並寫進
 `overrides.json`。手讀分派器原文後發現**這條鏈不存在於 `sub_59A573`**：該函式是

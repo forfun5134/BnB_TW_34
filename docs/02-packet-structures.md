@@ -706,9 +706,9 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 `tools/cond_audit.py` 只看 handler 本體，所以這種「尾巴被呼叫者吃掉」的情形
 會以「多出一個巢狀讀取」的形式出現。判讀時要沿著呼叫鏈往下看，不能只看本體。
 
-### 3.2d 判讀完成的清單（53/53）
+### 3.2d 判讀完成的清單（51/51）
 
-`tools/cond_audit.py` 掃出的 **53** 個「在分支／迴圈裡讀欄位」的 handler **全部已經
+`tools/cond_audit.py` 掃出的 **51** 個「在分支／迴圈裡讀欄位」的 handler **全部已經
 逐一看過**，基準線在 `tools/cond_baseline.json`（每筆都有 `status: verified` 與
 一行結論）。幾種最常見的形狀：
 
@@ -965,7 +965,7 @@ int sub_4DA9B9() {
 | 1 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 2 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 3 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
-| 4 | `CLoginStageChina` | `sub_5CFA34` | `u8 str16 u8` |
+| 4 ✱ | `CLoginStageChina` | `sub_5CFA34` | `u8 str16 u8` |
 | 5 | `CLoginStageChina` | `sub_5CE20D` | `u8 u8` |
 | 6 | `CLoginStageChina` | `sub_5CE457` | `u8` |
 | 7 | `CSelectServerStage` | `sub_5D7652` | `u8 str16 u8 u32 u32 u16` |

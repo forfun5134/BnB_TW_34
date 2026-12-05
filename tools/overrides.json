@@ -631,7 +631,8 @@
     "u8"
    ],
    "require": 1,
-   "why": "sub_5CFA34 switches on the first u8: status 0 -> str16,u8; 5 -> u8 n + n x u8; 6/9 -> u8,u16,u16. Only the status byte is unconditional (docs/03 status table). A depth map of the function shows the read groups live at brace depths 3/4/7 - i.e. one group per status - so the union is NOT the wire shape and must not be stored as one."
+   "why": "sub_5CFA34 switches on the first u8: status 0 -> str16,u8; 5 -> u8 n + n x u8; 6/9 -> u8,u16,u16. Only the status byte is unconditional (docs/03 status table). A depth map of the function shows the read groups live at brace depths 3/4/7 - i.e. one group per status - so the union is NOT the wire shape and must not be stored as one.  Also NOT `exact`: only the status byte is unconditional, so the row is `exact: false` with `require: 1` - the same treatment as ids 2/3/8, which are `u16,u16` + `require: 1` lists.  The 3-field version is the status-0 reply shape (the server only ever sends status 0 with a character list or an error code).",
+   "exact": false
   },
   "296": {
    "fields": [
