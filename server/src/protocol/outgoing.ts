@@ -113,14 +113,28 @@ export function chat(message: string): Uint8Array {
   return chatLines([message]);
 }
 
-/** id 12 — server list / session notice: single u16 (`sub_5CDCEE`). */
-export function serverListEntry(kind: number, value: number): Uint8Array {
-  return new Writer(true).u16(kind).u16(value).finish();
+/**
+ * id 12 — server-list update (`sub_5CDCEE`).
+ *
+ * `CMultiServer` compares the local table length against `u16 count` and, only
+ * on a match, reads `count` more `u16`s and stores them one by one.  Sending a
+ * wrong count is therefore a no-op rather than a crash, but it also does nothing
+ * useful, so always send the real length.
+ */
+export function serverListUpdate(values: number[]): Uint8Array {
+  const w = new Writer(true).u16(values.length);
+  for (const v of values) w.u16(v);
+  return w.finish();
 }
 
-/** id 50 — select-server tick (`CSelectServerStage` reads one u32). */
+/** id 12 — single-entry convenience wrapper. */
+export function serverListEntry(value: number): Uint8Array {
+  return serverListUpdate([value]);
+}
+
+/** id 50 — select-server tick (`sub_4DBDE4` reads exactly one u32). */
 export function selectServerStatus(status: number): Uint8Array {
-  return new Writer(true).u8(status).u32(0).finish();
+  return new Writer(true).u32(status).finish();
 }
 
 /**
