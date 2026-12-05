@@ -146,6 +146,14 @@ def main():
     newly_missing = [p for p in missing if p not in baseline_known]
     if '--write' in sys.argv:
         cur = json.load(open(BASE)) if os.path.exists(BASE) else {'ids': {}}
+        # --write used to only ADD, so an id whose handler changed (24 and 25
+        # were re-attributed from sub_4DD3B1 to sub_4CB8F4) stayed in the
+        # baseline forever and kept reporting GONE.  Rewriting means the
+        # baseline is "what the code says now", which is what it is for.
+        stale = set(cur['ids']) - set(rows)
+        for pid in stale:
+            print(f'  dropping {pid} ({cur["ids"][pid].get("handler")} no longer reads a conditional field)')
+            del cur['ids'][pid]
         cur['lists'] = {p: dict(handler=v['handler'], loop=v['loop'],
                                 in_loop=v['in_loop'], schema=v['schema'],
                                 recorded=bool(inc[p].get('lists')))

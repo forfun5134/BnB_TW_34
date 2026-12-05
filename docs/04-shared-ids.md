@@ -21,18 +21,20 @@
 | id | 客戶端 → 伺服器 | 伺服器 → 客戶端 |
 |---|---|---|
 | 3 | `str16 u8` | `u16 u16` |
-| 4 | `u8 str16 str16 u8 str16 str16 u8 u8 str16 u8 str16 str16 u8 str16 u8 str16 u8 str16` | `u8 u8 u8 u8 u16 u16 u8 u8 u8 u16 str16 u8 u32 u32 str16 str16 str16 u8 str16 u32 u8 u16 u8 u16 u16 u32 u8 u8 u16` |
-| 5 | `u8 u32 u16 u16` | `u8 u8` |
+| 4 | `u8 str16 str16 u8 str16 str16 u8 u8 str16 u8 str16 str16 u8 str16 u8 str16 u8 str16` | `u8 str16 u8` |
+| 5 | `u8 u32 u16` | `u8 u8` |
 | 6 | `u8 str16 u32` | `u8` |
 | 7 | `str16` | `u8 str16 u8 u32 u32 u16` |
 | 8 | `u8 u32 bytes` | `u16 u16` |
+| 10 | `str16 u32` | `u8 stream` |
 | 11 | `u8 str16 str16 str16 str16 str16 u32 u32 u8` | `stream` |
 | 20 | `str16 str16` | `str16 str16 u8` |
 | 22 | `u8 str16` | `str16` |
 | 29 | `str16 str16 str16` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
 | 43 | `u8 u32 u32` | `u8 u8` |
 | 44 | `u8 u32 u32` | `u8` |
-| 45 | `str16 str16 str16 str16` | `u8 str16 str16 str16` |
+| 45 | `str16 str16 str16` | `u8 str16 str16 str16` |
+| 64 | `u16` | `stream` |
 | 65 | `u8 str16 str16 u8 str16 u8 str16 str16 u8 u8 str16` | `stream` |
 | 66 | `str16 u8` | `stream` |
 | 67 | `u16 u32` | `u16 u8` |
@@ -43,6 +45,7 @@
 | 74 | `u8 u8` | `u8 str16 u8 u32 str16 u16 str16 u8` |
 | 79 | `u16` | `u32` |
 | 80 | `u8 u8 u8 u32` | `u8 u8 str16` |
+| 81 | `u16 u32` | `u32` |
 | 91 | `u32 u8` | `u8 u32` |
 | 100 | `u8` | `u16` |
 | 104 | `u16 u32 u8` | `u8 u32` |
@@ -65,11 +68,13 @@
 | 277 | `u8 u8` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 278 | `u8 u8 u32 str16` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 279 | `u8 u8 u32 str16` | `u8 u8 u16 u16 u32 u32 u32 str16` |
+| 283 | `u32 str16 str16 str16 str16 u8` | `u8 u8 u16` |
 | 284 | `str16 str16` | `u16 u32` |
+| 286 | `u32 u32` | `u16` |
 | 287 | `u8 str16 str16` | `u16 u32 u32` |
 | 289 | `u32` | `str16 u32 u32` |
-| 291 | `u32 u32 u32 u32 u32` | `u32 u32` |
-| 292 | `str16` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16 u32` |
+| 291 | `u32 u32 u32 u32 u32` | `str16 u32 u32` |
+| 292 | `str16` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16` |
 | 293 | `str16 str16 str16` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16` |
 | 301 | `str16 u8` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 302 | `str16 u32` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
@@ -85,8 +90,8 @@
 | 353 | `str16 str16` | `u8 u32 u8` |
 | 356 | `u32 str16 u32 u32` | `u8 u32 u8` |
 | 357 | `u8 str16 str16` | `u8 u8` |
-| 358 | `u32` | `u8 u8 u8` |
-| 359 | `u32` | `u8 u8 str16 u32 u8 u8 str16` |
+| 358 | `u32` | `u8` |
+| 359 | `u32` | `u8 u8 str16 u32 u8` |
 | 364 | `str16 str16` | `u8 u8 u8 u32 u16 u32 u32` |
 
 ## 已逐一讀 C 驗證的例子

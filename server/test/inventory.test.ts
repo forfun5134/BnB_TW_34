@@ -18,20 +18,22 @@ const inv = await Bun.file(
 test('the inventory covers every id the tables know about', () => {
   const known = new Set([...Object.keys(OUTGOING).map(Number)]);
   for (const row of inv) known.add(row.id as number);
-  expect(inv.length).toBe(338);
+  expect(inv.length).toBe(339);
   // No duplicates: one row per id, or a count is meaningless.
   expect(new Set(inv.map((r) => r.id)).size).toBe(inv.length);
 });
 
 test('coverage axes match docs/04 §8', () => {
   const n = (k: string) => inv.filter((r) => r[k]).length;
-  expect(n('schema')).toBe(338);
-  expect(n('site')).toBe(338);
-  // purpose was 146/323/300 before two over-counting bugs were removed; 190 is
-  // the honest figure.  It may rise, never silently fall.
-  expect(n('purpose')).toBe(190);
+  expect(n('schema')).toBe(339);
+  expect(n('site')).toBe(339);
+  // purpose was 146/323/300 before two over-counting bugs were removed; 192 is
+  // the honest figure (190 + 64/263/362, now that their handlers are known,
+  // - 24/25, whose corrected handlers sub_4CB8F4/sub_4C819D have no purpose
+  // site yet).  It may rise, never silently fall.
+  expect(n('purpose')).toBe(192);
   expect(n('handled')).toBe(40);
-  expect(inv.filter((r) => r.schema && r.purpose && r.handled).length).toBe(31);
+  expect(inv.filter((r) => r.schema && r.purpose && r.handled).length).toBe(32);
 });
 
 test('every shape alternative is reachable, so the decoder cannot prefer a dead branch', () => {

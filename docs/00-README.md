@@ -10,7 +10,7 @@
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
 | [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表、覆蓋率與分派表交叉驗證 |
 | [`04-shared-ids.md`](04-shared-ids.md) | **同 id 雙向**：107 個共享 id 中 68 個兩個方向欄位不同（機器產生的清單）|
-| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：338 個 id × 兩個方向 × 可信度狀態 |
+| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：339 個 id × 兩個方向 × 可信度狀態 |
 
 可執行的驗證物：
 
@@ -23,7 +23,7 @@
 * `tools/vtbl_dispatch.py` / `tools/vtbl_dispatch.json` — 解析 **vtable 分派**的 9 個 id
   （12/14/18/19/21/31/188/213/232）：同一個 id 在不同 stage 指向不同函式，
   所以這些 id 沒有單一 handler。見 `docs/02` §2.2a。
-* `tools/incoming2.py` / `tools/incoming2.json` — 239 個收到封包的 stage + handler + 欄位。
+* `tools/incoming2.py` / `tools/incoming2.json` — 240 個收到封包的 stage + handler + 欄位。
 * `tools/gen_docs_4a.py` — 從上一行重新產生 `02` §4-A 表格（別手改表格）。
 * `tools/overrides.json` — **人工校正**的欄位，`gen_opcode_ts.py` 會合併進去；
   直接改 `opcodes.ts` 會在下次重新產生時被覆蓋。
@@ -40,6 +40,11 @@
   基準線在 `tools/cond_baseline.json`。
 * `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
+* `tools/apply_overrides.py` — 把 `tools/overrides.json` 寫回 `incoming2.json` /
+  `outgoing3.json`，並處理 `_removed`（撤回的 id 是真的從表裡刪掉，不是留一列孤兒）。
+  **這一步不能省**：`cond_audit.py` 與 `verify_schema.py` 讀的是原始表，不是
+  `opcodes.ts`，少了它兩邊會各說各話（id 24/25 就這樣被稽核過好幾輪舊值）。
+  `--check` 模式在 `bun test` 裡跑。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
 * `tools/purpose.py` / `tools/purpose.json` — 每個 id 的**用途證據**（字串常數、
   版本閘門 `sub_6550AD`、狀態閘門 `sub_676ED8`、vtable slot），**按函式位址範圍**
@@ -52,7 +57,7 @@
   讀／寫序列逐 id 對照，印出不一致的地方。
 * `tools/dispatch_audit.py` / `tools/fix_carried.py` — 獨立於求解器的第二意見：
   沿 `vN = vM - k` 算術鏈重推 `id -> handler`，並修掉 `incoming2.json` 裡
-  `carried` 的舊值（239 筆中有 45 筆是這種「記憶」）。見 docs/04 §9。
+  `carried` 的舊值（240 筆裡曾有 45 筆是這種「記憶」）。見 docs/04 §9。
 * `tools/direction_diff.py` — 找出「同 id、兩方向、欄位不同」的封包，產生
   `docs/04-shared-ids.md`。
 * `tools/inline_payload.py` — 查某個分派分支到底讀了哪些欄位，用來檢查
@@ -145,7 +150,7 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 | 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` + `server/src/protocol/wire.ts`（200 組向量比對） |
 | 封包 id 清單（206 送出 / 241 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
 | 伺服器骨架（連線／登入） | ✅ 完成 | `03-server.md`，端對端測試通過 |
-| 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：239 id 有 handler 與讀取序列（177 個精確） | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
+| 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：240 id 有 handler 與讀取序列（212 個有具名 handler，其中 167 個讀取序列已確認為 exact） | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
 | id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |
 | 遊戲邏輯（房間、對戰、道具） | ⛔ 未開始 | 骨架已就緒（`server/src/handlers`），缺各封包的欄位語意 |
 | 加密握手 salt 交換的完整時序 | 🟡 公式已還原，缺少實機封包對照 | 建議用 loopback 攔截驗證 |

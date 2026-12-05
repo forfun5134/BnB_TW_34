@@ -713,112 +713,30 @@
    "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
   },
   "23": {
+   "handler": "sub_4CFFF6",
    "fields": [
     "u8",
-    "u8",
-    "u32",
-    "u32",
-    "u32",
-    "u32",
-    "u32",
-    "str16",
-    "u8"
+    "str16"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u32",
-      "u32",
-      "u32",
-      "str16"
-     ],
-     "slots": "count"
-    },
-    {
-     "after": 9,
-     "of": [
-      "u8",
-      "u32",
-      "str16"
-     ],
-     "slots": "count",
-     "inner": true
-    }
-   ],
-   "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
+   "exact": true,
+   "why": "CChatStage::sub_4D27EA: `v7 = v6 - 1` sits INSIDE the else of `if (v6 == 0)` (id 22), so `v7 == 0` is id 23 and it falls to the `else` of `if (v7 != 0)`, which is sub_4CFFF6.  sub_4CFFF6 checks `if (sub_7228C0(a2) == 0)` first - a u8 - and then sub_723680(a2, v10), a str16, on the non-zero path.  The carried value sub_4DD3B1 belonged to a different chain.  Note this reads sub_4CB8F4's label LABEL_106 for id 24, not 23; an earlier attempt at this row got them swapped."
   },
   "24": {
+   "handler": "sub_4CB8F4",
    "fields": [
-    "u8",
-    "u8",
-    "u32",
-    "u32",
-    "u32",
-    "u32",
-    "u32",
     "str16",
     "u8"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u32",
-      "u32",
-      "u32",
-      "str16"
-     ],
-     "slots": "count"
-    },
-    {
-     "after": 9,
-     "of": [
-      "u8",
-      "u32",
-      "str16"
-     ],
-     "slots": "count",
-     "inner": true
-    }
-   ],
-   "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
+   "exact": true,
+   "why": "chain v9 = v8 - 1; v9 == 0 falls to `v10 = v54; goto LABEL_106` -> sub_4CB8F4 (str16 then u8)."
   },
   "25": {
+   "handler": "sub_4C819D",
    "fields": [
-    "u8",
-    "u8",
-    "u32",
-    "u32",
-    "u32",
-    "u32",
-    "u32",
-    "str16",
-    "u8"
+    "str16"
    ],
-   "lists": [
-    {
-     "after": 0,
-     "of": [
-      "u32",
-      "u32",
-      "u32",
-      "str16"
-     ],
-     "slots": "count"
-    },
-    {
-     "after": 9,
-     "of": [
-      "u8",
-      "u32",
-      "str16"
-     ],
-     "slots": "count",
-     "inner": true
-    }
-   ],
-   "why": "sub_4DD3B1: u8 n1, u8, u32 x3, u32 x3 with a str16 after the first three (n1 group), then u8 n2 and `sub_617874`: n2 x {u8,u32,str16}. Two independent counted lists."
+   "exact": true,
+   "why": "v9 == 1 -> sub_4C819D, whose body reads exactly one sub_723680(a2, v4) = str16."
   },
   "28": {
    "fields": [
@@ -903,22 +821,26 @@
    "why": "sub_4D7F50: u8 kind switch (0 SendBanMsg, 2 BanUser, ...); only case 2 then reads a str16 player name. Sending the three strings unconditionally is wrong for every other case."
   },
   "353": {
+   "handler": "sub_596A60",
    "fields": [
     "u8",
     "u32",
     "u8"
    ],
    "require": 1,
-   "why": "sub_596A60: u8 status; switch on it (24 NotGuildMember, 25, ...); the u32,u8 are read in the ELSE of `if (v1 != 0)`, i.e. only for status 0."
+   "exact": true,
+   "why": "sub_59A573: v3 = u16 id; v8 = v3-224; v9 = v8-38; v10 = v9-91.  v10 == 0 -> sub_596A60, v10 == 3 -> sub_596D8D.  v10 == 0  =>  id = 224+38+91 = 353.  sub_596A60 reads sub_7228C0 first; when that byte is 0 it then reads sub_722990 (u32) and another sub_7228C0 (u8), i.e. a conditional tail - hence require: 1."
   },
   "356": {
+   "handler": "sub_596D8D",
    "fields": [
     "u8",
     "u32",
     "u8"
    ],
    "require": 1,
-   "why": "sub_596D8D: same shape as 353 - u8 status switch, u32,u8 only in the status==0 else-branch."
+   "exact": true,
+   "why": "same chain, v10 == 3 => id = 224+38+91+3 = 356; sub_596D8D mirrors sub_596A60."
   },
   "118": {
    "fields": [
@@ -1203,7 +1125,9 @@
     "u8"
    ],
    "exact": true,
-   "why": "sub_4E1393 branch id 260: v20 = sub_7228C0(a2); (*(*this + 324))(this, v20). One u8, passed to a virtual, so the read is a fact even though the callee is per-stage."
+   "per_stage": false,
+   "vtbl_slot": 324,
+   "why": "sub_4E1393 branch id 260: v20 = sub_7228C0(a2); (*(*this + 324))(this, v20). The dispatcher reads exactly one u8 here, on every stage, and passes it to a virtual - so the SCHEMA is exact even though the CALLEE is per-stage. `per_stage` marks a dispatcher that reads NOTHING and leaves the payload to the slot (ids 13/14/18/19/21/31/...), which is a different problem: there the payload length is genuinely unknown. Don't set per_stage here - it would claim the length is unknown when it isn't, and it would also hide the u8 from the server."
   },
   "263": {
    "handler": "sub_618615",
@@ -1222,15 +1146,6 @@
    "exact": true,
    "why": "sub_4E1393 branch id 362: sub_7236A0(a2, v61) reads a str16 used as the gift/notice text for sub_47B181. 'inline' was wrong."
   },
-  "349": {
-   "handler": "sub_596A60",
-   "fields": [
-    "u8",
-    "u32",
-    "u8"
-   ],
-   "why": "sub_596A60 is called by sub_59A573 for BOTH id 353 and a second id; read (u8,u32,u8).  The exact second id is derived by hand (v30 = v-321-4-28-1-1 == 0) and the solver has never placed it, so this row is marked non-exact on purpose."
-  },
   "61": {
    "handler": "sub_4DB638",
    "fields": [
@@ -1239,5 +1154,10 @@
    "why": "same LABEL_35 landing as id 64 (`case '='` and `v3 == 64`), same stream parse in sub_61D6AF.  61 is not sent by this client at all (no CSendPacket site), so this row documents what the client could parse, not what it expects on the wire."
   }
  },
- "_note": "Incoming corrections.  The 'inline' handler means incoming2.py found no named handler call; it is NOT evidence that the branch reads nothing (see tools/inline_payload.py)."
+ "_note": "Incoming corrections.  The 'inline' handler means incoming2.py found no named handler call; it is NOT evidence that the branch reads nothing (see tools/inline_payload.py).",
+ "_removed": {
+  "incoming": {
+   "349": "WRONG ROW, removed.  It was added this session by hand from `v30 = v - 321 - 4 - 28 - 1 - 1`, but sub_59A573 (== 0x59A573, the dispatcher the row pointed at) derives 353 (v10 == 0) and 356 (v10 == 3) from v3-224-38-91 - there is no 349 in it.  The correct rows are 353/356."
+  }
+ }
 }

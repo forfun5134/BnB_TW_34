@@ -43,9 +43,21 @@ test('vtable-routed ids are never advertised as an empty exact schema', async ()
     new URL('../../tools/incoming2.json', import.meta.url).pathname,
   ).json() as Record<string, { handler: string; fields: string[]; exact: boolean; per_stage?: boolean }>;
 
+  //
+  // The exception is id 260: sub_4E1393 reads the u8 ITSELF
+  // (`v20 = sub_7228C0(a2); (*(*this + 324))(this, v20)`) and only then calls
+  // the slot, so the length is known even though the callee is per-stage.
+  // Marking it per_stage would throw that read away.
+  const KNOWN_READ = new Set(['260']);
   const vtbl = Object.entries(inc).filter(([, v]) => v.handler.startsWith('vtbl+'));
   expect(vtbl.length).toBeGreaterThan(0);
   for (const [pid, v] of vtbl) {
+    if (KNOWN_READ.has(pid)) {
+      expect(v.exact, `id ${pid} reads its own payload, so it is exact`).toBe(true);
+      expect(v.fields.length, `id ${pid} must keep the u8 the dispatcher reads`).toBe(1);
+      expect(v.per_stage ?? false, `id ${pid} is not a per-stage-unknown`).toBe(false);
+      continue;
+    }
     expect(v.per_stage, `id ${pid} should be flagged per-stage`).toBe(true);
     expect(v.exact, `id ${pid} must not claim to be exact`).toBe(false);
   }
@@ -82,6 +94,21 @@ test('tools/verify_schema.py runs and finds no unresolved id', () => {
   });
   const out = p.stdout.toString() + p.stderr.toString();
   expect(p.exitCode, out).toBe(0);
-  expect(out).toContain('0 unresolved of 239');
+  expect(out).toContain('0 unresolved of 240');
   expect(out).toContain('0 disagreement(s) of 206');
+});
+
+test('overrides.json is applied to the extraction tables', () => {
+  // Two tables used to diverge: overrides.json fed only opcodes.ts, so
+  // cond_audit and verify_schema kept auditing the OLD handler for ids 24/25
+  // long after the correction was known.  tools/apply_overrides.py is now part
+  // of regen.sh; this asserts nobody committed a hand edit that skips it.
+  const p = Bun.spawnSync([process.env.PYTHON ?? 'python3', 'tools/apply_overrides.py', '--check'], {
+    cwd: new URL('../..', import.meta.url).pathname,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const out = p.stdout.toString() + p.stderr.toString();
+  expect(p.exitCode, out).toBe(0);
+  expect(out).toContain('overrides already applied');
 });

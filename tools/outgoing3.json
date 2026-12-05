@@ -1,2585 +1,2583 @@
 {
-"3": {
-"at": "0x4b1a3f",
-"writes": [
-"str16",
-"u8"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"str16": 1,
-"str16,u8": 1
-},
-"site_list": [
-{
-"at": "0x4b1a3f",
-"line": 158981,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x4b334b",
-"line": 160121,
-"shape": "str16",
-"tag": null
-}
-]
-},
-"4": {
-"at": "0x4b1cae",
-"writes": [
-"u8",
-"str16",
-"str16",
-"u8",
-"str16",
-"str16",
-"u8",
-"u8",
-"str16",
-"u8",
-"str16",
-"str16",
-"u8",
-"str16",
-"u8",
-"str16",
-"u8",
-"str16"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"str16,str16,str16,str16,str16,u8": 1,
-"u8,str16,str16,u8,str16,str16,u8,u8,str16,u8,str16,str16,u8,str16,u8,str16,u8,str16": 1
-},
-"site_list": [
-{
-"at": "0x4b1cae",
-"line": 159101,
-"shape": "u8,str16,str16,u8,str16,str16,u8,u8,str16,u8,str16,str16,u8,str16,u8,str16,u8,str16",
-"tag": 2
-},
-{
-"at": "0x4b35b1",
-"line": 160251,
-"shape": "str16,str16,str16,str16,str16,u8",
-"tag": null
-}
-]
-},
-"5": {
-"at": "0x4c1124",
-"writes": [
-"u8",
-"u32",
-"u16",
-"u16"
-],
-"sites": 1
-},
-"6": {
-"at": "0x4e75e8",
-"writes": [
-"u8",
-"str16",
-"u32"
-],
-"sites": 1
-},
-"7": {
-"at": "0x62d843",
-"writes": [
-"str16"
-],
-"sites": 2
-},
-"8": {
-"at": "0x65879d",
-"writes": [
-"u8",
-"u32",
-"bytes"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"u8,u32": 1,
-"u8,u32,bytes": 1
-},
-"site_list": [
-{
-"at": "0x65879d",
-"line": 533767,
-"shape": "u8,u32,bytes",
-"tag": 1
-},
-{
-"at": "0x65941e",
-"line": 534346,
-"shape": "u8,u32",
-"tag": 0
-}
-]
-},
-"9": {
-"at": "0x4db48d",
-"writes": [
-"u32"
-],
-"sites": 2
-},
-"10": {
-"at": "0x5cfa34",
-"writes": [
-"str16",
-"u32"
-],
-"sites": 2
-},
-"11": {
-"at": "0x4e7e6a",
-"writes": [
-"u8",
-"str16",
-"str16",
-"str16",
-"str16",
-"str16",
-"u32",
-"u32",
-"u8"
-],
-"sites": 1
-},
-"12": {
-"at": "0x4ce82e",
-"writes": [],
-"sites": 3
-},
-"13": {
-"at": "0x62f4f7",
-"writes": [
-"u32",
-"u32",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"20": {
-"at": "0x4cf61d",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 1
-},
-"21": {
-"at": "0x4d6f47",
-"writes": [
-"u16",
-"u32",
-"str16",
-"u8"
-],
-"sites": 4,
-"variants": 2,
-"shapes": {
-"u16,u32,str16": 2,
-"u16,u32,str16,u8": 2
-},
-"site_list": [
-{
-"at": "0x4d6f47",
-"line": 190855,
-"shape": "u16,u32,str16,u8",
-"tag": null
-},
-{
-"at": "0x5034d7",
-"line": 227619,
-"shape": "u16,u32,str16",
-"tag": null
-},
-{
-"at": "0x5c779e",
-"line": 403772,
-"shape": "u16,u32,str16,u8",
-"tag": null
-},
-{
-"at": "0x6747ff",
-"line": 558625,
-"shape": "u16,u32,str16",
-"tag": null
-}
-]
-},
-"22": {
-"at": "0x453f3b",
-"writes": [
-"u8",
-"str16"
-],
-"sites": 9
-},
-"29": {
-"at": "0x4778c7",
-"writes": [
-"str16",
-"str16",
-"str16"
-],
-"sites": 1
-},
-"32": {
-"at": "0x5cb203",
-"writes": [
-"u8",
-"str16",
-"str16",
-"u8",
-"u32"
-],
-"sites": 1
-},
-"33": {
-"at": "0x5ccb9b",
-"writes": [
-"u8",
-"u8",
-"str16",
-"str16",
-"str16",
-"str16",
-"u8"
-],
-"sites": 1
-},
-"34": {
-"at": "0x4b7eb9",
-"writes": [
-"u8",
-"str16"
-],
-"sites": 2
-},
-"35": {
-"at": "0x4b83f6",
-"writes": [
-"str16",
-"str16",
-"str16",
-"str16",
-"str16",
-"u8",
-"str16",
-"str16"
-],
-"sites": 1
-},
-"36": {
-"at": "0x4b8fd3",
-"writes": [
-"str16",
-"str16",
-"u8"
-],
-"sites": 1
-},
-"37": {
-"at": "0x577b7d",
-"writes": [
-"u8",
-"u8",
-"str16",
-"u32",
-"u8",
-"u32"
-],
-"sites": 1
-},
-"43": {
-"at": "0x5a3b6a",
-"writes": [
-"u8",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"44": {
-"at": "0x59f41b",
-"writes": [
-"u8",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"45": {
-"at": "0x4b0bcb",
-"writes": [
-"str16",
-"str16",
-"str16",
-"str16"
-],
-"sites": 1
-},
-"64": {
-"at": "0x4c4798",
-"writes": [
-"u16"
-],
-"sites": 1
-},
-"65": {
-"at": "0x598bb3",
-"writes": [
-"u8",
-"str16",
-"str16",
-"u8",
-"str16",
-"u8",
-"str16",
-"str16",
-"u8",
-"u8",
-"str16"
-],
-"sites": 1
-},
-"66": {
-"at": "0x46f6df",
-"writes": [
-"str16",
-"u8"
-],
-"sites": 9,
-"variants": 2,
-"shapes": {
-"str16,u8": 7,
-"str16,u8,u8": 2
-},
-"site_list": [
-{
-"at": "0x46f6df",
-"line": 107346,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x49473c",
-"line": 136098,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x4dc8b4",
-"line": 196184,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x4de34d",
-"line": 197512,
-"shape": "str16,u8,u8",
-"tag": null
-},
-{
-"at": "0x4de3f0",
-"line": 197564,
-"shape": "str16,u8,u8",
-"tag": null
-},
-{
-"at": "0x5afb70",
-"line": 385624,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x5b9eb6",
-"line": 393412,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x5b9eb6",
-"line": 393426,
-"shape": "str16,u8",
-"tag": null
-},
-{
-"at": "0x6418e4",
-"line": 512523,
-"shape": "str16,u8",
-"tag": null
-}
-]
-},
-"67": {
-"at": "0x4e3eeb",
-"writes": [
-"u16",
-"u32"
-],
-"sites": 2
-},
-"68": {
-"at": "0x4cc4b0",
-"writes": [
-"str16"
-],
-"sites": 4
-},
-"70": {
-"at": "0x4d036a",
-"writes": [
-"u8",
-"str16"
-],
-"sites": 3,
-"variants": 2,
-"shapes": {
-"u8,str16": 2,
-"u8,str16,u8,str16,u8,str16": 1
-},
-"site_list": [
-{
-"at": "0x4d036a",
-"line": 185127,
-"shape": "u8,str16",
-"tag": 0
-},
-{
-"at": "0x4d185e",
-"line": 186326,
-"shape": "u8,str16",
-"tag": 2
-},
-{
-"at": "0x4d185e",
-"line": 186416,
-"shape": "u8,str16,u8,str16,u8,str16",
-"tag": 1
-}
-]
-},
-"71": {
-"at": "0x4c6177",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"72": {
-"at": "0x4c2765",
-"writes": [
-"u8",
-"u8",
-"u8",
-"str16",
-"u8",
-"str16"
-],
-"sites": 1
-},
-"73": {
-"at": "0x4dbd68",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 2
-},
-"74": {
-"at": "0x67698a",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 1
-},
-"75": {
-"at": "0x4f0d01",
-"writes": [
-"u8",
-"str16",
-"str16",
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 7,
-"variants": 4,
-"shapes": {
-"str16,str16,u8,u8,u8,u8,u32": 4,
-"u8,str16,u8,u8,u8": 1,
-"u8,str16,str16,u8,u8,u8,u8": 1,
-"str16,str16,u8,u8,u8,u8,u8,u32": 1
-},
-"site_list": [
-{
-"at": "0x4f0d01",
-"line": 212812,
-"shape": "u8,str16,str16,u8,u8,u8,u8",
-"tag": null
-},
-{
-"at": "0x4f0d01",
-"line": 212834,
-"shape": "u8,str16,u8,u8,u8",
-"tag": 0
-},
-{
-"at": "0x4f165d",
-"line": 213277,
-"shape": "str16,str16,u8,u8,u8,u8,u32",
-"tag": null
-},
-{
-"at": "0x4f22c1",
-"line": 213894,
-"shape": "str16,str16,u8,u8,u8,u8,u8,u32",
-"tag": null
-},
-{
-"at": "0x4f3409",
-"line": 214717,
-"shape": "str16,str16,u8,u8,u8,u8,u32",
-"tag": null
-},
-{
-"at": "0x4f3f60",
-"line": 215293,
-"shape": "str16,str16,u8,u8,u8,u8,u32",
-"tag": null
-},
-{
-"at": "0x5ee727",
-"line": 435194,
-"shape": "str16,str16,u8,u8,u8,u8,u32",
-"tag": null
-}
-]
-},
-"76": {
-"at": "0x4e6c69",
-"writes": [
-"u16",
-"u32",
-"u8",
-"str16",
-"u8",
-"u8"
-],
-"sites": 3,
-"variants": 3,
-"shapes": {
-"u16,u32,u8,u8,u8": 1,
-"u16,u32,u8,str16,u8,u8": 1,
-"u16,u32,u8,str16,u8,u8,u8": 1
-},
-"site_list": [
-{
-"at": "0x4e6c69",
-"line": 205152,
-"shape": "u16,u32,u8,str16,u8,u8",
-"tag": null
-},
-{
-"at": "0x4ea384",
-"line": 208003,
-"shape": "u16,u32,u8,u8,u8",
-"tag": null
-},
-{
-"at": "0x5ec6b5",
-"line": 433690,
-"shape": "u16,u32,u8,str16,u8,u8,u8",
-"tag": null
-}
-]
-},
-"77": {
-"at": "0x4e86e4",
-"writes": [
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"78": {
-"at": "0x62f476",
-"writes": [],
-"sites": 1
-},
-"79": {
-"at": "0x4c4815",
-"writes": [
-"u16"
-],
-"sites": 1
-},
-"80": {
-"at": "0x4f2d3a",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u32"
-],
-"sites": 1
-},
-"81": {
-"at": "0x584602",
-"writes": [
-"u16",
-"u32"
-],
-"sites": 2
-},
-"82": {
-"at": "0x4db48d",
-"writes": [],
-"sites": 1
-},
-"83": {
-"at": "0x4fdddb",
-"writes": [
-"str16",
-"str16",
-"u8",
-"u8"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"str16,str16": 1,
-"str16,str16,u8,u8": 1
-},
-"site_list": [
-{
-"at": "0x4fdddb",
-"line": 223732,
-"shape": "str16,str16,u8,u8",
-"tag": null
-},
-{
-"at": "0x4fdeba",
-"line": 223777,
-"shape": "str16,str16",
-"tag": null
-}
-]
-},
-"85": {
-"at": "0x4d3a76",
-"writes": [
-"u8"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"u8": 1,
-"u8,u32": 1
-},
-"site_list": [
-{
-"at": "0x4d3a76",
-"line": 188103,
-"shape": "u8",
-"tag": null
-},
-{
-"at": "0x4fcf18",
-"line": 222902,
-"shape": "u8,u32",
-"tag": null
-}
-]
-},
-"86": {
-"at": "0x4d3ba3",
-"writes": [
-"u16"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"u16": 1,
-"u16,u32": 1
-},
-"site_list": [
-{
-"at": "0x4d3ba3",
-"line": 188130,
-"shape": "u16",
-"tag": null
-},
-{
-"at": "0x4f9562",
-"line": 219892,
-"shape": "u16,u32",
-"tag": null
-}
-]
-},
-"87": {
-"at": "0x4d9fbe",
-"writes": [
-"u8"
-],
-"sites": 2
-},
-"88": {
-"at": "0x4da048",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 3
-},
-"89": {
-"at": "0x505bd7",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 4
-},
-"90": {
-"at": "0x4da0c5",
-"writes": [
-"u8"
-],
-"sites": 2
-},
-"91": {
-"at": "0x4d69c8",
-"writes": [
-"u32",
-"u8"
-],
-"sites": 2
-},
-"92": {
-"at": "0x4d6180",
-"writes": [
-"u32",
-"u8"
-],
-"sites": 2
-},
-"93": {
-"at": "0x4fd1c5",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"94": {
-"at": "0x4d6f47",
-"writes": [
-"str16"
-],
-"sites": 3
-},
-"95": {
-"at": "0x4d36ee",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u16"
-],
-"sites": 6
-},
-"96": {
-"at": "0x4f7858",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 1
-},
-"97": {
-"at": "0x4cf61d",
-"writes": [
-"str16",
-"u32",
-"u8",
-"str16"
-],
-"sites": 1
-},
-"98": {
-"at": "0x4dab2e",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"99": {
-"at": "0x4d4213",
-"writes": [
-"u8",
-"u16",
-"u32",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"100": {
-"at": "0x5c37ad",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"101": {
-"at": "0x5c42f1",
-"writes": [
-"str16"
-],
-"sites": 1
-},
-"103": {
-"at": "0x593dfd",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 1
-},
-"104": {
-"at": "0x4e1d7c",
-"writes": [
-"u16",
-"u32",
-"u8"
-],
-"sites": 1
-},
-"105": {
-"at": "0x488713",
-"writes": [
-"str16",
-"u16",
-"u8",
-"str16",
-"u8"
-],
-"sites": 1
-},
-"106": {
-"at": "0x4bb968",
-"writes": [],
-"sites": 1
-},
-"109": {
-"at": "0x44bdb6",
-"writes": [
-"u16",
-"u8",
-"u8",
-"u16"
-],
-"sites": 5,
-"variants": 2,
-"shapes": {
-"u16,u8,u8,u16": 4,
-"u16,u8,u8,u16,u16,u16,u32": 1
-},
-"site_list": [
-{
-"at": "0x44bdb6",
-"line": 75382,
-"shape": "u16,u8,u8,u16",
-"tag": null
-},
-{
-"at": "0x452b96",
-"line": 80401,
-"shape": "u16,u8,u8,u16",
-"tag": null
-},
-{
-"at": "0x459d15",
-"line": 86376,
-"shape": "u16,u8,u8,u16,u16,u16,u32",
-"tag": null
-},
-{
-"at": "0x45a4e9",
-"line": 87062,
-"shape": "u16,u8,u8,u16",
-"tag": null
-},
-{
-"at": "0x51a58a",
-"line": 250182,
-"shape": "u16,u8,u8,u16",
-"tag": null
-}
-]
-},
-"113": {
-"at": "0x44d5a7",
-"writes": [
-"u8",
-"u16",
-"u16"
-],
-"sites": 13,
-"variants": 7,
-"shapes": {
-"u8,u16,u16": 3,
-"u8,u16,u16,u8,u8": 3,
-"u8,u16,u16,u32,u32": 3,
-"u8,u16,u16,u8,u32": 1,
-"u8,u16,u16,u8,u8,u8": 1,
-"u8,u16,u16,u8,u8,u8,u32": 1,
-"u8,u16,u16,u8,u8,u8,u32,u8,str16,u8": 1
-},
-"site_list": [
-{
-"at": "0x44d5a7",
-"line": 76507,
-"shape": "u8,u16,u16",
-"tag": null
-},
-{
-"at": "0x44e3ec",
-"line": 77267,
-"shape": "u8,u16,u16,u8,u8,u8,u32",
-"tag": null
-},
-{
-"at": "0x44f6c0",
-"line": 78048,
-"shape": "u8,u16,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x452db5",
-"line": 80476,
-"shape": "u8,u16,u16,u8,u8,u8",
-"tag": null
-},
-{
-"at": "0x453f3b",
-"line": 81402,
-"shape": "u8,u16,u16,u8,u32",
-"tag": null
-},
-{
-"at": "0x4541dc",
-"line": 81516,
-"shape": "u8,u16,u16,u8,u8,u8,u32,u8,str16,u8",
-"tag": null
-},
-{
-"at": "0x518a6a",
-"line": 248752,
-"shape": "u8,u16,u16",
-"tag": null
-},
-{
-"at": "0x51a1a2",
-"line": 250005,
-"shape": "u8,u16,u16",
-"tag": null
-},
-{
-"at": "0x51a1a2",
-"line": 250022,
-"shape": "u8,u16,u16,u32,u32",
-"tag": null
-},
-{
-"at": "0x51a1a2",
-"line": 250036,
-"shape": "u8,u16,u16,u32,u32",
-"tag": null
-},
-{
-"at": "0x51ae28",
-"line": 250579,
-"shape": "u8,u16,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x520077",
-"line": 254664,
-"shape": "u8,u16,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x5febfe",
-"line": 450691,
-"shape": "u8,u16,u16,u32,u32",
-"tag": null
-}
-]
-},
-"114": {
-"at": "0x548d82",
-"writes": [
-"u16",
-"u16",
-"u16",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"115": {
-"at": "0x552f46",
-"writes": [
-"u16",
-"u16"
-],
-"sites": 5
-},
-"116": {
-"at": "0x55217b",
-"writes": [
-"u16",
-"u16"
-],
-"sites": 1
-},
-"117": {
-"at": "0x462dcb",
-"writes": [
-"u16",
-"u16",
-"str16"
-],
-"sites": 21,
-"variants": 7,
-"shapes": {
-"u16,u16": 8,
-"u16,u16,u8": 3,
-"u16,u16,u16,u16": 3,
-"u16,u16,u8,u8": 3,
-"u16,u16,str16": 2,
-"u16,u16,u16": 1,
-"u16,u16,u32,u16,u16,u16": 1
-},
-"site_list": [
-{
-"at": "0x462dcb",
-"line": 94351,
-"shape": "u16,u16,str16",
-"tag": null
-},
-{
-"at": "0x555817",
-"line": 304396,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x555ad1",
-"line": 304537,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x556524",
-"line": 305195,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x5565b7",
-"line": 305226,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x55868c",
-"line": 307325,
-"shape": "u16,u16,u32,u16,u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308449,
-"shape": "u16,u16,u8",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308485,
-"shape": "u16,u16,u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308500,
-"shape": "u16,u16,u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308515,
-"shape": "u16,u16,u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308528,
-"shape": "u16,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308541,
-"shape": "u16,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308554,
-"shape": "u16,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308567,
-"shape": "u16,u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308580,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308591,
-"shape": "u16,u16,u8",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308603,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308614,
-"shape": "u16,u16,u8",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308626,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x559be5",
-"line": 308637,
-"shape": "u16,u16",
-"tag": null
-},
-{
-"at": "0x55aba9",
-"line": 309306,
-"shape": "u16,u16,str16",
-"tag": null
-}
-]
-},
-"118": {
-"at": "0x5169b1",
-"writes": [
-"u16",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 5,
-"variants": 3,
-"shapes": {
-"u16,u8,u8,u8,u8": 3,
-"u16,u8,u8,u8,u8,u8": 1,
-"u16,u8,u8,u8,u8,u8,u16,u8,u8": 1
-},
-"site_list": [
-{
-"at": "0x5169b1",
-"line": 246549,
-"shape": "u16,u8,u8,u8,u8,u8",
-"tag": null
-},
-{
-"at": "0x516a31",
-"line": 246571,
-"shape": "u16,u8,u8,u8,u8",
-"tag": null
-},
-{
-"at": "0x516abb",
-"line": 246592,
-"shape": "u16,u8,u8,u8,u8",
-"tag": null
-},
-{
-"at": "0x516b45",
-"line": 246614,
-"shape": "u16,u8,u8,u8,u8,u8,u16,u8,u8",
-"tag": null
-},
-{
-"at": "0x554db5",
-"line": 303743,
-"shape": "u16,u8,u8,u8,u8",
-"tag": null
-}
-]
-},
-"122": {
-"at": "0x518caa",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"123": {
-"at": "0x452b11",
-"writes": [
-"u8",
-"str16"
-],
-"sites": 1
-},
-"124": {
-"at": "0x452fc9",
-"writes": [
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"126": {
-"at": "0x51a70f",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"127": {
-"at": "0x548bf5",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"128": {
-"at": "0x516906",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"129": {
-"at": "0x450204",
-"writes": [
-"u8",
-"u8",
-"u8"
-],
-"sites": 3
-},
-"130": {
-"at": "0x51a93e",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"131": {
-"at": "0x51a83a",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"132": {
-"at": "0x520b4f",
-"writes": [
-"u16",
-"u16",
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 2
-},
-"133": {
-"at": "0x51d530",
-"writes": [
-"u8",
-"u16",
-"u16",
-"u8",
-"u16",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"134": {
-"at": "0x546dff",
-"writes": [
-"u8",
-"u32",
-"u32",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"136": {
-"at": "0x5176ea",
-"writes": [
-"u32",
-"u32",
-"u32",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"137": {
-"at": "0x5fb44c",
-"writes": [
-"u16",
-"bytes"
-],
-"sites": 1
-},
-"138": {
-"at": "0x5fc494",
-"writes": [
-"u16",
-"u32"
-],
-"sites": 1
-},
-"139": {
-"at": "0x514bc6",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"140": {
-"at": "0x533807",
-"writes": [
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"141": {
-"at": "0x53401d",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"142": {
-"at": "0x608911",
-"writes": [
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"144": {
-"at": "0x60a86f",
-"writes": [
-"str16",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"145": {
-"at": "0x53b635",
-"writes": [
-"u8"
-],
-"sites": 3
-},
-"146": {
-"at": "0x5167ab",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"147": {
-"at": "0x542671",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 7,
-"variants": 4,
-"shapes": {
-"u8": 4,
-"u8,u8": 1,
-"u8,u32": 1,
-"u8,str16": 1
-},
-"site_list": [
-{
-"at": "0x542671",
-"line": 285423,
-"shape": "u8,u8",
-"tag": 3
-},
-{
-"at": "0x542714",
-"line": 285464,
-"shape": "u8,str16",
-"tag": 6
-},
-{
-"at": "0x5438e1",
-"line": 286582,
-"shape": "u8",
-"tag": 4
-},
-{
-"at": "0x5445a2",
-"line": 287284,
-"shape": "u8",
-"tag": 4
-},
-{
-"at": "0x544688",
-"line": 287362,
-"shape": "u8,u32",
-"tag": 5
-},
-{
-"at": "0x5448e6",
-"line": 287525,
-"shape": "u8",
-"tag": 2
-},
-{
-"at": "0x544aa7",
-"line": 287636,
-"shape": "u8",
-"tag": 1
-}
-]
-},
-"148": {
-"at": "0x5fe581",
-"writes": [
-"u8",
-"u32",
-"u8"
-],
-"sites": 1
-},
-"149": {
-"at": "0x439531",
-"writes": [
-"u8"
-],
-"sites": 3,
-"variants": 2,
-"shapes": {
-"u8,u32,u8,u32": 2,
-"u8": 1
-},
-"site_list": [
-{
-"at": "0x439531",
-"line": 58007,
-"shape": "u8",
-"tag": null
-},
-{
-"at": "0x439531",
-"line": 58054,
-"shape": "u8,u32,u8,u32",
-"tag": null
-},
-{
-"at": "0x517d8c",
-"line": 247895,
-"shape": "u8,u32,u8,u32",
-"tag": null
-}
-]
-},
-"150": {
-"at": "0x5fe581",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"151": {
-"at": "0x4f8958",
-"writes": [],
-"sites": 1
-},
-"154": {
-"at": "0x45a05e",
-"writes": [
-"u16",
-"u16"
-],
-"sites": 2
-},
-"155": {
-"at": "0x55868c",
-"writes": [
-"u16",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u8",
-"u32"
-],
-"sites": 1
-},
-"156": {
-"at": "0x507a86",
-"writes": [
-"u16",
-"u16",
-"u16"
-],
-"sites": 4
-},
-"157": {
-"at": "0x50d681",
-"writes": [
-"u16",
-"u16",
-"u16"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"u16,u16,u16": 1,
-"u16,u16,u16,u16,u16,u16": 1
-},
-"site_list": [
-{
-"at": "0x50d681",
-"line": 236878,
-"shape": "u16,u16,u16",
-"tag": 0
-},
-{
-"at": "0x50f769",
-"line": 238857,
-"shape": "u16,u16,u16,u16,u16,u16",
-"tag": 1
-}
-]
-},
-"158": {
-"at": "0x4f89af",
-"writes": [],
-"sites": 1
-},
-"159": {
-"at": "0x561b10",
-"writes": [
-"u8",
-"u16",
-"u16"
-],
-"sites": 1
-},
-"258": {
-"at": "0x6186bd",
-"writes": [],
-"sites": 1
-},
-"264": {
-"at": "0x4ef2d0",
-"writes": [],
-"sites": 1
-},
-"272": {
-"at": "0x5844f1",
-"writes": [
-"u8"
-],
-"sites": 3
-},
-"274": {
-"at": "0x602373",
-"writes": [
-"u32",
-"str16",
-"u32"
-],
-"sites": 1
-},
-"275": {
-"at": "0x619d29",
-"writes": [
-"u8",
-"u16",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"277": {
-"at": "0x474790",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 6,
-"variants": 2,
-"shapes": {
-"u8,u8": 4,
-"u8,u8,u8,u8": 2
-},
-"site_list": [
-{
-"at": "0x474790",
-"line": 111024,
-"shape": "u8,u8",
-"tag": 0
-},
-{
-"at": "0x5840bc",
-"line": 350672,
-"shape": "u8,u8",
-"tag": 0
-},
-{
-"at": "0x5841e3",
-"line": 350704,
-"shape": "u8,u8",
-"tag": 0
-},
-{
-"at": "0x584313",
-"line": 350733,
-"shape": "u8,u8,u8,u8",
-"tag": 1
-},
-{
-"at": "0x58bd9e",
-"line": 356878,
-"shape": "u8,u8",
-"tag": 2
-},
-{
-"at": "0x593dfd",
-"line": 363271,
-"shape": "u8,u8,u8,u8",
-"tag": 3
-}
-]
-},
-"278": {
-"at": "0x590677",
-"writes": [
-"u8",
-"u8",
-"u32",
-"str16"
-],
-"sites": 4
-},
-"279": {
-"at": "0x4a77dc",
-"writes": [
-"u8",
-"u8",
-"u32",
-"str16"
-],
-"sites": 1
-},
-"280": {
-"at": "0x618615",
-"writes": [],
-"sites": 1
-},
-"281": {
-"at": "0x60cf5b",
-"writes": [],
-"sites": 1
-},
-"282": {
-"at": "0x61875c",
-"writes": [],
-"sites": 1
-},
-"283": {
-"at": "0x57a0bb",
-"writes": [
-"u32",
-"str16",
-"str16",
-"str16",
-"str16",
-"u8"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"u32,str16,str16,str16,u8": 1,
-"u32,str16,str16,str16,str16,u8": 1
-},
-"site_list": [
-{
-"at": "0x57a0bb",
-"line": 342727,
-"shape": "u32,str16,str16,str16,str16,u8",
-"tag": null
-},
-{
-"at": "0x612c03",
-"line": 470646,
-"shape": "u32,str16,str16,str16,u8",
-"tag": null
-}
-]
-},
-"284": {
-"at": "0x4aa48d",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 2
-},
-"285": {
-"at": "0x50903b",
-"writes": [],
-"sites": 1
-},
-"286": {
-"at": "0x610886",
-"writes": [
-"u32",
-"u32"
-],
-"sites": 1
-},
-"287": {
-"at": "0x4df000",
-"writes": [
-"u8",
-"str16",
-"str16"
-],
-"sites": 3
-},
-"288": {
-"at": "0x63affb",
-"writes": [],
-"sites": 1
-},
-"289": {
-"at": "0x639d3a",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"291": {
-"at": "0x585efa",
-"writes": [
-"u32",
-"u32",
-"u32",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"292": {
-"at": "0x598df5",
-"writes": [
-"str16"
-],
-"sites": 1
-},
-"293": {
-"at": "0x58d1eb",
-"writes": [
-"str16",
-"str16",
-"str16"
-],
-"sites": 1
-},
-"297": {
-"at": "0x4e2c22",
-"writes": [],
-"sites": 1
-},
-"299": {
-"at": "0x4c487e",
-"writes": [],
-"sites": 1
-},
-"300": {
-"at": "0x499935",
-"writes": [
-"str16",
-"str16",
-"str16"
-],
-"sites": 1
-},
-"301": {
-"at": "0x497d38",
-"writes": [
-"str16",
-"u8"
-],
-"sites": 3
-},
-"302": {
-"at": "0x498569",
-"writes": [
-"str16",
-"u32"
-],
-"sites": 1
-},
-"303": {
-"at": "0x497da0",
-"writes": [
-"str16"
-],
-"sites": 1
-},
-"304": {
-"at": "0x4ef2d0",
-"writes": [],
-"sites": 1
-},
-"305": {
-"at": "0x4de3f0",
-"writes": [],
-"sites": 1
-},
-"306": {
-"at": "0x4dcd28",
-"writes": [
-"u8"
-],
-"sites": 3
-},
-"307": {
-"at": "0x63dcd3",
-"writes": [
-"u8",
-"str16",
-"str16"
-],
-"sites": 1
-},
-"308": {
-"at": "0x63da1c",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 1
-},
-"309": {
-"at": "0x63e8ac",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"310": {
-"at": "0x647dc8",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"311": {
-"at": "0x643199",
-"writes": [],
-"sites": 2
-},
-"313": {
-"at": "0x612c03",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"314": {
-"at": "0x4c48b5",
-"writes": [],
-"sites": 3
-},
-"315": {
-"at": "0x646201",
-"writes": [
-"u8",
-"u32",
-"u32",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"316": {
-"at": "0x6451e1",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"318": {
-"at": "0x643138",
-"writes": [
-"u32",
-"u8"
-],
-"sites": 1
-},
-"320": {
-"at": "0x57780c",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"321": {
-"at": "0x577b7d",
-"writes": [],
-"sites": 1
-},
-"324": {
-"at": "0x5dee00",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 1
-},
-"325": {
-"at": "0x4d27ea",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 1
-},
-"326": {
-"at": "0x4de6c3",
-"writes": [
-"u8",
-"u8"
-],
-"sites": 1
-},
-"327": {
-"at": "0x5decbd",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"328": {
-"at": "0x5dd664",
-"writes": [
-"u8",
-"u8",
-"u16",
-"u8"
-],
-"sites": 1
-},
-"329": {
-"at": "0x5e2669",
-"writes": [
-"u32",
-"u32"
-],
-"sites": 1
-},
-"330": {
-"at": "0x5db948",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"331": {
-"at": "0x5dba7a",
-"writes": [
-"str16",
-"u16",
-"u8"
-],
-"sites": 1
-},
-"332": {
-"at": "0x5df3ea",
-"writes": [
-"u8",
-"u32"
-],
-"sites": 1
-},
-"333": {
-"at": "0x5e491f",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"335": {
-"at": "0x5bccd0",
-"writes": [
-"u8",
-"u32"
-],
-"sites": 1
-},
-"336": {
-"at": "0x5aa269",
-"writes": [
-"str16",
-"u32",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"337": {
-"at": "0x5b5b42",
-"writes": [
-"u32",
-"u16"
-],
-"sites": 1
-},
-"338": {
-"at": "0x5b62e8",
-"writes": [
-"u8",
-"u32",
-"str16"
-],
-"sites": 4,
-"variants": 3,
-"shapes": {
-"u8,u32,u32": 2,
-"u8,u32,str16": 1,
-"u8,u32,u32,u8,u32,str16,str16": 1
-},
-"site_list": [
-{
-"at": "0x5b62e8",
-"line": 390631,
-"shape": "u8,u32,str16",
-"tag": 0
-},
-{
-"at": "0x5b64ea",
-"line": 390754,
-"shape": "u8,u32,u32",
-"tag": 1
-},
-{
-"at": "0x5b8c89",
-"line": 392538,
-"shape": "u8,u32,u32,u8,u32,str16,str16",
-"tag": 4
-},
-{
-"at": "0x5b8e87",
-"line": 392655,
-"shape": "u8,u32,u32",
-"tag": 3
-}
-]
-},
-"339": {
-"at": "0x5b24d4",
-"writes": [
-"u8",
-"u32",
-"u16",
-"str16"
-],
-"sites": 4,
-"variants": 3,
-"shapes": {
-"u8,u32,u16,str16": 2,
-"u8,u32,str16": 1,
-"u8,u32,str16,u16": 1
-},
-"site_list": [
-{
-"at": "0x5b24d4",
-"line": 387513,
-"shape": "u8,u32,u16,str16",
-"tag": 0
-},
-{
-"at": "0x5b25b5",
-"line": 387550,
-"shape": "u8,u32,u16,str16",
-"tag": 1
-},
-{
-"at": "0x5b4334",
-"line": 389102,
-"shape": "u8,u32,str16",
-"tag": 3
-},
-{
-"at": "0x5b4334",
-"line": 389175,
-"shape": "u8,u32,str16,u16",
-"tag": 2
-}
-]
-},
-"340": {
-"at": "0x5b882f",
-"writes": [
-"str16",
-"u32"
-],
-"sites": 2
-},
-"341": {
-"at": "0x5ba0e0",
-"writes": [
-"str16",
-"u32"
-],
-"sites": 1
-},
-"342": {
-"at": "0x5adb8b",
-"writes": [
-"str16",
-"str16",
-"str16",
-"str16",
-"str16",
-"u32"
-],
-"sites": 1
-},
-"343": {
-"at": "0x5aa412",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 2,
-"variants": 2,
-"shapes": {
-"str16": 1,
-"str16,str16": 1
-},
-"site_list": [
-{
-"at": "0x5aa412",
-"line": 381287,
-"shape": "str16,str16",
-"tag": null
-},
-{
-"at": "0x5bc5bf",
-"line": 395294,
-"shape": "str16",
-"tag": null
-}
-]
-},
-"344": {
-"at": "0x5b9fce",
-"writes": [
-"u32",
-"str16"
-],
-"sites": 1
-},
-"345": {
-"at": "0x5b9dd6",
-"writes": [
-"u32",
-"u32",
-"u32"
-],
-"sites": 2
-},
-"346": {
-"at": "0x5af6c2",
-"writes": [
-"u32",
-"u32",
-"u32"
-],
-"sites": 2
-},
-"347": {
-"at": "0x5b0e34",
-"writes": [
-"str16",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"348": {
-"at": "0x5bc7c1",
-"writes": [
-"str16",
-"u32"
-],
-"sites": 2
-},
-"349": {
-"at": "0x5acdc9",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 1
-},
-"350": {
-"at": "0x5b7637",
-"writes": [
-"str16",
-"u32"
-],
-"sites": 3
-},
-"352": {
-"at": "0x5b0968",
-"writes": [
-"u32",
-"u8",
-"str16",
-"u32",
-"str16"
-],
-"sites": 1
-},
-"353": {
-"at": "0x5c1ae2",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 1
-},
-"354": {
-"at": "0x5c173b",
-"writes": [
-"str16",
-"str16",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"355": {
-"at": "0x5bfed0",
-"writes": [
-"str16"
-],
-"sites": 1
-},
-"356": {
-"at": "0x5b1fcb",
-"writes": [
-"u32",
-"str16",
-"u32",
-"u32"
-],
-"sites": 1
-},
-"357": {
-"at": "0x4e0571",
-"writes": [
-"u8",
-"str16",
-"str16"
-],
-"sites": 4
-},
-"358": {
-"at": "0x4dbf28",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"359": {
-"at": "0x4dc9e8",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"363": {
-"at": "0x4e1393",
-"writes": [
-"u32",
-"bytes"
-],
-"sites": 1
-},
-"364": {
-"at": "0x488713",
-"writes": [
-"str16",
-"str16"
-],
-"sites": 3
-},
-"365": {
-"at": "0x4db48d",
-"writes": [],
-"sites": 1
-},
-"366": {
-"at": "0x5ee8b4",
-"writes": [],
-"sites": 1
-},
-"367": {
-"at": "0x5f08bf",
-"writes": [],
-"sites": 1
-},
-"368": {
-"at": "0x5e9ba6",
-"writes": [],
-"sites": 5
-},
-"371": {
-"at": "0x5e6595",
-"writes": [
-"u8",
-"str16"
-],
-"sites": 1
-},
-"373": {
-"at": "0x5ea44f",
-"writes": [
-"u16",
-"u8",
-"u16"
-],
-"sites": 2
-},
-"374": {
-"at": "0x5e9547",
-"writes": [
-"u16",
-"u8"
-],
-"sites": 1
-},
-"375": {
-"at": "0x5ebb42",
-"writes": [
-"u16",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"376": {
-"at": "0x5e632c",
-"writes": [
-"u16",
-"u32",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"377": {
-"at": "0x60278f",
-"writes": [
-"u32"
-],
-"sites": 2
-},
-"378": {
-"at": "0x5ee11e",
-"writes": [
-"u16"
-],
-"sites": 1
-},
-"379": {
-"at": "0x5eba2c",
-"writes": [
-"u16",
-"u16"
-],
-"sites": 1
-},
-"380": {
-"at": "0x5ef20b",
-"writes": [
-"u16",
-"u16",
-"u8"
-],
-"sites": 1
-},
-"382": {
-"at": "0x5eb200",
-"writes": [
-"u8",
-"u8",
-"u16",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"383": {
-"at": "0x60278f",
-"writes": [
-"u32"
-],
-"sites": 2
-},
-"384": {
-"at": "0x436d08",
-"writes": [
-"u8",
-"u32",
-"u32",
-"str16",
-"str16"
-],
-"sites": 3
-},
-"385": {
-"at": "0x5cf2cd",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"386": {
-"at": "0x5cf44a",
-"writes": [
-"u8",
-"u8",
-"u8"
-],
-"sites": 1
-},
-"387": {
-"at": "0x5d0728",
-"writes": [
-"u8",
-"u8",
-"str16"
-],
-"sites": 1
-},
-"388": {
-"at": "0x4e4e45",
-"writes": [],
-"sites": 1
-},
-"389": {
-"at": "0x630792",
-"writes": [
-"u32"
-],
-"sites": 1
-},
-"391": {
-"at": "0x5e9a2e",
-"writes": [
-"u8"
-],
-"sites": 1
-},
-"392": {
-"at": "0x5fa01b",
-"writes": [
-"u16",
-"u8"
-],
-"sites": 1
-},
-"394": {
-"at": "0x473b9d",
-"writes": [
-"u16"
-],
-"sites": 2
-}
+ "10": {
+  "at": "0x5cfa34",
+  "sites": 2,
+  "writes": [
+   "str16",
+   "u32"
+  ]
+ },
+ "100": {
+  "at": "0x5c37ad",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "101": {
+  "at": "0x5c42f1",
+  "sites": 1,
+  "writes": [
+   "str16"
+  ]
+ },
+ "103": {
+  "at": "0x593dfd",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "104": {
+  "at": "0x4e1d7c",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u32",
+   "u8"
+  ]
+ },
+ "105": {
+  "at": "0x488713",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u16",
+   "u8",
+   "str16",
+   "u8"
+  ]
+ },
+ "106": {
+  "at": "0x4bb968",
+  "sites": 1,
+  "writes": []
+ },
+ "109": {
+  "at": "0x44bdb6",
+  "shapes": {
+   "u16,u8,u8,u16": 4,
+   "u16,u8,u8,u16,u16,u16,u32": 1
+  },
+  "site_list": [
+   {
+    "at": "0x44bdb6",
+    "line": 75382,
+    "shape": "u16,u8,u8,u16",
+    "tag": null
+   },
+   {
+    "at": "0x452b96",
+    "line": 80401,
+    "shape": "u16,u8,u8,u16",
+    "tag": null
+   },
+   {
+    "at": "0x459d15",
+    "line": 86376,
+    "shape": "u16,u8,u8,u16,u16,u16,u32",
+    "tag": null
+   },
+   {
+    "at": "0x45a4e9",
+    "line": 87062,
+    "shape": "u16,u8,u8,u16",
+    "tag": null
+   },
+   {
+    "at": "0x51a58a",
+    "line": 250182,
+    "shape": "u16,u8,u8,u16",
+    "tag": null
+   }
+  ],
+  "sites": 5,
+  "variants": 2,
+  "writes": [
+   "u16",
+   "u8",
+   "u8",
+   "u16"
+  ]
+ },
+ "11": {
+  "at": "0x4e7e6a",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "u32",
+   "u32",
+   "u8"
+  ]
+ },
+ "113": {
+  "at": "0x44d5a7",
+  "shapes": {
+   "u8,u16,u16": 3,
+   "u8,u16,u16,u32,u32": 3,
+   "u8,u16,u16,u8,u32": 1,
+   "u8,u16,u16,u8,u8": 3,
+   "u8,u16,u16,u8,u8,u8": 1,
+   "u8,u16,u16,u8,u8,u8,u32": 1,
+   "u8,u16,u16,u8,u8,u8,u32,u8,str16,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x44d5a7",
+    "line": 76507,
+    "shape": "u8,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x44e3ec",
+    "line": 77267,
+    "shape": "u8,u16,u16,u8,u8,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x44f6c0",
+    "line": 78048,
+    "shape": "u8,u16,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x452db5",
+    "line": 80476,
+    "shape": "u8,u16,u16,u8,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x453f3b",
+    "line": 81402,
+    "shape": "u8,u16,u16,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x4541dc",
+    "line": 81516,
+    "shape": "u8,u16,u16,u8,u8,u8,u32,u8,str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x518a6a",
+    "line": 248752,
+    "shape": "u8,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x51a1a2",
+    "line": 250005,
+    "shape": "u8,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x51a1a2",
+    "line": 250022,
+    "shape": "u8,u16,u16,u32,u32",
+    "tag": null
+   },
+   {
+    "at": "0x51a1a2",
+    "line": 250036,
+    "shape": "u8,u16,u16,u32,u32",
+    "tag": null
+   },
+   {
+    "at": "0x51ae28",
+    "line": 250579,
+    "shape": "u8,u16,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x520077",
+    "line": 254664,
+    "shape": "u8,u16,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x5febfe",
+    "line": 450691,
+    "shape": "u8,u16,u16,u32,u32",
+    "tag": null
+   }
+  ],
+  "sites": 13,
+  "variants": 7,
+  "writes": [
+   "u8",
+   "u16",
+   "u16"
+  ]
+ },
+ "114": {
+  "at": "0x548d82",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u16",
+   "u16",
+   "u8",
+   "u8"
+  ]
+ },
+ "115": {
+  "at": "0x552f46",
+  "sites": 5,
+  "writes": [
+   "u16",
+   "u16"
+  ]
+ },
+ "116": {
+  "at": "0x55217b",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u16"
+  ]
+ },
+ "117": {
+  "at": "0x462dcb",
+  "shapes": {
+   "u16,u16": 8,
+   "u16,u16,str16": 2,
+   "u16,u16,u16": 1,
+   "u16,u16,u16,u16": 3,
+   "u16,u16,u32,u16,u16,u16": 1,
+   "u16,u16,u8": 3,
+   "u16,u16,u8,u8": 3
+  },
+  "site_list": [
+   {
+    "at": "0x462dcb",
+    "line": 94351,
+    "shape": "u16,u16,str16",
+    "tag": null
+   },
+   {
+    "at": "0x555817",
+    "line": 304396,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x555ad1",
+    "line": 304537,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x556524",
+    "line": 305195,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x5565b7",
+    "line": 305226,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x55868c",
+    "line": 307325,
+    "shape": "u16,u16,u32,u16,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308449,
+    "shape": "u16,u16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308485,
+    "shape": "u16,u16,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308500,
+    "shape": "u16,u16,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308515,
+    "shape": "u16,u16,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308528,
+    "shape": "u16,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308541,
+    "shape": "u16,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308554,
+    "shape": "u16,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308567,
+    "shape": "u16,u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308580,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308591,
+    "shape": "u16,u16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308603,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308614,
+    "shape": "u16,u16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308626,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x559be5",
+    "line": 308637,
+    "shape": "u16,u16",
+    "tag": null
+   },
+   {
+    "at": "0x55aba9",
+    "line": 309306,
+    "shape": "u16,u16,str16",
+    "tag": null
+   }
+  ],
+  "sites": 21,
+  "variants": 7,
+  "writes": [
+   "u16",
+   "u16",
+   "str16"
+  ]
+ },
+ "118": {
+  "at": "0x5169b1",
+  "shapes": {
+   "u16,u8,u8,u8,u8": 3,
+   "u16,u8,u8,u8,u8,u8": 1,
+   "u16,u8,u8,u8,u8,u8,u16,u8,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x5169b1",
+    "line": 246549,
+    "shape": "u16,u8,u8,u8,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x516a31",
+    "line": 246571,
+    "shape": "u16,u8,u8,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x516abb",
+    "line": 246592,
+    "shape": "u16,u8,u8,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x516b45",
+    "line": 246614,
+    "shape": "u16,u8,u8,u8,u8,u8,u16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x554db5",
+    "line": 303743,
+    "shape": "u16,u8,u8,u8,u8",
+    "tag": null
+   }
+  ],
+  "sites": 5,
+  "variants": 3,
+  "writes": [
+   "u16",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "12": {
+  "at": "0x4ce82e",
+  "sites": 3,
+  "writes": []
+ },
+ "122": {
+  "at": "0x518caa",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "123": {
+  "at": "0x452b11",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16"
+  ]
+ },
+ "124": {
+  "at": "0x452fc9",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "126": {
+  "at": "0x51a70f",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "127": {
+  "at": "0x548bf5",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "128": {
+  "at": "0x516906",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "129": {
+  "at": "0x450204",
+  "sites": 3,
+  "writes": [
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "13": {
+  "at": "0x62f4f7",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u32",
+   "u32",
+   "u32"
+  ]
+ },
+ "130": {
+  "at": "0x51a93e",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "131": {
+  "at": "0x51a83a",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "132": {
+  "at": "0x520b4f",
+  "sites": 2,
+  "writes": [
+   "u16",
+   "u16",
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "133": {
+  "at": "0x51d530",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u16",
+   "u16",
+   "u8",
+   "u16",
+   "u8",
+   "u8"
+  ]
+ },
+ "134": {
+  "at": "0x546dff",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32",
+   "u32",
+   "u8",
+   "u8"
+  ]
+ },
+ "136": {
+  "at": "0x5176ea",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32"
+  ]
+ },
+ "137": {
+  "at": "0x5fb44c",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "bytes"
+  ]
+ },
+ "138": {
+  "at": "0x5fc494",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u32"
+  ]
+ },
+ "139": {
+  "at": "0x514bc6",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "140": {
+  "at": "0x533807",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "141": {
+  "at": "0x53401d",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "142": {
+  "at": "0x608911",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "144": {
+  "at": "0x60a86f",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u8",
+   "u8"
+  ]
+ },
+ "145": {
+  "at": "0x53b635",
+  "sites": 3,
+  "writes": [
+   "u8"
+  ]
+ },
+ "146": {
+  "at": "0x5167ab",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "147": {
+  "at": "0x542671",
+  "shapes": {
+   "u8": 4,
+   "u8,str16": 1,
+   "u8,u32": 1,
+   "u8,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x542671",
+    "line": 285423,
+    "shape": "u8,u8",
+    "tag": 3
+   },
+   {
+    "at": "0x542714",
+    "line": 285464,
+    "shape": "u8,str16",
+    "tag": 6
+   },
+   {
+    "at": "0x5438e1",
+    "line": 286582,
+    "shape": "u8",
+    "tag": 4
+   },
+   {
+    "at": "0x5445a2",
+    "line": 287284,
+    "shape": "u8",
+    "tag": 4
+   },
+   {
+    "at": "0x544688",
+    "line": 287362,
+    "shape": "u8,u32",
+    "tag": 5
+   },
+   {
+    "at": "0x5448e6",
+    "line": 287525,
+    "shape": "u8",
+    "tag": 2
+   },
+   {
+    "at": "0x544aa7",
+    "line": 287636,
+    "shape": "u8",
+    "tag": 1
+   }
+  ],
+  "sites": 7,
+  "variants": 4,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "148": {
+  "at": "0x5fe581",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32",
+   "u8"
+  ]
+ },
+ "149": {
+  "at": "0x439531",
+  "shapes": {
+   "u8": 1,
+   "u8,u32,u8,u32": 2
+  },
+  "site_list": [
+   {
+    "at": "0x439531",
+    "line": 58007,
+    "shape": "u8",
+    "tag": null
+   },
+   {
+    "at": "0x439531",
+    "line": 58054,
+    "shape": "u8,u32,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x517d8c",
+    "line": 247895,
+    "shape": "u8,u32,u8,u32",
+    "tag": null
+   }
+  ],
+  "sites": 3,
+  "variants": 2,
+  "writes": [
+   "u8"
+  ]
+ },
+ "150": {
+  "at": "0x5fe581",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "151": {
+  "at": "0x4f8958",
+  "sites": 1,
+  "writes": []
+ },
+ "154": {
+  "at": "0x45a05e",
+  "sites": 2,
+  "writes": [
+   "u16",
+   "u16"
+  ]
+ },
+ "155": {
+  "at": "0x55868c",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u32"
+  ]
+ },
+ "156": {
+  "at": "0x507a86",
+  "sites": 4,
+  "writes": [
+   "u16",
+   "u16",
+   "u16"
+  ]
+ },
+ "157": {
+  "at": "0x50d681",
+  "shapes": {
+   "u16,u16,u16": 1,
+   "u16,u16,u16,u16,u16,u16": 1
+  },
+  "site_list": [
+   {
+    "at": "0x50d681",
+    "line": 236878,
+    "shape": "u16,u16,u16",
+    "tag": 0
+   },
+   {
+    "at": "0x50f769",
+    "line": 238857,
+    "shape": "u16,u16,u16,u16,u16,u16",
+    "tag": 1
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "u16",
+   "u16",
+   "u16"
+  ]
+ },
+ "158": {
+  "at": "0x4f89af",
+  "sites": 1,
+  "writes": []
+ },
+ "159": {
+  "at": "0x561b10",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u16",
+   "u16"
+  ]
+ },
+ "20": {
+  "at": "0x4cf61d",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "21": {
+  "at": "0x4d6f47",
+  "shapes": {
+   "u16,u32,str16": 2,
+   "u16,u32,str16,u8": 2
+  },
+  "site_list": [
+   {
+    "at": "0x4d6f47",
+    "line": 190855,
+    "shape": "u16,u32,str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x5034d7",
+    "line": 227619,
+    "shape": "u16,u32,str16",
+    "tag": null
+   },
+   {
+    "at": "0x5c779e",
+    "line": 403772,
+    "shape": "u16,u32,str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x6747ff",
+    "line": 558625,
+    "shape": "u16,u32,str16",
+    "tag": null
+   }
+  ],
+  "sites": 4,
+  "variants": 2,
+  "writes": [
+   "u16",
+   "u32",
+   "str16",
+   "u8"
+  ]
+ },
+ "22": {
+  "at": "0x453f3b",
+  "sites": 9,
+  "writes": [
+   "u8",
+   "str16"
+  ]
+ },
+ "258": {
+  "at": "0x6186bd",
+  "sites": 1,
+  "writes": []
+ },
+ "264": {
+  "at": "0x4ef2d0",
+  "sites": 1,
+  "writes": []
+ },
+ "272": {
+  "at": "0x5844f1",
+  "sites": 3,
+  "writes": [
+   "u8"
+  ]
+ },
+ "274": {
+  "at": "0x602373",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "str16",
+   "u32"
+  ]
+ },
+ "275": {
+  "at": "0x619d29",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u16",
+   "u32",
+   "u32"
+  ]
+ },
+ "277": {
+  "at": "0x474790",
+  "shapes": {
+   "u8,u8": 4,
+   "u8,u8,u8,u8": 2
+  },
+  "site_list": [
+   {
+    "at": "0x474790",
+    "line": 111024,
+    "shape": "u8,u8",
+    "tag": 0
+   },
+   {
+    "at": "0x5840bc",
+    "line": 350672,
+    "shape": "u8,u8",
+    "tag": 0
+   },
+   {
+    "at": "0x5841e3",
+    "line": 350704,
+    "shape": "u8,u8",
+    "tag": 0
+   },
+   {
+    "at": "0x584313",
+    "line": 350733,
+    "shape": "u8,u8,u8,u8",
+    "tag": 1
+   },
+   {
+    "at": "0x58bd9e",
+    "line": 356878,
+    "shape": "u8,u8",
+    "tag": 2
+   },
+   {
+    "at": "0x593dfd",
+    "line": 363271,
+    "shape": "u8,u8,u8,u8",
+    "tag": 3
+   }
+  ],
+  "sites": 6,
+  "variants": 2,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "278": {
+  "at": "0x590677",
+  "sites": 4,
+  "writes": [
+   "u8",
+   "u8",
+   "u32",
+   "str16"
+  ]
+ },
+ "279": {
+  "at": "0x4a77dc",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u32",
+   "str16"
+  ]
+ },
+ "280": {
+  "at": "0x618615",
+  "sites": 1,
+  "writes": []
+ },
+ "281": {
+  "at": "0x60cf5b",
+  "sites": 1,
+  "writes": []
+ },
+ "282": {
+  "at": "0x61875c",
+  "sites": 1,
+  "writes": []
+ },
+ "283": {
+  "at": "0x57a0bb",
+  "shapes": {
+   "u32,str16,str16,str16,str16,u8": 1,
+   "u32,str16,str16,str16,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x57a0bb",
+    "line": 342727,
+    "shape": "u32,str16,str16,str16,str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x612c03",
+    "line": 470646,
+    "shape": "u32,str16,str16,str16,u8",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "u32",
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "u8"
+  ]
+ },
+ "284": {
+  "at": "0x4aa48d",
+  "sites": 2,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "285": {
+  "at": "0x50903b",
+  "sites": 1,
+  "writes": []
+ },
+ "286": {
+  "at": "0x610886",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u32"
+  ]
+ },
+ "287": {
+  "at": "0x4df000",
+  "sites": 3,
+  "writes": [
+   "u8",
+   "str16",
+   "str16"
+  ]
+ },
+ "288": {
+  "at": "0x63affb",
+  "sites": 1,
+  "writes": []
+ },
+ "289": {
+  "at": "0x639d3a",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "29": {
+  "at": "0x4778c7",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "str16"
+  ]
+ },
+ "291": {
+  "at": "0x585efa",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32"
+  ]
+ },
+ "292": {
+  "at": "0x598df5",
+  "sites": 1,
+  "writes": [
+   "str16"
+  ]
+ },
+ "293": {
+  "at": "0x58d1eb",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "str16"
+  ]
+ },
+ "297": {
+  "at": "0x4e2c22",
+  "sites": 1,
+  "writes": []
+ },
+ "299": {
+  "at": "0x4c487e",
+  "sites": 1,
+  "writes": []
+ },
+ "3": {
+  "at": "0x4b1a3f",
+  "shapes": {
+   "str16": 1,
+   "str16,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4b1a3f",
+    "line": 158981,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4b334b",
+    "line": 160121,
+    "shape": "str16",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "str16",
+   "u8"
+  ]
+ },
+ "300": {
+  "at": "0x499935",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "str16"
+  ]
+ },
+ "301": {
+  "at": "0x497d38",
+  "sites": 3,
+  "writes": [
+   "str16",
+   "u8"
+  ]
+ },
+ "302": {
+  "at": "0x498569",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u32"
+  ]
+ },
+ "303": {
+  "at": "0x497da0",
+  "sites": 1,
+  "writes": [
+   "str16"
+  ]
+ },
+ "304": {
+  "at": "0x4ef2d0",
+  "sites": 1,
+  "writes": []
+ },
+ "305": {
+  "at": "0x4de3f0",
+  "sites": 1,
+  "writes": []
+ },
+ "306": {
+  "at": "0x4dcd28",
+  "sites": 3,
+  "writes": [
+   "u8"
+  ]
+ },
+ "307": {
+  "at": "0x63dcd3",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16",
+   "str16"
+  ]
+ },
+ "308": {
+  "at": "0x63da1c",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "309": {
+  "at": "0x63e8ac",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "310": {
+  "at": "0x647dc8",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "311": {
+  "at": "0x643199",
+  "sites": 2,
+  "writes": []
+ },
+ "313": {
+  "at": "0x612c03",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "314": {
+  "at": "0x4c48b5",
+  "sites": 3,
+  "writes": []
+ },
+ "315": {
+  "at": "0x646201",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32"
+  ]
+ },
+ "316": {
+  "at": "0x6451e1",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "318": {
+  "at": "0x643138",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u8"
+  ]
+ },
+ "32": {
+  "at": "0x5cb203",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "u32"
+  ]
+ },
+ "320": {
+  "at": "0x57780c",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "321": {
+  "at": "0x577b7d",
+  "sites": 1,
+  "writes": []
+ },
+ "324": {
+  "at": "0x5dee00",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "325": {
+  "at": "0x4d27ea",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "326": {
+  "at": "0x4de6c3",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "327": {
+  "at": "0x5decbd",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "328": {
+  "at": "0x5dd664",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u16",
+   "u8"
+  ]
+ },
+ "329": {
+  "at": "0x5e2669",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u32"
+  ]
+ },
+ "33": {
+  "at": "0x5ccb9b",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "u8"
+  ]
+ },
+ "330": {
+  "at": "0x5db948",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "331": {
+  "at": "0x5dba7a",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u16",
+   "u8"
+  ]
+ },
+ "332": {
+  "at": "0x5df3ea",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32"
+  ]
+ },
+ "333": {
+  "at": "0x5e491f",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "335": {
+  "at": "0x5bccd0",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32"
+  ]
+ },
+ "336": {
+  "at": "0x5aa269",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u32",
+   "u8",
+   "u8"
+  ]
+ },
+ "337": {
+  "at": "0x5b5b42",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u16"
+  ]
+ },
+ "338": {
+  "at": "0x5b62e8",
+  "shapes": {
+   "u8,u32,str16": 1,
+   "u8,u32,u32": 2,
+   "u8,u32,u32,u8,u32,str16,str16": 1
+  },
+  "site_list": [
+   {
+    "at": "0x5b62e8",
+    "line": 390631,
+    "shape": "u8,u32,str16",
+    "tag": 0
+   },
+   {
+    "at": "0x5b64ea",
+    "line": 390754,
+    "shape": "u8,u32,u32",
+    "tag": 1
+   },
+   {
+    "at": "0x5b8c89",
+    "line": 392538,
+    "shape": "u8,u32,u32,u8,u32,str16,str16",
+    "tag": 4
+   },
+   {
+    "at": "0x5b8e87",
+    "line": 392655,
+    "shape": "u8,u32,u32",
+    "tag": 3
+   }
+  ],
+  "sites": 4,
+  "variants": 3,
+  "writes": [
+   "u8",
+   "u32",
+   "str16"
+  ]
+ },
+ "339": {
+  "at": "0x5b24d4",
+  "shapes": {
+   "u8,u32,str16": 1,
+   "u8,u32,str16,u16": 1,
+   "u8,u32,u16,str16": 2
+  },
+  "site_list": [
+   {
+    "at": "0x5b24d4",
+    "line": 387513,
+    "shape": "u8,u32,u16,str16",
+    "tag": 0
+   },
+   {
+    "at": "0x5b25b5",
+    "line": 387550,
+    "shape": "u8,u32,u16,str16",
+    "tag": 1
+   },
+   {
+    "at": "0x5b4334",
+    "line": 389102,
+    "shape": "u8,u32,str16",
+    "tag": 3
+   },
+   {
+    "at": "0x5b4334",
+    "line": 389175,
+    "shape": "u8,u32,str16,u16",
+    "tag": 2
+   }
+  ],
+  "sites": 4,
+  "variants": 3,
+  "writes": [
+   "u8",
+   "u32",
+   "u16",
+   "str16"
+  ]
+ },
+ "34": {
+  "at": "0x4b7eb9",
+  "sites": 2,
+  "writes": [
+   "u8",
+   "str16"
+  ]
+ },
+ "340": {
+  "at": "0x5b882f",
+  "sites": 2,
+  "writes": [
+   "str16",
+   "u32"
+  ]
+ },
+ "341": {
+  "at": "0x5ba0e0",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u32"
+  ]
+ },
+ "342": {
+  "at": "0x5adb8b",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "u32"
+  ]
+ },
+ "343": {
+  "at": "0x5aa412",
+  "shapes": {
+   "str16": 1,
+   "str16,str16": 1
+  },
+  "site_list": [
+   {
+    "at": "0x5aa412",
+    "line": 381287,
+    "shape": "str16,str16",
+    "tag": null
+   },
+   {
+    "at": "0x5bc5bf",
+    "line": 395294,
+    "shape": "str16",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "344": {
+  "at": "0x5b9fce",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "str16"
+  ]
+ },
+ "345": {
+  "at": "0x5b9dd6",
+  "sites": 2,
+  "writes": [
+   "u32",
+   "u32",
+   "u32"
+  ]
+ },
+ "346": {
+  "at": "0x5af6c2",
+  "sites": 2,
+  "writes": [
+   "u32",
+   "u32",
+   "u32"
+  ]
+ },
+ "347": {
+  "at": "0x5b0e34",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u32",
+   "u32"
+  ]
+ },
+ "348": {
+  "at": "0x5bc7c1",
+  "sites": 2,
+  "writes": [
+   "str16",
+   "u32"
+  ]
+ },
+ "349": {
+  "at": "0x5acdc9",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "35": {
+  "at": "0x4b83f6",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "str16",
+   "u8",
+   "str16",
+   "str16"
+  ]
+ },
+ "350": {
+  "at": "0x5b7637",
+  "sites": 3,
+  "writes": [
+   "str16",
+   "u32"
+  ]
+ },
+ "352": {
+  "at": "0x5b0968",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "u8",
+   "str16",
+   "u32",
+   "str16"
+  ]
+ },
+ "353": {
+  "at": "0x5c1ae2",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "354": {
+  "at": "0x5c173b",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "u32",
+   "u32"
+  ]
+ },
+ "355": {
+  "at": "0x5bfed0",
+  "sites": 1,
+  "writes": [
+   "str16"
+  ]
+ },
+ "356": {
+  "at": "0x5b1fcb",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "str16",
+   "u32",
+   "u32"
+  ]
+ },
+ "357": {
+  "at": "0x4e0571",
+  "sites": 4,
+  "writes": [
+   "u8",
+   "str16",
+   "str16"
+  ]
+ },
+ "358": {
+  "at": "0x4dbf28",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "359": {
+  "at": "0x4dc9e8",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "36": {
+  "at": "0x4b8fd3",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "u8"
+  ]
+ },
+ "363": {
+  "at": "0x4e1393",
+  "sites": 1,
+  "writes": [
+   "u32",
+   "bytes"
+  ]
+ },
+ "364": {
+  "at": "0x488713",
+  "sites": 3,
+  "writes": [
+   "str16",
+   "str16"
+  ]
+ },
+ "365": {
+  "at": "0x4db48d",
+  "sites": 1,
+  "writes": []
+ },
+ "366": {
+  "at": "0x5ee8b4",
+  "sites": 1,
+  "writes": []
+ },
+ "367": {
+  "at": "0x5f08bf",
+  "sites": 1,
+  "writes": []
+ },
+ "368": {
+  "at": "0x5e9ba6",
+  "sites": 5,
+  "writes": []
+ },
+ "37": {
+  "at": "0x577b7d",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "str16",
+   "u32",
+   "u8",
+   "u32"
+  ]
+ },
+ "371": {
+  "at": "0x5e6595",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16"
+  ]
+ },
+ "373": {
+  "at": "0x5ea44f",
+  "sites": 2,
+  "writes": [
+   "u16",
+   "u8",
+   "u16"
+  ]
+ },
+ "374": {
+  "at": "0x5e9547",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u8"
+  ]
+ },
+ "375": {
+  "at": "0x5ebb42",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u8",
+   "u8"
+  ]
+ },
+ "376": {
+  "at": "0x5e632c",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u32",
+   "u8",
+   "u8"
+  ]
+ },
+ "377": {
+  "at": "0x60278f",
+  "sites": 2,
+  "writes": [
+   "u32"
+  ]
+ },
+ "378": {
+  "at": "0x5ee11e",
+  "sites": 1,
+  "writes": [
+   "u16"
+  ]
+ },
+ "379": {
+  "at": "0x5eba2c",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u16"
+  ]
+ },
+ "380": {
+  "at": "0x5ef20b",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u16",
+   "u8"
+  ]
+ },
+ "382": {
+  "at": "0x5eb200",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u16",
+   "u8",
+   "u8"
+  ]
+ },
+ "383": {
+  "at": "0x60278f",
+  "sites": 2,
+  "writes": [
+   "u32"
+  ]
+ },
+ "384": {
+  "at": "0x436d08",
+  "sites": 3,
+  "writes": [
+   "u8",
+   "u32",
+   "u32",
+   "str16",
+   "str16"
+  ]
+ },
+ "385": {
+  "at": "0x5cf2cd",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "386": {
+  "at": "0x5cf44a",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "387": {
+  "at": "0x5d0728",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "str16"
+  ]
+ },
+ "388": {
+  "at": "0x4e4e45",
+  "sites": 1,
+  "writes": []
+ },
+ "389": {
+  "at": "0x630792",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "391": {
+  "at": "0x5e9a2e",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "392": {
+  "at": "0x5fa01b",
+  "sites": 1,
+  "writes": [
+   "u16",
+   "u8"
+  ]
+ },
+ "394": {
+  "at": "0x473b9d",
+  "sites": 2,
+  "writes": [
+   "u16"
+  ]
+ },
+ "4": {
+  "at": "0x4b1cae",
+  "shapes": {
+   "str16,str16,str16,str16,str16,u8": 1,
+   "u8,str16,str16,u8,str16,str16,u8,u8,str16,u8,str16,str16,u8,str16,u8,str16,u8,str16": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4b1cae",
+    "line": 159101,
+    "shape": "u8,str16,str16,u8,str16,str16,u8,u8,str16,u8,str16,str16,u8,str16,u8,str16,u8,str16",
+    "tag": 2
+   },
+   {
+    "at": "0x4b35b1",
+    "line": 160251,
+    "shape": "str16,str16,str16,str16,str16,u8",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "u8",
+   "str16",
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "str16",
+   "u8",
+   "str16",
+   "u8",
+   "str16"
+  ]
+ },
+ "43": {
+  "at": "0x5a3b6a",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32",
+   "u32"
+  ]
+ },
+ "44": {
+  "at": "0x59f41b",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32",
+   "u32"
+  ]
+ },
+ "45": {
+  "at": "0x4b0bcb",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "str16",
+   "str16"
+  ]
+ },
+ "5": {
+  "at": "0x4c1124",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u32",
+   "u16"
+  ]
+ },
+ "6": {
+  "at": "0x4e75e8",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16",
+   "u32"
+  ]
+ },
+ "64": {
+  "at": "0x4c4798",
+  "sites": 1,
+  "writes": [
+   "u16"
+  ]
+ },
+ "65": {
+  "at": "0x598bb3",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "str16",
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "u8",
+   "str16"
+  ]
+ },
+ "66": {
+  "at": "0x46f6df",
+  "shapes": {
+   "str16,u8": 7,
+   "str16,u8,u8": 2
+  },
+  "site_list": [
+   {
+    "at": "0x46f6df",
+    "line": 107346,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x49473c",
+    "line": 136098,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4dc8b4",
+    "line": 196184,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4de34d",
+    "line": 197512,
+    "shape": "str16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4de3f0",
+    "line": 197564,
+    "shape": "str16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x5afb70",
+    "line": 385624,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x5b9eb6",
+    "line": 393412,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x5b9eb6",
+    "line": 393426,
+    "shape": "str16,u8",
+    "tag": null
+   },
+   {
+    "at": "0x6418e4",
+    "line": 512523,
+    "shape": "str16,u8",
+    "tag": null
+   }
+  ],
+  "sites": 9,
+  "variants": 2,
+  "writes": [
+   "str16",
+   "u8"
+  ]
+ },
+ "67": {
+  "at": "0x4e3eeb",
+  "sites": 2,
+  "writes": [
+   "u16",
+   "u32"
+  ]
+ },
+ "68": {
+  "at": "0x4cc4b0",
+  "sites": 4,
+  "writes": [
+   "str16"
+  ]
+ },
+ "7": {
+  "at": "0x62d843",
+  "sites": 2,
+  "writes": [
+   "str16"
+  ]
+ },
+ "70": {
+  "at": "0x4d036a",
+  "shapes": {
+   "u8,str16": 2,
+   "u8,str16,u8,str16,u8,str16": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4d036a",
+    "line": 185127,
+    "shape": "u8,str16",
+    "tag": 0
+   },
+   {
+    "at": "0x4d185e",
+    "line": 186326,
+    "shape": "u8,str16",
+    "tag": 2
+   },
+   {
+    "at": "0x4d185e",
+    "line": 186416,
+    "shape": "u8,str16,u8,str16,u8,str16",
+    "tag": 1
+   }
+  ],
+  "sites": 3,
+  "variants": 2,
+  "writes": [
+   "u8",
+   "str16"
+  ]
+ },
+ "71": {
+  "at": "0x4c6177",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "72": {
+  "at": "0x4c2765",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "str16",
+   "u8",
+   "str16"
+  ]
+ },
+ "73": {
+  "at": "0x4dbd68",
+  "sites": 2,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "74": {
+  "at": "0x67698a",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "75": {
+  "at": "0x4f0d01",
+  "shapes": {
+   "str16,str16,u8,u8,u8,u8,u32": 4,
+   "str16,str16,u8,u8,u8,u8,u8,u32": 1,
+   "u8,str16,str16,u8,u8,u8,u8": 1,
+   "u8,str16,u8,u8,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4f0d01",
+    "line": 212812,
+    "shape": "u8,str16,str16,u8,u8,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4f0d01",
+    "line": 212834,
+    "shape": "u8,str16,u8,u8,u8",
+    "tag": 0
+   },
+   {
+    "at": "0x4f165d",
+    "line": 213277,
+    "shape": "str16,str16,u8,u8,u8,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x4f22c1",
+    "line": 213894,
+    "shape": "str16,str16,u8,u8,u8,u8,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x4f3409",
+    "line": 214717,
+    "shape": "str16,str16,u8,u8,u8,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x4f3f60",
+    "line": 215293,
+    "shape": "str16,str16,u8,u8,u8,u8,u32",
+    "tag": null
+   },
+   {
+    "at": "0x5ee727",
+    "line": 435194,
+    "shape": "str16,str16,u8,u8,u8,u8,u32",
+    "tag": null
+   }
+  ],
+  "sites": 7,
+  "variants": 4,
+  "writes": [
+   "u8",
+   "str16",
+   "str16",
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "76": {
+  "at": "0x4e6c69",
+  "shapes": {
+   "u16,u32,u8,str16,u8,u8": 1,
+   "u16,u32,u8,str16,u8,u8,u8": 1,
+   "u16,u32,u8,u8,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4e6c69",
+    "line": 205152,
+    "shape": "u16,u32,u8,str16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4ea384",
+    "line": 208003,
+    "shape": "u16,u32,u8,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x5ec6b5",
+    "line": 433690,
+    "shape": "u16,u32,u8,str16,u8,u8,u8",
+    "tag": null
+   }
+  ],
+  "sites": 3,
+  "variants": 3,
+  "writes": [
+   "u16",
+   "u32",
+   "u8",
+   "str16",
+   "u8",
+   "u8"
+  ]
+ },
+ "77": {
+  "at": "0x4e86e4",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "78": {
+  "at": "0x62f476",
+  "sites": 1,
+  "writes": []
+ },
+ "79": {
+  "at": "0x4c4815",
+  "sites": 1,
+  "writes": [
+   "u16"
+  ]
+ },
+ "8": {
+  "at": "0x65879d",
+  "shapes": {
+   "u8,u32": 1,
+   "u8,u32,bytes": 1
+  },
+  "site_list": [
+   {
+    "at": "0x65879d",
+    "line": 533767,
+    "shape": "u8,u32,bytes",
+    "tag": 1
+   },
+   {
+    "at": "0x65941e",
+    "line": 534346,
+    "shape": "u8,u32",
+    "tag": 0
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "u8",
+   "u32",
+   "bytes"
+  ]
+ },
+ "80": {
+  "at": "0x4f2d3a",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u32"
+  ]
+ },
+ "81": {
+  "at": "0x584602",
+  "sites": 2,
+  "writes": [
+   "u16",
+   "u32"
+  ]
+ },
+ "82": {
+  "at": "0x4db48d",
+  "sites": 1,
+  "writes": []
+ },
+ "83": {
+  "at": "0x4fdddb",
+  "shapes": {
+   "str16,str16": 1,
+   "str16,str16,u8,u8": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4fdddb",
+    "line": 223732,
+    "shape": "str16,str16,u8,u8",
+    "tag": null
+   },
+   {
+    "at": "0x4fdeba",
+    "line": 223777,
+    "shape": "str16,str16",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "str16",
+   "str16",
+   "u8",
+   "u8"
+  ]
+ },
+ "85": {
+  "at": "0x4d3a76",
+  "shapes": {
+   "u8": 1,
+   "u8,u32": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4d3a76",
+    "line": 188103,
+    "shape": "u8",
+    "tag": null
+   },
+   {
+    "at": "0x4fcf18",
+    "line": 222902,
+    "shape": "u8,u32",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "u8"
+  ]
+ },
+ "86": {
+  "at": "0x4d3ba3",
+  "shapes": {
+   "u16": 1,
+   "u16,u32": 1
+  },
+  "site_list": [
+   {
+    "at": "0x4d3ba3",
+    "line": 188130,
+    "shape": "u16",
+    "tag": null
+   },
+   {
+    "at": "0x4f9562",
+    "line": 219892,
+    "shape": "u16,u32",
+    "tag": null
+   }
+  ],
+  "sites": 2,
+  "variants": 2,
+  "writes": [
+   "u16"
+  ]
+ },
+ "87": {
+  "at": "0x4d9fbe",
+  "sites": 2,
+  "writes": [
+   "u8"
+  ]
+ },
+ "88": {
+  "at": "0x4da048",
+  "sites": 3,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "89": {
+  "at": "0x505bd7",
+  "sites": 4,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u8"
+  ]
+ },
+ "9": {
+  "at": "0x4db48d",
+  "sites": 2,
+  "writes": [
+   "u32"
+  ]
+ },
+ "90": {
+  "at": "0x4da0c5",
+  "sites": 2,
+  "writes": [
+   "u8"
+  ]
+ },
+ "91": {
+  "at": "0x4d69c8",
+  "sites": 2,
+  "writes": [
+   "u32",
+   "u8"
+  ]
+ },
+ "92": {
+  "at": "0x4d6180",
+  "sites": 2,
+  "writes": [
+   "u32",
+   "u8"
+  ]
+ },
+ "93": {
+  "at": "0x4fd1c5",
+  "sites": 1,
+  "writes": [
+   "u32"
+  ]
+ },
+ "94": {
+  "at": "0x4d6f47",
+  "sites": 3,
+  "writes": [
+   "str16"
+  ]
+ },
+ "95": {
+  "at": "0x4d36ee",
+  "sites": 6,
+  "writes": [
+   "u8",
+   "u8",
+   "u8",
+   "u16"
+  ]
+ },
+ "96": {
+  "at": "0x4f7858",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u8"
+  ]
+ },
+ "97": {
+  "at": "0x4cf61d",
+  "sites": 1,
+  "writes": [
+   "str16",
+   "u32",
+   "u8",
+   "str16"
+  ]
+ },
+ "98": {
+  "at": "0x4dab2e",
+  "sites": 1,
+  "writes": [
+   "u8"
+  ]
+ },
+ "99": {
+  "at": "0x4d4213",
+  "sites": 1,
+  "writes": [
+   "u8",
+   "u16",
+   "u32",
+   "u32",
+   "u32"
+  ]
+ }
 }

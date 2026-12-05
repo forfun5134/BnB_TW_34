@@ -4,6 +4,7 @@
 #   tools/stage_dispatch.py  -> tools/incoming_stage.json   (id -> handler chains)
 #   tools/incoming2.py       -> tools/incoming2.json        (+ docs/02 §4-A)
 #   tools/gen_docs_4a.py     -> docs/02 §4-A table
+#   tools/apply_overrides.py -> folds overrides.json into incoming2/outgoing3
 #   tools/gen_opcode_ts.py   -> server/src/protocol/opcodes.ts
 #   tools/gen_shapes_ts.py   -> server/src/protocol/shapes.ts
 #   tools/purpose.py         -> tools/purpose.json  (per-id string/gate evidence)
@@ -13,7 +14,10 @@
 #   tools/direction_diff.py  -> tools/direction_diff.json (+ docs/04-shared-ids.md)
 #
 # Hand corrections live in tools/overrides.json and are merged by
-# gen_opcode_ts.py; editing the generated files directly gets reverted.
+# apply_overrides.py (into the extraction tables) and gen_opcode_ts.py (into the
+# server).  Editing the generated files directly gets reverted.  To withdraw a
+# correction, move it to the `_removed` block of overrides.json with a reason -
+# deleting the override alone leaves the old row in the table.
 # Running this twice must produce no diff.
 set -e
 cd "$(dirname "$0")"
@@ -21,6 +25,10 @@ cd "$(dirname "$0")"
 cd ..
 python3 tools/stage_dispatch.py > /dev/null
 python3 tools/incoming2.py      > /dev/null
+# Overrides must reach the extraction tables, not only opcodes.ts: cond_audit
+# and verify_schema read incoming2.json directly, so a hand correction was
+# invisible to them and they kept auditing the old value (ids 24/25).
+python3 tools/apply_overrides.py > /dev/null
 python3 tools/gen_opcode_ts.py
 python3 tools/gen_shapes_ts.py
 python3 tools/gen_docs_4a.py
