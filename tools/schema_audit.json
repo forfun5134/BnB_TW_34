@@ -1,0 +1,120 @@
+{
+ "conditional_reads": [
+  {
+   "id": 4,
+   "handler": "sub_5CFA34",
+   "gate": "sub_6550AD(5)",
+   "key": 5,
+   "reads_after": 19,
+   "fields": 29,
+   "reads": 25
+  },
+  {
+   "id": 16,
+   "handler": "sub_4DD3B1",
+   "gate": "sub_6550AD(18)",
+   "key": 18,
+   "reads_after": 1,
+   "fields": 9,
+   "reads": 3
+  },
+  {
+   "id": 59,
+   "handler": "sub_5D59B3",
+   "gate": "sub_6550AD(11)",
+   "key": 11,
+   "reads_after": 3,
+   "fields": 3,
+   "reads": 3
+  },
+  {
+   "id": 199,
+   "handler": "sub_586535",
+   "gate": "sub_655101(4)",
+   "key": 4,
+   "reads_after": 3,
+   "fields": 4,
+   "reads": 3
+  },
+  {
+   "id": 205,
+   "handler": "sub_58A45C",
+   "gate": "sub_655101(8)",
+   "key": 8,
+   "reads_after": 1,
+   "fields": 8,
+   "reads": 1
+  },
+  {
+   "id": 23,
+   "handler": "sub_4DD3B1",
+   "gate": "sub_6550AD(18)",
+   "key": 18,
+   "reads_after": 1,
+   "fields": 9,
+   "reads": 3
+  },
+  {
+   "id": 24,
+   "handler": "sub_4DD3B1",
+   "gate": "sub_6550AD(18)",
+   "key": 18,
+   "reads_after": 1,
+   "fields": 9,
+   "reads": 3
+  },
+  {
+   "id": 25,
+   "handler": "sub_4DD3B1",
+   "gate": "sub_6550AD(18)",
+   "key": 18,
+   "reads_after": 1,
+   "fields": 9,
+   "reads": 3
+  },
+  {
+   "id": 28,
+   "handler": "sub_4DD3B1",
+   "gate": "sub_6550AD(18)",
+   "key": 18,
+   "reads_after": 1,
+   "fields": 9,
+   "reads": 3
+  },
+  {
+   "id": 29,
+   "handler": "sub_4DD3B1",
+   "gate": "sub_6550AD(18)",
+   "key": 18,
+   "reads_after": 1,
+   "fields": 9,
+   "reads": 3
+  }
+ ],
+ "aliased_reads": [
+  {
+   "id": 164,
+   "handler": "sub_549174",
+   "packet": "v3",
+   "also_read_via": [
+    "a2"
+   ]
+  },
+  {
+   "id": 205,
+   "handler": "sub_58A45C",
+   "packet": "v79",
+   "also_read_via": [
+    "a2"
+   ]
+  },
+  {
+   "id": 359,
+   "handler": "sub_5D0728",
+   "packet": "a2",
+   "also_read_via": [
+    "v42"
+   ]
+  }
+ ]
+}

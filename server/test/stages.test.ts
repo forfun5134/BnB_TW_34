@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { STAGE_DEPENDENT, needsStage } from '../src/protocol/stages.ts';
+import { nationId, TW_NATION_BIT, TW_NATION_ID } from '../src/protocol/nation.ts';
 
 /**
  * The stage-dependency table exists because `CStage::sub_4E1393` forwards some
@@ -31,4 +32,16 @@ test('a stage-dependent id is not answered by a flat table', () => {
   // A plain id must not be swept up by the rule.
   expect(needsStage(64)).toBe(false);
   expect(needsStage(353)).toBe(false);
+});
+
+test('nation id follows sub_4DA9B9 exactly, including the order', () => {
+  // Order matters: the original tests bits in this sequence and returns the
+  // first hit, so a mask with several bits set must resolve to the earlier one.
+  expect(nationId(8)).toBe(34);    // taiwan
+  expect(nationId(1)).toBe(197);   // korea
+  expect(nationId(4)).toBe(48);    // china
+  expect(nationId(2)).toBe(4);     // japan
+  expect(nationId(1 | 8)).toBe(197); // korea wins over taiwan
+  expect(nationId(0)).toBe(0);
+  expect(TW_NATION_ID).toBe(nationId(TW_NATION_BIT));
 });

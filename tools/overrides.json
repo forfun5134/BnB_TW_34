@@ -61,7 +61,7 @@
       "writes": [
         "u32"
       ],
-      "why": "Handler sub_5D0728 (CLoginStageChina) reads u8,u8,str16,u32,u8,u8,str16 then answers 359 itself; sender sub_4DC9E8 writes exactly one u32 (sub_4DA9B9)."
+      "why": "Handler sub_5D0728 (CLoginStageChina) reads u8,u8,str16,u32,u8,u8,str16 then answers 359 itself; sender sub_4DC9E8 writes exactly one u32 from sub_4DA9B9. That function is NOT an arbitrary value: it returns a NATION ID - sub_655057(1)->197, (16)->1, (4)->48, (8)->34, (64)->31, (2)->4, else 0. sub_655057(n) is n & nationbit, the same test as sub_655101(n). So on TW (bit 8) the value is 34."
     }
   },
   "incoming": {
