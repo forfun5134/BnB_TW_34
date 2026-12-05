@@ -837,13 +837,15 @@
    "schema": [
     "u16",
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
-    "u16",
-    "u32"
+    "u16"
    ]
   },
   "293": {
@@ -864,9 +866,12 @@
    "schema": [
     "u16",
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16"
@@ -1001,8 +1006,8 @@
    "schema": [
     "u8",
     "u8",
+    "str16",
     "u32",
-    "u8",
     "u8"
    ]
   },
@@ -1076,7 +1081,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "40": {
    "handler": "sub_5CB203",
@@ -1116,7 +1121,7 @@
     "u32",
     "u8"
    ],
-   "recorded": false
+   "recorded": true
   },
   "125": {
    "handler": "sub_4DB54F",
@@ -1159,7 +1164,7 @@
     "u8",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "181": {
    "handler": "sub_5310DF",
@@ -1196,7 +1201,7 @@
     "u8",
     "u8"
    ],
-   "recorded": false
+   "recorded": true
   },
   "205": {
    "handler": "sub_58A45C",
@@ -1217,7 +1222,7 @@
     "u32",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "237": {
    "handler": "sub_4DC567",
@@ -1262,7 +1267,7 @@
     "u16",
     "u8"
    ],
-   "recorded": false
+   "recorded": true
   },
   "255": {
    "handler": "sub_58739C",
@@ -1294,7 +1299,7 @@
     "u32",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "259": {
    "handler": "sub_64436D",
@@ -1308,7 +1313,7 @@
     "u32",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "289": {
    "handler": "sub_589C86",
@@ -1371,7 +1376,7 @@
     "u16",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "293": {
    "handler": "sub_5AC8D6",
@@ -1395,7 +1400,7 @@
     "u32",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "319": {
    "handler": "sub_4E11B6",
@@ -1409,7 +1414,7 @@
     "u32",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "332": {
    "handler": "sub_5E9763",
@@ -1441,7 +1446,7 @@
     "u8",
     "u8"
    ],
-   "recorded": false
+   "recorded": true
   },
   "359": {
    "handler": "sub_5D0728",
@@ -1458,7 +1463,7 @@
     "u8",
     "u8"
    ],
-   "recorded": false
+   "recorded": true
   },
   "364": {
    "handler": "sub_4DF80E",
@@ -1476,7 +1481,7 @@
     "u32",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "1": {
    "handler": "sub_65D0EF",
@@ -1488,7 +1493,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "2": {
    "handler": "sub_65D0EF",
@@ -1500,7 +1505,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "3": {
    "handler": "sub_65D0EF",
@@ -1512,7 +1517,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "8": {
    "handler": "sub_65D0EF",
@@ -1524,7 +1529,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   }
  }
 }

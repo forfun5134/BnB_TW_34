@@ -5,8 +5,40 @@
 
 export type FieldType = 'u8' | 'u16' | 'u32' | 'str16' | 'bytes' | 'stream';
 
+/**
+ * The two directions are easy to confuse - both tables are keyed by packet id
+ * and both list fields in wire order - so the types spell out which one is
+ * which.  `decodePayload()` consumes CLIENT_TO_SERVER only; reading a
+ * SERVER_TO_CLIENT schema with it yields 'no-schema' at runtime, which has
+ * caused two wrong turns already.
+ */
+/** What the CLIENT writes: decoded by decodePayload(). */
+export type ClientToServer = { at: string; writes: FieldType[] };
+/** What the SERVER writes: built by the helpers in outgoing.ts. */
+export type ServerToClient = {
+  handler: string; stage: string; fields: FieldType[]; strs: string[];
+  exact: boolean; require?: number;
+  /**
+   * Count-driven list: after field `after`, repeat `of` `count` times.
+   * `slots` overrides the repetition count with a fixed number, and
+   * `optional` means each repetition starts with a presence byte and the
+   * rest of `then` only follows when it is non-zero (sub_5D0728, id 359).
+   */
+  lists?: { after: number; of: FieldType[];
+            /** fixed repetition count; 'count' = as many as the payload holds */
+            slots?: number | 'count';
+            /** each repetition starts with a presence byte */
+            optional?: boolean; then?: FieldType[];
+            /** repetition sits inside another repetition */
+            inner?: boolean }[];
+};
+
 /** Client -> server payload layout, in write order (see docs/02 §1.2). */
-export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
+/**
+ * CLIENT -> SERVER.  Despite the name, `OUTGOING` means "sent by the client":
+ * these are the payloads `decodePayload()` understands.
+ */
+export const OUTGOING: Record<number, ClientToServer> = {
   3: { at: '0x4b1a3f', writes: ['str16', 'u8', 'str16'] },
   4: { at: '0x4b1cae', writes: ['u8', 'str16', 'str16', 'u8', 'str16', 'str16', 'u8', 'u8', 'str16', 'u8', 'str16', 'str16', 'u8', 'str16', 'u8', 'str16', 'u8', 'str16', 'str16', 'str16', 'str16', 'str16', 'str16', 'u8'] },
   // sub_4C1124: u8, u32, then u16 only when sub_6550AD(5); the generator also saw the ctor's u16.
@@ -195,25 +227,20 @@ export const OUTGOING: Record<number, { at: string; writes: FieldType[] }> = {
 };
 
 /** Server -> client ids and the handler that consumes them (docs/02 §4-A). */
-export const INCOMING: Record<
-  number,
-  { handler: string; stage: string; fields: FieldType[]; strs: string[];
-    exact: boolean; require?: number;
-    /** count-driven list: after field `after`, repeat `of` `count` times */
-    lists?: { after: number; of: FieldType[] }[] }
-> = {
-  1: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
-  2: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
-  3: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
+/** SERVER -> CLIENT: what we send, and the handler that will read it. */
+export const INCOMING: Record<number, ServerToClient> = {
+  1: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, lists: [{ after: 0, of: ['u16'] }] },
+  2: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, lists: [{ after: 0, of: ['u16'] }] },
+  3: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, lists: [{ after: 0, of: ['u16'] }] },
   4: { handler: 'sub_5CFA34', stage: 'CLoginStageChina', fields: ['u8', 'u8', 'u8', 'u8', 'u16', 'u16', 'u8', 'u8', 'u8', 'u16', 'u8', 'u32', 'u32', 'u8', 'u32', 'u8', 'u16', 'u8', 'u16', 'u16', 'u32', 'u8', 'u8', 'u16'], strs: ["ErrWrongReservedPwd", "ErrLoginConnectionForbiddenUntil", "ErrLoginConnectionForbidden", "ErrLoginUnknown"], exact: true },
   5: { handler: 'sub_5CE20D', stage: 'CLoginStageChina', fields: ['u8', 'u8'], strs: ["ErrInCheckingId", "ErrAlreadyId", "ErrIdOk"], exact: true },
   6: { handler: 'sub_5CE457', stage: 'CLoginStageChina', fields: ['u8'], strs: ["ErrInRegisteringId", "ErrAlreadyId"], exact: true },
   7: { handler: 'sub_5D7652', stage: 'CSelectServerStage', fields: ['u8', 'u8', 'u32', 'u32', 'u16'], strs: ["ErrDisconnect", "ErrCannotConnect", "PremiumRecommend", "ErrVersionMisMatch"], exact: true },
-  8: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false },
+  8: { handler: 'sub_65D0EF', stage: 'CStage', fields: ['u16', 'u16'], strs: [], exact: false, lists: [{ after: 0, of: ['u16'] }] },
   9: { handler: 'sub_4DAA8D', stage: 'CStage', fields: ['u32'], strs: [], exact: true },
   10: { handler: 'sub_65D2A1', stage: 'CStage', fields: [], strs: [], exact: true },
   11: { handler: 'sub_5CF0D6', stage: 'CLoginStageChina', fields: ['stream'], strs: [], exact: true },
-  12: { handler: 'sub_5CDCEE', stage: 'CLoginStageChina', fields: ['u16', 'u16'], strs: [], exact: true },
+  12: { handler: 'sub_5CDCEE', stage: 'CLoginStageChina', fields: ['u16', 'u16'], strs: [], exact: true, lists: [{ after: 0, of: ['u16'] }] },
   13: { handler: 'vtbl+192', stage: 'CStage', fields: [], strs: [], exact: true },
   14: { handler: 'vtbl+200', stage: 'CStage', fields: [], strs: [], exact: true },
   15: { handler: 'sub_5D81AD', stage: 'CSelectServerStage', fields: [], strs: ["GuildUserOnly"], exact: true },
@@ -241,7 +268,7 @@ export const INCOMING: Record<
   44: { handler: 'sub_5CE8B9', stage: 'CLoginStageChina', fields: ['u8'], strs: ["ErrorAddSSN", "ErrInRegisteringId", "ErrAlreadyId"], exact: true },
   45: { handler: 'sub_5CEC84', stage: 'CLoginStageChina', fields: ['u8', 'str16', 'str16', 'str16'], strs: ["ErrAlreadyId", "ErrInRegisteringId"], exact: true, require: 1 },
   47: { handler: 'sub_4CC803', stage: 'CChatStage', fields: ['str16'], strs: [], exact: true },
-  48: { handler: 'sub_4BF108', stage: 'CSelectServerStage', fields: ['u32', 'u8'], strs: [], exact: true },
+  48: { handler: 'sub_4BF108', stage: 'CSelectServerStage', fields: ['u32', 'u8'], strs: [], exact: true, lists: [{ after: -1, of: ['u32', 'u8'] }, { after: -1, of: ['u8'], slots: 16, inner: true }] },
   50: { handler: 'sub_4DBDE4', stage: 'CSelectServerStage', fields: ['u32', 'u32'], strs: [], exact: true },
   55: { handler: 'sub_4C89B0', stage: 'CChatStage', fields: ['u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32', 'u32'], strs: [], exact: true },
   56: { handler: 'sub_4CD513', stage: 'CChatStage', fields: ['u32', 'u32', 'str16', 'str16'], strs: ["BasketItemPrize%d", "GachaponItemPrize%d"], exact: true },
@@ -285,7 +312,7 @@ export const INCOMING: Record<
   125: { handler: 'sub_4DB54F', stage: 'CStage', fields: ['u8', 'u8', 'u8'], strs: [], exact: true, lists: [{ after: 0, of: ['u8', 'u8'] }] },
   135: { handler: 'sub_4D921F', stage: 'CSessionStage', fields: ['u8', 'u8'], strs: [], exact: true, lists: [{ after: -1, of: ['u8', 'u8'] }] },
   136: { handler: 'inline', stage: 'CSessionStage', fields: [], strs: [], exact: true },
-  139: { handler: 'sub_5746EC', stage: 'CTutorialComponent', fields: ['u8', 'u16', 'u8', 'u32'], strs: [], exact: true },
+  139: { handler: 'sub_5746EC', stage: 'CTutorialComponent', fields: ['u8', 'u16', 'u8', 'u32'], strs: [], exact: true, lists: [{ after: 0, of: ['u16', 'u8', 'u32'] }] },
   140: { handler: 'sub_5745FF', stage: 'CTutorialComponent', fields: ['u16', 'u8', 'u32', 'u32', 'u32', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u16'], strs: [], exact: true },
   142: { handler: 'sub_573E6C', stage: 'CTutorialComponent', fields: ['u8', 'u16', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
   143: { handler: 'sub_573E09', stage: 'CTutorialComponent', fields: ['u8', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
@@ -300,7 +327,7 @@ export const INCOMING: Record<
   164: { handler: 'sub_549174', stage: 'CStageClearComponent', fields: ['u8', 'u8', 'u16', 'u16', 'u32'], strs: ["SomeoneRescuedAnother"], exact: true },
   174: { handler: 'sub_5741C3', stage: 'CTutorialComponent', fields: ['u8', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
   181: { handler: 'sub_5310DF', stage: 'CBulaComponent', fields: ['u8', 'u8', 'u8', 'u8'], strs: [], exact: true, lists: [{ after: 0, of: ['u8', 'u8', 'u8'] }] },
-  182: { handler: 'sub_531842', stage: 'CBulaComponent', fields: ['u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
+  182: { handler: 'sub_531842', stage: 'CBulaComponent', fields: ['u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true, lists: [{ after: 0, of: ['u8', 'u8'] }, { after: 1, of: ['u8', 'u8', 'u8', 'u8'] }] },
   187: { handler: 'sub_4D4679', stage: 'CChattingStage', fields: ['u8'], strs: ["AdminControlRoom%d"], exact: true },
   188: { handler: 'vtbl+304', stage: 'CChattingStage', fields: [], strs: [], exact: true },
   190: { handler: 'sub_4D9264', stage: 'CSessionStage', fields: ['u8'], strs: [], exact: true },
@@ -315,7 +342,7 @@ export const INCOMING: Record<
   202: { handler: 'sub_60F3F8', stage: 'CShopStageNew', fields: ['u8', 'u32', 'u32'], strs: ["%s?NXID=%s&CHID=CABB", "open"], exact: true },
   203: { handler: 'sub_595DA6', stage: '', fields: ['u8', 'u32', 'u32'], strs: ["SSNMismatched", "NexonPassMismatched", "ErrorWhileDeletingItems"], exact: true },
   204: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
-  205: { handler: 'sub_58A45C', stage: 'CShopStageNew', fields: ['u8', 'u32', 'bytes', 'u32', 'u32', 'u32', 'u32', 'u16'], strs: ["UseItemCoupon", "ValidFor", "Each", "ReceivePresent"], exact: true },
+  205: { handler: 'sub_58A45C', stage: 'CShopStageNew', fields: ['u8', 'u32', 'bytes', 'u32', 'u32', 'u32', 'u32', 'u16'], strs: ["UseItemCoupon", "ValidFor", "Each", "ReceivePresent"], exact: true, lists: [{ after: 0, of: ['u32'] }, { after: 2, of: ['u32'] }, { after: 3, of: ['u32', 'u32', 'u32', 'u32'] }] },
   206: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
   207: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
   208: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
@@ -353,7 +380,7 @@ export const INCOMING: Record<
   240: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
   241: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
   242: { handler: 'sub_49C1ED', stage: '', fields: ['u8'], strs: ["NotEnoughLucci", "ReceiverMsgBoxFull", "WrongLengthSMS", "CannotSendMsgMySelf"], exact: true },
-  243: { handler: 'sub_49CDCF', stage: '', fields: ['u8', 'u8', 'u32', 'str16', 'str16', 'u16', 'u16', 'u16', 'u16', 'u8'], strs: ["%02d/%02d %02d:%02d", "MsgBoxIsFull"], exact: true },
+  243: { handler: 'sub_49CDCF', stage: '', fields: ['u8', 'u8', 'u32', 'str16', 'str16', 'u16', 'u16', 'u16', 'u16', 'u8'], strs: ["%02d/%02d %02d:%02d", "MsgBoxIsFull"], exact: true, lists: [{ after: 0, of: ['u32', 'str16', 'str16', 'u16', 'u16', 'u16', 'u16', 'u8'] }, { after: 1, of: ['u8'] }] },
   244: { handler: 'sub_497DFC', stage: '', fields: ['u8'], strs: [], exact: true },
   245: { handler: 'sub_497E13', stage: '', fields: ['u8'], strs: [], exact: true },
   246: { handler: 'sub_4C811E', stage: 'CChatStage', fields: ['str16', 'u32'], strs: [], exact: false },
@@ -362,8 +389,8 @@ export const INCOMING: Record<
   249: { handler: 'sub_4CC866', stage: 'CChatStage', fields: ['u32', 'u32', 'u8'], strs: [], exact: true },
   255: { handler: 'sub_58739C', stage: 'CShopStageNew', fields: ['u8', 'u32', 'stream', 'u32', 'u32'], strs: ["ErrorBuying"], exact: true },
   257: { handler: 'inline', stage: '', fields: [], strs: [], exact: true },
-  258: { handler: 'sub_646C3A', stage: '', fields: ['u32', 'u32', 'u32', 'u32'], strs: ["ErrorBasketInfoEmpty"], exact: true },
-  259: { handler: 'sub_64436D', stage: '', fields: ['u32', 'u32', 'u32'], strs: [], exact: true },
+  258: { handler: 'sub_646C3A', stage: '', fields: ['u32', 'u32', 'u32', 'u32'], strs: ["ErrorBasketInfoEmpty"], exact: true, lists: [{ after: 0, of: ['u32'] }] },
+  259: { handler: 'sub_64436D', stage: '', fields: ['u32', 'u32', 'u32'], strs: [], exact: true, lists: [{ after: 0, of: ['u32', 'u32'] }] },
   260: { handler: 'inline', stage: 'CStage', fields: [], strs: [], exact: true },
   261: { handler: 'sub_5DEC5A', stage: 'CUserMarketStage', fields: [], strs: [], exact: true },
   262: { handler: 'sub_593DF2', stage: '', fields: [], strs: [], exact: true },
@@ -396,8 +423,8 @@ export const INCOMING: Record<
   289: { handler: 'sub_589C86', stage: 'CUserMarketStage', fields: ['str16', 'u32', 'u32'], strs: ["%s[%s] ", "UMItemExpired1", "UMItemExpired2"], exact: true, lists: [{ after: 1, of: ['u32'] }] },
   290: { handler: 'sub_589F59', stage: 'CUserMarketStage', fields: ['str16', 'u32', 'u32'], strs: ["[%s] ", "UMItemSold1"], exact: true, lists: [{ after: 1, of: ['u32'] }] },
   291: { handler: 'sub_5DEC81', stage: 'CUserMarketStage', fields: ['str16', 'u32', 'u32'], strs: [], exact: true, lists: [{ after: 1, of: ['u32'] }] },
-  292: { handler: 'sub_5AC6F9', stage: '', fields: ['u16', 'u32', 'u8', 'u16', 'u32', 'u32', 'u32', 'u16', 'u32'], strs: [], exact: true },
-  293: { handler: 'sub_5AC8D6', stage: '', fields: ['u16', 'u32', 'u8', 'u16', 'u32', 'u32', 'u32', 'u16'], strs: ["NoSearchResult"], exact: true },
+  292: { handler: 'sub_5AC6F9', stage: '', fields: ['u16', 'u32', 'str16', 'str16', 'u8', 'u16', 'u32', 'str16', 'u32', 'u32', 'u16'], strs: [], exact: true, lists: [{ after: 0, of: ['u32', 'str16', 'str16', 'u8', 'u16', 'u32', 'str16', 'u32', 'u32', 'u16'] }] },
+  293: { handler: 'sub_5AC8D6', stage: '', fields: ['u16', 'u32', 'str16', 'str16', 'u8', 'u16', 'u32', 'str16', 'u32', 'u32', 'u16'], strs: ["NoSearchResult"], exact: true, lists: [{ after: 0, of: ['u32', 'str16', 'str16', 'u8', 'u16', 'u32', 'str16', 'u32', 'u32', 'u16'] }] },
   294: { handler: 'sub_5B78E7', stage: 'CStage', fields: ['u32', 'u8', 'u32', 'u16', 'u32', 'u16', 'u32', 'u32'], strs: [], exact: false },
   295: { handler: 'sub_5B78E7', stage: 'CStage', fields: ['u32', 'u8', 'u32', 'u16', 'u32', 'u16', 'u32', 'u32'], strs: [], exact: false },
   296: { handler: 'sub_5AEFAE', stage: '', fields: ['u8', 'u32'], strs: ["MakeGuildSuccess", "GuildCreatFail"], exact: true },
@@ -419,22 +446,22 @@ export const INCOMING: Record<
   316: { handler: 'vtbl+152', stage: '', fields: [], strs: [], exact: true },
   317: { handler: 'inline', stage: 'CStage', fields: [], strs: [], exact: true },
   318: { handler: 'sub_4DC913', stage: 'CStage', fields: ['u16', 'u32', 'u32'], strs: [], exact: true },
-  319: { handler: 'sub_4E11B6', stage: 'CStage', fields: ['u16', 'u32', 'u32', 'u32'], strs: [], exact: true },
+  319: { handler: 'sub_4E11B6', stage: 'CStage', fields: ['u16', 'u32', 'u32', 'u32'], strs: [], exact: true, lists: [{ after: 0, of: ['u32'], slots: 'count' }, { after: 1, of: ['u32'], slots: 'count' }, { after: 2, of: ['u32'], slots: 'count' }] },
   320: { handler: 'sub_4DC9E8', stage: 'CStage', fields: [], strs: [], exact: true },
   322: { handler: 'inline', stage: 'CStage', fields: [], strs: [], exact: true },
   323: { handler: 'inline', stage: 'CChatStage', fields: [], strs: [], exact: true },
   324: { handler: 'inline', stage: 'CChatStage', fields: [], strs: [], exact: true },
   332: { handler: 'sub_5E9763', stage: 'CSquareStage', fields: ['u16', 'bytes'], strs: [], exact: true, lists: [{ after: 0, of: ['bytes'] }] },
-  342: { handler: 'sub_5F09D7', stage: 'CSquareStage', fields: ['u8', 'u32', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true },
+  342: { handler: 'sub_5F09D7', stage: 'CSquareStage', fields: ['u8', 'u32', 'u8', 'u8', 'u8', 'u8', 'u8'], strs: [], exact: true, lists: [{ after: 0, of: ['u32'] }, { after: 2, of: ['u8', 'u8', 'u8', 'u8'] }] },
   353: { handler: 'sub_596A60', stage: '', fields: ['u8', 'u32', 'u8'], strs: ["NotGuildMember", "NotGuildMaster", "UseInvalidItem", "GuildMarkChanged"], exact: true },
   356: { handler: 'sub_596D8D', stage: '', fields: ['u8', 'u32', 'u8'], strs: ["NotGuildMember", "NotGuildMaster", "UseInvalidItem", "GuildMemberLimitChanged"], exact: true },
   357: { handler: 'sub_5CF2CD', stage: 'CLoginStageChina', fields: ['u8', 'u8'], strs: [], exact: true },
   358: { handler: 'sub_5CF44A', stage: 'CLoginStageChina', fields: ['u8', 'u8', 'u8'], strs: [], exact: true },
-  359: { handler: 'sub_5D0728', stage: 'CLoginStageChina', fields: ['u8', 'u8', 'u32', 'u8', 'u8'], strs: ["ECardPWAuthFail", "ECardLockedWait", "ECardPWLengthShort", "ECardNeedECardNumber"], exact: true },
+  359: { handler: 'sub_5D0728', stage: 'CLoginStageChina', fields: ['u8', 'u8', 'str16', 'u32', 'u8'], strs: ["ECardPWAuthFail", "ECardLockedWait", "ECardPWLengthShort", "ECardNeedECardNumber"], exact: true, lists: [{ after: 0, of: ['u8'], slots: 2, optional: true, then: ['str16', 'u32', 'u8'] }] },
   361: { handler: 'sub_4D025E', stage: 'CChatStage', fields: ['u8', 'u8'], strs: ["TimeGiftWinningMsg"], exact: true },
   362: { handler: 'inline', stage: 'CStage', fields: [], strs: [], exact: true },
   363: { handler: 'sub_4DBFD2', stage: 'CStage', fields: [], strs: [], exact: true },
-  364: { handler: 'sub_4DF80E', stage: 'CStage', fields: ['u8', 'u8', 'u8', 'u32', 'u16', 'u32', 'u32'], strs: [], exact: true },
+  364: { handler: 'sub_4DF80E', stage: 'CStage', fields: ['u8', 'u8', 'u8', 'u32', 'u16', 'u32', 'u32'], strs: [], exact: true, lists: [{ after: 0, of: ['u32', 'u32'] }] },
   365: { handler: 'sub_4DC058', stage: 'CStage', fields: [], strs: [], exact: true },
   366: { handler: 'sub_584719', stage: 'CShopStageNew', fields: [], strs: [], exact: true },
   367: { handler: 'sub_4DC06A', stage: 'CStage', fields: [], strs: [], exact: true },
@@ -442,3 +469,17 @@ export const INCOMING: Record<
   374: { handler: 'vtbl+216', stage: 'CStage', fields: [], strs: [], exact: true },
   381: { handler: 'inline', stage: 'CStage', fields: [], strs: [], exact: true },
 };
+
+/**
+ * Which table an id belongs to, for assertions and for anyone who reached for
+ * the wrong one.  An id may legitimately be in both (the client sends it and
+ * the server answers with the same id).
+ */
+export function directionOf(pid: number): 'client->server' | 'server->client' | 'both' | 'unknown' {
+  const up = OUTGOING[pid] !== undefined;
+  const down = INCOMING[pid] !== undefined;
+  if (up && down) return 'both';
+  if (up) return 'client->server';
+  if (down) return 'server->client';
+  return 'unknown';
+}

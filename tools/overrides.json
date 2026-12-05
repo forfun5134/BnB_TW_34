@@ -117,7 +117,7 @@
           ]
         }
       ],
-      "why": "sub_4DC567: u16 n, then `for (i=v2; i; --i)` reading four u16 (v3,v4,v5,v7)."
+      "why": "sub_4DC567: u16 n, then `for (i=v2;i;--i)` reading four u16."
     },
     "181": {
       "lists": [
@@ -202,6 +202,364 @@
         }
       ],
       "why": "sub_5E9763: u16 n, then n x sub_722A50(a2,&v6,8) - 8 raw bytes each (FieldType has no u64, so 'bytes')."
+    },
+    "1": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+    },
+    "2": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+    },
+    "3": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+    },
+    "8": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_65D0EF: u16 (compared to the local table length) then `do { sub_722920 } while` count times - same shape as id 12."
+    },
+    "12": {
+      "fields": [
+        "u16",
+        "u16"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_5CDCEE: u16 count, then count x u16 (sub_65CFDB stores each)."
+    },
+    "139": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16",
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_5746EC: u8 n, then `for (i=v3;i;--i)` reading u16,u8,u32."
+    },
+    "182": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8",
+            "u8"
+          ]
+        },
+        {
+          "after": 1,
+          "of": [
+            "u8",
+            "u8",
+            "u8",
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_531842: u8 n then n x {u8,u8}; u8 m then m x {u8 x4}. Two independent counted groups."
+    },
+    "205": {
+      "fields": [
+        "u8",
+        "u32",
+        "bytes",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u16"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32"
+          ]
+        },
+        {
+          "after": 2,
+          "of": [
+            "u32"
+          ]
+        },
+        {
+          "after": 3,
+          "of": [
+            "u32",
+            "u32",
+            "u32",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_58A45C: three counted groups (u8 n then n x u32; u8 then n x u32; u8 then n x 4 u32)."
+    },
+    "243": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "str16",
+            "str16",
+            "u16",
+            "u16",
+            "u16",
+            "u16",
+            "u8"
+          ]
+        },
+        {
+          "after": 1,
+          "of": [
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_49CDCF: u8 n then n x the 8-field record; u8 m then m x u8 at the tail."
+    },
+    "258": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_646C3A: u32 n (`v10 != 0` guard) then `for (i=v10;i;--i)` reading u32."
+    },
+    "259": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_64436D: u32 n then `do { u32; u32 } while`."
+    },
+    "292": {
+      "fields": [
+        "u16",
+        "u32",
+        "str16",
+        "str16",
+        "u8",
+        "u16",
+        "u32",
+        "str16",
+        "u32",
+        "u32",
+        "u16"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "str16",
+            "str16",
+            "u8",
+            "u16",
+            "u32",
+            "str16",
+            "u32",
+            "u32",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_5AC6F9: u16 n, then n x the 10-field row above. The extracted schema listed no str16 at all and only 7-9 fields - the row has three sub_7236A0 reads."
+    },
+    "342": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32"
+          ]
+        },
+        {
+          "after": 2,
+          "of": [
+            "u8",
+            "u8",
+            "u8",
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_5F09D7: u32 n then n x u32; u8 m then `do` m x {u8 x4}."
+    },
+    "359": {
+      "fields": [
+        "u8",
+        "u8",
+        "str16",
+        "u32",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8"
+          ],
+          "slots": 2,
+          "optional": true,
+          "then": [
+            "str16",
+            "u32",
+            "u8"
+          ]
+        }
+      ],
+      "why": "sub_5D0728: u8 mode; if 0, `for (Buf2=0;Buf2<2;++Buf2)` reads a PRESENCE u8 per slot and, only when it is non-zero, str16 + u32 + u8. Earlier schemas had this as a flat u8,u8,u32,u8,u8."
+    },
+    "364": {
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DF80E: u8 n then `do { u32; u32 } while`."
+    },
+    "41": {
+      "why": "sub_5CCB9B: u8 n, u16 (compared against 1024/1025), then ONE u8 inside the loop guarded by that range check - not a per-entry record."
+    },
+    "293": {
+      "fields": [
+        "u16",
+        "u32",
+        "str16",
+        "str16",
+        "u8",
+        "u16",
+        "u32",
+        "str16",
+        "u32",
+        "u32",
+        "u16"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "str16",
+            "str16",
+            "u8",
+            "u16",
+            "u32",
+            "str16",
+            "u32",
+            "u32",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_5AC8D6: u16 n, then n x the 10-field row above. The extracted schema listed no str16 at all and only 7-9 fields - the row has three sub_7236A0 reads."
+    },
+    "48": {
+      "fields": [
+        "u32",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": -1,
+          "of": [
+            "u32",
+            "u8"
+          ]
+        },
+        {
+          "after": -1,
+          "of": [
+            "u8"
+          ],
+          "slots": 16,
+          "inner": true
+        }
+      ],
+      "why": "sub_4BF108: `do { u32; u8; } while (a2[7] < a2[6])` - the repeat count is the reader's own position vs end, i.e. read to end of payload, NOT a count field (after:-1). Each entry also carries a fixed 16 x u8 array. The extracted u32,u8 explains only one entry."
+    },
+    "319": {
+      "fields": [
+        "u16",
+        "u32",
+        "u32",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 1,
+          "of": [
+            "u32"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 2,
+          "of": [
+            "u32"
+          ],
+          "slots": "count"
+        }
+      ],
+      "why": "sub_4E11B6: u16 n (sub_442833 sizes a vector with it); then THREE separate loops each iterating sub_438F32(v18) == n times and reading one u32 per iteration. So the payload is 3n u32, not 3."
     }
   }
 }

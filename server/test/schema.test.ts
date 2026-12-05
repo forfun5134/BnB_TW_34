@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { OUTGOING, INCOMING, type FieldType } from '../src/protocol/opcodes.ts';
+import { OUTGOING, INCOMING, directionOf, type FieldType } from '../src/protocol/opcodes.ts';
 import { Writer } from '../src/protocol/table.ts';
 import { registrationMessage } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
@@ -184,3 +184,35 @@ for (const { pid, group } of LIST_SHAPES) {
     expect(schema.fields).toEqual([schema.fields[0], ...group]);
   });
 }
+
+/**
+ * Direction guard.
+ *
+ * `OUTGOING` is what the client sends (decodePayload reads it); `INCOMING` is
+ * what we send.  Two separate pieces of work went wrong by reaching for the
+ * reply schema while building a decode path, so the directions are now stated
+ * here explicitly and caught by `tsc` as well (distinct types).
+ */
+test('ids we send are server->client, not decodable payloads', () => {
+  // Ids whose schema is a REPLY shape (built by outgoing.ts helpers).
+  for (const pid of [7, 12, 30, 39, 43, 44, 45]) {
+    expect(directionOf(pid)).toMatch(/server->client|both/);
+  }
+  expect(directionOf(125)).toBe('server->client');
+  expect(directionOf(40)).toBe('server->client');
+  expect(directionOf(237)).toBe('server->client');
+  // Genuine client->server requests keep a decode schema.
+  for (const pid of [4, 5, 6, 9, 20, 64]) {
+    expect(directionOf(pid)).toMatch(/client->server|both/);
+  }
+  // id 50 is in the RECEIVE table only (sub_4DBDE4 reads two u32), so by the
+  // table semantics it is server->client: we never recovered a client sender
+  // for it.  Listing it as a client payload was a mistake this helper caught.
+  expect(directionOf(50)).toBe('server->client');
+});
+
+test('a reply-only id has no decode schema', () => {
+  // The failure mode: decodePayload() on a server->client id silently reports
+  // 'no-schema', which reads like a missing analysis rather than a wrong table.
+  expect(decodePayload(125, new Writer(true).u8(1).u8(2).u8(3).finish()).quality).toBe('no-schema');
+});
