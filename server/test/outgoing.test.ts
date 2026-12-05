@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { Reader, Writer } from '../src/protocol/table.ts';
 import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
-  chatLines, chatLineRaw, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
+  chatLines, chatLineRaw, serverListUpdate, marketResult, statusByte, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
   checkIdResult, registerResult, serverListAbsent, userInfoSingle,
   SIGNAL_ONLY, signal,
@@ -333,4 +333,22 @@ test('signal() refuses an id whose reader expects fields', () => {
   expect(() => signal(7)).toThrow();
   expect(() => signal(12)).toThrow();
   expect(signal(15).length).toBe(0);
+});
+
+test('market replies never report success 0 as "connected"', () => {
+  // The client prints UMCannotConnectToUserMarket when the leading status byte
+  // is 0, so a bare ack would tell the player the auction house is down.  A
+  // server with no market says "connected, nothing listed": 1 with an empty list.
+  const r = marketResult(1);
+  const walk = new Reader(r, true);
+  expect(walk.u8()).toBe(1);      // ok / connected
+  expect(walk.u8()).toBe(0);      // detail
+  expect(walk.u16()).toBe(0);     // code
+  expect(walk.u8()).toBe(0);      // row count closes the packet
+  expect(walk.remaining).toBe(0);
+
+  const sb = new Reader(statusByte(0), true);
+  expect(sb.remaining).toBe(1);
+  expect(sb.u8()).toBe(0);        // exactly one byte, nothing else
+  expect(sb.remaining).toBe(0);
 });

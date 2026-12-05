@@ -23,3 +23,5 @@ python3 tools/gen_docs_4a.py
 python3 tools/purpose.py --json tools/purpose.json > /dev/null
 python3 tools/replies.py --json tools/replies.json > /dev/null
 python3 tools/protocol_atlas.py
+# server_gap.py reads the running bun registry, so it is advisory only and is
+# NOT part of the deterministic chain.

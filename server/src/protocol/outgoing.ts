@@ -450,6 +450,33 @@ export const SIGNAL_ONLY: readonly number[] = [
   15, 153, 320, 363, 365, 366, 367,
 ];
 
+/**
+ * id 328 — user-market operation result (`u8 ok, u8 detail, u16 code, u8 n`).
+ *
+ * Sent in answer to several market requests (284/285/286/288).  The client's own
+ * strings say what the leading `u8` means: it prints "UMSuccess…" for a non-zero
+ * status ("UMSuccessRegisterItemToMarket", "UMSuccessStopSelling",
+ * "UMSuccessBuyItem") and "UMCannotConnectToUserMarket" otherwise.  So 0 is the
+ * failure wording, not a neutral ack — answering 0 would tell the player the
+ * market is unreachable.
+ *
+ * The trailing `u8` is always read (sub_5DD930 family) and is the row count of
+ * whatever list follows, so 0 closes the packet.
+ */
+export function marketResult(ok = 1, detail = 0, code = 0): Uint8Array {
+  return new Writer(true).u8(ok).u8(detail).u16(code).u8(0).finish();
+}
+
+/**
+ * id 98 — a single market/shop status byte (`u8`), the answer to 280.
+ *
+ * `sub_7228C0` is the only read, so exactly one byte.  0 is the neutral
+ * "nothing to report" value.
+ */
+export function statusByte(v = 0): Uint8Array {
+  return new Writer(true).u8(v).finish();
+}
+
 /** An empty payload for a `SIGNAL_ONLY` id.  Throws if the id is not one. */
 export function signal(pid: number): Uint8Array {
   if (!SIGNAL_ONLY.includes(pid)) {

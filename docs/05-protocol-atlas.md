@@ -54,12 +54,14 @@ they have **no row in the table below**. Enumerating every
 
 ## What the client sends back
 
-After receiving an id, the client often sends something of its own. This
-is the closest thing to a statement of purpose the binary gives: a
-request/response pair. Collected by `tools/replies.py`, which follows the
-call graph outwards but only into callees that are handed the same stage.
+After receiving an id, the client often sends something of its own. Read
+this as **a push the server makes, and the traffic it should expect next**
+— NOT as "reply to X with Y". The ids in the right-hand column are packets
+the *client* emits, so the server has to be able to **receive** them.
+Collected by `tools/replies.py`, which follows the call graph outwards but
+only into callees that are handed the same stage.
 
-| on receiving | client sends | how |
+| server sends | client then sends | how it was found |
 |---|---|---|
 | 4 | 10 | direct |
 | 7 | 6 | via a helper |
@@ -99,10 +101,10 @@ call graph outwards but only into callees that are handed the same stage.
 | 358 | 1, 386 | direct |
 | 359 | 1, 387 | direct |
 
-37 of 148 handler rows send something back. The rest are
-fire-and-forget from the client's point of view — they update the UI and
-say nothing. A server therefore does not need a reply for every request,
-but it does need one for the ids listed above.
+37 of 148 inbound handler rows cause the client to send
+something afterwards. The other 111 are fire-and-forget from the client's
+point of view: they update the UI and say nothing, so the server needs no
+reply and will receive nothing further.
 
 ## All packets
 
