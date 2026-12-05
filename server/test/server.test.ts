@@ -136,6 +136,21 @@ test('Game 通道：登录推送 192→2→1→51，频道、聊天、心跳、�
     c.sendGame(4, new Writer().u8(1).u16(1));
     await sleep(200);
     assert.ok(c.game.map((f) => f.opcode).includes(11), `expect 11 in ${c.game.map((f) => f.opcode)}`);
+    {
+      // S2C 11 = 频道表：u8 present(0=用本地 channel2_??.ssd) + blob（docs/11 §1）
+      const ch = c.game.find((f) => f.opcode === 11)!;
+      assert.equal(ch.payload[0], 0, 'present 应为 0');
+      assert.equal(ch.payload[5], 0x18, 'blob 魔数');
+      const { payload } = unpackBlob(ch.payload.subarray(1), true);
+      assert.equal(payload.length, 2);
+    }
+    {
+      // S2C 12 = u16 BE count + count×u8，无字符串（docs/11 §2）
+      const us = c.game.find((f) => f.opcode === 12)!;
+      const n = (us.payload[0] << 8) | us.payload[1];
+      assert.equal(n, 8);
+      assert.equal(us.payload.length, 2 + n);
+    }
 
     // 聊天
     c.game.length = 0;

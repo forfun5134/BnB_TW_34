@@ -58,13 +58,24 @@ export const S2C = {
 } as const;
 
 const enc: Record<number, Encoder> = {
-  [S2C.ChannelInfo]: (w, p: { channelId: number }) => {
-    w.u32(p.channelId);
+  /**
+   * S2C 11 = **频道表**（docs/11 §1）：`u8 present` + blob(u16 n + n×13 字段)。
+   * present=0 时客户端读本地 `channel2_??.ssd`（安全默认）。
+   * 布局必须逐字节精确，否则客户端抛 `not enough decode buffer`。
+   */
+  [S2C.ChannelInfo]: (w, p: { payload?: Uint8Array; present?: number }) => {
+    w.u8(p.present ?? 0).raw(wrapBlobForNetwork(p.payload ?? new Uint8Array([0, 0])));
   },
+  /** S2C 12 = 频道成员状态字节（docs/11 §2）：u16 BE count + count×u8，无字符串 */
   [S2C.ChannelUsers]: (w, p: { users: number[] }) => {
     w.u16(p.users.length);
     for (const u of p.users) w.u8(u);
   },
+  /**
+   * S2C 16 = 天梯/等级刷新（docs/11 §3），**不是房间快照**。
+   * 后三个 u32 会触发客户端覆写 fxstock.ini / packagemap.ini / stringtable.ini，
+   * 必须填客户端自己上报的版本号；MVP 默认不发。
+   */
   [S2C.RoomSnapshot]: (w, p: { a: number; b: number; c: number; d: number[] }) => {
     w.u8(p.a).u8(p.b).u8(p.c);
     for (let i = 0; i < 5; i++) w.u32(p.d[i] ?? 0);
