@@ -75,11 +75,13 @@ server/
 | 未還原 sender 的 id 會標記而非亂猜 | `schema.test.ts` | ✅ |
 | incoming 每個 id 都有 handler | `schema.test.ts` | ✅ |
 | id 43/44 帳號檢查與註冊回應 | `outgoing.test.ts` | ✅ |
+| 每個 handler 對截斷/垃圾 payload 都不拋例外 | `robust.test.ts` | ✅ |
+| handler 只回自己的 id 或已知的主動推送 | `robust.test.ts` | ✅ |
 | header byte 的交叉 salt（檢查 192 / 送出 102） | `packetSocket.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 77 pass
+ 79 pass
  0 fail
 ```
 
