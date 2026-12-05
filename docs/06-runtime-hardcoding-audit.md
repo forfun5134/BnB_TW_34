@@ -215,3 +215,25 @@ MAX_EVENTS=500；非有限數值回預設 100。HTTP `n` 先轉 number，因此�
 新增三項單元測試涵蓋參數邊界、輸入與回傳快照修改、sent-id 統計隔離，既有
 socket 登入測試亦透過 HTTP 驗證 n=0/-1 都不回事件。當前 165 項測試與 noEmit
 檢查通過。API 本身仍未認證；正規化參數不能防止他人主動查詢允許範圍的事件。
+
+## 15. 後續 wire 邊界：短 opcode 與長度回繞已修復
+
+`parsePacket` 原本允許 body length=0/1，取不存在的 opcode bytes 時，JavaScript
+位元運算會將 undefined 轉成數值，可能產生假的 pid。現在 body 小於 u16 opcode
+的兩 bytes 即拒絕，不再交給業務 handler；PacketSocket 依既有 terminal error
+路徑關閉，且不前進成功接收計數。
+
+`buildPacket` 原本把任意 body 長度直接寫入兩 bytes，超過 65535 會悄悄回繞。
+現限制這個 framing 的 body<=0xffff，包含兩 bytes opcode，所以 payload 最多
+65533；超界在配置／加密前拋錯。這是**目前 u16 長度格式的可表示界限**，不是
+宣稱所有 client 內部緩衝或其他傳輸格式的極限相同。
+
+新增四項測試：四種 degree × game/connect 的 body 0/1（含有效 CRC）、最大合法
+長度 round-trip 與截斷等待、超界拒絕，以及 transport 不 dispatch 短 opcode。
+另以 Python reference 核對八種格式的最大長度與超界拒絕。比較明確關閉 reference
+的 degree-0 server-side id substitution，只比較 raw framing；reference 的 parser
+是 client→server，不會反解該 server→client substitution，不能把兩方向硬做往返。
+
+當前 169 項測試及 noEmit 通過。尚未解決：輸出 backpressure、輸入緩衝／連線
+限額、未知業務 payload、未證實回覆方向及認證／API 授權等，不因 wire 邊界檢查
+而視為完整安全。

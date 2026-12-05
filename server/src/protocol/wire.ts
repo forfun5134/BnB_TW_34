@@ -138,6 +138,10 @@ export const MASK = {
 export const DEGREE = { PLAIN: 0, CRC32: 1, CRC8: 2, CRC8_LONG: 3 } as const;
 export type Degree = 0 | 1 | 2 | 3;
 
+/** This framing stores body length in a u16; body includes the two-byte id. */
+export const MAX_BODY_LENGTH = 0xffff;
+export const MAX_PAYLOAD_LENGTH = MAX_BODY_LENGTH - 2;
+
 /** total = lengthField + HDR[degree]; body starts at BODY_OFF[degree] */
 export const HDR: Record<Degree, number> = { 0: 4, 1: 8, 2: 5, 3: 7 };
 export const BODY_OFF: Record<Degree, number> = { 0: 4, 1: 4, 2: 4, 3: 6 };
@@ -154,6 +158,9 @@ export interface BuildOpts {
 
 /** Server -> client. `payload` is everything after the u16 packet id. */
 export function buildPacket(pid: number, payload: Uint8Array, opts: BuildOpts = {}): Uint8Array {
+  if (payload.length > MAX_PAYLOAD_LENGTH) {
+    throw new RangeError(`payload exceeds u16 frame limit (${MAX_PAYLOAD_LENGTH} bytes)`);
+  }
   const degree = (opts.degree ?? DEGREE.CRC8) as Degree;
   const conn = opts.conn ?? false;
   const keystate = opts.keystate ?? 0;
@@ -201,7 +208,7 @@ export interface Parsed {
   consumed: number;
 }
 
-/** Client -> server. Returns null when more bytes are needed. Throws on bad CRC. */
+/** Client -> server. Null for incomplete frames; throws on invalid length or CRC. */
 export function parsePacket(buf: Uint8Array, degree: Degree = 2, keystate = 0, conn = false): Parsed | null {
   const hdrT = conn ? CONN_HDR : HDR;
   const offT = conn ? CONN_BODY_OFF : BODY_OFF;
@@ -209,6 +216,7 @@ export function parsePacket(buf: Uint8Array, degree: Degree = 2, keystate = 0, c
   if (buf.length < hdr) return null;
   const lenAt = offT[degree] - 2;
   const len = (buf[lenAt] << 8) | buf[lenAt + 1];
+  if (len < 2) throw new Error('frame body is shorter than the u16 packet id');
   const total = len + hdr;
   if (buf.length < total) return null;
 

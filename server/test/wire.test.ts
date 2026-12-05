@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   crc8, crc32, chainXor, buildPacket, parsePacket, substA, substS,
-  headerByte0, DEGREE, HDR, CONN_HDR,
+  headerByte0, DEGREE, HDR, CONN_HDR, BODY_OFF, CONN_BODY_OFF, MAX_PAYLOAD_LENGTH,
 } from '../src/protocol/wire.ts';
 import { Writer, Reader, maskRun } from '../src/protocol/table.ts';
 
@@ -144,4 +144,52 @@ describe('field mask (degree > 0)', () => {
     const maskedId = new Writer(true).u16(4).finish();
     expect(((maskedId[0] << 8) | maskedId[1])).toBe(4 ^ 0xa569);
   });
+});
+
+
+test('framing rejects bodies missing all or part of the packet id, even with valid CRC', () => {
+  for (const degree of [0, 1, 2, 3] as const) {
+    for (const conn of [false, true]) {
+      for (const length of [0, 1]) {
+        const header = (conn ? CONN_HDR : HDR)[degree];
+        const offset = (conn ? CONN_BODY_OFF : BODY_OFF)[degree];
+        const body = degree === 0 ? new Uint8Array(length) : chainXor(new Uint8Array(length), 40, false);
+        const wire = new Uint8Array(header + length);
+        wire[offset - 2] = 0;
+        wire[offset - 1] = length;
+        wire.set(body, offset);
+        if (degree === 1) {
+          new DataView(wire.buffer).setUint32(wire.length - 4, crc32(40, body));
+        } else if (degree >= 2) {
+          wire[wire.length - 1] = crc8(40, body);
+        }
+        expect(() => parsePacket(wire, degree, 40, conn)).toThrow('shorter than the u16 packet id');
+      }
+    }
+  }
+});
+
+test('maximum representable payload round-trips in every frame format', () => {
+  const payload = new Uint8Array(MAX_PAYLOAD_LENGTH).fill(0x9b);
+  for (const degree of [0, 1, 2, 3] as const) {
+    for (const conn of [false, true]) {
+      const wire = buildPacket(394, payload, { degree, conn, keystate: 40 });
+      const offset = (conn ? CONN_BODY_OFF : BODY_OFF)[degree];
+      expect([wire[offset - 2], wire[offset - 1]]).toEqual([255, 255]);
+      expect(parsePacket(wire.subarray(0, wire.length - 1), degree, 40, conn)).toBeNull();
+      const parsed = parsePacket(wire, degree, 40, conn)!;
+      expect(parsed.pid).toBe(394);
+      expect(parsed.payload).toEqual(payload);
+      expect(parsed.consumed).toBe(wire.length);
+    }
+  }
+});
+
+test('builder rejects oversized payloads instead of wrapping the u16 body length', () => {
+  const payload = new Uint8Array(MAX_PAYLOAD_LENGTH + 1);
+  for (const degree of [0, 1, 2, 3] as const) {
+    for (const conn of [false, true]) {
+      expect(() => buildPacket(4, payload, { degree, conn })).toThrow('payload exceeds u16 frame limit');
+    }
+  }
 });

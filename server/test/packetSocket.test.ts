@@ -203,3 +203,16 @@ test('bad rolling header drops coalesced and subsequent frames without resync', 
   expect(got).toEqual([3]);
   expect(sock.stats.received).toBe(1);
 });
+
+
+test('a frame without a full opcode terminates before dispatch or key advancement', () => {
+  const got: number[] = [];
+  const errors: string[] = [];
+  const sock = PacketSocket.forTest((pkt) => got.push(pkt.pid), (e) => errors.push(e.message));
+  // Game CRC8 header declares body length zero; empty-body CRC with seed 40 is 40.
+  sock.push(new Uint8Array([0, 0, 0, 0, 40]));
+  expect(sock.isClosed).toBe(true);
+  expect(got).toEqual([]);
+  expect(errors).toEqual(['frame body is shorter than the u16 packet id']);
+  expect(sock.stats.received).toBe(0);
+});

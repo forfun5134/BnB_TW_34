@@ -636,3 +636,10 @@ noEmit。backpressure、限額、timeout 與業務 payload 驗證等限制見 do
 並隔離 event fields 與 sent-id 的可變參照，避免呼叫端改寫留存資料與覆蓋率。
 三項單元測試及既有 HTTP 路徑驗證，共 165 項，TypeScript noEmit 通過。
 查詢範圍政策與未認證 API 的剩餘風險見 docs/06 §14。
+
+### 9.24 Wire 長度的最小與最大界限
+
+拒絕 body 0/1 的不完整 u16 opcode，避免 undefined 位元運算變成假 pid；builder
+拒絕 payload>65533，避免 u16 body 長度回繞。四項新測試涵蓋八種 framing 與
+transport terminal 路徑；Python reference 的 raw-framing 最大長度／超界比較亦
+通過，degree-0 substitution 的方向限制見 docs/06 §15。共 169 項與 noEmit 通過。
