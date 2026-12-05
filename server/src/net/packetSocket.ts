@@ -80,10 +80,7 @@ export class PacketSocket {
       const headerOk = this.verifyHeader(this.buffer[0]);
       this.buffer = this.buffer.subarray(pkt.consumed);
 
-      if (!headerOk) {
-        this.onError(new Error('header byte mismatch'), this);
-        return;
-      }
+      if (!headerOk) return;   // verifyHeader already reported the detail
 
       this.recvKeyState = (this.recvKeyState + 3) & 0xff;
       this.recvCount++;
@@ -104,7 +101,20 @@ export class PacketSocket {
     }
     if (!this.strictHeader) return true;
     const expect = ((this.clientKeyIdx + 231) ^ (CHECK_SALT + this.recvKeyState)) & 0xff;
-    return b0 === expect;
+    if (b0 === expect) return true;
+
+    // The header alone cannot be resynchronised: it is derived from a keyState
+    // that advances per packet, so a byte-0 mismatch means our stream slipped
+    // (a missed or duplicated packet) and every later packet would fail too.
+    // Report it with enough context to diagnose a real client.
+    this.onError(
+      new Error(
+        `header byte mismatch: got 0x${b0.toString(16)} want 0x${expect.toString(16)} ` +
+          `(keyIdx ${this.clientKeyIdx}, recvKeyState ${this.recvKeyState}, packet #${this.recvCount})`,
+      ),
+      this,
+    );
+    return false;
   }
 
   /** Serialise and queue one server -> client packet. */

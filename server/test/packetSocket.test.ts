@@ -95,7 +95,10 @@ describe('PacketSocket', () => {
     const bad = client.make(7);
     bad[0] ^= 0xff;
     sock.push(bad);
-    expect(errors).toEqual(['header byte mismatch']);
+    // The message now carries the diagnosis a real client session needs.
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain('header byte mismatch');
+    expect(errors[0]).toContain('keyIdx');
   });
 
   test('rejects a corrupted CRC', () => {
