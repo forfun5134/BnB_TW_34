@@ -106,6 +106,33 @@ export function substA(row: number, b: number): number {
   return SUB.A[(row & 15) * 256 + (b & 0xff)];
 }
 
+// ------------------------------------------------- field mask (degree > 0)
+//
+// For degree 0 the packet body is copied verbatim; for degree 1..3 every *field*
+// goes through an extra constant XOR, because the per-type helpers take the
+// masked branch:
+//
+//   u8   sub_7213F0 -> sub_6F2830 : b ^ 0x5A
+//   u16  sub_721480 -> sub_6F2840 : hi ^ 0xA5, lo ^ 0x69   (= w ^ 0xA569)
+//   u32  sub_721510 -> sub_6F2860 : w ^ 0x96CA5395
+//   u64  sub_7215A0 -> sub_6F2890 : hi ^ 0x71B18589, lo ^ 0x8589
+//
+// and the matching readers (sub_7228C0 / 722920 / 722990 / 7229F0) undo it.
+// Strings are masked byte-run-wise by sub_6F2900 / sub_6F2AB0 (4/2/1-byte
+// units); see table.ts maskRun().  The packet id is a u16 field written through
+// sub_7209C0 -> vtable+36 -> sub_721480, so wire id = id ^ 0xA569.
+//
+// The CRC is computed over the chain-XORed buffer (sub_721230 runs the cipher
+// first and then crc32/crc8 over the same bytes), which is why it appears to
+// cover the "ciphertext".
+export const MASK = {
+  u8: 0x5a,
+  u16: 0xa569,
+  u32: 0x96ca5395,
+  u64hi: 0x71b18589,
+  u64lo: 0x8589,
+} as const;
+
 // ------------------------------------------------------------------ framing
 
 export const DEGREE = { PLAIN: 0, CRC32: 1, CRC8: 2, CRC8_LONG: 3 } as const;
@@ -121,7 +148,7 @@ export interface BuildOpts {
   degree?: Degree;
   keystate?: number;
   conn?: boolean;
-  /** header byte 0; 0x67 makes the client adopt keyIdx = 0 on its first packet */
+  /** header byte 0; 0x69 makes the client adopt keyIdx = 0 on its first packet */
   headerByte?: number;
 }
 
@@ -134,13 +161,18 @@ export function buildPacket(pid: number, payload: Uint8Array, opts: BuildOpts = 
   const offT = conn ? CONN_BODY_OFF : BODY_OFF;
 
   const body = new Uint8Array(2 + payload.length);
-  body[0] = (pid >>> 8) & 0xff;
-  body[1] = pid & 0xff;
+  // the packet id is written through the u16 helper, so it is masked as well
+  const wireId = degree === 0 ? pid & 0xffff : (pid ^ MASK.u16) & 0xffff;
+  body[0] = (wireId >>> 8) & 0xff;
+  body[1] = wireId & 0xff;
   body.set(payload, 2);
 
   const hdr = hdrT[degree];
+  // `payload` must already be field-masked (use Writer with masked: true).
+  // The chain XOR then runs over that, and the CRC covers the same buffer —
+  // the client writes the CRC after the chain XOR, so it sees the ciphertext,
+  // which is why the reference implementation's "crc over ciphertext" held.
   const enc = degree === 0 ? body : chainXor(body, keystate, false);
-  const tail = degree === 1 ? 4 : degree === 0 ? 0 : 1;
 
   // total = length field + HDR[degree]; HDR already accounts for the trailing
   // CRC, so the length field carries the body length itself (see ref/protocol.py).
@@ -184,14 +216,18 @@ export function parsePacket(buf: Uint8Array, degree: Degree = 2, keystate = 0, c
   if (degree === 0) {
     return { pid: (raw[0] << 8) | raw[1], payload: raw.subarray(2), consumed: total };
   }
+  // degree > 0: CRC first (over the chain-XORed bytes), then undo the cipher,
+  // then undo the id mask.
   if (degree === 1) {
     const want = ((buf[total - 4] << 24) | (buf[total - 3] << 16) | (buf[total - 2] << 8) | buf[total - 1]) >>> 0;
     if (crc32(keystate, raw) !== want) throw new Error('crc32 mismatch');
   } else if (crc8(keystate, raw) !== buf[total - 1]) {
     throw new Error('crc8 mismatch');
   }
-  const body = chainXor(raw, keystate, true);
-  return { pid: (body[0] << 8) | body[1], payload: body.subarray(2), consumed: total };
+  const plain = chainXor(raw, keystate, true);
+  const wireId = (plain[0] << 8) | plain[1];
+  const pid = wireId ^ MASK.u16;
+  return { pid: pid & 0xffff, payload: plain.subarray(2), consumed: total };
 }
 
 // -------------------------------------------------------- header handshake

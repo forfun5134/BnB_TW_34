@@ -3,6 +3,7 @@ import {
   crc8, crc32, chainXor, buildPacket, parsePacket, substA, substS,
   headerByte0, DEGREE, HDR, CONN_HDR,
 } from '../src/protocol/wire.ts';
+import { Writer, Reader, maskRun } from '../src/protocol/table.ts';
 
 describe('checksum tables', () => {
   test('CRC-32 table matches the client (poly 0x04C11DB7, MSB-first)', () => {
@@ -101,5 +102,46 @@ describe('framing', () => {
 
   test('rolling keyState produces a rolling header byte', () => {
     expect(headerByte0(0, 43)).toBe(((0 + 231) ^ (102 + 43)) & 0xff);
+  });
+});
+
+describe('field mask (degree > 0)', () => {
+  const unmasked = new Writer(false).u8(0x12).u16(0x3456).u32(0x789abcde).str('AB').finish();
+  const masked = new Writer(true).u8(0x12).u16(0x3456).u32(0x789abcde).str('AB').finish();
+
+  test('u8/u16/u32 use 0x5A / 0xA569 / 0x96CA5395', () => {
+    expect(masked[0]).toBe(0x12 ^ 0x5a);
+    expect(((masked[1] << 8) | masked[2])).toBe(0x3456 ^ 0xa569);
+    const w = ((masked[3] << 24) | (masked[4] << 16) | (masked[5] << 8) | masked[6]) >>> 0;
+    expect(w).toBe((0x789abcde ^ 0x96ca5395) >>> 0);
+  });
+
+  test('str16 masks its length like a u16 and its bytes as a run', () => {
+    const len = (masked[7] << 8) | masked[8];
+    expect(len).toBe(2 ^ 0xa569);
+    // a 2-byte run is masked as one u16 unit (sub_6F2900 -> sub_6F2840)
+    expect(((masked[9] << 8) | masked[10])).toBe(0x4142 ^ 0xa569);
+  });
+
+  test('masking is self-inverse through Reader', () => {
+    const r = new Reader(masked, true);
+    expect(r.u8()).toBe(0x12);
+    expect(r.u16()).toBe(0x3456);
+    expect(r.u32()).toBe(0x789abcde);
+    expect(r.str()).toBe('AB');
+  });
+
+  test('masked and unmasked writers disagree only by the mask', () => {
+    expect(masked.length).toBe(unmasked.length);
+    expect(Array.from(masked)).not.toEqual(Array.from(unmasked));
+  });
+
+  test('the packet id is a masked u16 field', () => {
+    const pkt = buildPacket(4, new Uint8Array([0x00]), { degree: DEGREE.CRC8 });
+    // parse undoes the cipher and the mask
+    expect(parsePacket(pkt, DEGREE.CRC8, 0)!.pid).toBe(4);
+    // and the masked form is what the cipher sees
+    const maskedId = new Writer(true).u16(4).finish();
+    expect(((maskedId[0] << 8) | maskedId[1])).toBe(4 ^ 0xa569);
   });
 });

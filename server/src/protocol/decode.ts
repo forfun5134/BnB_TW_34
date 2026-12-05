@@ -17,12 +17,12 @@ export interface DecodedField {
  * we keep whatever fields already decoded and report the rest as unknown, which
  * is enough for logging and for the handlers that only look at leading fields.
  */
-export function decodePayload(pid: number, payload: Uint8Array): {
+export function decodePayload(pid: number, payload: Uint8Array, masked = true): {
   fields: DecodedField[];
   complete: boolean;
 } {
   const schema = OUTGOING[pid]?.writes ?? [];
-  const r = new Reader(payload);
+  const r = new Reader(payload, masked);
   const fields: DecodedField[] = [];
   let complete = true;
 

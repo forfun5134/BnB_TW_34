@@ -299,3 +299,73 @@ off  size  value
 | 鏈式 XOR 四種長度 round-trip | ✅ | `ref/protocol.py` |
 | CRC 對密文計算 | ✅ | `ref/protocol.py` 交叉驗證 |
 | 客戶端只用 degree 2 | ✅ | 所有 `CSendPacket` ctor |
+
+---
+
+## 5. 欄位遮罩（degree > 0）— 2026-12 修正
+
+> 這一節是後期才補上的，修正了先前「degree 2 只有 chain XOR」的假設。
+> 驗證方式：逐一比對讀寫器對，並以 `ref/protocol.py` 產生 200 組向量，
+> `server/test/vectors.test.ts` 逐位元組比對通過。
+
+### 5.1 為什麼會有這一層
+
+`CReceivedPacketBase` / `CSendPacketBase` 的每個欄位讀寫器都有 **degree 分支**：
+
+```c
+// sub_721480 (u16 寫入)
+v6 = *(this + 7);                 // degree
+if (v6 != 0) {
+    if ((unsigned)(v6 - 1) > 2)  sub_6F2620(p, a3);   // degree 1,2,3 → 遮罩版？
+    else                         sub_6F2840(p, a3);   // ← 實際上這裡才是遮罩版
+} else {
+    sub_6F2620(p, a3);                                // degree 0 → 明文
+}
+```
+
+實測：`degree == 0` 走**明文**，`degree == 1/2/3` 走**遮罩**。
+（`sub_6F2620` 是 `HIBYTE/LOBYTE`，即純大端；`sub_6F2840` 才是 `^0xA569`。）
+
+### 5.2 常數
+
+| 型別 | 寫入函式 | 遮罩 | 讀取函式 |
+|---|---|---|---|
+| u8 | `sub_6F2830` | `b ^ 0x5A` | `sub_6F29C0` |
+| u16 | `sub_6F2840` | `w ^ 0xA569` | `sub_6F29D0` |
+| u32 | `sub_6F2860` | `w ^ 0x96CA5395` | `sub_6F29F0` |
+| u64 | `sub_6F2890` | `hi ^ 0x71B18589`、`lo ^ 0x8589` | `sub_6F2A20` |
+| str16 長度 | 同上 u16 | `len ^ 0xA569` | 同上 |
+| str16 內容 / bytes | `sub_6F2900` | 見下 | `sub_6F2AB0` |
+
+`sub_6F2900` / `sub_6F2AB0` 是**按長度分塊**的：
+
+```
+while (n >= 4) { word ^= 0x96CA5395 (大端) ; n -= 4 }
+if (n == 2 or 3) { u16 ^= 0xA569 ; n -= 2 }
+if (n == 1) { byte ^= 0x5A }
+```
+
+也就是說字串內容的遮罩**取決於它在封包中的起始位移與長度**，不是單純逐位元組。
+
+### 5.3 封包 id 也是 u16 欄位
+
+`CSendPacketBase::sub_7209C0(id)`（vtable +28）→ `(*vtable+36)()` → `sub_721480`，
+所以 **wire 上的 id = `id ^ 0xA569`**；接收端在 `sub_722370` 之後才還原。
+這與 degree 0 的 S 表代換是**兩套不同的機制**，不要混用。
+
+### 5.4 CRC 的對象
+
+`sub_721230` 的順序是：先 `sub_720F10`（chain XOR 寫進同一塊緩衝），
+再對同一塊緩衝算 `sub_6F2400` / `sub_6F2590`（CRC32 / CRC8）。
+因此 CRC 蓋的是**密文**，而密文的明文是**遮罩後**的欄位。
+`buildPacket` 的輸入 payload 必須是「已遮罩」的形式（`new Writer(true)`）。
+
+### 5.5 對照
+
+| 項目 | degree 0 | degree 1/2/3 |
+|---|---|---|
+| 欄位 | 明文 | 遮罩 |
+| 封包 id | S/A 表代換 | `^0xA569` |
+| 本體 | 明文 | chain XOR |
+| CRC | 無 | 有（對密文） |
+| 客戶端是否使用 | 否 | **是（degree 2）** |

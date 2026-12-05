@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { buildPacket, parsePacket, DEGREE, type Parsed } from '../src/protocol/wire.ts';
-import { Writer } from '../src/protocol/table.ts';
+import { Writer, Reader } from '../src/protocol/table.ts';
 import type { Subprocess } from 'bun';
 
 const PORT = 7801;
@@ -124,19 +124,19 @@ test('client can connect, log in and receive user info', async () => {
   await c.connect();
 
   // id 4: u8 mode, str16 account, str16 password, then trailing zeroed fields
-  const payload = new Writer().u8(0).str('alice').str('secret').finish();
+  const payload = new Writer(true).u8(0).str('alice').str('secret').finish();
   c.send(4, payload);
 
   const login = await c.waitFor(4);
-  expect(login.payload[0]).toBe(0); // status ok
+  expect(new Reader(login.payload, true).u8()).toBe(0); // status ok
 
   const userInfo = await c.waitFor(73);
-  expect([...userInfo.payload.subarray(0, 4)]).toEqual([0, 0, 0, 0]); // count = 0
+  expect(new Reader(userInfo.payload, true).u32()).toBe(0); // PUserInfoResult count = 0
 
   // chat round-trip: id 20 in, id 10 out
-  c.send(20, new Writer().str('hello').finish());
+  c.send(20, new Writer(true).str('hello').finish());
   const chat = await c.waitFor(10);
-  expect(new TextDecoder().decode(chat.payload.subarray(2))).toContain('hello');
+  expect(new Reader(chat.payload, true).str()).toContain('hello');
 
   // keepalive answers with the same id
   c.send(64);
@@ -149,14 +149,14 @@ test('wrong password is rejected without closing the connection', async () => {
   const c = new TestClient();
   await c.connect();
   // create the account first with a good login
-  c.send(4, new Writer().u8(0).str('bob').str('right').finish());
-  expect((await c.waitFor(4)).payload[0]).toBe(0);
+  c.send(4, new Writer(true).u8(0).str('bob').str('right').finish());
+  expect(new Reader((await c.waitFor(4)).payload, true).u8()).toBe(0);
 
   const c2 = new TestClient();
   await c2.connect();
-  c2.send(4, new Writer().u8(0).str('bob').str('wrong').finish());
+  c2.send(4, new Writer(true).u8(0).str('bob').str('wrong').finish());
   const res = await c2.waitFor(4);
-  expect(res.payload[0]).toBe(1); // ErrLoginUnknown
+  expect(new Reader(res.payload, true).u8()).toBe(1); // ErrLoginUnknown
   c.close();
   c2.close();
 });

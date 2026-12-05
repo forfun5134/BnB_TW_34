@@ -83,6 +83,34 @@ def chain_xor(data, keystate, decrypt=False):
         out[words * 4 + k] = data[words * 4 + k] ^ ((last >> (8 * k)) & 0xFF)
     return bytes(out)
 
+# ------------------------------------------------------- field mask (deg>0)
+# For degree 0 the body is copied verbatim.  For degree 1..3 every field goes
+# through a constant XOR because the client's per-type helpers take the masked
+# branch (sub_6F2830 / 6F2840 / 6F2860 / 6F2890, readers 6F29C0 / 6F29D0 /
+# 6F29F0 / 6F2A20):
+#
+#   u8  ^ 0x5A      u16 ^ 0xA569      u32 ^ 0x96CA5395
+#   u64: hi ^ 0x71B18589, lo ^ 0x8589
+#
+# Strings / blobs are masked as a byte run (sub_6F2900 / 6F2AB0): 4-byte words
+# first, then a 2-byte unit, then a single byte.  The packet id is a u16 field.
+MASK8, MASK16, MASK32 = 0x5A, 0xA569, 0x96CA5395
+
+def mask_run(b):
+    b = bytearray(b)
+    i, n = 0, len(b)
+    while i + 4 <= n:
+        w = struct.unpack_from('>I', b, i)[0] ^ MASK32
+        struct.pack_into('>I', b, i, w)
+        i += 4
+    if n - i >= 2:
+        w = struct.unpack_from('>H', b, i)[0] ^ MASK16
+        struct.pack_into('>H', b, i, w)
+        i += 2
+    if i < n:
+        b[i] ^= MASK8
+    return bytes(b)
+
 # ------------------------------------------------------------------ framing
 # total = length_field + HDR[degree]; body starts at BODY_OFF[degree]
 HDR = {0: 4, 1: 8, 2: 5, 3: 7}
@@ -94,7 +122,7 @@ def build(pid, payload, degree=2, keystate=0, keyidx=0, conn=False, subst=True):
     """Server -> client.  `payload` is everything after the 2-byte packet id."""
     hdr_t = CONN_HDR if conn else HDR
     off_t = CONN_BODY_OFF if conn else BODY_OFF
-    body = struct.pack('>H', pid) + payload
+    body = struct.pack('>H', pid ^ (MASK16 if degree else 0)) + payload
     hdr = hdr_t[degree]
     total = hdr + len(body)
     if degree == 0:
@@ -142,4 +170,7 @@ def parse(buf, degree=2, keystate=0, conn=False):
         elif crc8(keystate, raw) != buf[total - 1]:
             raise ValueError('crc8 mismatch')
         body = chain_xor(raw, keystate, True)
-    return struct.unpack_from('>H', body, 0)[0], body[2:], total
+    pid = struct.unpack_from('>H', body, 0)[0]
+    if degree:
+        pid ^= MASK16
+    return pid, body[2:], total
