@@ -1,0 +1,62 @@
+{
+ "10": {
+  "status": "reviewed",
+  "at": "sub_65CE39",
+  "note": "u8 flag then CISmartStream; read in sub_65CE39, not the handler body."
+ },
+ "78": {
+  "status": "reviewed",
+  "at": "sub_649EB8",
+  "note": "u32 n then n*{u32 id, str16 name}; read in sub_649EB8 reached via sub_4DB48D -> sub_6631B1."
+ },
+ "81": {
+  "status": "reviewed",
+  "at": "sub_617874",
+  "note": "u32 n then n*{u32,u32,str16,u32,u16}; sub_4DB987 forwards straight to sub_617874."
+ },
+ "261": {
+  "status": "reviewed",
+  "at": "sub_577CA3",
+  "note": "one u8 connect result; sub_5DEC5A -> sub_4DBF05 -> sub_577CA3."
+ },
+ "262": {
+  "status": "reviewed",
+  "at": "sub_617874",
+  "note": "u32 n then n*{u32,u32,str16,u32,u16}; sub_593DF2 forwards to sub_617874."
+ },
+ "266": {
+  "status": "reviewed",
+  "at": "sub_4D27EA",
+  "note": "u8 gate, u32 n, n*str16. The count is read by the CALLER (CChatStage sub_4D27EA) and passed to sub_46F88D."
+ },
+ "283": {
+  "status": "reviewed",
+  "at": "sub_5DD7C6",
+  "note": "u8, u8, u16 n, then n*{u32,u32,str16,u32,u16}; sub_5DEC76 -> sub_5DD7C6."
+ },
+ "286": {
+  "status": "reviewed",
+  "at": "sub_5DD92F",
+  "note": "u16 n then n*{u32,u32,str16,u32,u16}; sub_5DE1D7 -> sub_5DD92F."
+ },
+ "140": {
+  "status": "reviewed",
+  "at": "sub_5745FF",
+  "note": "Eleven consecutive u8, not ten."
+ },
+ "199": {
+  "status": "reviewed",
+  "at": "sub_586535",
+  "note": "u32, then a branch: u8+str16 or one u8. Unconditional prefix is just the u32."
+ },
+ "298": {
+  "status": "reviewed",
+  "at": "sub_4DFC86",
+  "note": "u8 ok, u8, str16. Trailing u32,u32 are the success branch."
+ },
+ "358": {
+  "status": "reviewed",
+  "at": "sub_5CF44A",
+  "note": "One u8 gate; if set, three u8 card slots follow."
+ }
+}

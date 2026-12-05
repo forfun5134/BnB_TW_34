@@ -34,7 +34,12 @@ READ = {
     # read in the client — 95 call sites.  It was missing here, so every handler
     # that begins with a name/title looked like it started with its first
     # integer field instead.
-    '723680': 'str16', '7231A0': 'str16',
+    #  `sub_7236A0(dst_string, pkt)` is the third entry point: same reader, but
+    #  the destination is a caller-supplied string object rather than the
+    #  stream's own buffer.  Leaving it out made every handler that reads a
+    #  string into a local look like it had no string at all - that is how 17
+    #  ids sharing sub_5B78E7 ended up with four str16 fields missing.
+    '723680': 'str16', '7231A0': 'str16', '7236A0': 'str16',
 }
 
 # stage dispatch order: a derived stage runs before the base chain delegates,

@@ -219,27 +219,48 @@
         "u16",
         "u16"
       ],
-      "lists": [],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
       "require": 1,
-      "why": "sub_65D0EF: u16 compared to the local table length; the count x u16 loop only runs when it matches (id 3/8 are the same handler as 1/2)."
+      "why": "sub_65D0EF is the handler for ids 1, 2, 3 and 8 alike: u16 n, compared against the local table length; if it matches, a do-while reads n x u16. Same wire shape as id 1, so the four ids are indistinguishable on the wire - only the client-side table differs."
     },
     "3": {
       "fields": [
         "u16",
         "u16"
       ],
-      "lists": [],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
       "require": 1,
-      "why": "sub_65D0EF: u16 compared to the local table length; the count x u16 loop only runs when it matches (id 3/8 are the same handler as 1/2)."
+      "why": "sub_65D0EF is the handler for ids 1, 2, 3 and 8 alike: u16 n, compared against the local table length; if it matches, a do-while reads n x u16. Same wire shape as id 1, so the four ids are indistinguishable on the wire - only the client-side table differs."
     },
     "8": {
       "fields": [
         "u16",
         "u16"
       ],
-      "lists": [],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u16"
+          ]
+        }
+      ],
       "require": 1,
-      "why": "sub_65D0EF: u16 compared to the local table length; the count x u16 loop only runs when it matches (id 3/8 are the same handler as 1/2)."
+      "why": "sub_65D0EF is the handler for ids 1, 2, 3 and 8 alike: u16 n, compared against the local table length; if it matches, a do-while reads n x u16. Same wire shape as id 1, so the four ids are indistinguishable on the wire - only the client-side table differs."
     },
     "12": {
       "fields": [
@@ -469,8 +490,16 @@
         "u16",
         "u8"
       ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8"
+          ]
+        }
+      ],
       "require": 2,
-      "why": "sub_5CCB9B: u8 count, u16 kind; a single u8 is read inside the loop and only when the u16 is 1024/1025."
+      "why": "sub_5CCB9B: u8 n, u16 kind, then `do { if (kind==1024||kind==1025) u8 } while (++k<n)` - the row is a u8 read n times, but only for two kind values. The list is real; its body is conditional."
     },
     "293": {
       "fields": [
@@ -588,7 +617,7 @@
         "u8"
       ],
       "require": 1,
-      "why": "sub_5CFA34 switches on the first u8: status 0 -> str16,u8; 5 -> u8 n + n x u8; 6/9 -> u8,u16,u16. Only the status byte is unconditional (docs/03 status table)."
+      "why": "sub_5CFA34 switches on the first u8: status 0 -> str16,u8; 5 -> u8 n + n x u8; 6/9 -> u8,u16,u16. Only the status byte is unconditional (docs/03 status table). A depth map of the function shows the read groups live at brace depths 3/4/7 - i.e. one group per status - so the union is NOT the wire shape and must not be stored as one."
     },
     "296": {
       "fields": [
@@ -627,12 +656,11 @@
         "u8",
         "u8",
         "str16",
-        "u8",
         "u32",
         "u32"
       ],
-      "require": 1,
-      "why": "sub_4DFC86: u8 kind (its own switch); the u8, str16, u8, u32, u32 that follow belong to one of the branches. Documented prefix is the first u8 only."
+      "require": 3,
+      "why": "sub_4DFC86: u8, u8 and sub_7236A0 are read before any branch, so require=3. The success branch (v1!=0 && v2==0) then reads u8 and u32 - the first is a u32 read narrowed to a byte, not a u8 read."
     },
     "16": {
       "fields": [
@@ -916,11 +944,11 @@
       "fields": [
         "u32",
         "u8",
-        "u8",
-        "str16"
+        "str16",
+        "u8"
       ],
       "require": 1,
-      "why": "sub_586535: u32; then `if (sub_655101(4))` reads u8 and, if that u8 is non-zero, a str16; else-branch reads a single u8. Version-gated on both sides of the split."
+      "why": "sub_586535: u32 id; then sub_655101(4) decides the tail - if true a u8 flag followed by str16 when sub_438F32(nonzero), else ONE u8. Unconditional prefix is u32 only, hence require=1."
     },
     "203": {
       "fields": [
@@ -972,7 +1000,7 @@
       ],
       "require": 1,
       "lists": [],
-      "why": "sub_5CF44A: `while(1)` reads u8 presence per slot (up to 2); a non-zero presence then reads u8 + 3 x u8. The extracted u8,u8,u8 matched only the first slot."
+      "why": "sub_5CF44A: ONE u8 gate; if 0 it replies 386 with u8 0. If 1, the next three u8 are read but those are the card slots, not a fixed part of the packet."
     },
     "140": {
       "fields": [
@@ -987,10 +1015,11 @@
         "u8",
         "u8",
         "u8",
+        "u8",
         "u16"
       ],
-      "require": 10,
-      "why": "sub_5745FF: a flat prefix of exactly 10 fields, then three more u8 gated on a bit of the 4th-ish u8 (`(v4 & 0x20)`). Schema had 13 - the 11th-13th are conditional."
+      "require": 9,
+      "why": "sub_5745FF: u16, u8, u32, u32, u32, then FOUR u8, then if (v4 & 0x20) three more u8, then u16. Nine fields are unconditional; the extra three u8 are behind one flag bit of the packet, not a status branch."
     },
     "163": {
       "fields": [
@@ -1011,6 +1040,132 @@
       ],
       "require": 3,
       "why": "sub_4DD5B0: str16,u8,u32 unconditional; the trailing two u8 sit in per-branch `if (u8 != 0 && dword_8D89F4)` blocks."
+    },
+    "10": {
+      "fields": [
+        "u8",
+        "stream"
+      ],
+      "require": 1,
+      "why": "sub_65D2A1 body reads nothing; it calls sub_65CE39 which does sub_7228C0 then sub_722A70 (CISmartStream). u8 flag, then a length-prefixed opaque block. Prefer sending u8 0 on its own."
+    },
+    "81": {
+      "fields": [
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "u32",
+            "str16",
+            "u32",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_4DB987 is a one-line forward to sub_617874: u32 n, then n * {u32 id, u32, str16 name, u32, u16} (sub_617874 reads the count with sub_722990 - a u32, not a u16). Same row shape as the guild/member lists."
+    },
+    "262": {
+      "fields": [
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "u32",
+            "str16",
+            "u32",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_593DF2 -> sub_617874: u32 n, then n * {u32 id, u32, str16 name, u32, u16} (sub_617874 reads the count with sub_722990 - a u32, not a u16). Same row shape as the guild/member lists."
+    },
+    "266": {
+      "fields": [
+        "u8",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 1,
+          "of": [
+            "str16"
+          ]
+        }
+      ],
+      "why": "CChatStage sub_4D27EA reads the u8 gate, then u32 n and calls sub_46F88D(dlg,n,stream); that function reads n str16. Count lives in the CALLER, which is why the table had no fields."
+    },
+    "283": {
+      "fields": [
+        "u8",
+        "u8",
+        "u16"
+      ],
+      "lists": [
+        {
+          "after": 2,
+          "of": [
+            "u32",
+            "u32",
+            "str16",
+            "u32",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_5DEC76 -> sub_5DD7C6: u8, u8 (both compared against cached values, silently ignored if they differ), u16 n, then n * {u32,u32,str16,u32,u16}."
+    },
+    "286": {
+      "fields": [
+        "u16"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u32",
+            "u32",
+            "str16",
+            "u32",
+            "u16"
+          ]
+        }
+      ],
+      "why": "sub_5DE1D7 -> sub_5DD92F: u16 n then n * {u32,u32,str16,u32,u16}. No gate fields before the count."
+    },
+    "261": {
+      "fields": [
+        "u8"
+      ],
+      "require": 1,
+      "why": "sub_5DEC5A: after calling a vtable slot it forwards to sub_4DBF05 -> sub_577CA3, which reads exactly one u8 (shop-server connect result: 1 = ok, 0 = \"CannotConnectToShopServer\")."
+    },
+    "78": {
+      "fields": [
+        "u32"
+      ],
+      "require": 1,
+      "why": "sub_4DB48D -> sub_6631B1 -> sub_649EB8: u32 n then n * {u32 id, str16 name}. This is the one place id 78 DOES read a payload; sending it empty is only safe if n=0 is what the client expects."
+    },
+    "30": {
+      "fields": [
+        "u16",
+        "str16"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "str16"
+          ]
+        }
+      ],
+      "why": "CChatStage sub_4CBCAD: u16 n then `for (i=n;i;--i) sub_7236A0` - n event-log lines. The strings are joined with a leading '    ' and the stage ends with a literal '    --- end of events ---' line that is NOT on the wire."
     }
   }
 }

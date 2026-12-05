@@ -9,6 +9,7 @@
 | [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（180 送出 / 239 收到） |
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
 | [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表 |
+| [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：329 個 id × 兩個方向 × 可信度狀態 |
 
 可執行的驗證物：
 
@@ -30,7 +31,15 @@
 * `ref/obfusc_cell.py` — `sub_438C73` 12-byte 混淆格的參考實作 + 往返測試。
 * `tools/semantics.py` / `tools/semantics.json` — 每個送出封包的**呼叫引數**（語意線索）。
 * `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 108 個測試全綠）。
+* `tools/reach_reads.py` — 沿「有把 stream 傳下去」的呼叫邊界往下找讀取。
+  **只看 handler 本體是不夠的**：10/78/81/261/262/266/283/286 的 payload 是
+  被呼叫的函式（或呼叫者）讀的，本體看起來什麼都沒讀。
+* `tools/verify_schema.py` — 把 `incoming2/outgoing3` 的 schema 與程式碼實際的
+  讀／寫序列逐 id 對照，印出不一致的地方。
+* `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
+  結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
+  `reviewed`，與工具算出來的列分開。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 111 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---

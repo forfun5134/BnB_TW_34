@@ -25,8 +25,11 @@ from annot import FUNCS, LINES  # noqa: E402
 
 READERS = {'sub_7228C0': 'u8', 'sub_722920': 'u16', 'sub_722990': 'u32',
            'sub_7229F0': 'u64', 'sub_722A50': 'u64', 'sub_7231A0': 'str16',
-           'sub_723680': 'str16'}
-PAT = re.compile(r'sub_722(?:8C0|920|990|9F0|A50)|sub_723(?:1A0|680)')
+           # 7236A0 reads a str16 into a caller-supplied string; missing it here
+           # (and in incoming2.py) is what hid whole fields from whole families
+           # of handlers.
+           'sub_723680': 'str16', 'sub_7236A0': 'str16'}
+PAT = re.compile(r'sub_722(?:8C0|920|990|9F0|A50)|sub_723(?:1A0|680|6A0)')
 BASE = 'tools/cond_baseline.json'
 
 

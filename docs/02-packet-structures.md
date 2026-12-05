@@ -331,35 +331,66 @@ if ((u32)(kind - 2) <= 1)                     // kind == 2 或 3
 
 ### 3.2a `SIGNAL_ONLY`：讀取器「什麼都不讀」的 id
 
-`incoming2.json` 裡欄位清單為空的 id 有兩種可能，**不能混為一談**：
+`incoming2.json` 裡欄位清單為空的 id 有**三**種可能，不能混為一談：
 
 1. handler 真的不讀 payload（純狀態切換／本機對話框）→ 空 payload 就是**完整**封包
-2. 擷取失敗（例如 `inline`、或讀取藏在別的函式）→ 空的意思是「不知道」
+2. 讀取藏在**被呼叫的函式**裡（`sub_4DB48D → sub_6631B1 → sub_649EB8`）
+3. 擷取失敗（`inline`、`vtbl+N`、或反編譯根本沒有本體）→ 空的意思是「不知道」
 
-只有第 1 種可以放進 `outgoing.ts` 的 `SIGNAL_ONLY`，而**第 1 種需要讀過 handler
-本體才算數**。目前確認的只有 12 個：
+只有第 1 種可以放進 `outgoing.ts` 的 `SIGNAL_ONLY`。**第 1 種必須連 handler
+呼叫到的函式一起看過**——只看本體是不夠的，這一點踩過一次大坑（見下）。
 
-| id | handler | id | handler |
+目前確認的只有 **7** 個：
+
+| id | handler | 為什麼安全 |
+|---|---|---|
+| 15 | `sub_5D81AD` | 只彈 "GuildUserOnly" 對話框 |
+| 153 | `sub_548D82` | 反向送出 id 114，不讀 |
+| 320 | `sub_4DC9E8` | 反向送出 id 359，不讀 |
+| 363 | `sub_4DBFD2` | 只重設計時器 |
+| 365 | `sub_4DC058` | 只寫 `+1516 = 2` |
+| 366 | `sub_584719` | 只呼叫 vtable slot 296 |
+| 367 | `sub_4DC06A` | 只寫 `+1516` |
+
+#### 原本 12 個，其中 6 個是錯的
+
+這份名單曾經有 12 個，靠「handler 本體沒有讀取呼叫」認定。但 `sub_7228C0` 系列
+可以被**轉手**：本體把 stream 當參數傳給別的函式，真正的讀取在那一層。實測結果：
+
+| id | 本體 | 真正讀取的地方 | 實際形狀 |
 |---|---|---|---|
-| 10 | `sub_65D2A1` | 262 | `sub_593DF2` |
-| 15 | `sub_5D81AD` | 266 | `sub_46F88D` |
-| 78 | `sub_4DB48D` | 283 | `sub_5DEC76` |
-| 153 | `sub_548D82` | 286 | `sub_5DE1D7` |
-| 261 | `sub_5DEC5A` | 365 | `sub_4DC058` |
-| | | 366 | `sub_584719` |
-| | | 367 | `sub_4DC06A` |
+| 10 | `sub_65D2A1` | `sub_65CE39` | `u8` + `CISmartStream` |
+| 78 | `sub_4DB48D` | `sub_6631B1 → sub_649EB8` | `u32 n` + n×`{u32, str16}` |
+| 81 | `sub_4DB987` | `sub_617874` | `u32 n` + n×user row |
+| 261 | `sub_5DEC5A` | `sub_4DBF05 → sub_577CA3` | `u8`（連線結果） |
+| 262 | `sub_593DF2` | `sub_617874` | `u32 n` + n×user row |
+| 283 | `sub_5DEC76` | `sub_5DD7C6` | `u8,u8,u16 n` + n×user row |
+| 286 | `sub_5DE1D7` | `sub_5DD92F` | `u16 n` + n×user row |
 
-另外 27 個（`13, 14, 18, 19, 21, 31, 76, 103, 105, 108, 136, 147, 149, 155, 162,
-188, 257, 260, 263, 299, 313, 317, 322, 323, 324, 362, 381`）在 dump 裡欄位清單
-也是空的，但它們的 handler 記成 `inline` 或 `vtbl+N`——**沒有取回本體**，所以
-「不讀欄位」是**未知**而不是確認。這一類刻意不送。
+還有一個特例：**266** 的 `u32` 計數是由**呼叫者** `CChatStage::sub_4D27EA`
+讀的，再傳進 `sub_46F88D(dlg, n, stream)`；所以 `sub_46F88D` 本體只看得到
+`str16`，看起來像「只讀一個欄位」。
+
+> 教訓：**「本體沒有讀取呼叫」不是證據**。`tools/reach_reads.py` 會沿著
+> 「有把 stream 傳下去」的呼叫邊界往下走（只跟這種邊，才不會走進無關程式碼
+> 而捏造讀取），`tools/verify_schema.py` 再拿結果對照 schema。兩個工具都
+> 進了 `bun test`。
 
 `sig 20` 與 `64` 看起來是空的，其實不是——它們的讀取函式是 `sub_4D91B3` 與 `inline`
 （擷取失敗）。曾經把她們的**送出**形狀（`sub_4CF61D` 的兩個 str16、`sub_4C4798` 的
 u16）貼進接收表，`test/schema.test.ts` 的「inline handler 不讀欄位」立刻抓到。
 
-> 判斷準則：**看 handler 本體有沒有呼叫 `sub_7228C0` 系列**。
-> 有 → 不是 signal-only；本體不存在（`inline`/`vtbl+N`）→ 不知道，不要送；
+`20` 還多一個問題：dispatch 指名 `sub_4D91B3`，但這個位址**在整個 dump 裡沒有定義**
+（它落在 `sub_4D9185` 裡面，而那是 `CSessionStage` 的建構子）。沒有本體就沒有
+可檢查的東西，所以 `20` 既不是 signal-only，也不算「已確認」。
+
+另外 27 個（`13, 14, 18, 19, 21, 31, 76, 103, 105, 108, 136, 147, 149, 155, 162,
+188, 257, 260, 263, 299, 313, 317, 322, 323, 324, 362, 381`）在 dump 裡欄位清單
+也是空的，但 handler 記成 `inline` 或 `vtbl+N`——**沒有取回本體**，所以
+「不讀欄位」是**未知**而不是確認。這一類刻意不送。
+
+> 判斷準則：**看 handler 本體「以及它呼叫到的函式」有沒有呼叫 `sub_7228C0` 系列**。
+> 有 → 不是 signal-only；本體不存在（`inline`/`vtbl+N`/位址無定義）→ 不知道，不要送；
 > 兩者都不是才成立。`signal()` 會對不在名單上的 id 直接丟錯，讓「沒確認」的
 > id 不可能不小心被送出去。
 
@@ -445,9 +476,9 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 `tools/cond_audit.py` 只看 handler 本體，所以這種「尾巴被呼叫者吃掉」的情形
 會以「多出一個巢狀讀取」的形式出現。判讀時要沿著呼叫鏈往下看，不能只看本體。
 
-### 3.2d 判讀完成的清單（51/51）
+### 3.2d 判讀完成的清單（53/53）
 
-`tools/cond_audit.py` 掃出的 51 個「在分支／迴圈裡讀欄位」的 handler **全部已經
+`tools/cond_audit.py` 掃出的 **53** 個「在分支／迴圈裡讀欄位」的 handler **全部已經
 逐一看過**，基準線在 `tools/cond_baseline.json`（每筆都有 `status: verified` 與
 一行結論）。幾種最常見的形狀：
 
@@ -467,8 +498,53 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 > `u32, str16, str16, u8, u16, u32, str16, u32, u32, u16`。**迴圈體的讀取順序
 > 只能人工看，不能用正規表達式猜。**
 
-還有 21 個 handler 有「迴圈裡讀封包」的形狀但還沒逐一判讀
-（`tools/cond_audit.py` 會列出來，並且不讓新的例子悄悄增加）。
+計數迴圈共掃出 **32** 個，其中 **31** 個已經在 schema 裡記成 `lists[]`；剩下
+`4` 一個（`sub_5CFA34`，狀態機，每個 status 各自一組欄位）刻意**不**記成清單，
+因為它沒有單一的「迴圈體」，只有一組平行的 case。這是目前唯一允許的例外，
+`tools/cond_audit.py` 會持續列出它。
+
+### 3.2e 逐 id 總表與「兩個方向各自獨立」
+
+上面各節講的是**形狀類型**；每一個 id 的完整欄位請看
+**[`docs/05-protocol-atlas.md`](05-protocol-atlas.md)**。那張表是
+`tools/protocol_atlas.py` 產生的（**不要手改**），329 個 id 每個一列，
+同時列出伺服器→客戶端與客戶端→伺服器兩個方向的形狀，並附一個
+**可信度狀態**：
+
+| 狀態 | 意義 | 目前 |
+|---|---|---|
+| `ok` | 表上的欄位序列與 handler 本體的讀取**完全一致** | 136 |
+| `list` | 把計數迴圈收成 `n*{...}` 之後一致 | 30 |
+| `cond` | 前 `require` 個欄位一致，其餘在分支裡 | 22 |
+| `reviewed` | 本體看不到，**人工**從被呼叫的函式讀出來（理由記在 `tools/atlas_review.json`） | 12 |
+| `signal` | 連被呼叫的函式都不讀 → 空 payload 安全 | 7 |
+| `n/a` | 沒有本體（`inline`／`vtbl+N`） | 31 |
+| `BAD-ADDR` | dispatch 指的位址在 dump 裡沒有定義（目前只有 id 20） | 1 |
+| — | 只出現在另一個方向，這個方向不存在 | 90 |
+
+#### 兩個方向不能互相推導
+
+90 個 id 兩個方向都有，但**只有 `145` 與 `310` 的欄位清單恰好相同**。其餘 88 個
+兩邊形狀不同，而且這不是擷取誤差——兩邊來自**不同的函式**。最極端的例子是
+**id 65**：
+
+* 接收：`sub_4DB594` 只讀一個 `CISmartStream`（`sub_722A70` + `sub_6182B2`）
+* 送出：`sub_598BB3` 寫 11 個欄位，而且還要先過 `sub_676ED8(…, 3)` 與字串
+  `"IsModifyInfo"`
+
+所以**任何「把送出形狀補進接收表」或反過來的做法都是錯的**。歷史上這個錯發生過
+四次（見 §3.2a 的 20/64）。`tools/verify_schema.py` 現在會把兩個方向分開比對。
+
+> 判讀方向的小抄：`incoming2.json` 描述的是**客戶端會去讀**的欄位（伺服器要送），
+> `outgoing3.json` 描述的是**客戶端自己寫**的欄位（伺服器要收）。同一個 id 兩邊
+> 都存在是正常的。
+
+#### 為什麼會有 `reviewed` 這一欄
+
+自動擷取只看得到 handler **本體**。當本體只是轉手（`sub_4DB987` → `sub_617874`）
+或根本沒有本體時，工具只能說「不知道」。這種列由人工讀出來後寫進
+`tools/atlas_review.json`（含讀的是哪個函式），總表才會標成 `reviewed`。這樣
+「已人工確認」與「工具算出來」在文件上分得開，不會把猜測講成事實。
 
 ### 3.3 版本閘門 `sub_6550AD(n)`
 
@@ -526,10 +602,10 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 1 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 2 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 3 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
-| 4 | `CLoginStageChina` | `sub_5CFA34` | `u8 u8 u8 u8 u16 u16 u8 u8 u8 u16 u8 u32 u32 u8 u32 u8 u16 u8 u16 u16 u32 u8 u8 u16` |
+| 4 | `CLoginStageChina` | `sub_5CFA34` | `u8 u8 u8 u8 u16 u16 u8 u8 u8 u16 str16 u8 u32 u32 str16 str16 str16 u8 str16 u32 u8 u16 u8 u16 u16 u32 u8 u8 u16` |
 | 5 | `CLoginStageChina` | `sub_5CE20D` | `u8 u8` |
 | 6 | `CLoginStageChina` | `sub_5CE457` | `u8` |
-| 7 | `CSelectServerStage` | `sub_5D7652` | `u8 u8 u32 u32 u16` |
+| 7 | `CSelectServerStage` | `sub_5D7652` | `u8 str16 u8 u32 u32 u16` |
 | 8 ◦ | `CStage` | `sub_65D0EF` | `u16 u16` |
 | 9 | `CStage` | `sub_4DAA8D` | `u32` |
 | 10 | `CStage` | `sub_65D2A1` | `（空）` |
@@ -552,7 +628,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 27 | `CChatStage` | `sub_4C819D` | `str16` |
 | 28 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
 | 29 ◦ | `CStage` | `sub_4DD3B1` | `u8 u8 u32 u32 u32 u32 u32 str16 u8` |
-| 30 | `CChatStage` | `sub_4CBCAD` | `u16` |
+| 30 | `CChatStage` | `sub_4CBCAD` | `u16 str16` |
 | 31 | `CStage` | `vtbl+224` | `（空）` |
 | 39 | `CLoginStageChina` | `sub_5CF04C` | `stream` |
 | 40 | （未命名） | `sub_5CB203` | `u8 u8 u32` |
@@ -566,8 +642,8 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 50 | `CSelectServerStage` | `sub_4DBDE4` | `u32 u32` |
 | 55 | `CChatStage` | `sub_4C89B0` | `u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32 u32` |
 | 56 | `CChatStage` | `sub_4CD513` | `u32 u32 str16 str16` |
-| 57 | `CLoginStage` | `sub_5D2565` | `u8` |
-| 59 | `CLoginStage` | `sub_5D59B3` | `u8` |
+| 57 | `CLoginStage` | `sub_5D2565` | `u8 str16` |
+| 59 | `CLoginStage` | `sub_5D59B3` | `u8 str16 str16` |
 | 64 | `CStage` | `inline` | `（空）` |
 | 65 | `CStage` | `sub_4DB594` | `stream` |
 | 66 | `CStage` | `sub_4DB677` | `stream` |
@@ -577,7 +653,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 70 ◦ | `CStage` | `sub_4C50F2` | `u16 u8` |
 | 71 ◦ | `CStage` | `sub_4C50F2` | `u16 u8` |
 | 72 | `CStage` | `sub_4C5051` | `u16 u8` |
-| 74 | `CChatStage` | `sub_4CE82E` | `u8 str16 u8 u32 u16 u8` |
+| 74 | `CChatStage` | `sub_4CE82E` | `u8 str16 u8 u32 str16 u16 str16 u8` |
 | 76 | `CChatStage` | `vtbl+344` | `（空）` |
 | 78 | `CStage` | `sub_4DB48D` | `（空）` |
 | 79 | `CStage` | `sub_4DB449` | `u32` |
@@ -602,7 +678,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 119 | `CChattingStage` | `sub_4D496D` | `u8` |
 | 122 | `CChatStage` | `sub_4CD97D` | `u8 str16 u16 u16 u8` |
 | 123 | `CChattingStage` | `sub_4D533A` | `u8` |
-| 124 | `CStage` | `sub_4DCE4B` | `u8 u32` |
+| 124 | `CStage` | `sub_4DCE4B` | `u8 u32 str16` |
 | 125 | `CStage` | `sub_4DB54F` | `u8 u8 u8` |
 | 135 | `CSessionStage` | `sub_4D921F` | `u8 u8` |
 | 136 | `CSessionStage` | `inline` | `（空）` |
@@ -630,7 +706,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 196 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 197 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 198 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
-| 199 | `CShopStageNew` | `sub_586535` | `u32 u8 u8` |
+| 199 | `CShopStageNew` | `sub_586535` | `u32 u8 str16 u8` |
 | 200 | （未命名） | `sub_59998F` | `u16 u16 u8` |
 | 201 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 202 | `CShopStageNew` | `sub_60F3F8` | `u8 u32 u32` |
@@ -669,7 +745,7 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 235 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 236 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 237 | `CStage` | `sub_4DC567` | `u16 u16 u16 u16 u16` |
-| 238 | `CShopStageNew` | `sub_58599C` | `u32 bytes` |
+| 238 | `CShopStageNew` | `sub_58599C` | `str16 u32 bytes` |
 | 239 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 240 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 241 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
@@ -680,31 +756,31 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 246 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 247 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
 | 248 ◦ | `CChatStage` | `sub_4C811E` | `str16 u32` |
-| 249 | `CChatStage` | `sub_4CC866` | `u32 u32 u8` |
-| 255 | `CShopStageNew` | `sub_58739C` | `u8 u32 stream u32 u32` |
+| 249 | `CChatStage` | `sub_4CC866` | `str16 u32 u32 u8` |
+| 255 | `CShopStageNew` | `sub_58739C` | `u8 u32 str16 stream u32 u32` |
 | 257 | （未命名） | `inline` | `（空）` |
-| 258 | （未命名） | `sub_646C3A` | `u32 u32 u32 u32` |
+| 258 | （未命名） | `sub_646C3A` | `u32 u32 u32 u32 str16` |
 | 259 | （未命名） | `sub_64436D` | `u32 u32 u32` |
 | 260 | `CStage` | `inline` | `（空）` |
 | 261 | `CUserMarketStage` | `sub_5DEC5A` | `（空）` |
 | 262 | （未命名） | `sub_593DF2` | `（空）` |
 | 263 | `CStage` | `inline` | `（空）` |
 | 264 | `CChatStage` | `sub_4CB8F4` | `str16 u8` |
-| 265 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 266 | `CChatStage` | `sub_46F88D` | `（空）` |
+| 265 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 266 | `CChatStage` | `sub_46F88D` | `str16 str16` |
 | 267 | `CStage` | `sub_4DBF1D` | `u8` |
 | 268 | `CStage` | `sub_4DD5B0` | `str16 u8 u32 u8 u8` |
 | 269 | `CStage` | `sub_4DAAA7` | `u16` |
-| 270 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 271 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
+| 270 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 271 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 272 | `CAIBattleComponent` | `sub_56299E` | `u16 u16 u16` |
 | 273 | `CPrepareStrategyAIBattle` | `sub_505C72` | `u8 u8` |
-| 274 | `CPrepareStrategyAIBattle` | `sub_5074C2` | `u8 u8` |
-| 275 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 276 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 277 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 278 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 279 | `CAIBattleComponent` | `sub_562191` | `u8 u8 u16 u16 u32 u32 u32` |
+| 274 | `CPrepareStrategyAIBattle` | `sub_5074C2` | `str16 u8 u8` |
+| 275 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 276 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 277 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 278 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 279 | `CAIBattleComponent` | `sub_562191` | `u8 u8 u16 u16 u32 u32 u32 str16` |
 | 280 | `CStage` | `sub_4DE88D` | `u8` |
 | 281 | `CUserMarketStage` | `sub_5DF121` | `u32` |
 | 282 | `CUserMarketStage` | `sub_5DF105` | `u32` |
@@ -714,28 +790,28 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 286 | `CUserMarketStage` | `sub_5DE1D7` | `（空）` |
 | 287 | `CUserMarketStage` | `sub_5E0CBA` | `u16 u32 u32` |
 | 288 | `CUserMarketStage` | `sub_5E0DBC` | `u16 u32 u32 bytes` |
-| 289 | `CUserMarketStage` | `sub_589C86` | `u32 u32` |
-| 290 | `CUserMarketStage` | `sub_589F59` | `u32 u32 u32` |
+| 289 | `CUserMarketStage` | `sub_589C86` | `str16 u32 u32` |
+| 290 | `CUserMarketStage` | `sub_589F59` | `str16 u32 u32 u32` |
 | 291 | `CUserMarketStage` | `sub_5DEC81` | `u32 u32` |
-| 292 | （未命名） | `sub_5AC6F9` | `u16 u32 u8 u16 u32 u32 u32 u16 u32` |
-| 293 | （未命名） | `sub_5AC8D6` | `u16 u32 u8 u16 u32 u32 u32 u16` |
-| 294 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 295 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 296 | （未命名） | `sub_5AEFAE` | `u8 u32` |
-| 297 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 298 | `CStage` | `sub_4DFC86` | `u8 u8 u32 u32` |
+| 292 | （未命名） | `sub_5AC6F9` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16 u32` |
+| 293 | （未命名） | `sub_5AC8D6` | `u16 u32 str16 str16 u8 u16 u32 str16 u32 u32 u16` |
+| 294 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 295 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 296 | （未命名） | `sub_5AEFAE` | `u8 str16 u32` |
+| 297 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 298 | `CStage` | `sub_4DFC86` | `u8 u8 str16 u32 u32` |
 | 299 | （未命名） | `inline` | `（空）` |
 | 300 | （未命名） | `inline` | `（空）` |
-| 301 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 302 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 303 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
+| 301 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 302 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 303 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
 | 304 | （未命名） | `sub_5AE71D` | `u8` |
-| 305 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 306 | （未命名） | `sub_5C0586` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 307 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 308 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 309 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32 u32` |
-| 310 | （未命名） | `sub_5BFE59` | `u32` |
+| 305 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 306 | （未命名） | `sub_5C0586` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 307 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 308 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 309 ✱ | `CStage` | `sub_5B78E7` | `u32 str16 str16 str16 u8 u32 u16 str16 u32 u16 u32 u32` |
+| 310 | （未命名） | `sub_5BFE59` | `str16 str16 u32` |
 | 313 | （未命名） | `inline` | `（空）` |
 | 316 | （未命名） | `vtbl+152` | `（空）` |
 | 317 | `CStage` | `inline` | `（空）` |
@@ -751,8 +827,8 @@ for ( i = v3; i != 0; --i ) {     // sub_617874
 | 356 | （未命名） | `sub_596D8D` | `u8 u32 u8` |
 | 357 | `CLoginStageChina` | `sub_5CF2CD` | `u8 u8` |
 | 358 | `CLoginStageChina` | `sub_5CF44A` | `u8 u8 u8` |
-| 359 | `CLoginStageChina` | `sub_5D0728` | `u8 u8 u32 u8 u8` |
-| 361 | `CChatStage` | `sub_4D025E` | `u8 u8` |
+| 359 | `CLoginStageChina` | `sub_5D0728` | `u8 u8 str16 u32 u8 u8 str16` |
+| 361 | `CChatStage` | `sub_4D025E` | `u8 u8 str16` |
 | 362 | `CStage` | `inline` | `（空）` |
 | 363 | `CStage` | `sub_4DBFD2` | `（空）` |
 | 364 | `CStage` | `sub_4DF80E` | `u8 u8 u8 u32 u16 u32 u32` |

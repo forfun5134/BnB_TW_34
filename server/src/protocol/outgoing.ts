@@ -399,19 +399,26 @@ export function ackU16(pid: number, status: number): Uint8Array {
  * empty payload is therefore the complete, correct packet — there is no
  * missing field to agonise over.
  *
- * Each entry below was confirmed by reading the handler body and finding no
- * `sub_7228C0`/`sub_722920`/`sub_723xxx` call at all.  Ids such as 13/76/103/136
- * also show an empty field list in `incoming2.json`, but their handler is
- * recorded as `inline` or `vtbl+N` — i.e. no recovered body — so for those
- * "reads nothing" is *unknown*, not verified, and they are deliberately left
- * out.  Sending an empty payload where a reader expects a field is the id-7
- * failure mode; being unverified is not good enough to ship.
+ * Each entry below was confirmed by reading the handler body *and everything it
+ * calls* and finding no `sub_7228C0`/`sub_722920`/`sub_723xxx` call at all.
+ * The callee walk is not optional: six ids used to be on this list because the
+ * body itself was silent, while the callee read the whole payload —
+ *  10 -> sub_65CE39 (u8 + CISmartStream), 78 -> sub_649EB8 (u32 n + rows),
+ *  81/262 -> sub_617874 (u32 n + rows), 261 -> sub_577CA3 (u8),
+ *  283/286 -> sub_5DD7C6 / sub_5DD92F (u16 n + rows), 266 -> read by its caller
+ * — and sending any of them empty would have been the id-7 failure mode again.
+ *
+ * Ids such as 13/76/103/136 also show an empty field list in `incoming2.json`,
+ * but their handler is `inline`/`vtbl+N`, i.e. no recovered body, so for those
+ * "reads nothing" is *unknown*; they stay out.  20 is out for a different
+ * reason: the dispatch names sub_4D91B3, which has no definition anywhere in
+ * the dump, so there is nothing to inspect.
  *
  * `signal()` therefore also rejects any id that is not on this list, so the
  * unverified ones cannot be sent by accident.
  */
 export const SIGNAL_ONLY: readonly number[] = [
-  10, 15, 78, 153, 261, 262, 266, 283, 286, 365, 366, 367,
+  15, 153, 320, 363, 365, 366, 367,
 ];
 
 /** An empty payload for a `SIGNAL_ONLY` id.  Throws if the id is not one. */

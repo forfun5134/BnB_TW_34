@@ -60,6 +60,7 @@
     "u8"
    ],
    "nested": [
+    "str16",
     "u8",
     "u32",
     "u32",
@@ -67,6 +68,7 @@
    ],
    "schema": [
     "u8",
+    "str16",
     "u8",
     "u32",
     "u32",
@@ -360,7 +362,9 @@
     "str16",
     "u8",
     "u32",
+    "str16",
     "u16",
+    "str16",
     "u8"
    ],
    "schema": [
@@ -500,6 +504,7 @@
     "u8",
     "u8",
     "u8",
+    "u8",
     "u16"
    ],
    "note": "sub_5745FF: 10-field flat prefix, last three u8 gated on (v4 & 0x20)"
@@ -579,13 +584,14 @@
    ],
    "nested": [
     "u8",
+    "str16",
     "u8"
    ],
    "schema": [
     "u32",
     "u8",
-    "u8",
-    "str16"
+    "str16",
+    "u8"
    ],
    "note": "sub_586535: version flag picks two different shapes"
   },
@@ -714,6 +720,7 @@
    ],
    "nested": [
     "u32",
+    "str16",
     "u32",
     "u32"
    ],
@@ -735,13 +742,15 @@
    "nested": [
     "u32",
     "u32",
-    "u32"
+    "u32",
+    "str16"
    ],
    "schema": [
     "u32",
     "u32",
     "u32",
-    "u32"
+    "u32",
+    "str16"
    ],
    "note": "sub_646C3A: u32 n then n x u32"
   },
@@ -795,7 +804,8 @@
     "u16",
     "u32",
     "u32",
-    "u32"
+    "u32",
+    "str16"
    ],
    "schema": [
     "u8",
@@ -813,6 +823,7 @@
    "handler": "sub_589C86",
    "status": "verified",
    "flat": [
+    "str16",
     "u32"
    ],
    "nested": [
@@ -829,6 +840,7 @@
    "handler": "sub_589F59",
    "status": "verified",
    "flat": [
+    "str16",
     "u32"
    ],
    "nested": [
@@ -867,9 +879,12 @@
    ],
    "nested": [
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16"
@@ -897,9 +912,12 @@
    ],
    "nested": [
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16"
@@ -926,6 +944,7 @@
     "u8"
    ],
    "nested": [
+    "str16",
     "u32"
    ],
    "schema": [
@@ -940,7 +959,8 @@
    "status": "verified",
    "flat": [
     "u8",
-    "u8"
+    "u8",
+    "str16"
    ],
    "nested": [
     "u32",
@@ -950,7 +970,6 @@
     "u8",
     "u8",
     "str16",
-    "u8",
     "u32",
     "u32"
    ],
@@ -1049,9 +1068,11 @@
    ],
    "nested": [
     "u8",
+    "str16",
     "u32",
     "u8",
-    "u8"
+    "u8",
+    "str16"
    ],
    "schema": [
     "u8",
@@ -1086,6 +1107,36 @@
     "u32"
    ],
    "note": "sub_4DF80E: u8 n then n x {u32,u32}"
+  },
+  "30": {
+   "handler": "sub_4CBCAD",
+   "flat": [
+    "u16"
+   ],
+   "nested": [
+    "str16"
+   ],
+   "schema": [
+    "u16",
+    "str16"
+   ],
+   "status": "verified",
+   "note": "u16 n + n x str16 event lines; read inside a for loop by design (id 30 log dump)."
+  },
+  "266": {
+   "handler": "sub_46F88D",
+   "flat": [
+    "str16"
+   ],
+   "nested": [
+    "str16"
+   ],
+   "schema": [
+    "u8",
+    "u32"
+   ],
+   "status": "verified",
+   "note": "u8 gate then u32 n + n x str16; body reads the str16 in a loop, count read by the CChatStage caller. Was wrongly listed as signal-only."
   }
  },
  "lists": {
@@ -1106,10 +1157,15 @@
     "u8",
     "u8",
     "u16",
+    "str16",
     "u8",
     "u32",
     "u32",
+    "str16",
+    "str16",
+    "str16",
     "u8",
+    "str16",
     "u32",
     "u8",
     "u16",
@@ -1132,6 +1188,18 @@
    "schema": [
     "u16",
     "u16"
+   ],
+   "recorded": true
+  },
+  "30": {
+   "handler": "sub_4CBCAD",
+   "loop": "for",
+   "in_loop": [
+    "str16"
+   ],
+   "schema": [
+    "u16",
+    "str16"
    ],
    "recorded": true
   },
@@ -1160,7 +1228,7 @@
     "u16",
     "u8"
    ],
-   "recorded": false
+   "recorded": true
   },
   "48": {
    "handler": "sub_4BF108",
@@ -1331,6 +1399,7 @@
    "schema": [
     "u8",
     "u32",
+    "str16",
     "stream",
     "u32",
     "u32"
@@ -1343,13 +1412,15 @@
    "in_loop": [
     "u32",
     "u32",
-    "u32"
+    "u32",
+    "str16"
    ],
    "schema": [
     "u32",
     "u32",
     "u32",
-    "u32"
+    "u32",
+    "str16"
    ],
    "recorded": true
   },
@@ -1367,6 +1438,18 @@
    ],
    "recorded": true
   },
+  "266": {
+   "handler": "sub_46F88D",
+   "loop": "do",
+   "in_loop": [
+    "str16"
+   ],
+   "schema": [
+    "str16",
+    "str16"
+   ],
+   "recorded": true
+  },
   "289": {
    "handler": "sub_589C86",
    "loop": "for",
@@ -1374,6 +1457,7 @@
     "u32"
    ],
    "schema": [
+    "str16",
     "u32",
     "u32"
    ],
@@ -1387,6 +1471,7 @@
     "u32"
    ],
    "schema": [
+    "str16",
     "u32",
     "u32",
     "u32"
@@ -1410,9 +1495,12 @@
    "loop": "for",
    "in_loop": [
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16"
@@ -1420,9 +1508,12 @@
    "schema": [
     "u16",
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16",
@@ -1435,9 +1526,12 @@
    "loop": "for",
    "in_loop": [
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16"
@@ -1445,9 +1539,12 @@
    "schema": [
     "u16",
     "u32",
+    "str16",
+    "str16",
     "u8",
     "u16",
     "u32",
+    "str16",
     "u32",
     "u32",
     "u16"
@@ -1505,15 +1602,18 @@
    "loop": "for",
    "in_loop": [
     "u8",
+    "str16",
     "u32",
     "u8"
    ],
    "schema": [
     "u8",
     "u8",
+    "str16",
     "u32",
     "u8",
-    "u8"
+    "u8",
+    "str16"
    ],
    "recorded": true
   },
@@ -1557,7 +1657,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "3": {
    "handler": "sub_65D0EF",
@@ -1569,7 +1669,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   },
   "8": {
    "handler": "sub_65D0EF",
@@ -1581,7 +1681,7 @@
     "u16",
     "u16"
    ],
-   "recorded": false
+   "recorded": true
   }
  }
 }

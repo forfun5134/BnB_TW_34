@@ -7,7 +7,7 @@ import { expect, test } from 'bun:test';
  * zero bytes and it got committed, because nothing looks at the docs during a
  * test run.  These are cheap invariants that would have caught it instantly.
  */
-const DOCS = ['00-README.md', '01-wire-protocol.md', '02-packet-structures.md', '03-server.md', '04-verification.md'];
+const DOCS = ['00-README.md', '01-wire-protocol.md', '02-packet-structures.md', '03-server.md', '04-verification.md', '05-protocol-atlas.md'];
 const root = new URL('../../docs/', import.meta.url);
 
 for (const name of DOCS) {
@@ -30,6 +30,20 @@ test('the test count quoted in the docs matches the actual suite', async () => {
   // a number is present and plausible; the CI-ish check is the doc being intact.
   expect(claimed).toBeGreaterThan(50);
 });
+
+test('the generated packet atlas is up to date', async () => {
+  // docs/05 is generated from the tables; a hand edit or a stale rebuild would
+  // make the document disagree with the server.  --check re-renders in memory
+  // and compares.
+  const proc = Bun.spawnSync({
+    cmd: ['python3', 'tools/protocol_atlas.py', '--check'],
+    cwd: new URL('../..', import.meta.url).pathname,
+    stdout: 'pipe', stderr: 'pipe',
+  });
+  const out = proc.stdout.toString() + proc.stderr.toString();
+  expect(out).toContain('up to date');
+  expect(proc.exitCode).toBe(0);
+}, 120_000);
 
 test('the conditional-read / counted-loop audit is clean', async () => {
   // tools/cond_audit.py is the regression guard for the bug class that produced

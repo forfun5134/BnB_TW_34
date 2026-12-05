@@ -287,6 +287,32 @@ test('every signal-only id has a reader body with no reads in it', async () => {
   }
 });
 
+test('no id on the signal-only list has a callee that reads the payload', async () => {
+  // The check that would have caught six wrong entries in one shot.  Looking at
+  // the handler body alone is not enough: 10/78/81/261/262/283/286 were on this
+  // list while a *callee* read the entire payload, and 266's count was read by
+  // its caller.  Sending those empty is the id-7 failure mode again.
+  //
+  // tools/reach_reads.py walks the call graph and only follows a callee that is
+  // actually handed the stream, so it does not invent reads from unrelated code.
+  const root = new URL('../../', import.meta.url).pathname;
+  const raw = JSON.parse(await Bun.file('../tools/incoming2.json').text()) as
+    Record<string, { handler: string }>;
+  const ids = SIGNAL_ONLY.map((p) => String(p));
+  const proc = Bun.spawnSync({
+    cmd: ['python3', 'tools/reach_reads.py', ...ids],
+    cwd: root, stdout: 'pipe', stderr: 'pipe',
+  });
+  const out = proc.stdout.toString() + proc.stderr.toString();
+  expect(proc.exitCode).toBe(0);
+  // Any id whose body is silent but whose callee reads shows up in this report.
+  for (const pid of ids) {
+    const line = out.split('\n').find((l) => l.startsWith(`${pid} `)) ?? '';
+    expect(line).not.toContain('callee does');
+    expect(raw[pid]?.handler.startsWith('sub_')).toBe(true);
+  }
+}, 120_000);
+
 test('signal() refuses an id whose reader expects fields', () => {
   // This is the id-7 failure mode in one line: an empty payload where the
   // client reads a field leaves it reading past the end.
