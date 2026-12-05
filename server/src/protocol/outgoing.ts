@@ -13,12 +13,44 @@ import { smartBody, smartBodyDeflated, smartStream } from './cistream.ts';
 /**
  * id 4 — login result (`CLoginStageChina::sub_5CFA34`).
  *
- * Status byte first: 0 = ok, 1 = ErrLoginNotRegistered, 2 = ErrLoginAlready,
- * 3 = ErrLoginUnknown (the rest of the chain maps to connection-forbidden /
- * reserved-password dialogs).
+ * The handler reads one `u8` and walks a subtraction chain; the values map to:
+ *
+ * | status | client behaviour |
+ * |---|---|
+ * | 0 | success (character list follows, see `loginSuccess`) |
+ * | 1 | ErrLoginNotRegistered — back to the login form |
+ * | 2 | ErrLoginAlready — shows the still-active character, then disconnects |
+ * | 3 | ErrLoginUnknown (generic failure) |
+ * | 4 | connection forbidden — reads `u8, u16, u16` (`until` date) |
+ * | 5 | new-user dialog — reads `u8 n` + n×`u8` |
+ * | 6 | nothing (silently ignored) |
+ * | 7 | ErrWrongReservedPwd |
  */
+export const LOGIN_STATUS = {
+  OK: 0,
+  NOT_REGISTERED: 1,
+  ALREADY: 2,
+  UNKNOWN: 3,
+  FORBIDDEN: 4,
+  NEW_USER: 5,
+  IGNORED: 6,
+  WRONG_RESERVED_PWD: 7,
+} as const;
+
 export function loginResult(status: number): Uint8Array {
   return new Writer(true).u8(status).finish();
+}
+
+/** id 4 status 4 — "connection forbidden" (optionally until a date). */
+export function loginForbidden(until = 0, untilTime = 0): Uint8Array {
+  return new Writer(true).u8(LOGIN_STATUS.FORBIDDEN).u8(0).u16(until).u16(untilTime).finish();
+}
+
+/** id 4 status 5 — the client should open its new-user dialog. */
+export function loginNewUser(options: number[]): Uint8Array {
+  const w = new Writer(true).u8(LOGIN_STATUS.NEW_USER).u8(options.length);
+  for (const o of options) w.u8(o);
+  return w.finish();
 }
 
 export interface CharacterInfo {

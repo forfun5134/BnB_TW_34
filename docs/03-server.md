@@ -73,7 +73,7 @@ server/
 
 ```bash
 $ bun test
- 60 pass
+ 61 pass
  0 fail
 ```
 
@@ -106,6 +106,21 @@ client                          server
 | 9 | 版本 ≥ 8 區塊 | `u32 n2 + n2×(u32,u16,u8,str16,u8)`；本專案送 `u8 0` 關閉 |
 | 10 | `u8 e` | `+ 368` |
 | 11 | `u16 f` | `+ 512` |
+
+**status 對照表**（`sub_5CFA34` 的減法鏈）：
+
+| status | 意義 | 後面讀什麼 | 客戶端行為 |
+|---|---|---|---|
+| 0 | 成功 | 見上表 | 進入角色選擇 |
+| 1 | `ErrLoginNotRegistered` | — | 回首頁 |
+| 2 | `ErrLoginAlready` | `str16` × n（n = 已登入角色數） | 顯示「已在線上」後斷線 |
+| 3 | `ErrLoginUnknown` | — | 一般失敗訊息 |
+| 4 | `ErrLoginConnectionForbidden` | `u8, u16, u16` | 顯示封鎖期限（`u16,u16` 皆 0 → 永久） |
+| 5 | 新帳號 | `u8 n` + n×`u8` | 開新用戶對話框（選項清單） |
+| 6 | — | — | 靜默忽略 |
+| 7 | `ErrWrongReservedPwd` | — | 密碼錯誤 |
+
+`outgoing.ts` 的 `LOGIN_STATUS`、`loginForbidden()`、`loginNewUser()` 就是這張表。
 
 版本閘門由 `init.xml` 決定，所以伺服器採「全部關閉」的最低變體
 （`loginSuccess()`）；若目標客戶端宣告版本 ≥ 5，改用 `loginSuccessV5()`

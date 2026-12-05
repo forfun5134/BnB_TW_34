@@ -1,7 +1,8 @@
 import { on, num, str } from './index.ts';
 import type { Session } from '../session.ts';
 import {
-  loginResult, loginSuccess, userInfoEmpty, chat, notice, serverStatus, SERVER_STATUS_OK,
+  loginResult, LOGIN_STATUS, loginForbidden, loginSuccess, userInfoEmpty, chat, notice,
+  serverStatus, SERVER_STATUS_OK,
 } from '../protocol/outgoing.ts';
 
 /** Client -> server login request (id 4: `u8 mode, str16 account, str16 password, …`). */
@@ -27,11 +28,11 @@ on(4, (f, ctx) => {
     s.obs.info(`auto-created account ${username}`);
   }
   if (!account || account.password !== password) {
-    s.send(4, loginResult(1)); // ErrLoginUnknown
+    s.send(4, loginResult(LOGIN_STATUS.UNKNOWN));
     return;
   }
   if (account.banned) {
-    s.send(4, loginResult(2)); // ErrLoginConnectionForbidden
+    s.send(4, loginForbidden());
     return;
   }
 

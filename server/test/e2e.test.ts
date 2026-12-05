@@ -165,7 +165,7 @@ test('wrong password is rejected without closing the connection', async () => {
   await c2.connect();
   c2.send(4, new Writer(true).u8(0).str('bob').str('wrong').finish());
   const res = await c2.waitFor(4);
-  expect(new Reader(res.payload, true).u8()).toBe(1); // ErrLoginUnknown
+  expect(new Reader(res.payload, true).u8()).toBe(3); // LOGIN_STATUS.UNKNOWN
   c.close();
   c2.close();
 });

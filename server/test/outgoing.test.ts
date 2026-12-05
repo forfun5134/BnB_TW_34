@@ -3,7 +3,7 @@ import { Reader, Writer } from '../src/protocol/table.ts';
 import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
-  timebomb, notice, loginSuccess, loginSuccessV5,
+  timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
 } from '../src/protocol/outgoing.ts';
 
 test('id 30 chat payload is u16 count + count str16 lines', () => {
@@ -114,4 +114,18 @@ test('loginSuccessV5 only differs by the two gated bytes', () => {
   expect(r.u8()).toBe(7);
   expect(r.u8()).toBe(9);
   expect(r.u8()).toBe(0); // dword_8D1AC0 + 88
+});
+
+test('id 4 error variants carry the fields their branch reads', () => {
+  const forbidden = new Reader(loginForbidden(20260101, 0), true);
+  expect(forbidden.u8()).toBe(4);
+  expect(forbidden.u8()).toBe(0);
+  expect(forbidden.u16()).toBe(20260101 & 0xffff); // u16 truncation of the date
+  expect(forbidden.u16()).toBe(0);
+
+  const nu = new Reader(loginNewUser([1, 2, 3]), true);
+  expect(nu.u8()).toBe(5);
+  expect(nu.u8()).toBe(3);
+  expect([nu.u8(), nu.u8(), nu.u8()]).toEqual([1, 2, 3]);
+  expect(nu.remaining).toBe(0);
 });
