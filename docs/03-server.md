@@ -1,0 +1,114 @@
+# BnB TW 3.4 — 伺服器實作（Bun + TypeScript）
+
+> 這是第二階段的成果：以 [`01-wire-protocol.md`](01-wire-protocol.md) 的線路格式，
+> 用 Bun 寫出一個**可連線、可登入**的伺服器骨架，並附上完整的自動化測試。
+
+---
+
+## 1. 跑起來
+
+```bash
+cd server
+bun install          # 只有型別定義，執行期無依賴
+bun run start        # 監聽 0.0.0.0:7000
+bun test             # 41 個測試
+```
+
+環境變數：
+
+| 變數 | 預設 | 說明 |
+|---|---|---|
+| `BNB_PORT` | `7000` | 遊戲 TCP 埠 |
+| `BNB_HOST` | `0.0.0.0` | 綁定位址 |
+| `BNB_DB` | `bnb.sqlite` | SQLite 檔；設成空字串 = 記憶體 |
+| `BNB_TRACE` | `1` | 是否逐包印出解碼結果 |
+| `BNB_STRICT_HEADER` | `1` | 是否檢查滾動 header byte |
+| `BNB_AUTOCREATE` | `1` | 未知帳號是否自動建立（開發用） |
+
+狀態頁在 `BNB_PORT + 1`（預設 <http://localhost:7001/>）：線上人數、封包統計、
+最近 500 筆封包事件。
+
+---
+
+## 2. 目錄結構
+
+```
+server/
+  src/
+    protocol/wire.ts      CRC32/CRC8、chain XOR、代換表、buildPacket/parsePacket
+    protocol/table.ts     Writer / Reader（u8 u16 u32 str16 bytes，全大端）
+    protocol/opcodes.ts   由 tools/ 自動產生的 180 送出 / 181 收到 opcode 表
+    protocol/decode.ts    依 opcode 表把 payload 解成欄位陣列（供 log 與 handler）
+    protocol/outgoing.ts  伺服器→客戶端的封包編碼器
+    net/packetSocket.ts   CPacketSocket 的替身：環形緩衝、握手、滾動 keyState
+    session.ts            一條連線 = 一個 Session（狀態機 + 送包）
+    handlers/             client→server 的 handler 註冊表
+    db/store.ts           SQLite：accounts / sessions
+    obs/log.ts            日誌 + 事件環形緩衝（狀態頁用）
+    main.ts               Bun.listen + 狀態頁
+  test/                   單元測試 + 端對端測試（模擬客戶端連 TCP）
+```
+
+---
+
+## 3. 已驗證的行為
+
+| 項目 | 測試 | 狀態 |
+|---|---|---|
+| CRC32（多項式 `0x04C11DB7`，MSB-first） | `wire.test.ts` | ✅ |
+| CRC8（多項式 `0x107`） | `wire.test.ts` | ✅ |
+| chain XOR 四個 degree 的加解密互逆 | `wire.test.ts` | ✅ |
+| 代換表 `A = S⁻¹`（4096 組合） | `wire.test.ts` | ✅ |
+| 四種 degree × 兩種 framing 的封包 round-trip | `wire.test.ts` | ✅ |
+| 與 `ref/protocol.py` 的 200 組隨機向量逐位元組相同 | `vectors.test.ts` | ✅ |
+| 滾動 header byte / keyState +3 / 握手推導 keyIdx | `packetSocket.test.ts` | ✅ |
+| TCP 分片重組、壞 CRC、壞 header 的拒收 | `packetSocket.test.ts` | ✅ |
+| 模擬客戶端完成登入並收到 id 4 / 73 / 39 | `e2e.test.ts` | ✅ |
+| 錯誤密碼被拒但不斷線 | `e2e.test.ts` | ✅ |
+
+```bash
+$ bun test
+ 41 pass
+ 0 fail
+```
+
+---
+
+## 4. 登入流程（目前實作）
+
+```
+client                          server
+  │  id 4  u8 mode, str16 id, str16 pw
+  ├──────────────────────────────►│  找帳號（可自動建立）→ 開 session 列
+  │                               │
+  │◄──────────────────────────────┤  id 4   u8 status（0 = ok）
+  │◄──────────────────────────────┤  id 73  u32 count = 0（PUserInfoResult 空包）
+  │◄──────────────────────────────┤  id 39  str16 公告文字
+```
+
+`id 73` 刻意只送 `count = 0`：它的完整欄位受版本閘門（`sub_6550AD(n)`）控制，
+欄位順序未定案前送空的使用者資訊是唯一安全解（見 `00-README.md` §3）。
+
+其餘已知但尚未實作的 id 會落到 `handlers/misc.ts` 的「同 id 空回應」，
+讓客戶端不會卡在等待狀態。
+
+---
+
+## 5. 尚未完成
+
+| 項目 | 說明 |
+|---|---|
+| id 73 完整欄位 | 需先確定目標客戶端版本（`sub_6550AD` 的版本號） |
+| 角色 / 大廳 / 房間 | handler 與 DB schema 都還沒有；`Session.state` 已預留 `lobby` / `room` |
+| 送出封包的欄位表 | 180 個 id 的**型別序列**已有，但每個欄位的語意（哪個是房號、哪個是道具 id）尚未標註 |
+| 收到封包的欄位表 | 181 個 id 中 67 個是精確命中，其餘為範圍推定（表中標 `✱`） |
+| 實機驗證 | 尚未用真正的客戶端連線；握手公式只在模擬客戶端上驗過 |
+
+---
+
+## 6. 已知修正
+
+* `01-wire-protocol.md` §3.3 的「第一包送 `0x67`」是算錯的：
+  `231 ^ 142 = 0xE7 ^ 0x8E = 0x69`。文件與程式都已更正，並有數值測試把關。
+* `CStage::sub_4E1393` 不是唯一的派發表；每個 stage 都有自己的 `+184` 鏈
+  （見 `02-packet-structures.md` §2.2），舊版把大量 id 誤標為 inline。

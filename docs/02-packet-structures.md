@@ -150,9 +150,47 @@ CClientSocket::sub_5FB141  (vtable slot 14)
 > 換句話說：不要去找「opcode 註冊表」——客戶端只有 2 筆註冊，
 > 真正的 dispatch table 是 `CStage::sub_4E1393` 這支 605 行的函式。
 
-### 2.2 `CStage::sub_4E1393`（vtable slot +204）的派發表
+### 2.2 每個 stage 各有一條自己的 id 鏈（重要修正）
 
-完整還原見 §4-A。實作要點：
+`CStage::sub_4E1393` 只是**基底類別**的鏈。真正在跑的 stage（`CLoginStageChina`、
+`CSelectServerStage`、`CChattingStage`、`CSquareStage`…）都在**同一個 vtable slot
+`+184`** 換上自己的函式，各自處理自己關心的 id，最後再呼叫
+`CStage::sub_4E1393(this, a2)` 把剩下的交給基底。
+
+例：`CLoginStageChina` 的槽位在 vtable `0x815D14` 的 `+184` = `sub_5D0E7A`。
+
+還原結果（`tools/stage_dispatch.py` → `tools/incoming_stage.json`，
+再由 `tools/incoming2.py` 合成 `tools/incoming2.json`）：
+
+| stage | 派發函式 | 擁有的 id |
+|---|---|---|
+| `CLoginStageChina` | `0x5D0E7A` | 4, 5, 6, 11, 12, 39, 43, 44, 45, 357, 358, 359 |
+| `CLoginStage` | `0x5D5D83` | 4, 5, 6, 11, 12, 57, 59 |
+| `CSelectServerStage` | `0x5DAE29` | 7, 12, 15, 48, 50 |
+| `CSessionStage` | `0x4D9538` | 7 |
+| `CChattingStage` | `0x4D846F` | 107, 113, 123 |
+| `CChatStage` | `0x4D27EA` | 30 |
+| `CSquareStage` | `0x5F0B15` | 332, 342 |
+| `CUserMarketStage` | `0x5E140A` | 287–291 |
+| `CTutorialComponent` | `0x5748A7` | 139, 140, 142–145, 174 |
+| `CAIBattleComponent` | `0x562BF4` | 106, 139, 140, 142–145, 174, 272, 279 |
+| `CPrepareStrategyAIBattle` | `0x507817` | 106, 272, 273, 274 |
+| `CBulaComponent` | `0x531A9F` | 181, 182 |
+| `CStageClearComponent` | `0x5494BF` | 153, 163, 164 |
+| 未命名（`0x5CCEAC`） | `0x5CCEAC` | 40, 41, 42 |
+| 未命名（`0x49CFD2`） | `0x49CFD2` | 242, 243, 244, 245 |
+| 未命名（`0x5C28D0`） | `0x5C28D0` | 296, 306, 310 |
+| 未命名（`0x5ACB65`） | `0x5ACB65` | 292, 293 |
+| 未命名（`0x5AF294`） | `0x5AF294` | 296, 304 |
+| 未命名（`0x646DB8`） | `0x646DB8` | 200, 257, 258, 259 |
+| 未命名（`0x58FABA`） | `0x58FABA` | 74, 221, 222 |
+
+> 解析方式：把 Hex-Rays 輸出解析成括號樹，用「條件域」（`[lo, hi]` + 排除集合）
+> 追蹤 id 變數；每個只呼叫一個 `f(this, a2)` 的葉節點就是該路徑存活 id 的
+> handler。`tools/incoming.py` 舊版只看基底鏈，因此把 90 個 id 中的一大半
+> 誤標成「inline」。
+
+`CStage::sub_4E1393` 本身剩下的 id 見 §4-A。實作要點：
 
 * 進入點讀 `id = (u16)sub_722920(pkt)`（消耗 2 bytes）。
 * 分支是**手工的二分 if 鏈 + switch**，id 對應的處理函式是**靜態綁定**。
@@ -195,105 +233,197 @@ CClientSocket::sub_5FB141  (vtable slot 14)
 
 ## 4. Opcode 完整清單
 
-### 4-A. 伺服器 → 客戶端（incoming，共 90 個 id）
+### 4-A. 伺服器 → 客戶端（incoming，共 181 個 id）
 
-由 `CStage::sub_4E1393`（vtable +204）派發。`vtable+N` 表示走 stage 虛擬函式，
-由各 stage（Lobby / Game / Chat / Session / Slot…）覆寫。
+由各 stage 的 `+184` 派發（見 §2.2）。`讀取欄位` 是 handler 內
+`CReceivedPacketBase` 讀取呼叫的順序（= 線路順序）；`stage` 是處理它的類別。
+`✱` 表示該 id 只由「減法鏈」的範圍推定，非精確命中。
 
-`讀取欄位` 是 handler 內 `CReceivedPacketBase` 讀取呼叫的順序（= 線路順序）。
+| id | stage | 處理函式 | 讀取欄位 | 用途線索 |
+|---|---|---|---|---|
+| 1 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 2 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 3 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 4 | `CLoginStageChina` | `sub_5CFA34` | `u8 u16 u8 u16 u8 u32 u8 u32 u8 u16 u8 u16 u32 u8 u16` | ErrWrongReservedPwd, ErrLoginConnectionForbiddenUntil, ErrLoginConnectionForbidden |
+| 5 | `CLoginStageChina` | `sub_5CE20D` | `u8` | ErrInCheckingId, ErrAlreadyId, ErrIdOk |
+| 6 | `CLoginStageChina` | `sub_5CE457` | `u8` | ErrInRegisteringId, ErrAlreadyId |
+| 7 | `CSelectServerStage` | `sub_5D7652` | `u8 u32 u16` | ErrDisconnect, ErrCannotConnect, PremiumRecommend |
+| 8 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 9 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 10 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 11 | `CLoginStageChina` | `sub_5CF0D6` | `stream` |  |
+| 12 | `CLoginStageChina` | `sub_5CDCEE` | `u16` |  |
+| 13 ✱ | `CStage` | `sub_65D0EF` | `u16` |  |
+| 15 | `CSelectServerStage` | `sub_5D81AD` | `—` | GuildUserOnly |
+| 16 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 17 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 18 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 19 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 20 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 21 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 22 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 23 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 24 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 25 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 26 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 27 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 28 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 29 ✱ | `CStage` | `sub_4DD3B1` | `u8 u32 u8` |  |
+| 30 | `CChatStage` | `sub_4CBCAD` | `u16` |      |
+| 39 | `CLoginStageChina` | `sub_5CF04C` | `stream` | Client_NoticeMsg |
+| 40 | `（未命名）` | `sub_5CB203` | `u8 u32` | 000000 |
+| 41 | `（未命名）` | `sub_5CCB9B` | `u8 u16 u8` | 000000 |
+| 42 | `（未命名）` | `sub_5CCE90` | `u8` |  |
+| 43 | `CLoginStageChina` | `sub_5CE66D` | `u8` | ErrInCheckingId, ErrAlreadyId, ErrIdOk |
+| 44 | `CLoginStageChina` | `sub_5CE8B9` | `u8` | ErrorAddSSN, ErrInRegisteringId, ErrAlreadyId |
+| 45 | `CLoginStageChina` | `sub_5CEC84` | `u8` | ErrAlreadyId, ErrInRegisteringId |
+| 50 | `CSelectServerStage` | `sub_4DBDE4` | `u32` |  |
+| 57 | `CLoginStage` | `sub_5D2565` | `u8` |  |
+| 59 | `CLoginStage` | `sub_5D59B3` | `u8` | NCFailed, NCPWNotMatch, NCNotExistUser |
+| 65 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 66 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 67 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 68 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 69 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 70 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 71 ✱ | `CStage` | `sub_4C50F2` | `u16 u8` |  |
+| 72 | `CStage` | `sub_4C5051` | `u16 u8` |  |
+| 74 | `（未命名）` | `sub_58F8E6` | `u8 u32 u16 u8` | NotRegisteredId |
+| 106 | `CAIBattleComponent` | `sub_5618D3` | `u16 u8 u16` |  |
+| 107 | `CChattingStage` | `sub_4D37FF` | `u8` |  |
+| 108 ✱ | `CChattingStage` | `sub_4D6180` | `u32` | BanAgree |
+| 109 ✱ | `CChattingStage` | `sub_4D6180` | `u32` | BanAgree |
+| 110 ✱ | `CChattingStage` | `sub_4D6180` | `u32` | BanAgree |
+| 111 ✱ | `CChattingStage` | `sub_4D6180` | `u32` | BanAgree |
+| 112 ✱ | `CChattingStage` | `sub_4D6180` | `u32` | BanAgree |
+| 113 | `CChattingStage` | `sub_4D7F50` | `u8` | SendBanMsg, ProcessBanMsg, BanUser |
+| 123 | `CChattingStage` | `sub_4D533A` | `u8` |  |
+| 139 | `CTutorialComponent` | `sub_5746EC` | `u8 u16 u8 u32` |  |
+| 140 | `CTutorialComponent` | `sub_5745FF` | `u16 u8 u32 u8 u16` |  |
+| 142 | `CTutorialComponent` | `sub_573E6C` | `u8 u16 u8` |  |
+| 143 | `CTutorialComponent` | `sub_573E09` | `u8` |  |
+| 144 | `CTutorialComponent` | `sub_573DC5` | `u8` |  |
+| 145 | `CTutorialComponent` | `sub_573EDE` | `u8` |  |
+| 153 | `CStageClearComponent` | `sub_548D82` | `—` |  |
+| 163 | `CStageClearComponent` | `sub_549345` | `u8 u32` | SomeoneResurecction |
+| 164 | `CStageClearComponent` | `sub_549174` | `u8 u16 u32` | SomeoneRescuedAnother |
+| 174 | `CTutorialComponent` | `sub_5741C3` | `u8` |  |
+| 181 | `CBulaComponent` | `sub_5310DF` | `u8` |  |
+| 182 | `CBulaComponent` | `sub_531842` | `u8` |  |
+| 195 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 196 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 197 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 198 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 199 | `CShopStageNew` | `sub_586535` | `u32 u8` |  |
+| 200 | `（未命名）` | `sub_59998F` | `u16 u8` | BuyItem |
+| 201 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 202 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 203 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 204 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 205 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 206 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 207 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 208 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 209 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 210 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 211 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 212 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 213 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 214 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 215 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 216 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 217 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 218 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 219 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 220 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 221 | `（未命名）` | `sub_58D3EB` | `u32` |  |
+| 222 | `（未命名）` | `sub_58DBB5` | `—` |  |
+| 223 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 224 | `（未命名）` | `sub_598B49` | `u8` |  |
+| 225 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 226 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 227 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 228 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 229 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 230 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 231 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 232 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 233 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 234 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 235 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 236 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 237 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 238 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 239 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 240 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 241 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 242 | `（未命名）` | `sub_49C1ED` | `u8` | NotEnoughLucci, ReceiverMsgBoxFull, WrongLengthSMS |
+| 243 | `（未命名）` | `sub_49CDCF` | `u8 u32 u16 u8` | %02d/%02d %02d:%02d, MsgBoxIsFull |
+| 244 | `（未命名）` | `sub_497DFC` | `u8` |  |
+| 245 | `（未命名）` | `sub_497E13` | `u8` |  |
+| 246 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 247 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 248 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 249 ✱ | `CChatStage` | `sub_4C811E` | `u32` |  |
+| 258 | `（未命名）` | `sub_646C3A` | `u32` | ErrorBasketInfoEmpty |
+| 259 | `（未命名）` | `sub_64436D` | `u32` |  |
+| 261 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 262 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 263 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 264 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 265 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 266 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 267 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 268 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 269 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 270 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 271 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 272 | `CAIBattleComponent` | `sub_56299E` | `u16` | AIBattleNpcName%02d |
+| 273 | `CPrepareStrategyAIBattle` | `sub_505C72` | `u8` |  |
+| 274 | `CPrepareStrategyAIBattle` | `sub_5074C2` | `u8` | AIBattleNpcName%02d, OpenHiddenMonster, , 0); ; i = sub_45895A(v26,  |
+| 275 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 276 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 277 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 278 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 279 | `CAIBattleComponent` | `sub_562191` | `u8 u16 u32` | AIBattleEventNpcRewardForDate, AIBattleEventNpcReward |
+| 280 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 281 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 282 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 283 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 284 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 285 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 286 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 287 | `CUserMarketStage` | `sub_5E0CBA` | `u16 u32` | UMSuccessChageLucci |
+| 288 | `CUserMarketStage` | `sub_5E0DBC` | `u16 u32 bytes` | UMSuccessBuyItem |
+| 289 | `CUserMarketStage` | `sub_589C86` | `u32` | %s[%s] , UMItemExpired1, UMItemExpired2 |
+| 290 | `CUserMarketStage` | `sub_589F59` | `u32` | [%s] , UMItemSold1 |
+| 291 | `CUserMarketStage` | `sub_5DEC81` | `u32` |  |
+| 292 | `（未命名）` | `sub_5AC6F9` | `u16 u32 u8 u16 u32 u16 u32` |  |
+| 293 | `（未命名）` | `sub_5AC8D6` | `u16 u32 u8 u16 u32 u16` | NoSearchResult |
+| 294 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 295 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 296 | `（未命名）` | `sub_5AEFAE` | `u8 u32` | MakeGuildSuccess, GuildCreatFail |
+| 297 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 298 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 299 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 300 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 301 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 302 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 303 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 304 | `（未命名）` | `sub_5AE71D` | `u8` | IsExistGuild, GuildNameEnable |
+| 305 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 306 | `（未命名）` | `sub_5C0586` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 307 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 308 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 309 ✱ | `CStage` | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
+| 310 | `（未命名）` | `sub_5BFE59` | `u32` |  |
+| 332 | `CSquareStage` | `sub_5E9763` | `u16 bytes` |  |
+| 342 | `CSquareStage` | `sub_5F09D7` | `u8 u32 u8` |  |
+| 357 | `CLoginStageChina` | `sub_5CF2CD` | `u8` |  |
+| 358 | `CLoginStageChina` | `sub_5CF44A` | `u8` |  |
+| 359 | `CLoginStageChina` | `sub_5D0728` | `u8 u32 u8` | ECardPWAuthFail, ECardLockedWait, ECardPWLengthShort |
 
-| id | 處理函式 | 讀取欄位 | 用途線索 |
-|---|---|---|---|
-| 9 | `sub_4DAA8D` | `u32` |  |
-| 10 | `sub_65D2A1` | `—` |  |
-| 12 | `sub_65D0EF` | `u16` |  |
-| 13 | `vtable+192` → `sub_4DAA5A` | `—` |  |
-| 14 | `vtable+200` → `sub_4D0AEC` | `—` |  |
-| 16 | `sub_4DD3B1` | `u8 u32 u8` |  |
-| 18 | `vtable+196` → `sub_4DEEFB` | `—` |  |
-| 19 | `vtable+220` → `sub_4DAAC6` | `—` |  |
-| 21 | `vtable+212` → `sub_4DB6BE` | `u8` |  |
-| 31 | `vtable+224` → `sub_4D0AF4` | `—` |  |
-| 48 | `sub_4BF108` | `u32 u8` |  |
-| 53 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 58 | `sub_6631B1` | `—` |  |
-| 61 | `sub_4DB638` | `—` |  |
-| 64 | `sub_4DB638` | `—` |  |
-| 65 | `sub_4DB594` | `stream` |  |
-| 66 | `sub_4DB677` | `stream` |  |
-| 68 | `sub_4C50F2` | `u16 u8` |  |
-| 72 | `sub_4C5051` | `u16 u8` |  |
-| 73 | `sub_4374A5` | `—` |  |
-| 78 | `sub_4DB48D` | `—` |  |
-| 79 | `sub_4DB449` | `u32` |  |
-| 81 | `sub_4DB987` | `—` |  |
-| 91 | `sub_4DB9A9` | `u8 u32` |  |
-| 100 | `sub_4DBE0A` | `u16` |  |
-| 124 | `sub_4DCE4B` | `u8 u32` |  |
-| 125 | `sub_4DB54F` | `u8` |  |
-| 186 | `sub_43852F` | `—` |  |
-| 188 | `vtable+304` → `sub_4D8BAC` | `—` |  |
-| 189 | `sub_4DB3E7` | `u32` |  |
-| 191 | `sub_4DBE57` | `—` |  |
-| 192 | `sub_4BBE30` | `u8 stream` | fxdynimginfo.ssd |
-| 196 | `sub_4DB622` | `—` |  |
-| 198 | `sub_4DB62D` | `—` |  |
-| 201 | `sub_4DB5DB` | `stream` |  |
-| 204 | `sub_4DB643` | `—` |  |
-| 206 | `sub_50BED9` | `stream` | fxdynmapinfo.ssd |
-| 207 | `sub_5515D9` | `stream` |  |
-| 208 | `sub_4DEF00` | `u8 u32 u8 u16 u32 u8` |  |
-| 211 | `sub_4DB8F5` | `—` |  |
-| 213 | `vtable+236` → `sub_4DAAC3` | `—` |  |
-| 224 | `sub_4DB992` | `—` |  |
-| 232 | `vtable+244` → `sub_4DD50A` | `u8` |  |
-| 235 | `sub_4DBDE4` | `u32` |  |
-| 237 | `sub_4DC567` | `u16` |  |
-| 240 | `sub_4C5168` | `u8` |  |
-| 248 | `sub_4DBE62` | `u8 u32 u8` |  |
-| 250 | `sub_63FA88` | `u8 u16` |  |
-| 251 | `sub_63DD3F` | `u8` |  |
-| 252 | `sub_63FD1D` | `u8` |  |
-| 253 | `sub_63FC3C` | `u8` |  |
-| 254 | `sub_63FCE9` | `u8` |  |
-| 256 | `sub_4DB778` | `—` |  |
-| 260 | `vtable+324` → `sub_4E0405` | `u16 u8` | UserRestrict%d, UserRestrictEternal%d |
-| 263 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 267 | `sub_4DBF1D` | `u8` |  |
-| 268 | `sub_4DD5B0` | `u8 u32 u8` |  |
-| 269 | `sub_4DAAA7` | `u16` |  |
-| 280 | `sub_4DE88D` | `u8` | UMCannotConnectToUserMarket |
-| 294 | `sub_5B735C` | `u32 u16 u32` |  |
-| 295 | `sub_5BDDF3` | `u32 u8 u32 u8 u32 u16 u32 u8 u16 u32` |  |
-| 297 | `sub_5BBBC3` | `—` |  |
-| 298 | `sub_4DFC86` | `u8 u32` | CannotJoinGuild, GuildJoinSuccess |
-| 299 | `sub_5BC339` | `u32` | GuildQuitSuccess |
-| 300 | `sub_5BBBB8` | `—` |  |
-| 301 | `sub_5BBC12` | `—` |  |
-| 302 | `sub_5B5A54` | `—` |  |
-| 303 | `sub_5B5A5F` | `—` |  |
-| 305 | `sub_5BE8B7` | `u16 u32` |  |
-| 306 | `sub_5B78E7` | `u32 u8 u32 u16 u32 u16 u32` |  |
-| 309 | `sub_5BC7C1` | `u8` |  |
-| 311 | `sub_4E0571` | `u32` | ReceiveGuildInvite |
-| 312 | `sub_5BD11B` | `u8 u32` | GuildInfoChangeSuccess, GuildInfoChangeFail |
-| 314 | `sub_5AF54A` | `—` |  |
-| 315 | `sub_4E092D` | `u8` | RefuseGuildInvite, RefuseGuildInviteBySquare |
-| 316 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 317 | `sub_4DBF28` | `—` |  |
-| 318 | `sub_4DC913` | `u16 u32` |  |
-| 319 | `sub_4E11B6` | `u16 u32` |  |
-| 320 | `sub_4DC9E8` | `—` |  |
-| 322 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 326 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 362 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 363 | `sub_4DBFD2` | `—` |  |
-| 364 | `sub_4DF80E` | `u8 u32 u16 u32` |  |
-| 365 | `sub_4DC058` | `—` |  |
-| 366 | `sub_4DC046` | `—` |  |
-| 367 | `sub_4DC06A` | `—` |  |
-| 374 | （`sub_4E1393` 內直接處理） | `—` |  |
-| 381 | `sub_630792` | `—` |  |
+> 完整機器可讀版本：`tools/incoming2.json`。
 
 ### 4-B. 客戶端 → 伺服器（outgoing）
 

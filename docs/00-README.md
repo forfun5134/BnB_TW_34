@@ -6,7 +6,8 @@
 |---|---|
 | **本檔** | 全域地圖：程式架構、封包流程、實作決策、進度 |
 | [`01-wire-protocol.md`](01-wire-protocol.md) | 位元組級線路格式（**已驗證**，可直接實作） |
-| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、派發架構、opcode 全表（205 送出 / 90 收到） |
+| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（180 送出 / 181 收到） |
+| [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
 
 可執行的驗證物：
 
@@ -14,8 +15,11 @@
 * `ref/tbl_8CE480.bin` / `ref/tbl_8CF480.bin` — 16×256 封包 id 代換表（A = S⁻¹，4096/4096 驗證）。
 * `tools/pe.py` — PE 解析（`va2off` / `u32` / `vtable` …）。
 * `tools/annot.py` — 反編譯索引：`FUNCS`（位址 → 行範圍 + 簽名）、`show(addr)`。
-* `tools/outgoing2.py` / `tools/outgoing2.json` — 自動抽取的 205 個送出封包欄位序列。
-* `tools/context.py` / `tools/context.json` — 每個送出封包的所屬視窗與字串線索。
+* `tools/outgoing3.py` / `tools/outgoing3.json` — 自動抽取的 180 個送出封包欄位序列（已修正 forwarder 型別）。
+* `tools/stage_dispatch.py` / `tools/incoming_stage.json` — 解析每個 stage 的 id 鏈。
+* `tools/incoming2.py` / `tools/incoming2.json` — 181 個收到封包的 stage + handler + 欄位。
+* `tools/gen_opcode_ts.py` — 由上述 JSON 產生 `server/src/protocol/opcodes.ts`。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 41 個測試全綠）。
 
 ---
 
@@ -96,12 +100,12 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 
 | 項目 | 狀態 | 說明 |
 |---|---|---|
-| 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` |
-| 封包 id 清單（205 送出 / 90 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
+| 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` + `server/src/protocol/wire.ts`（200 組向量比對） |
+| 封包 id 清單（180 送出 / 181 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
+| 伺服器骨架（連線／登入） | ✅ 完成 | `03-server.md`，端對端測試通過 |
 | 每個 id 的欄位型別 | 🟡 送出方向完成（型別序列）；收到方向只完成少數 | 收到的封包多由 handler 依序讀取，需逐一展開 |
 | id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |
-| 遊戲邏輯（房間、對戰、道具） | ⛔ 未開始 | 屬第二階段，需先有可連線的伺服器骨架 |
+| 遊戲邏輯（房間、對戰、道具） | ⛔ 未開始 | 骨架已就緒（`server/src/handlers`），缺各封包的欄位語意 |
 | 加密握手 salt 交換的完整時序 | 🟡 公式已還原，缺少實機封包對照 | 建議用 loopback 攔截驗證 |
 
-> 下一步（第二階段）：以 `ref/protocol.py` 為基礎，用 Bun + TypeScript + SQLite
-> 實作「可登入、可進大廳、可進房間」的最小伺服器，再用實際客戶端連線驗證。
+> 下一步：用真正的客戶端連線驗證登入流程，再逐一補上角色／大廳／房間的封包語意。
