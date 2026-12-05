@@ -451,27 +451,17 @@ export const SIGNAL_ONLY: readonly number[] = [
 ];
 
 /**
- * id 328 — user-market operation result (`u8 ok, u8 detail, u16 code, u8 n`).
- *
- * Sent in answer to several market requests (284/285/286/288).  The client's own
- * strings say what the leading `u8` means: it prints "UMSuccess…" for a non-zero
- * status ("UMSuccessRegisterItemToMarket", "UMSuccessStopSelling",
- * "UMSuccessBuyItem") and "UMCannotConnectToUserMarket" otherwise.  So 0 is the
- * failure wording, not a neutral ack — answering 0 would tell the player the
- * market is unreachable.
- *
- * The trailing `u8` is always read (sub_5DD930 family) and is the row count of
- * whatever list follows, so 0 closes the packet.
+ * LEGACY STUB encoder: u8,u8,u16,u8. The recovered id 328 site is a CLIENT
+ * sender, not proof of a server result shape or status semantics. Current
+ * market handlers use it as a reply, an unresolved direction bug; see docs/06.
  */
 export function marketResult(ok = 1, detail = 0, code = 0): Uint8Array {
   return new Writer(true).u8(ok).u8(detail).u16(code).u8(0).finish();
 }
 
 /**
- * id 98 — a single market/shop status byte (`u8`), the answer to 280.
- *
- * `sub_7228C0` is the only read, so exactly one byte.  0 is the neutral
- * "nothing to report" value.
+ * One-byte stub encoder. Using it as id 98 in answer to 280 is unverified:
+ * id 98 currently has only a recovered CLIENT sender site. See docs/06.
  */
 export function statusByte(v = 0): Uint8Array {
   return new Writer(true).u8(v).finish();

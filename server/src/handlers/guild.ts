@@ -1,24 +1,9 @@
 /**
- * Guild ids, sent through the CLoginStageChina chain.
- *
- * The invite path is the one piece that is understood end to end:
- *
- *   server -> client  357  u8, str16 guild name, str16 inviter name
- *                          (sub_4E0571; the client shows "ReceiveGuildInvite")
- *   client -> server  357  u8, str16, str16          <- the player's answer
- *   server -> client  353 | 356  `u8, u32, u8`        <- the stage's result
- *
- * Inside sub_4E0571 the dialogue's return value 2 leads to
- * `sub_720A40(v16, 1)` — a **u8 1** — followed by the two names, i.e. the client
- * answers on id 357 itself, and 1 means the player accepted.
- *
- * 353/356 are guild-result packets (`sub_596A60` / `sub_596D8D` read
- * `u8, u32, u8`), but nothing in the invite path asks for them, so answering an
- * invite with 353 would be inventing a conversation.  (An earlier version of
- * this file did exactly that and test/robust.test.ts caught it.)
- *
- * Nothing here implements a real guild.  The only goal is that the UI closes
- * instead of hanging, and that we never claim a membership we did not create.
+ * Guild demo handlers; no guild persistence or operation is implemented.
+ * sub_4E0571 constructs the CLIENT's id 357 answer; it does not establish that
+ * the server invite is also id 357. Current incoming 357 is sub_5CF2CD (u8,u8).
+ * Fixed 353/356 result statuses and same-id reply relations remain policies,
+ * not an end-to-end verified guild protocol. See docs/06-runtime-hardcoding-audit.md.
  */
 import { on, num, str } from './index.ts';
 import { Writer } from '../protocol/table.ts';

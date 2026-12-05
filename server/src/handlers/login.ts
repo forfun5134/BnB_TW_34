@@ -117,12 +117,10 @@ on(20, (f, ctx) => {
  * which reads a CISmartStream of UserItems).  Two different payloads for one
  * id: see docs/04-shared-ids.md.
  *
- * What the server should do with that is NOT established.  Echoing the u16 back
- * is a placeholder that keeps the client's round-trip accounting balanced and
- * does not pretend to know more; attempting to answer with the "real" reply was
- * tried this round and rejected, because id 79 - the obvious candidate - is
- * *also* built by the client (`sub_4C4815`) and so carries its own counter, not
- * a reply.  Do not change this without a capture.
+ * What the server should do is NOT established. The legacy u16 echo below
+ * conflicts with the recovered receive-side stream layout and is not a safe
+ * or verified round-trip mechanism. Preserved pending a protocol decision;
+ * see docs/06-runtime-hardcoding-audit.md. Do not substitute another guessed id.
  */
 on(64, (f, ctx) => {
   const s = ctx as Session;

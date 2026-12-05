@@ -576,3 +576,15 @@ function / dispatcher-only / unresolved / absent，另有 direct_site 軸。
 **不是 id 到 handler 的 dispatch 歸屬證明，也不是 payload 完整性證明**。
 即使雙向 id 一邊有具體函式，另一邊仍可能僅有路由；site_evidence 分方向保存，
 不因 union 層級的 direct_site=true 而隱藏另一邊的限制。
+
+### 9.17 執行期硬編碼與測試循環驗證盤點
+
+完整清單見 `06-runtime-hardcoding-audit.md`，即時 mock 探測與快照由
+`tools/runtime_reply_audit.py` / `.json` 提供。本輪探測 40 個已註冊 handler 的
+空 decoded-fields 預設路徑，26 個 request id 有警示：19 個未經空 payload 驗證的
+同 id echo、64 的 u16/stream 格式衝突，以及六個 request 使用未證實收向的
+98/328/336 回覆。這些風險**尚未修正行為**；測試只固定現況，不代表批准。
+
+同時盤點固定業務狀態、自動建帳、原值密碼儲存、部署預設與合法協定常數，
+並更正來源註解中「空白代表零值」「市集回覆已驗證」「357 邀請端到端已知」等
+不受證據支持的敘述。文件測試原先並未實際比對 runner 測試數，已改為誠實名稱。

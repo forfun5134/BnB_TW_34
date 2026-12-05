@@ -3,20 +3,16 @@ import { checkIdResult, registerResult, registrationMessage } from '../protocol/
 import type { Session } from '../session.ts';
 
 /**
- * Ids the client sends as a "request" and then waits for the matching reply.
- * Answering with an empty payload of the same id is the least-surprising
- * behaviour: the client's handler reads nothing (or reads zeros and takes the
- * failure branch) instead of hanging.  A dedicated handler in login.ts / lobby.ts
- * replaces this by registering the same id again.
- *
- * NOTE: ids the *server* is supposed to send unprompted (73, 39, 4, 7, 10, 12,
- * 50, 75, 76, 105, 113, …) must NOT be here — an unsolicited reply confuses the
- * client's state machine.
+ * LEGACY STUB POLICY, NOT VERIFIED ACKS. See docs/06-runtime-hardcoding-audit.md.
+ * This loop bypasses signal(); 19 of 21 entries are not verified empty replies.
+ * Some ids require streams/fields, others lack a recovered receive handler.
+ * Preserved for audit only; neither same-id echo nor silence is proven protocol.
+ * Do not expand this list or describe zero bytes as implicit zero-valued fields.
  */
 const SILENT_ACK = [
   /*
    * Only ids the client actually *sends* belong here: an echo tells the client
-   * "request accepted, nothing to say".  Two classes were being registered by
+   * "request accepted, nothing to say" (unproven legacy assumption).  Two classes were being registered by
    * mistake and are now excluded (test/schema.test.ts enforces both):
    *
    *   - ids that only appear in the server -> client table (`INCOMING`):

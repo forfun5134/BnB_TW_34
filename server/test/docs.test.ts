@@ -20,7 +20,7 @@ for (const name of DOCS) {
   });
 }
 
-test('the test count quoted in the docs matches the actual suite', async () => {
+test('the documented test count is present and plausible (not runner-verified)', async () => {
   // Keep the advertised number honest instead of drifting every round.
   const readme = await Bun.file(new URL('00-README.md', root)).text();
   const m = readme.match(/`bun test` (\d+) 個測試全綠/);

@@ -47,9 +47,10 @@ test('no handler throws on a truncated or garbage payload', () => {
   expect(failures).toEqual([]);
 });
 
-test('a handler only ever answers with its own id or a known reply', () => {
+test('handler reply ids match the current stub policy (not protocol proof)', () => {
   // Replies are either the same id (ack) or a documented push (4/7/30/39/43/44).
-  // Each entry is a relationship read out of CA.exe.c, not a guess:
+  // WARNING: these are current hardcoded policies, not proven server replies.
+  // 98/328/336 currently only have CLIENT sender sites; see docs/06.
   //   284/285/286/288 -> 328   user-market result (UMSuccess… strings)
   //   280            -> 98    market status byte
   //   293            -> 336   NoSearchResult
@@ -68,4 +69,16 @@ test('a handler only ever answers with its own id or a known reply', () => {
     }
   }
   expect(bad).toEqual([]);
+  const audit = Bun.spawnSync(['python3', 'tools/runtime_reply_audit.py', '--check'], {
+    cwd: new URL('../..', import.meta.url).pathname, stdout: 'pipe', stderr: 'pipe',
+  });
+  expect(audit.exitCode, audit.stdout.toString() + audit.stderr.toString()).toBe(0);
+  // This pins the known backlog so a new default reply cannot hide in a
+  // permissive same-id/allowlist assertion. It is NOT approval of those replies.
+  const report = require('../../tools/runtime_reply_audit.json') as {
+    rows: Array<{ request: number; sent: Array<{ flags: string[] }> }>;
+  };
+  expect(report.rows.filter((r) => r.sent.some((s) => s.flags.length)).map((r) => r.request))
+    .toEqual([64,65,66,67,68,72,74,79,81,91,100,124,280,284,285,286,288,293,300,301,302,303,309,316,326,374]);
+
 });

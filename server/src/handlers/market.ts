@@ -1,27 +1,9 @@
 /**
- * User-market stage (`CUserMarketStage`, dispatcher `0x5E140A`).
- *
- * These ids are *not* chat: they are the auction house.  The client's own
- * strings say so, which is why each handler below can claim a purpose rather
- * than just a shape:
- *
- *   280  `UMCannotConnectToUserMarket`   — the client asked to open the market
- *   284  `UMSuccessRegisterItemToMarket`
- *   285  `UMSuccessStopSelling`
- *   286  (no strings; same branch shape as 285)
- *   288  `UMSuccessBuyItem`
- *   293  `NoSearchResult`
- *
- * Nothing here is implemented as real market logic.  What is implemented is the
- * *minimum that does not lie to the client*: a status that corresponds to
- * "accepted, nothing listed", never "success" on an operation we did not
- * perform and never a bare ack where the client reads a list.
- *
- * Why 0 is not a safe default for the leading status byte: the client prints
- * `UMCannotConnectToUserMarket` when it is zero (see `sub_5DD92F`'s else branch),
- * so answering 0 tells the player the market is down.  Sending 1 with an empty
- * list says "connected, nothing for sale", which is true for a server that has
- * no market yet.
+ * UNVERIFIED MARKET STUBS — see docs/06-runtime-hardcoding-audit.md.
+ * Current reply ids 98/328/336 have recovered CLIENT sender sites, not recovered
+ * server->client handlers. Earlier comments incorrectly used those sender
+ * shapes as proof of valid server responses. The constants below preserve
+ * existing demo behavior only; no market transactions are implemented.
  */
 import { on } from './index.ts';
 import { marketResult, statusByte } from '../protocol/outgoing.ts';

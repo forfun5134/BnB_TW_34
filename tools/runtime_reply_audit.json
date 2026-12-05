@@ -1,0 +1,718 @@
+{
+ "scope": "mock session; empty decoded fields only; no protocol approval",
+ "rows": [
+  {
+   "request": 4,
+   "sent": [
+    {
+     "id": 4,
+     "bytes": 1,
+     "hex": "a5",
+     "recorded_fields": [
+      "u8",
+      "str16",
+      "u8"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 5,
+   "sent": [
+    {
+     "id": 5,
+     "bytes": 2,
+     "hex": "5a5a",
+     "recorded_fields": [
+      "u8",
+      "u8"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": true,
+   "error": null
+  },
+  {
+   "request": 6,
+   "sent": [],
+   "closed": true,
+   "error": null
+  },
+  {
+   "request": 7,
+   "sent": [
+    {
+     "id": 7,
+     "bytes": 3,
+     "hex": "54a569",
+     "recorded_fields": [
+      "u8",
+      "str16",
+      "u8",
+      "u32",
+      "u32",
+      "u16"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 9,
+   "sent": [],
+   "closed": true,
+   "error": null
+  },
+  {
+   "request": 20,
+   "sent": [
+    {
+     "id": 30,
+     "bytes": 12,
+     "hex": "a568a561aaad26f0e5be6db5",
+     "recorded_fields": [
+      "u16",
+      "str16"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 43,
+   "sent": [
+    {
+     "id": 43,
+     "bytes": 1,
+     "hex": "5b",
+     "recorded_fields": [
+      "u8",
+      "u8"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 44,
+   "sent": [
+    {
+     "id": 44,
+     "bytes": 1,
+     "hex": "5b",
+     "recorded_fields": [
+      "u8"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 45,
+   "sent": [
+    {
+     "id": 45,
+     "bytes": 1,
+     "hex": "5a",
+     "recorded_fields": [
+      "u8",
+      "str16",
+      "str16",
+      "str16"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 64,
+   "sent": [
+    {
+     "id": 64,
+     "bytes": 2,
+     "hex": "a569",
+     "recorded_fields": [
+      "stream"
+     ],
+     "flags": [
+      "too-short-for-smart-stream"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 65,
+   "sent": [
+    {
+     "id": 65,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "stream"
+     ],
+     "flags": [
+      "empty-not-verified-signal",
+      "too-short-for-smart-stream"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 66,
+   "sent": [
+    {
+     "id": 66,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "stream"
+     ],
+     "flags": [
+      "empty-not-verified-signal",
+      "too-short-for-smart-stream"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 67,
+   "sent": [
+    {
+     "id": 67,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row",
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 68,
+   "sent": [
+    {
+     "id": 68,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row",
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 72,
+   "sent": [
+    {
+     "id": 72,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u16",
+      "u8"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 74,
+   "sent": [
+    {
+     "id": 74,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u8",
+      "str16",
+      "u8",
+      "u32",
+      "str16",
+      "u16",
+      "str16",
+      "u8"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 79,
+   "sent": [
+    {
+     "id": 79,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u32",
+      "u8",
+      "stream"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 81,
+   "sent": [
+    {
+     "id": 81,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u32"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 91,
+   "sent": [
+    {
+     "id": 91,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u8",
+      "u32"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 100,
+   "sent": [
+    {
+     "id": 100,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u16"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 124,
+   "sent": [
+    {
+     "id": 124,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u8",
+      "u32",
+      "str16"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 280,
+   "sent": [
+    {
+     "id": 98,
+     "bytes": 1,
+     "hex": "5a",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 284,
+   "sent": [
+    {
+     "id": 328,
+     "bytes": 5,
+     "hex": "5b5aa5695a",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 285,
+   "sent": [
+    {
+     "id": 328,
+     "bytes": 5,
+     "hex": "5b5aa5695a",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 286,
+   "sent": [
+    {
+     "id": 328,
+     "bytes": 5,
+     "hex": "5b5aa5695a",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 288,
+   "sent": [
+    {
+     "id": 328,
+     "bytes": 5,
+     "hex": "5b5aa5695a",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 293,
+   "sent": [
+    {
+     "id": 336,
+     "bytes": 6,
+     "hex": "000000000000",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 300,
+   "sent": [
+    {
+     "id": 300,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 301,
+   "sent": [
+    {
+     "id": 301,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u32",
+      "str16",
+      "str16",
+      "str16",
+      "u8",
+      "u32",
+      "u16",
+      "str16",
+      "u32",
+      "u16",
+      "u32",
+      "u32"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 302,
+   "sent": [
+    {
+     "id": 302,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u32",
+      "str16",
+      "str16",
+      "str16",
+      "u8",
+      "u32",
+      "u16",
+      "str16",
+      "u32",
+      "u16",
+      "u32",
+      "u32"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 303,
+   "sent": [
+    {
+     "id": 303,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u32",
+      "str16",
+      "str16",
+      "str16",
+      "u8",
+      "u32",
+      "u16",
+      "str16",
+      "u32",
+      "u16",
+      "u32",
+      "u32"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 309,
+   "sent": [
+    {
+     "id": 309,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [
+      "u32",
+      "str16",
+      "str16",
+      "str16",
+      "u8",
+      "u32",
+      "u16",
+      "str16",
+      "u32",
+      "u16",
+      "u32",
+      "u32"
+     ],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 316,
+   "sent": [
+    {
+     "id": 316,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 320,
+   "sent": [
+    {
+     "id": 320,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 326,
+   "sent": [
+    {
+     "id": 326,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": null,
+     "flags": [
+      "no-recovered-incoming-row",
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 353,
+   "sent": [
+    {
+     "id": 353,
+     "bytes": 6,
+     "hex": "5b96ca53955a",
+     "recorded_fields": [
+      "u8",
+      "u32",
+      "u8"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 356,
+   "sent": [
+    {
+     "id": 356,
+     "bytes": 6,
+     "hex": "5b96ca53955a",
+     "recorded_fields": [
+      "u8",
+      "u32",
+      "u8"
+     ],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 357,
+   "sent": [],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 363,
+   "sent": [
+    {
+     "id": 363,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [],
+     "flags": []
+    }
+   ],
+   "closed": false,
+   "error": null
+  },
+  {
+   "request": 374,
+   "sent": [
+    {
+     "id": 374,
+     "bytes": 0,
+     "hex": "",
+     "recorded_fields": [],
+     "flags": [
+      "empty-not-verified-signal"
+     ]
+    }
+   ],
+   "closed": false,
+   "error": null
+  }
+ ]
+}

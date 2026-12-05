@@ -6,10 +6,10 @@
 |---|---|
 | **本檔** | 全域地圖：程式架構、封包流程、實作決策、進度 |
 | [`01-wire-protocol.md`](01-wire-protocol.md) | 位元組級線路格式（**已驗證**，可直接實作） |
-| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（206 送出 / 241 收到） |
+| [`02-packet-structures.md`](02-packet-structures.md) | 類別階層、**各 stage 的派發鏈**、opcode 全表（206 送出 / 204 收到） |
 | [`03-server.md`](03-server.md) | **伺服器實作**：怎麼跑、目錄結構、已驗證行為、登入流程 |
 | [`04-verification.md`](04-verification.md) | **實機驗證**：抓包、`tools/decode-pcap.ts`、判讀檢查表、覆蓋率與分派表交叉驗證 |
-| [`04-shared-ids.md`](04-shared-ids.md) | **同 id 雙向**：107 個共享 id 中 68 個兩個方向欄位不同（機器產生的清單）|
+| [`04-shared-ids.md`](04-shared-ids.md) | **同 id 雙向**：103 個共享 id 中 68 個兩個方向欄位不同（機器產生的清單）|
 | [`05-protocol-atlas.md`](05-protocol-atlas.md) | **逐 id 總表**（產生檔）：307 個 id × 兩個方向 × 可信度狀態 |
 
 可執行的驗證物：
@@ -35,7 +35,7 @@
   `CNewConfig` 的 **per-nation 預設鍵表**（TW = 44 個鍵）。這是「哪些 config key 存在」
   的答案來源，決定 id 4 等封包的實際欄位。見 `docs/02` §3.3b。
 * `tools/schema_audit.py` / `tools/schema_audit.json` — 交叉稽核扁平 schema 的三個缺陷：
-  條件讀取（config key / 國別 bitmask，10 個 id）、別名讀取（3 個 id）、
+  條件讀取（config key / 國別 bitmask，7 個 id）、多變數文字讀取（5 個 id）、
   以及「case 內讀取卻被無條件串接」。見 `docs/02` §2.4。
 * `tools/cond_audit.py` — 掃出「在分支裡／在迴圈裡讀欄位」的 handler
   （docs/02 §3.2b、§3.2c 兩類 bug 的偵測器），新的例子會讓 `bun test` 失敗。
@@ -67,7 +67,7 @@
 * `tools/protocol_atlas.py` — 產生 `docs/05-protocol-atlas.md`。人工判讀的
   結果（讀了哪個函式、為什麼）記在 `tools/atlas_review.json`，總表會標成
   `reviewed`，與工具算出來的列分開。
-* `server/` — Bun + TypeScript 伺服器（`bun test` 147 個測試全綠）。
+* `server/` — Bun + TypeScript 伺服器（`bun test` 148 個測試全綠）。
 * `server/tools/decode-pcap.ts` — 把 tcpdump 抓到的封包解成可讀的封包軌跡。
 
 ---
@@ -150,7 +150,7 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 | 項目 | 狀態 | 說明 |
 |---|---|---|
 | 線路格式 | ✅ 完成並驗證 | `ref/protocol.py` + `server/src/protocol/wire.ts`（200 組向量比對） |
-| 封包 id 清單（206 送出 / 241 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
+| 封包 id 清單（206 送出 / 204 收到） | ✅ 完成 | `02-packet-structures.md` §4 |
 | 伺服器骨架（連線／登入） | ✅ 完成 | `03-server.md`，端對端測試通過 |
 | 每個 id 的欄位型別 | 🟡 送出：型別序列 + 呼叫引數已齊；收到：204 id 有 handler 與讀取序列 | 剩下的是「欄位語意」（哪個是房號/道具）與少量未定的讀取順序 |
 | id 73 `PUserInfoResult` 完整欄位 | 🟡 部分 | 有版本閘門，需先確定目標客戶端版本 |
@@ -158,3 +158,7 @@ recv() → CClientSocket 環形緩衝 (+72/+80)
 | 加密握手 salt 交換的完整時序 | 🟡 公式已還原，缺少實機封包對照 | 建議用 loopback 攔截驗證 |
 
 > 下一步：用真正的客戶端連線驗證登入流程，再逐一補上角色／大廳／房間的封包語意。
+
+
+硬編碼／stub 風險盤點：見 [06-runtime-hardcoding-audit.md](06-runtime-hardcoding-audit.md)。
+測試通過不表示空 ACK、市集回覆方向或固定狀態碼已獲協定證實。
