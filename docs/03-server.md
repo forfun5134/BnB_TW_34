@@ -63,12 +63,15 @@ server/
 | 與 `ref/protocol.py` 的 200 組隨機向量逐位元組相同 | `vectors.test.ts` | ✅ |
 | 滾動 header byte / keyState +3 / 握手推導 keyIdx | `packetSocket.test.ts` | ✅ |
 | TCP 分片重組、壞 CRC、壞 header 的拒收 | `packetSocket.test.ts` | ✅ |
+| 欄位遮罩（degree > 0 的 u8/u16/u32 與字串 run） | `wire.test.ts` §5 | ✅ |
 | 模擬客戶端完成登入並收到 id 4 / 73 / 39 | `e2e.test.ts` | ✅ |
+| id 4 登入成功封包帶著角色清單 | `e2e.test.ts` | ✅ |
 | 錯誤密碼被拒但不斷線 | `e2e.test.ts` | ✅ |
+| pcap 重組 + 線上封包解碼 | `pcap.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 41 pass
+ 49 pass
  0 fail
 ```
 
@@ -86,6 +89,20 @@ client                          server
   │◄──────────────────────────────┤  id 39  str16 公告文字
 ```
 
+選伺服器階段：
+
+```
+  │  id 7  （客戶端問「這個伺服器可以進嗎」）
+  ├──────────────────────────────►│
+  │◄──────────────────────────────┤  id 7  u8 status（14 = 可以進入）
+```
+
+status 對照表（`CSelectServerStage::sub_5D7652` 的 switch）：
+`0` ErrCannotConnect、`2` PremiumRecommend、`4` ErrVersionMisMatch、
+`5` ErrServerNotActive、`11` ErrCheckingServer、`12` AdultOnlyCh、
+`13` NexClubRegNotice、**`14` = 通過**、`15` TournamentAlreadyStarted、
+`16` 2PCannotEnterTournament。只有 `14` 會讓客戶端繼續往下走。
+
 `id 73` 刻意只送 `count = 0`：它的完整欄位受版本閘門（`sub_6550AD(n)`）控制，
 欄位順序未定案前送空的使用者資訊是唯一安全解（見 `00-README.md` §3）。
 
@@ -98,11 +115,11 @@ client                          server
 
 | 項目 | 說明 |
 |---|---|
-| id 73 完整欄位 | 需先確定目標客戶端版本（`sub_6550AD` 的版本號） |
+| id 73 完整欄位 | `count = 0` 已可安全使用；`count != 0` 的欄位表見 `02-packet-structures.md` §3.1。閘門值由 `init.xml` 提供（資料驅動），需要實機封包才能定案 |
 | 角色 / 大廳 / 房間 | handler 與 DB schema 都還沒有；`Session.state` 已預留 `lobby` / `room` |
 | 送出封包的欄位表 | 180 個 id 的**型別序列**已有，但每個欄位的語意（哪個是房號、哪個是道具 id）尚未標註 |
 | 收到封包的欄位表 | 181 個 id 中 67 個是精確命中，其餘為範圍推定（表中標 `✱`） |
-| 實機驗證 | 尚未用真正的客戶端連線；握手公式只在模擬客戶端上驗過 |
+| 實機驗證 | 尚未用真正的客戶端連線；握手公式只在模擬客戶端上驗過。工具已就緒：見 `04-verification.md` |
 
 ---
 
