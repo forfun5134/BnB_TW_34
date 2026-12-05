@@ -199,6 +199,12 @@ ASSIGN_SUB = re.compile(
     r'^v(\d+) = (?:\(unsigned __int16\)|\(__int16\))?\s*sub_722920\(a2\)'
     r'(?:\s*-\s*(0x[0-9A-Fa-f]+|\d+))?;$')
 ASSIGN_CHAIN = re.compile(r'^v(\d+) = v(\d+) - (0x[0-9A-Fa-f]+|\d+);$')
+# `v17 = (unsigned __int16)v3 - 226;` — the cast form the compiler emits when a
+# subtraction chain restarts from the id variable (CChatStage does this twice:
+# one chain rooted at 226, another at 264).  Without this the whole 195-249
+# branch was unconstrained and every id in it resolved to the same handler.
+ASSIGN_CHAIN_CAST = re.compile(
+    r'^v(\d+) = \((?:unsigned __int16|__int16)\)\s*v(\d+) - (0x[0-9A-Fa-f]+|\d+);$')
 
 
 def strip_parens(t):
@@ -262,6 +268,10 @@ def apply(cps, domain):
 INV = {'==': '!=', '!=': '==', '>': '<=', '<': '>=', '>=': '<', '<=': '>'}
 
 CALL = re.compile(r'^(?:([A-Za-z_][\w:]*?)::)?(sub_[0-9A-F]+)\(')
+# `(*(void (__thiscall **)(_DWORD *, int *))(*this + 224))(this, a2);`
+# The base stage routes several ids through its own vtable instead of naming a
+# handler, so these leaves used to disappear from the map entirely.
+CALL_VTBL = re.compile(r'^\(\*\(.*\)\(\*this \+ (\d+)\)\)\(this, a2\);$')
 
 
 def leaf_calls(nodes):
@@ -273,6 +283,10 @@ def leaf_calls(nodes):
                 continue
             return None
         t = nd.line
+        mv = CALL_VTBL.match(t.strip())
+        if mv:
+            calls.append('vtbl+' + mv.group(1))
+            continue
         m = CALL.match(t)
         if not m:
             return None
@@ -333,7 +347,7 @@ def build_offsets(lines, idvar):
         if m:
             offsets[m.group(1)] = int(m.group(2), 0) if m.group(2) else 0
             continue
-        m = ASSIGN_CHAIN.match(t)
+        m = ASSIGN_CHAIN.match(t) or ASSIGN_CHAIN_CAST.match(t)
         if m and m.group(2) in offsets:
             offsets[m.group(1)] = offsets[m.group(2)] + int(m.group(3), 0)
     return offsets

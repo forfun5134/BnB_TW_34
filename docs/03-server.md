@@ -37,7 +37,7 @@ server/
   src/
     protocol/wire.ts      CRC32/CRC8、chain XOR、代換表、buildPacket/parsePacket
     protocol/table.ts     Writer / Reader（u8 u16 u32 str16 bytes，全大端）
-    protocol/opcodes.ts   由 tools/ 自動產生的 180 送出 / 181 收到 opcode 表
+    protocol/opcodes.ts   由 tools/ 自動產生的 180 送出 / 206 收到 opcode 表
     protocol/decode.ts    依 opcode 表把 payload 解成欄位陣列（供 log 與 handler）
     protocol/outgoing.ts  伺服器→客戶端的封包編碼器
     net/packetSocket.ts   CPacketSocket 的替身：環形緩衝、握手、滾動 keyState
@@ -183,7 +183,7 @@ status 對照表（`CSelectServerStage::sub_5D7652` 的 switch）：
 | id 73 完整欄位 | `count = 0` 已可安全使用；`count != 0` 的欄位表見 `02-packet-structures.md` §3.1。閘門值由 `init.xml` 提供（資料驅動），需要實機封包才能定案 |
 | 角色 / 大廳 / 房間 | handler 與 DB schema 都還沒有；`Session.state` 已預留 `lobby` / `room` |
 | 送出封包的欄位表 | 180 個 id 的**型別序列**已有，但每個欄位的語意（哪個是房號、哪個是道具 id）尚未標註 |
-| 收到封包的欄位表 | 181 個 id 全都有 stage/handler；`exact` 標記代表該 id 的讀取序列是精確命中（其餘為範圍推定） |
+| 收到封包的欄位表 | 206 個 id 全都有 stage/handler（117 個精確命中；其餘為範圍推定或沿用前版）；`vtbl+N` 表示由 stage 物件的 vtable 轉呼叫，欄位未知 |
 | 收到封包的欄位表（品質） | `tools/incoming2.py` 已改為**保留連續重複**的讀取（`u16 u16 u16` = 三個欄位），舊版會把連續同型別壓成一個，導致長度被低估 |
 | 實機驗證 | 尚未用真正的客戶端連線；握手公式只在模擬客戶端上驗過。工具已就緒：見 `04-verification.md` |
 

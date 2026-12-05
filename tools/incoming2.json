@@ -1,37 +1,4 @@
 {
- "1": {
-  "handler": "sub_65D0EF",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
-  "strs": [],
-  "exact": false
- },
- "2": {
-  "handler": "sub_65D0EF",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
-  "strs": [],
-  "exact": false
- },
- "3": {
-  "handler": "sub_65D0EF",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
-  "strs": [],
-  "exact": false
- },
  "4": {
   "handler": "sub_5CFA34",
   "stage": "CLoginStageChina",
@@ -117,38 +84,15 @@
   ],
   "exact": true
  },
- "8": {
-  "handler": "sub_65D0EF",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
-  "strs": [],
-  "exact": false
- },
  "9": {
-  "handler": "sub_65D0EF",
+  "handler": "sub_4DAA8D",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [
-   "u16",
-   "u16"
+   "u32"
   ],
   "strs": [],
-  "exact": false
- },
- "10": {
-  "handler": "sub_65D0EF",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "11": {
   "handler": "sub_5CF0D6",
@@ -172,15 +116,20 @@
   "exact": true
  },
  "13": {
-  "handler": "sub_65D0EF",
+  "handler": "vtbl+192",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u16"
-  ],
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
+ },
+ "14": {
+  "handler": "vtbl+200",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
  },
  "15": {
   "handler": "sub_5D81AD",
@@ -204,231 +153,82 @@
    "u32",
    "u32",
    "u32",
+   "str16",
    "u8"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "17": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_4D146C",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
+   "str16",
+   "str16",
    "u32",
    "u8"
   ],
-  "strs": [],
-  "exact": false
- },
- "18": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
+  "strs": [
+   "      "
   ],
-  "strs": [],
-  "exact": false
- },
- "19": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "20": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_4D1115",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
+   "str16",
+   "str16",
    "u8"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "      "
+  ],
+  "exact": true
  },
  "21": {
-  "handler": "sub_4DD3B1",
+  "handler": "vtbl+212",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
+  "fields": [],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "22": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_4C81EB",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
+   "str16"
   ],
   "strs": [],
-  "exact": false
- },
- "23": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "24": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "25": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "26": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_4CD76B",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
    "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
+   "str16"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "eventGoldFlag",
+   "eventCoupon"
+  ],
+  "exact": true
  },
  "27": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
+  "handler": "sub_4C819D",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
+   "str16"
   ],
   "strs": [],
-  "exact": false
- },
- "28": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "29": {
-  "handler": "sub_4DD3B1",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u8",
-   "u8",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u32",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "30": {
   "handler": "sub_4CBCAD",
@@ -440,6 +240,14 @@
   "strs": [
    "    "
   ],
+  "exact": true
+ },
+ "31": {
+  "handler": "vtbl+224",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
   "exact": true
  },
  "39": {
@@ -526,7 +334,10 @@
   "stage": "CLoginStageChina",
   "dispatcher": "0x5d0e7a",
   "fields": [
-   "u8"
+   "u8",
+   "str16",
+   "str16",
+   "str16"
   ],
   "strs": [
    "ErrAlreadyId",
@@ -543,6 +354,22 @@
    "u32"
   ],
   "strs": [],
+  "exact": true
+ },
+ "56": {
+  "handler": "sub_4CD513",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u32",
+   "u32",
+   "str16",
+   "str16"
+  ],
+  "strs": [
+   "BasketItemPrize%d",
+   "GachaponItemPrize%d"
+  ],
   "exact": true
  },
  "57": {
@@ -570,50 +397,6 @@
   ],
   "exact": true
  },
- "65": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "66": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "67": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "68": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
  "69": {
   "handler": "sub_4C50F2",
   "stage": "CStage",
@@ -623,29 +406,7 @@
    "u8"
   ],
   "strs": [],
-  "exact": false
- },
- "70": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
- },
- "71": {
-  "handler": "sub_4C50F2",
-  "stage": "CStage",
-  "dispatcher": "0x4e1393",
-  "fields": [
-   "u16",
-   "u8"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "72": {
   "handler": "sub_4C5051",
@@ -659,19 +420,104 @@
   "exact": true
  },
  "74": {
-  "handler": "sub_58F8E6",
-  "stage": "",
-  "dispatcher": "0x58faba",
+  "handler": "sub_4CDD43",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
   "fields": [
    "u8",
+   "str16",
    "u8",
    "u32",
    "u16",
    "u8"
   ],
   "strs": [
-   "NotRegisteredId"
+   "LoggedToLoginServer2",
+   "LoggedToBnBShopServer2",
+   "UsingChannelSquare",
+   "UsingChannelWaitRoom"
   ],
+  "exact": true
+ },
+ "76": {
+  "handler": "vtbl+344",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "78": {
+  "handler": "sub_4DB48D",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "79": {
+  "handler": "sub_4DB449",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "80": {
+  "handler": "sub_4CAE54",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u8",
+   "u8",
+   "str16"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "81": {
+  "handler": "sub_4DB987",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "91": {
+  "handler": "sub_4DB9A9",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "103": {
+  "handler": "vtbl+364",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "104": {
+  "handler": "vtbl+372",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "105": {
+  "handler": "vtbl+388",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [],
+  "strs": [],
   "exact": true
  },
  "106": {
@@ -698,71 +544,55 @@
   "exact": true
  },
  "108": {
-  "handler": "sub_4D6180",
+  "handler": "vtbl+376",
   "stage": "CChattingStage",
   "dispatcher": "0x4d846f",
-  "fields": [
-   "u32"
-  ],
-  "strs": [
-   "BanAgree"
-  ],
-  "exact": false
+  "fields": [],
+  "strs": [],
+  "exact": true
  },
  "109": {
-  "handler": "sub_4D6180",
+  "handler": "sub_4D3975",
   "stage": "CChattingStage",
   "dispatcher": "0x4d846f",
   "fields": [
-   "u32"
+   "u8"
   ],
-  "strs": [
-   "BanAgree"
-  ],
-  "exact": false
- },
- "110": {
-  "handler": "sub_4D6180",
-  "stage": "CChattingStage",
-  "dispatcher": "0x4d846f",
-  "fields": [
-   "u32"
-  ],
-  "strs": [
-   "BanAgree"
-  ],
-  "exact": false
+  "strs": [],
+  "exact": true
  },
  "111": {
-  "handler": "sub_4D6180",
+  "handler": "sub_4D37C3",
   "stage": "CChattingStage",
   "dispatcher": "0x4d846f",
   "fields": [
-   "u32"
+   "u16"
   ],
-  "strs": [
-   "BanAgree"
-  ],
-  "exact": false
+  "strs": [],
+  "exact": true
  },
  "112": {
   "handler": "sub_4D6180",
   "stage": "CChattingStage",
   "dispatcher": "0x4d846f",
   "fields": [
-   "u32"
+   "u32",
+   "str16"
   ],
   "strs": [
    "BanAgree"
   ],
-  "exact": false
+  "exact": true
  },
  "113": {
   "handler": "sub_4D7F50",
   "stage": "CChattingStage",
   "dispatcher": "0x4d846f",
   "fields": [
-   "u8"
+   "u8",
+   "str16",
+   "str16",
+   "str16"
   ],
   "strs": [
    "SendBanMsg",
@@ -772,11 +602,107 @@
   ],
   "exact": true
  },
+ "116": {
+  "handler": "sub_4D4757",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [
+   "str16"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "117": {
+  "handler": "sub_4D39F9",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [
+   "u8",
+   "u8",
+   "u8",
+   "u8",
+   "u16"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "118": {
+  "handler": "sub_4D639E",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [
+   "u8",
+   "u16",
+   "u16"
+  ],
+  "strs": [
+   "BanChiefWarning",
+   "BanChiefOddSlotWarning",
+   "BanChiefNoPlay",
+   "BanChiefOddSlot"
+  ],
+  "exact": true
+ },
+ "119": {
+  "handler": "sub_4D496D",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [
+   "u8"
+  ],
+  "strs": [
+   "BanCauseNoPlayerInPlayWith",
+   "BanCauseNoChief"
+  ],
+  "exact": true
+ },
+ "122": {
+  "handler": "sub_4CD97D",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u8",
+   "str16",
+   "u16",
+   "u16",
+   "u8"
+  ],
+  "strs": [
+   "ImperialUpgradeRoom",
+   "EventNiceWinUp",
+   "EventNiceExpUp",
+   "EventNiceLucciUp"
+  ],
+  "exact": true
+ },
  "123": {
   "handler": "sub_4D533A",
   "stage": "CChattingStage",
   "dispatcher": "0x4d846f",
   "fields": [
+   "u8"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "124": {
+  "handler": "sub_4DCE4B",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "125": {
+  "handler": "sub_4DB54F",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
    "u8"
   ],
   "strs": [],
@@ -958,45 +884,25 @@
   "strs": [],
   "exact": true
  },
- "195": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
+ "187": {
+  "handler": "sub_4D4679",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
   "fields": [
-   "u32"
+   "u8"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "AdminControlRoom%d"
+  ],
+  "exact": true
  },
- "196": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
+ "188": {
+  "handler": "vtbl+304",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [],
   "strs": [],
-  "exact": false
- },
- "197": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "198": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "199": {
   "handler": "sub_586535",
@@ -1024,206 +930,6 @@
   ],
   "exact": true
  },
- "201": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "202": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "203": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "204": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "205": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "206": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "207": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "208": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "209": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "210": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "211": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "212": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "213": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "214": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "215": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "216": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "217": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "218": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "219": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "220": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
  "221": {
   "handler": "sub_58D3EB",
   "stage": "",
@@ -1239,19 +945,11 @@
   "handler": "sub_58DBB5",
   "stage": "",
   "dispatcher": "0x58faba",
-  "fields": [],
-  "strs": [],
-  "exact": true
- },
- "223": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
   "fields": [
-   "u32"
+   "str16"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "224": {
   "handler": "sub_598B49",
@@ -1263,175 +961,99 @@
   "strs": [],
   "exact": true
  },
- "225": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
  "226": {
-  "handler": "sub_4C811E",
+  "handler": "sub_4C801D",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
+   "u8",
+   "str16",
    "u32"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "227": {
-  "handler": "sub_4C811E",
+  "handler": "sub_4C7909",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
-   "u32"
+   "u8"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "CantChangeZzangId"
+  ],
+  "exact": true
  },
  "228": {
-  "handler": "sub_4C811E",
+  "handler": "sub_4C7A0A",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
-   "u32"
+   "u8",
+   "str16"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "DbErrOrNotExistId",
+   "PmChangedOngameNet"
+  ],
+  "exact": true
  },
  "229": {
-  "handler": "sub_4C811E",
+  "handler": "sub_4C7BDC",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
-   "u32"
+   "u8",
+   "str16"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "DbErrOrNotExistId",
+   "PmChangedNormalFromZzang"
+  ],
+  "exact": true
  },
  "230": {
-  "handler": "sub_4C811E",
+  "handler": "sub_4C7DAE",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
-   "u32"
+   "u8",
+   "str16"
   ],
-  "strs": [],
-  "exact": false
- },
- "231": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
+  "strs": [
+   "NotHaveMark",
+   "PmChangedNormal"
   ],
-  "strs": [],
-  "exact": false
- },
- "232": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "233": {
-  "handler": "sub_4C811E",
+  "handler": "sub_4CA8CA",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
-   "u32"
+   "str16",
+   "u8",
+   "u8"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "SchoolZzangNonexistentId",
+   "SchoolZzangAlreadyHas",
+   "SchoolZzangDoesntHave",
+   "SchoolZzangGiveSuccess"
+  ],
+  "exact": true
  },
  "234": {
   "handler": "sub_4C811E",
   "stage": "CChatStage",
   "dispatcher": "0x4d27ea",
   "fields": [
+   "str16",
    "u32"
   ],
   "strs": [],
-  "exact": false
- },
- "235": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "236": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "237": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "238": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "239": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "240": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "241": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
+  "exact": true
  },
  "242": {
   "handler": "sub_49C1ED",
@@ -1456,6 +1078,8 @@
    "u8",
    "u8",
    "u32",
+   "str16",
+   "str16",
    "u16",
    "u16",
    "u16",
@@ -1487,46 +1111,6 @@
   ],
   "strs": [],
   "exact": true
- },
- "246": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "247": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "248": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
- },
- "249": {
-  "handler": "sub_4C811E",
-  "stage": "CChatStage",
-  "dispatcher": "0x4d27ea",
-  "fields": [
-   "u32"
-  ],
-  "strs": [],
-  "exact": false
  },
  "258": {
   "handler": "sub_646C3A",
@@ -1658,38 +1242,28 @@
   "exact": false
  },
  "267": {
-  "handler": "sub_5B78E7",
+  "handler": "sub_4DBF1D",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
+   "u8"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "268": {
-  "handler": "sub_5B78E7",
+  "handler": "sub_4DD5B0",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [
-   "u32",
+   "str16",
    "u8",
    "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
+   "u8",
+   "u8"
   ],
   "strs": [],
-  "exact": false
+  "exact": true
  },
  "269": {
   "handler": "sub_5B78E7",
@@ -1870,21 +1444,16 @@
   "exact": true
  },
  "280": {
-  "handler": "sub_5B78E7",
+  "handler": "sub_4DE88D",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [
-   "u32",
-   "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
-   "u32",
-   "u32"
+   "u8"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "UMCannotConnectToUserMarket"
+  ],
+  "exact": true
  },
  "281": {
   "handler": "sub_5B78E7",
@@ -2161,21 +1730,22 @@
   "exact": false
  },
  "298": {
-  "handler": "sub_5B78E7",
+  "handler": "sub_4DFC86",
   "stage": "CStage",
   "dispatcher": "0x4e1393",
   "fields": [
-   "u32",
    "u8",
-   "u32",
-   "u16",
-   "u32",
-   "u16",
+   "u8",
    "u32",
    "u32"
   ],
-  "strs": [],
-  "exact": false
+  "strs": [
+   "CannotJoinGuild",
+   "GuildJoinSuccess",
+   "GuildWaitRequest",
+   "CannotJoinLevellimit"
+  ],
+  "exact": true
  },
  "299": {
   "handler": "sub_5B78E7",
@@ -2438,5 +2008,797 @@
    "ECardNeedECardNumber"
   ],
   "exact": true
+ },
+ "361": {
+  "handler": "sub_4D025E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "u8",
+   "u8"
+  ],
+  "strs": [
+   "TimeGiftWinningMsg"
+  ],
+  "exact": true
+ },
+ "363": {
+  "handler": "sub_4DBFD2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "364": {
+  "handler": "sub_4DF80E",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u8",
+   "u32",
+   "u16",
+   "u32",
+   "u32"
+  ],
+  "strs": [],
+  "exact": true
+ },
+ "374": {
+  "handler": "vtbl+216",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [],
+  "strs": [],
+  "exact": true
+ },
+ "1": {
+  "handler": "sub_65D0EF",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u16"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "2": {
+  "handler": "sub_65D0EF",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u16"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "3": {
+  "handler": "sub_65D0EF",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u16"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "8": {
+  "handler": "sub_65D0EF",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u16"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "10": {
+  "handler": "sub_65D0EF",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u16"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "18": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "19": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "23": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "24": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "25": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "28": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "29": {
+  "handler": "sub_4DD3B1",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u8",
+   "u8",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "u32",
+   "str16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "65": {
+  "handler": "sub_4C50F2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "66": {
+  "handler": "sub_4C50F2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "67": {
+  "handler": "sub_4C50F2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "68": {
+  "handler": "sub_4C50F2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "70": {
+  "handler": "sub_4C50F2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "71": {
+  "handler": "sub_4C50F2",
+  "stage": "CStage",
+  "dispatcher": "0x4e1393",
+  "fields": [
+   "u16",
+   "u8"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "110": {
+  "handler": "sub_4D6180",
+  "stage": "CChattingStage",
+  "dispatcher": "0x4d846f",
+  "fields": [
+   "u32",
+   "str16"
+  ],
+  "strs": [
+   "BanAgree"
+  ],
+  "exact": false,
+  "carried": true
+ },
+ "195": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "196": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "197": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "198": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "201": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "202": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "203": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "204": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "205": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "206": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "207": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "208": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "209": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "210": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "211": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "212": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "213": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "214": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "215": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "216": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "217": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "218": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "219": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "220": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "223": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "225": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "231": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "232": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "235": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "236": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "237": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "238": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "239": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "240": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "241": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "246": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "247": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "248": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
+ },
+ "249": {
+  "handler": "sub_4C811E",
+  "stage": "CChatStage",
+  "dispatcher": "0x4d27ea",
+  "fields": [
+   "str16",
+   "u32"
+  ],
+  "strs": [],
+  "exact": false,
+  "carried": true
  }
 }

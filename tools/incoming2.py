@@ -29,6 +29,12 @@ READ = {
     '7228C0': 'u8', '722920': 'u16', '722990': 'u32', '7229F0': 'u64',
     '722A50': 'bytes', '722A70': 'stream', '722A90': 'u16x8',
     '722B00': 'u16x6u32', '721B80': 'raw', '721BE0': 'blob',
+    # str16 (u16 length + bytes).  `sub_723680` is the packet-level entry point
+    # (`sub_7231A0` with the read cursor) and is by far the most common string
+    # read in the client — 95 call sites.  It was missing here, so every handler
+    # that begins with a name/title looked like it started with its first
+    # integer field instead.
+    '723680': 'str16', '7231A0': 'str16',
 }
 
 # stage dispatch order: a derived stage runs before the base chain delegates,
@@ -80,6 +86,11 @@ def load_dispatchers():
 
 
 def main():
+    path = os.path.join(HERE, 'incoming2.json')
+    prev = {}
+    if os.path.exists(path):
+        prev = json.load(open(path))
+
     per_stage = load_dispatchers()
     out = {}
     for pid, owners in sorted(per_stage.items()):
@@ -87,8 +98,15 @@ def main():
         owners.sort(key=lambda o: (not o[3],
                                    STAGE_ORDER.index(o[0]) if o[0] in STAGE_ORDER else 99))
         cls, handler, disp, exact = owners[0]
-        addr = int(handler.split('_')[1], 16)
-        seq, strs = handler_info(addr) if addr in FUNCS else ([], [])
+        # `vtbl+N`: the base stage routes this id through its own vtable, so the
+        # concrete handler depends on the stage instance and cannot be read off
+        # the dispatcher.  Fields are unknown (the reader consumes them in the
+        # derived class), hence no read sequence.
+        if handler.startswith('vtbl+'):
+            seq, strs = [], []
+        else:
+            addr = int(handler.split('_')[1], 16)
+            seq, strs = handler_info(addr) if addr in FUNCS else ([], [])
         out[str(pid)] = {
             'handler': handler,
             'stage': cls,
@@ -97,8 +115,22 @@ def main():
             'strs': strs[:4],
             'exact': exact,
         }
-    path = os.path.join(HERE, 'incoming2.json')
+    # Reconciliation.  The constraint-domain parser only resolves a leaf when a
+    # branch narrows the id down; paths it cannot follow (a handler reached
+    # through a non-id condition, a `switch` it does not model) simply vanish.
+    # Dropping those ids hides real traffic, so anything the parser lost keeps
+    # its previous entry, flagged `carried` and non-exact.  The carried list is
+    # the work queue for the parser.
+    carried = sorted(int(k) for k in prev if k not in out)
+    for k in carried:
+        e = dict(prev[str(k)])
+        e['exact'] = False
+        e['carried'] = True
+        out[str(k)] = e
+
     json.dump(out, open(path, 'w'), indent=1, ensure_ascii=False)
+    if carried:
+        print(f'carried {len(carried)} ids the parser could not place: {carried}')
     print(f'{len(out)} ids -> {path}')
     for pid in sorted(out, key=int):
         v = out[pid]
