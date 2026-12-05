@@ -39,3 +39,14 @@ export function str(fields: DecodedField[], i: number, dflt = ''): string {
   return f && typeof f.value === 'string' ? f.value : dflt;
 }
 
+
+/**
+ * Server -> client ids we know how to send, in the sense that some handler
+ * registration answers them.  `INCOMING` has 209 more ids with a recovered
+ * reader but no send path: those are the places a real client can sit waiting
+ * for a push that never arrives, so the list is worth being able to ask for
+ * rather than guessing at.
+ */
+export function sendableIds(): number[] {
+  return [...registry.keys()].sort((a, b) => a - b);
+}

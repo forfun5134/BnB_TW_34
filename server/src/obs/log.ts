@@ -16,6 +16,16 @@ export interface PacketEvent {
   quality?: 'exact' | 'trailing' | 'ran-out' | 'no-schema';
   state?: string;
   message?: string;
+  /** Machine-readable classification; `message` is for humans only. */
+  reason?: UnroutedReason;
+}
+
+/** Stable codes for "we received an id we cannot route". */
+export type UnroutedReason = 'no-handler' | 'server-client-id';
+export const UNROUTED_REASONS: UnroutedReason[] = ['no-handler', 'server-client-id'];
+
+export function isUnrouted(r: UnroutedReason | undefined): boolean {
+  return r !== undefined && UNROUTED_REASONS.includes(r);
 }
 
 const MAX_EVENTS = 500;
@@ -26,6 +36,10 @@ export class Observers {
   private packetCount = new Map<number, number>();
   /** Client ids that arrived with no handler (the work queue for a real client). */
   private unhandled = new Set<number>();
+  /** Split of the same ids by reason, so the operator can tell a missing
+   *  handler from a phantom receive-table entry at a glance. */
+  private unrouted = new Map<UnroutedReason, Set<number>>();
+  /** Client ids we could not route, keyed by why (see UNROUTED_REASONS). */
 
   private push(ev: Omit<PacketEvent, 'at'>) {
     this.events.push({ at: new Date().toISOString(), ...ev });
@@ -33,8 +47,13 @@ export class Observers {
     if (ev.direction === 'in' && ev.pid !== undefined) {
       this.packetCount.set(ev.pid, (this.packetCount.get(ev.pid) ?? 0) + 1);
     }
-    if (ev.message === 'unhandled client id' && ev.pid !== undefined) {
+    // Keyed on the reason code, not the message text: the message is prose and
+    // has already been reworded once, which silently emptied /api/stats.
+    if (ev.pid !== undefined && isUnrouted(ev.reason)) {
       this.unhandled.add(ev.pid);
+      const set = this.unrouted.get(ev.reason!) ?? new Set<number>();
+      set.add(ev.pid);
+      this.unrouted.set(ev.reason!, set);
     }
   }
 
@@ -74,6 +93,15 @@ export class Observers {
   /** Sorted client ids that were received without a handler. */
   unhandledIds(): number[] {
     return [...this.unhandled].sort((a, b) => a - b);
+  }
+
+  /** The same ids split by why they could not be routed. */
+  unroutedByReason(): Record<string, number[]> {
+    const out: Record<string, number[]> = {};
+    for (const [reason, ids] of this.unrouted) {
+      out[reason] = [...ids].sort((a, b) => a - b);
+    }
+    return out;
   }
 
   recentErrors(): string[] {

@@ -81,7 +81,7 @@ server/
 
 ```bash
 $ bun test
- 101 pass
+ 102 pass
  0 fail
 ```
 
@@ -234,11 +234,27 @@ status 語意（`sub_5CE66D` 的字串表直接給出）：
 
 ```json
 {"port":7931,"sessions":[{"id":3,"state":"authed","account":"erik","sent":3,"received":1}],
- "packets":{"4":2},"unhandled":[50]}
+ "packets":{"4":2},"unhandled":[50],
+ "unrouted":{"server-client-id":[50],"no-handler":[2000]},
+ "pushGaps":[1,2,3,8,10,11,...]}
 ```
 
 **這是接真實客戶端時最該盯的欄位**：`unhandled` 空 = 客戶端送來的每個 id 我們都認得；
 非空 = 那些 id 需要補 handler（或代表 `opcodes.ts` 的還原有誤）。
+
+`unrouted` 把同一個集合**按原因拆開**，因為兩種原因的修法完全不同：
+
+| reason | 意思 | 要修什麼 |
+|---|---|---|
+| `server-client-id` | 客戶端送來一個 `INCOMING` 表裡「我們應該送」的 id | 方向搞錯，或表裡有不存在的條目 |
+| `no-handler` | 兩個表都沒有 | 只是還沒實作 |
+
+`pushGaps` 是反方向的同一個問題：`INCOMING` 有、但我們從來沒送過的 id。
+每個都可能是「客戶端在等一個永遠不來的通知」的位置，所以直接列出來，
+不必等實機封包一個一個發現。
+
+> `reason` 用穩定代碼而不是訊息文字。訊息只是給人看的，之前改過一次措辭，
+> 就讓 `/api/stats` 的計數默默變成空陣列（`test/e2e.test.ts` 現在會抓）。
 
 **不該被空回應的 id**（已從 `SILENT_ACK` 移除）：
 

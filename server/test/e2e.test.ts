@@ -248,8 +248,30 @@ test('an unhandled client id shows up in the session stats', async () => {
 
   const stats = await fetch(`http://127.0.0.1:${PORT + 1}/api/stats`).then((r) => r.json()) as {
     unhandled: number[];
+    unrouted: Record<string, number[]>;
   };
   expect(stats.unhandled).toContain(50);
+  // id 50 is in the RECEIVE table, so the reason is the specific one: the
+  // client sent an id the table says the server should be sending.
+  expect(stats.unrouted['server-client-id']).toContain(50);
+  c.close();
+});
+
+test('an id outside both tables is reported as a plain missing handler', async () => {
+  const c = new TestClient();
+  await c.connect();
+  c.send(4, new Writer(true).u8(0).str('gary').str('pw').finish());
+  await c.waitFor(4);
+
+  // 2000 is in neither table.
+  c.send(2000, new Uint8Array(0));
+  await new Promise((r) => setTimeout(r, 250));
+
+  const stats = await fetch(`http://127.0.0.1:${PORT + 1}/api/stats`).then((r) => r.json()) as {
+    unrouted: Record<string, number[]>;
+  };
+  expect(stats.unrouted['no-handler']).toContain(2000);
+  expect(stats.unrouted['server-client-id'] ?? []).not.toContain(2000);
   c.close();
 });
 

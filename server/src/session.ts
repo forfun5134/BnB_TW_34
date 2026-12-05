@@ -3,7 +3,7 @@ import { PacketSocket } from './net/packetSocket.ts';
 import { DEGREE } from './protocol/wire.ts';
 import { config } from './config.ts';
 import { decodePayload, formatFields, type DecodedField } from './protocol/decode.ts';
-import { OUTGOING } from './protocol/opcodes.ts';
+import { OUTGOING, INCOMING } from './protocol/opcodes.ts';
 import { dispatch, type PacketContext } from './handlers/index.ts';
 import type { Store } from './db/store.ts';
 import type { Observers } from './obs/log.ts';
@@ -96,12 +96,23 @@ export class Session implements PacketContext {
     // Logged once per id per session so a chatty client cannot flood the log.
     if (this.unhandled.has(pid)) return;
     this.unhandled.add(pid);
-    this.obs.warn(`#${this.id} client id ${pid} has no handler (ignored)`);
+
+    // `INCOMING` is the table of ids the SERVER is supposed to send.  Seeing one
+    // arrive from the client therefore means something more specific than "no
+    // handler yet": either the table has a phantom entry, or the two directions
+    // are confused for this id.  Worth a different word in the log, because it
+    // points at a different bug than a plain missing handler.
+    const reversed = INCOMING[pid] !== undefined;
+    const why = reversed
+      ? 'is a server->client id (table says we should send it)'
+      : 'has no handler (ignored)';
+    this.obs.warn(`#${this.id} client id ${pid} ${why}`);
     this.obs.record({
       direction: 'system',
       session: this.id,
       pid,
-      message: 'unhandled client id',
+      message: reversed ? 'client sent a server->client id' : 'unhandled client id',
+      reason: reversed ? 'server-client-id' : 'no-handler',
       state: this.state,
     });
   }
