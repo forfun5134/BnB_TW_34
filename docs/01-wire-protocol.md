@@ -370,3 +370,45 @@ if (n == 1) { byte ^= 0x5A }
 | 本體 | 明文 | chain XOR |
 | CRC | 無 | 有（對密文） |
 | 客戶端是否使用 | 否 | **是（degree 2）** |
+
+---
+
+## 6. `CISmartStream`（"stream" 型別欄位）
+
+有些 payload 欄位不是 `str16`，而是整個 `CISmartStream` 容器。客戶端讀取方式
+（id 39 `sub_5CF04C`、id 11 `sub_5CF0D6`）：
+
+```c
+sub_722A70(pkt, &stream);   // 讀整段 payload 進 CISmartStream
+sub_724C30(&stream, &str);  // 之後才從裡面取字串
+```
+
+### 6.1 線路格式
+
+```
+u32 bodyLen          ← 一般欄位遮罩（^0x96CA5395）
+bodyLen bytes        ← 當成一段 byte run 遮罩（sub_6F2AB0）
+  [0]     0x18       magic（sub_724640 檢查，錯就丟例外）
+  [1..4]  u32 rest   = 1 + dataLen（"ssd 內部"的大端序，**不再遮罩**）
+  [5]     u8 flag    0 = 原樣存放，1 = zlib（"1.1.4", windowBits 56）
+  [6..]   data       flag=1 時是 zlib 串流（前 4 bytes 為原始長度）
+```
+
+要點：
+
+* **長度與內容是兩種不同的遮罩單位**：長度是 u32 欄位（`^0x96CA5395`），
+  內容是一整段 byte run（4/2/1-byte walk）。寫入時要分開處理，
+  當成同一段去遮罩會讓 magic 變成 0x00（本專案就踩過這個坑）。
+* body 內的整數／長度都是**大端序且不遮罩**——遮罩只存在於封包層。
+* 容器內的 `u8`/`u16`/`u32`/字串讀取是 `sub_724A30` / `sub_724A50` /
+  `sub_7245A0`，字串長度是 **u32**（不是 `str16` 的 u16）。
+* 落盤時（`sub_723DD0`）會另外加 `"ssi1"` + u32 檢查碼，那是客戶端快取用的
+  `channel2_??.ssd`，不會出現在網路上。
+
+### 6.2 實作
+
+* `server/src/protocol/cistream.ts` — `smartBody` / `smartBodyDeflated` /
+  `smartStream` / `openSmartStream` / `SmartReader`
+* id 39 的 notice 與 id 11 的 session notice 都走這個容器；
+  舊版把 notice 當 `str16` 送出，客戶端會直接拋
+  `[CISmartStream::SetBuffer] wrong magic number`。

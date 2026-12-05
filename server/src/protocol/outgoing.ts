@@ -1,4 +1,5 @@
 import { Writer } from './table.ts';
+import { smartBody, smartBodyDeflated, smartStream } from './cistream.ts';
 
 /**
  * Server -> client packet encoders.
@@ -155,9 +156,24 @@ export function timebomb(kind: number, extra = 0): Uint8Array {
   return w.finish();
 }
 
-/** id 39 — notice text (`Client_NoticeMsg`), stream payload. */
-export function notice(text: string): Uint8Array {
-  return new Writer(true).str(text).finish();
+/**
+ * id 39 — notice text (`sub_5CF04C`, `Client_NoticeMsg`).
+ *
+ * The handler reads the payload with `sub_722A70` into a CISmartStream and then
+ * `sub_724C30` (u32 length + bytes) for the string.  So the payload is a
+ * smart-stream *container*, not a bare str16 — a str16 here makes the client
+ * throw "[CISmartStream::SetBuffer] wrong magic number".
+ */
+export function notice(text: string, deflate = false): Uint8Array {
+  const body = deflate
+    ? smartBodyDeflated(new TextEncoder().encode(text))
+    : smartBody(new TextEncoder().encode(text));
+  return smartStream(body);
+}
+
+/** id 11 — session notice: same container, different handler (`sub_5CF0D6`). */
+export function sessionNotice(body: Uint8Array): Uint8Array {
+  return smartStream(body);
 }
 
 /** id 65/66/67/… — small "request accepted" style packets: u16 id + u8 status. */

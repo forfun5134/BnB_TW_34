@@ -130,6 +130,13 @@ test('client can connect, log in and receive user info', async () => {
   const login = await c.waitFor(4);
   expect(new Reader(login.payload, true).u8()).toBe(0); // status ok
 
+  // id 39 must be a smart stream (0x18 magic), otherwise the retail client
+  // throws "[CISmartStream::SetBuffer] wrong magic number"
+  const note = await c.waitFor(39);
+  const nr = new Reader(note.payload, true);
+  const body = nr.bytes(nr.u32());
+  expect(body[0]).toBe(0x18);
+
   const userInfo = await c.waitFor(73);
   expect(new Reader(userInfo.payload, true).u32()).toBe(0); // PUserInfoResult count = 0
 

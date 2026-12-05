@@ -68,11 +68,12 @@ server/
 | id 4 登入成功封包帶著角色清單 | `e2e.test.ts` | ✅ |
 | 錯誤密碼被拒但不斷線 | `e2e.test.ts` | ✅ |
 | pcap 重組 + 線上封包解碼 | `pcap.test.ts` | ✅ |
-| 重要送出封包的長度（id 30/12/50/7/73） | `outgoing.test.ts` | ✅ |
+| 重要送出封包的長度（id 30/12/50/7/73/186） | `outgoing.test.ts` | ✅ |
+| `CISmartStream` 容器（原樣 / zlib / 壞 magic） | `outgoing.test.ts` | ✅ |
 
 ```bash
 $ bun test
- 54 pass
+ 58 pass
  0 fail
 ```
 

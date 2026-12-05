@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
-import { Reader } from '../src/protocol/table.ts';
+import { Reader, Writer } from '../src/protocol/table.ts';
+import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
-  timebomb,
+  timebomb, notice,
 } from '../src/protocol/outgoing.ts';
 
 test('id 30 chat payload is u16 count + count str16 lines', () => {
@@ -39,4 +40,38 @@ test('id 186 only carries the extra u32 for kind 2/3', () => {
   expect(r.u32()).toBe(2);
   expect(r.u32()).toBe(0x55);
   expect(r.remaining).toBe(0);
+});
+
+test('id 39 notice is a stored smart stream, not a str16', () => {
+  const payload = notice('hello');
+  // u32 body length, then the body starting with the 0x18 magic
+  const r = new Reader(payload, true);
+  const bodyLen = r.u32();
+  const body = r.bytes(bodyLen);
+  expect(r.remaining).toBe(0);
+  expect(body[0]).toBe(0x18);
+  const restLen = ((body[1] << 24) | (body[2] << 16) | (body[3] << 8) | body[4]) >>> 0;
+  expect(restLen).toBe(1 + 5); // flag byte + "hello"
+  expect(body[5]).toBe(0);     // stored
+  expect(new TextDecoder().decode(body.subarray(6))).toBe('hello');
+});
+
+test('smart stream round-trips through the reader', () => {
+  const s = openSmartStream(notice('welcome'), true);
+  expect(new TextDecoder().decode(s.bytes(s.remaining))).toBe('welcome');
+});
+
+test('deflated smart stream round-trips', () => {
+  const text = 'x'.repeat(200) + ' compressed notice';
+  const payload = notice(text, true);
+  const r = new Reader(payload, true);
+  const body = r.bytes(r.u32());
+  expect(body[5]).toBe(1); // zlib flag
+  const s = openSmartStream(payload, true);
+  expect(new TextDecoder().decode(s.bytes(s.remaining))).toBe(text);
+});
+
+test('smart stream rejects a wrong magic byte the way the client does', () => {
+  const bad = new Writer(true).u32(3).bytes(new Uint8Array([0x19, 1, 2])).finish();
+  expect(() => openSmartStream(bad, true)).toThrow('wrong magic number');
 });
