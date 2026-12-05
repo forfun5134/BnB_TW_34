@@ -10,7 +10,7 @@
  "ids": {
   "1": {
    "handler": "sub_65D0EF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16"
    ],
@@ -20,7 +20,8 @@
    "schema": [
     "u16",
     "u16"
-   ]
+   ],
+   "note": "sub_65D0EF: u16 count then count x u16 (same handler as id 12)"
   },
   "2": {
    "handler": "sub_65D0EF",
@@ -98,11 +99,11 @@
     "u16",
     "u16"
    ],
-   "note": "sub_5CDCEE: u16 count, then count*u16 only when it equals the local length"
+   "note": "sub_5CDCEE: u16 count then count x u16; count must match local length"
   },
   "16": {
    "handler": "sub_4DD3B1",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -126,7 +127,8 @@
     "u32",
     "str16",
     "u8"
-   ]
+   ],
+   "note": "sub_4DD3B1: trailing u8 is the count for a list read inside sub_617874"
   },
   "17": {
    "handler": "sub_4D146C",
@@ -288,7 +290,7 @@
   },
   "40": {
    "handler": "sub_5CB203",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -300,7 +302,8 @@
     "u8",
     "u8",
     "u32"
-   ]
+   ],
+   "note": "sub_5CB203: u8 n then n x {u8,u32}"
   },
   "41": {
    "handler": "sub_5CCB9B",
@@ -335,7 +338,7 @@
     "str16",
     "str16"
    ],
-   "note": "sub_5CEC84: three str16 only on status 2 -> require=1"
+   "note": "sub_5CEC84: three str16 only on status 2"
   },
   "74": {
    "handler": "sub_4CE82E",
@@ -361,7 +364,7 @@
   },
   "113": {
    "handler": "sub_4D7F50",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -375,7 +378,8 @@
     "str16",
     "str16",
     "str16"
-   ]
+   ],
+   "note": "sub_4D7F50: u8 kind switch; only case 2 reads a str16"
   },
   "118": {
    "handler": "sub_4D639E",
@@ -415,7 +419,7 @@
   },
   "125": {
    "handler": "sub_4DB54F",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -427,11 +431,12 @@
     "u8",
     "u8",
     "u8"
-   ]
+   ],
+   "note": "sub_4DB54F: u8 n then n x {u8,u8}"
   },
   "139": {
    "handler": "sub_5746EC",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -445,7 +450,8 @@
     "u16",
     "u8",
     "u32"
-   ]
+   ],
+   "note": "sub_5746EC: u8 n then n x {u16,u8,u32}"
   },
   "140": {
    "handler": "sub_5745FF",
@@ -501,7 +507,7 @@
   },
   "181": {
    "handler": "sub_5310DF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -515,11 +521,12 @@
     "u8",
     "u8",
     "u8"
-   ]
+   ],
+   "note": "sub_5310DF: u8 n then n x {u8,u8,u8}"
   },
   "182": {
    "handler": "sub_531842",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -545,7 +552,8 @@
     "u8",
     "u8",
     "u8"
-   ]
+   ],
+   "note": "sub_531842: two independent counted groups"
   },
   "199": {
    "handler": "sub_586535",
@@ -581,7 +589,7 @@
   },
   "205": {
    "handler": "sub_58A45C",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -603,7 +611,8 @@
     "u32",
     "u32",
     "u16"
-   ]
+   ],
+   "note": "sub_58A45C: three counted groups"
   },
   "212": {
    "handler": "sub_59967C",
@@ -627,7 +636,7 @@
   },
   "237": {
    "handler": "sub_4DC567",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16"
    ],
@@ -643,11 +652,12 @@
     "u16",
     "u16",
     "u16"
-   ]
+   ],
+   "note": "sub_4DC567: u16 n then n x four u16"
   },
   "243": {
    "handler": "sub_49CDCF",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -673,7 +683,8 @@
     "u16",
     "u16",
     "u8"
-   ]
+   ],
+   "note": "sub_49CDCF: u8 n then n x 8-field record"
   },
   "255": {
    "handler": "sub_58739C",
@@ -696,7 +707,7 @@
   },
   "258": {
    "handler": "sub_646C3A",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u32"
    ],
@@ -710,11 +721,12 @@
     "u32",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_646C3A: u32 n then n x u32"
   },
   "259": {
    "handler": "sub_64436D",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u32"
    ],
@@ -726,7 +738,8 @@
     "u32",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_64436D: u32 n then n x {u32,u32}"
   },
   "268": {
    "handler": "sub_4DD5B0",
@@ -774,7 +787,7 @@
   },
   "289": {
    "handler": "sub_589C86",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u32"
    ],
@@ -785,11 +798,12 @@
     "str16",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_589C86: str16, u32 n, n x u32"
   },
   "290": {
    "handler": "sub_589F59",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u32"
    ],
@@ -801,11 +815,12 @@
     "str16",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_589F59: str16, u32 n, n x u32"
   },
   "291": {
    "handler": "sub_5DEC81",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u32"
    ],
@@ -816,11 +831,12 @@
     "str16",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_5DEC81: str16, u32 n, n x u32"
   },
   "292": {
    "handler": "sub_5AC6F9",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16",
     "u32"
@@ -846,11 +862,12 @@
     "u32",
     "u32",
     "u16"
-   ]
+   ],
+   "note": "sub_5AC6F9: u16 n then n x 10-field row with three str16"
   },
   "293": {
    "handler": "sub_5AC8D6",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16"
    ],
@@ -875,11 +892,12 @@
     "u32",
     "u32",
     "u16"
-   ]
+   ],
+   "note": "sub_5AC8D6: same row as 292"
   },
   "296": {
    "handler": "sub_5AEFAE",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -888,12 +906,14 @@
    ],
    "schema": [
     "u8",
+    "str16",
     "u32"
-   ]
+   ],
+   "note": "sub_5AEFAE: u8 flag gates the str16 + u32"
   },
   "298": {
    "handler": "sub_4DFC86",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8"
@@ -905,13 +925,16 @@
    "schema": [
     "u8",
     "u8",
+    "str16",
+    "u8",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_4DFC86: u8 kind switch; later fields belong to branches"
   },
   "318": {
    "handler": "sub_4DC913",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16",
     "u32"
@@ -923,11 +946,12 @@
     "u16",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_4DC913: u16 n, n x u32 in a while(1), then one more u32"
   },
   "319": {
    "handler": "sub_4E11B6",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u16",
     "u32"
@@ -941,7 +965,8 @@
     "u32",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_4E11B6: one u16 n, three loops of n x u32"
   },
   "353": {
    "handler": "sub_596A60",
@@ -993,7 +1018,7 @@
   },
   "359": {
    "handler": "sub_5D0728",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8"
    ],
@@ -1009,11 +1034,12 @@
     "str16",
     "u32",
     "u8"
-   ]
+   ],
+   "note": "sub_5D0728: 2 fixed slots, each u8-then-optional {str16,u32,u8}"
   },
   "364": {
    "handler": "sub_4DF80E",
-   "status": "unreviewed",
+   "status": "verified",
    "flat": [
     "u8",
     "u8",
@@ -1033,7 +1059,8 @@
     "u16",
     "u32",
     "u32"
-   ]
+   ],
+   "note": "sub_4DF80E: u8 n then n x {u32,u32}"
   }
  },
  "lists": {
@@ -1283,7 +1310,7 @@
     "u32",
     "u32"
    ],
-   "recorded": false
+   "recorded": true
   },
   "258": {
    "handler": "sub_646C3A",

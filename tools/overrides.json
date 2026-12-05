@@ -470,7 +470,8 @@
       "why": "sub_4DF80E: u8 n then `do { u32; u32 } while`."
     },
     "41": {
-      "why": "sub_5CCB9B: u8 n, u16 (compared against 1024/1025), then ONE u8 inside the loop guarded by that range check - not a per-entry record."
+      "lists": [],
+      "why": "sub_5CCB9B: u8 n, u16 compared against 1024/1025, then ONE u8 read inside the loop and only when that u16 matches - a conditional read, not a per-entry record."
     },
     "293": {
       "fields": [
@@ -560,6 +561,233 @@
         }
       ],
       "why": "sub_4E11B6: u16 n (sub_442833 sizes a vector with it); then THREE separate loops each iterating sub_438F32(v18) == n times and reading one u32 per iteration. So the payload is 3n u32, not 3."
+    },
+    "255": {
+      "fields": [
+        "u8",
+        "u32",
+        "stream",
+        "u32",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 2,
+          "of": [
+            "u32",
+            "u32"
+          ],
+          "slots": 4
+        }
+      ],
+      "why": "sub_58739C: u8 flag (or a global), u32, str16, CISmartStream via sub_722A70, then `for (Str=4; Str; --Str)` reading u32,u32 - a FIXED four repetitions, no count field."
+    },
+    "4": {
+      "lists": [],
+      "why": "sub_5CFA34 is one switch over the first u8; its only counted loop is inside the status-5 branch (u8 n then n x u8) which docs/03 already documents. No top-level list."
+    },
+    "296": {
+      "fields": [
+        "u8",
+        "str16",
+        "u32"
+      ],
+      "require": 2,
+      "why": "sub_5AEFAE: u8 flag; the str16 (guild name) and the u32 after it are read ONLY when the flag is non-zero (the common make-guild success path). Schema said u8,u32, which had the str16 missing entirely and mislabelled the trailing u32."
+    },
+    "318": {
+      "fields": [
+        "u16",
+        "u32",
+        "u32"
+      ],
+      "lists": [
+        {
+          "after": 1,
+          "of": [
+            "u32"
+          ],
+          "slots": "count"
+        },
+        {
+          "after": 0,
+          "of": [
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DC913: u16 n sizes a vector (sub_442833); `while(1)` reads one u32 per iteration until the vector is full (n times), then ONE more u32 outside the loop."
+    },
+    "298": {
+      "fields": [
+        "u8",
+        "u8",
+        "str16",
+        "u8",
+        "u32",
+        "u32"
+      ],
+      "require": 1,
+      "why": "sub_4DFC86: u8 kind (its own switch); the u8, str16, u8, u32, u32 that follow belong to one of the branches. Documented prefix is the first u8 only."
+    },
+    "16": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "str16",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "u8",
+            "u32",
+            "str16"
+          ]
+        }
+      ],
+      "why": "sub_4DD3B1 (same handler as 16/23-29): the field AFTER the str16 is not conditional; it is the count of a list read inside sub_617874 (u32 m, then m x {u8,u32,str16}). Schema has 9 fields for the packet but the list length is dynamic."
+    },
+    "23": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "str16",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "str16",
+            "u8",
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+    },
+    "24": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "str16",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "str16",
+            "u8",
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+    },
+    "25": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "str16",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "str16",
+            "u8",
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+    },
+    "28": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "str16",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "str16",
+            "u8",
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+    },
+    "29": {
+      "fields": [
+        "u8",
+        "u8",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "u32",
+        "str16",
+        "u8"
+      ],
+      "lists": [
+        {
+          "after": 0,
+          "of": [
+            "str16",
+            "u8",
+            "u8",
+            "u32"
+          ]
+        }
+      ],
+      "why": "sub_4DD3B1: u8 n + u8 flag + u32,u32 then u32,u32,u32 + str16, then `sub_617874` reads u32 m and m x {u8, u32, str16} (28-byte records)."
+    },
+    "113": {
+      "fields": [
+        "u8",
+        "str16",
+        "str16",
+        "str16"
+      ],
+      "require": 1,
+      "why": "sub_4D7F50: u8 kind switch (0 SendBanMsg, 2 BanUser, ...); only case 2 then reads a str16 player name. Sending the three strings unconditionally is wrong for every other case."
     }
   }
 }
