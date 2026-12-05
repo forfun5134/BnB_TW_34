@@ -22,9 +22,10 @@ const SILENT_ACK = [
    *   10,12  server list (whole list / incremental chunk) — the client rebuilds
    *          CMultiServer from these, so an empty echo is worse than silence
    *   11     session notice stream, 13 is a per-stage vtable hook
+   *   186    server -> client typed packet (PTimebombServer), never inbound
    */
   16, 48, 58, 65, 66, 67, 68, 72, 74, 79, 81, 91, 100, 124, 125,
-  186, 189, 191, 196, 198, 201, 204, 206, 208, 211, 224, 235, 237, 240, 248,
+  189, 191, 196, 198, 201, 204, 206, 208, 211, 224, 235, 237, 240, 248,
   250, 251, 252, 253, 254, 256, 267, 268, 269, 294, 297, 300, 301, 302, 303,
   309, 314, 316, 317, 320, 322, 326, 362, 363, 365, 366, 367, 374, 381,
 ];

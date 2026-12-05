@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { Reader } from '../src/protocol/table.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
+  timebomb,
 } from '../src/protocol/outgoing.ts';
 
 test('id 30 chat payload is u16 count + count str16 lines', () => {
@@ -30,4 +31,12 @@ test('id 50 and id 7 are single-field replies', () => {
 test('id 73 count = 0 is four bytes', () => {
   expect(userInfoEmpty().length).toBe(4);
   expect(new Reader(userInfoEmpty(), true).u32()).toBe(0);
+});
+
+test('id 186 only carries the extra u32 for kind 2/3', () => {
+  expect(timebomb(1).length).toBe(4);
+  const r = new Reader(timebomb(2, 0x55), true);
+  expect(r.u32()).toBe(2);
+  expect(r.u32()).toBe(0x55);
+  expect(r.remaining).toBe(0);
 });

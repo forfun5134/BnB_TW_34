@@ -145,6 +145,16 @@ export function userInfoEmpty(): Uint8Array {
   return new Writer(true).u32(0).finish();
 }
 
+/**
+ * id 186 — `PTimebombServer` (typed packet, reader `sub_43852F`):
+ * `u32 kind`, plus a second `u32` only when kind is 2 or 3.
+ */
+export function timebomb(kind: number, extra = 0): Uint8Array {
+  const w = new Writer(true).u32(kind);
+  if (kind === 2 || kind === 3) w.u32(extra);
+  return w.finish();
+}
+
 /** id 39 — notice text (`Client_NoticeMsg`), stream payload. */
 export function notice(text: string): Uint8Array {
   return new Writer(true).str(text).finish();
