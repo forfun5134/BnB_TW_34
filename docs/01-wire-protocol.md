@@ -313,18 +313,19 @@ off  size  value
 `CReceivedPacketBase` / `CSendPacketBase` 的每個欄位讀寫器都有 **degree 分支**：
 
 ```c
-// sub_721480 (u16 寫入)
-v6 = *(this + 7);                 // degree
+// sub_721480（u16 寫入），這是原始碼的實際形狀
+v6 = *(this + 7);                                   // degree
 if (v6 != 0) {
-    if ((unsigned)(v6 - 1) > 2)  sub_6F2620(p, a3);   // degree 1,2,3 → 遮罩版？
-    else                         sub_6F2840(p, a3);   // ← 實際上這裡才是遮罩版
+    if ((unsigned)(v6 - 1) > 2)  sub_6F2620(p, a3); // degree >= 4（不可能）
+    else                         sub_6F2840(p, a3); // degree 1/2/3 → ^0xA569
 } else {
-    sub_6F2620(p, a3);                                // degree 0 → 明文
+    sub_6F2620(p, a3);                              // degree 0 → 純大端
 }
 ```
 
-實測：`degree == 0` 走**明文**，`degree == 1/2/3` 走**遮罩**。
-（`sub_6F2620` 是 `HIBYTE/LOBYTE`，即純大端；`sub_6F2840` 才是 `^0xA569`。）
+`degree == 0` 走**明文**（`sub_6F2620` 只是 `HIBYTE/LOBYTE`），
+`degree == 1/2/3` 走**遮罩**（`sub_6F2840` = `^0xA569`）。
+`sub_7228C0` / `sub_722920` / `sub_722990` 的讀取分支完全相同。
 
 ### 5.2 常數
 
