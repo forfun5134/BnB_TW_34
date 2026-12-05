@@ -210,6 +210,7 @@ CClientSocket::sub_5FB141  (vtable slot 14)
 | **12** | `sub_65D0EF(dword_8D606C)` | `u16 n` + n×`u16` | 伺服器清單的**增量更新**：先比對本地表長度，再逐項寫入 `CMultiServer` |
 | **10** | `sub_65D2A1(dword_8D606C)` | `stream` | 伺服器清單的**整份替換**：讀 `channel2_??.ssd` 串流，重建整張表後 `sub_661200` 重建連線 |
 | 9 | `sub_4DAA8D` → `sub_65879D` | `u32 offset` | 要求客戶端上傳 `Crash_CA.dmp` 的某個位移，客戶端回 **id 8**（`u8 1, u32 len, bytes`） |
+| 10 | `sub_65D2A1` → `sub_65CE39` | `u8 有無, [CISmartStream]` | 整份伺服器清單；有資料時會**寫成 `channel2_??.ssd`**。伺服器送 `u8 0` 讓客戶端改讀本機檔案，是唯一安全解 |
 | 13 | vtable `+192` | 各 stage 覆寫 | 語意未定（預設空實作） |
 | 8 | 不在 `sub_4E1393` | — | 崩潰 dump 分片上傳（`sub_65879D`），伺服器收到記錄即可 |
 | 195–249 | `sub_4C811E` / 各 `sub_4C78xx`–`sub_4CC866` | 多為 `str16`+`u8` | 聊天室功能（名單、房間、檢舉、禁言），需要房間狀態 |

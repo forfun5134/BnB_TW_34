@@ -200,17 +200,31 @@ export function chat(message: string): Uint8Array {
 }
 
 /**
- * id 12 — server-list update (`sub_5CDCEE`).
+ * id 12 — per-server status list (`sub_5CDCEE`).
  *
- * `CMultiServer` compares the local table length against `u16 count` and, only
- * on a match, reads `count` more `u16`s and stores them one by one.  Sending a
- * wrong count is therefore a no-op rather than a crash, but it also does nothing
- * useful, so always send the real length.
+ * `CMultiServer` compares its own entry count against `u16 count` and, only on
+ * an exact match, reads `count` more `u16`s, one per server, and stores each
+ * into that server's state cell (`sub_65CFDB` -> `sub_438C73(this+3*i+6149)`).
+ * A wrong count is a silent no-op, so `count` must equal the number of servers
+ * the client already knows about; `values[i]` is server i's state.
  */
 export function serverListUpdate(values: number[]): Uint8Array {
   const w = new Writer(true).u16(values.length);
   for (const v of values) w.u16(v);
   return w.finish();
+}
+
+/**
+ * id 10 — the whole server list, as a `channel2_??.ssd` smart-stream.
+ *
+ * `sub_65D2A1` -> `sub_65CE39` reads `u8 haveData`; when it is non-zero the
+ * payload continues with a CISmartStream that is decoded and then *written to
+ * disk* as `channel2_??.ssd`.  Sending `u8 0` instead makes the client fall
+ * back to reading that file — which is the only safe thing a server can do
+ * without knowing the file format.  Hence: prefer `u8 0`.
+ */
+export function serverListAbsent(): Uint8Array {
+  return new Writer(true).u8(0).finish();
 }
 
 /** id 12 — single-entry convenience wrapper. */

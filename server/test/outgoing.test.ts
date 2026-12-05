@@ -4,7 +4,7 @@ import { openSmartStream } from '../src/protocol/cistream.ts';
 import {
   chatLines, serverListUpdate, selectServerStatus, serverStatus, userInfoEmpty, SERVER_STATUS_OK,
   timebomb, notice, loginSuccess, loginSuccessV5, loginForbidden, loginNewUser,
-  checkIdResult, registerResult,
+  checkIdResult, registerResult, serverListAbsent,
 } from '../src/protocol/outgoing.ts';
 import { decodePayload } from '../src/protocol/decode.ts';
 
@@ -200,4 +200,20 @@ test('id 7 success carries the str16 that case 14 reads', () => {
   const nope = new Reader(serverStatus(0), true);
   expect(nope.u8()).toBe(0);
   expect(nope.remaining).toBe(0);
+});
+
+test('id 10 "no list" is u8 0, not an empty payload', () => {
+  // sub_65CE39 reads a u8 first; only when it is non-zero does it expect a
+  // CISmartStream.  An empty payload would leave that read to fail instead.
+  const p = serverListAbsent();
+  const r = new Reader(p, true);
+  expect(r.u8()).toBe(0);
+  expect(r.remaining).toBe(0);
+});
+
+test('id 12 carries the count the client compares against', () => {
+  const r = new Reader(serverListUpdate([1, 0, 3]), true);
+  expect(r.u16()).toBe(3);
+  expect([r.u16(), r.u16(), r.u16()]).toEqual([1, 0, 3]);
+  expect(r.remaining).toBe(0);
 });
