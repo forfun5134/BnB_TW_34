@@ -28,6 +28,11 @@ export function bindUdp(state: UdpState): void {
   udpRef = state;
 }
 
+/** Read-only access for room handlers (137 peer endpoints). */
+export function getUdpState(): UdpState | null {
+  return udpRef;
+}
+
 function getDb(): Database {
   if (!dbRef) throw new Error('db not bound');
   return dbRef;

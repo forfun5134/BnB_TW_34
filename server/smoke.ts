@@ -54,6 +54,13 @@ function makeStart93(): Uint8Array {
     writeScalar(0xabcdef, 4, 2), // stamp (no conditional tail)
   ]);
 }
+function makeSpawn126(a: number, b: number, slot: number, c: number): Uint8Array {
+  // C→S Game spawn notice — 4×u8 (720A40); sent only after 137 set +14708≠0 (C37)
+  return join([
+    writeScalar(126, 2, 2),
+    writeScalar(a, 1, 2), writeScalar(b, 1, 2), writeScalar(slot, 1, 2), writeScalar(c, 1, 2),
+  ]);
+}
 function makeCharSel87(nibble: number): Uint8Array {
   return join([writeScalar(87, 2, 2), writeScalar((0 << 4) | (nibble & 0xf), 1, 2)]);
 }
@@ -259,6 +266,24 @@ class Peer {
         }
         const hasEv = readScalar(r, 1, 3);
         this.seen.notes.push(`mapsync115 rc=0x${rc.toString(16)} nameIdx=${mni} text="${mapText}" sel=${ms} attrs=${a},${b} count=${count} slots=[${slots.join(',')}] hasEvent=${hasEv} rem=${r.remaining}`);
+      } else if (opcode === 137) {
+        readScalar(r, 4, 3); // clockArgument
+        const token = readScalar(r, 4, 3);
+        const timerA = readScalar(r, 4, 3), timerB = readScalar(r, 4, 3);
+        const tick = readScalar(r, 1, 3);
+        const ip = readScalar(r, 4, 3), port = readScalar(r, 2, 3);
+        const attr = readScalar(r, 1, 3);
+        let presentCount = 0;
+        for (let i = 0; i < 10; i++) {
+          const present = readScalar(r, 1, 3);
+          if (present) {
+            presentCount++;
+            readScalar(r, 4, 3); readScalar(r, 2, 3);
+            readScalar(r, 4, 3); readScalar(r, 2, 3);
+            readScalar(r, 4, 3); readScalar(r, 2, 3);
+          }
+        }
+        this.seen.notes.push(`start137 token=0x${token.toString(16)} timer=${timerA}/${timerB} tick=${tick} udp=${(ip >>> 24) & 0xff}.${(ip >>> 16) & 0xff}.${(ip >>> 8) & 0xff}.${ip & 0xff}:${port} attr=${attr} present=${presentCount}/10 rem=${r.remaining}`);
       } else if (opcode === 94) {
         const title = decodeStr3(r, 3);
         const pass = decodeStr3(r, 3);
@@ -429,6 +454,9 @@ async function run(): Promise<void> {
   await Bun.sleep(200);
   c2.send(c2sock, makeStart93());
   await Bun.sleep(250);
+  // post-137 Game spawn notice (4×u8) — record-only, server must stay silent
+  c2.send(c2sock, makeSpawn126(0, 1, 3, 0xff));
+  await Bun.sleep(150);
   c2.send(c2sock, makeMapChange86());
   await Bun.sleep(250);
   console.log('C2 after control:', c2.seen.opcodes.join(','));
@@ -468,13 +496,16 @@ async function run(): Promise<void> {
   c4sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13,82,103,94,103,103,105,114,115,111,107,108,109,113,104,104';
-  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,111,107,108,109,112,113,104';
-  const expect4 = '0,13,83,103,103,103,105,114,115,111,107,108,109,104';
+  const expect2 = '0,13,82,103,94,103,103,105,114,115,137,111,107,108,109,113,104,104';
+  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104';
+  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;
   const ok4 = c4.seen.opcodes.join(',') === expect4;
+  // 137 content: token/timer/tick set, 3/10 peers present (slots 0,1,2), fully consumed
+  const want137 = 'start137 token=0x54570001 timer=60/0 tick=1 udp=127.0.0.1:3839 attr=0 present=3/10 rem=0';
+  const ok137 = [c2, c3, c4].every((c) => c.seen.notes.includes(want137));
   // UDP expectations: probe echo `00 05` first, login continuation `00 02` second; no other replies
   const hex = (a: number[]) => a.map((x) => x.toString(16).padStart(2, '0')).join(' ');
   const okUdp =
@@ -482,8 +513,8 @@ async function run(): Promise<void> {
     hex(udpSeen[0] ?? []) === hex(Array.from(buildSegment(buildProbeResponse()))) &&
     hex(udpSeen[1] ?? []) === hex(Array.from(buildSegment(buildLoginContinue())));
   console.log('UDP replies:', udpSeen.map(hex).join(' | '));
-  const pass = ok1 && ok2 && ok3 && ok4 && okUdp;
-  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')})`);
+  const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137;
+  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')}; ok137=${ok137} notes137=[${[c2, c3, c4].map((c) => c.seen.notes.find((n) => n.startsWith('start137')) ?? 'none').join(' | ')}])`);
   udp.close();
   process.exit(pass ? 0 : 1);
 }
