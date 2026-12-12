@@ -11,7 +11,10 @@ export { leaveRoom } from './handlers/room';
 
 // handler modules register their opcodes on load — order irrelevant (keyed table)
 import './handlers/session';
+import './handlers/lobby';
+import './handlers/prepare';
 import './handlers/room';
+import './handlers/game';
 
 /** Seed for this deployment's prefix state (low byte = s; documented example uses 0x12). */
 export const PREFIX_SEED = 0x12;

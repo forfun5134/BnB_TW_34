@@ -1,0 +1,315 @@
+import { describe, expect, test } from 'bun:test';
+import { Reader, decodeKeyedString, encodeKeyedString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { buildLoginReply, parseLoginRequest } from '../src/protocol/login';
+import { buildChannelList, decodeChannelPayload, encodeChannelPayload, smartStreamEnvelope } from '../src/protocol/channel';
+import {
+  buildChannelInfo12,
+  buildRedirect7,
+  buildResult7,
+  buildSelect13,
+  buildSelect5,
+  buildSelect6Extended,
+  decodeCacheRefresh9,
+  decodeChannelInfo12,
+  decodeSelect5,
+  decodeSelect6,
+} from '../src/protocol/select';
+import { buildSegment, parseDatagram } from '../src/net/udpFraming';
+import {
+  buildLoginContinue,
+  buildProbeResponse,
+  gameplayOpcode,
+  parseState36,
+  parseUdpSegment,
+} from '../src/protocol/udp';
+
+describe('keyed string + login (flows §3)', () => {
+  test('keyed string roundtrip both keys, degree 0 and 2', () => {
+    for (const degree of [0, 2] as const) {
+      for (const key of [0x11223344, 0x44332211]) {
+        const enc = encodeKeyedString('player_one', key, degree);
+        const r = new Reader(enc);
+        expect(decodeKeyedString(r, key, degree)).toBe('player_one');
+        expect(r.remaining).toBe(0);
+      }
+    }
+  });
+  test('keyed content differs from plain (transform applies even degree 0)', () => {
+    const keyed = encodeKeyedString('abcd', 0x11223344, 0);
+    const plain = encodeString('abcd', 0);
+    expect(Array.from(keyed.subarray(2))).not.toEqual(Array.from(plain.subarray(2)));
+  });
+  test('login request roundtrip (TW: flag2=0, flag4=0)', () => {
+    // build a C→S 2 body as the client would (degree 2)
+    const degree = 2 as const;
+    const parts = [
+      writeScalar(1, 1, degree), // playerCount
+      encodeKeyedString('tester', 0x11223344, degree),
+      encodeKeyedString('secret', 0x44332211, degree),
+      new Uint8Array(16), // clientEnvironment
+      writeScalar(0x01020304, 4, degree), // environmentCode
+      writeScalar(0x0a000001, 4, degree), // localIPv4
+    ];
+    let n = 0;
+    for (const p of parts) n += p.length;
+    const body = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { body.set(p, o); o += p.length; }
+    const req = parseLoginRequest(new Reader(body), degree);
+    expect(req.players.length).toBe(1);
+    expect(req.players[0]!.accountId).toBe('tester');
+    expect(req.players[0]!.password).toBe('secret');
+    expect(req.environmentCode).toBe(0x01020304);
+    expect(req.localIPv4).toBe(0x0a000001);
+  });
+  test('login reply status 0 has no optA/optB (cfg5=0)', () => {
+    const body = buildLoginReply(0, 2);
+    // opcode u16 (masked) + status u8 = 3 bytes total
+    expect(body.length).toBe(3);
+    const r = new Reader(body);
+    expect(readScalar(r, 2, 2)).toBe(4); // opcode 4
+    expect(readScalar(r, 1, 2)).toBe(0); // status 0
+    expect(r.remaining).toBe(0);
+  });
+});
+
+describe('channel list (C108 schema)', () => {
+  test('payload roundtrip LE fields + str32 names', () => {
+    const channels = [
+      { name: '頻道 1', v0: 1, v1: 2, v2: 3, v3: 0x0102, v4: 4, v5: 5, v6: 6, v7: 7, v8: 8, v9: 9, v10: 10, v11: 11 },
+      { name: 'Channel B', v0: 2, v1: 0, v2: 0, v3: 0, v4: 0, v5: 0, v6: 0, v7: 0, v8: 0, v9: 0, v10: 0, v11: 0 },
+    ];
+    const raw = encodeChannelPayload(channels);
+    const back = decodeChannelPayload(new Reader(raw));
+    expect(back.length).toBe(2);
+    expect(back[0]!.name).toBe('頻道 1');
+    expect(back[0]!.v0).toBe(1);
+    expect(back[0]!.v3).toBe(0x0102);
+    expect(back[0]!.v11).toBe(11);
+    expect(back[1]!.name).toBe('Channel B');
+  });
+  test('SmartStream envelope: 0x18 magic + u32le + raw-mode payload', () => {
+    const env = smartStreamEnvelope(Uint8Array.of(1, 2, 3));
+    expect(env[0]).toBe(0x18);
+    expect(new DataView(env.buffer).getUint32(1, true)).toBe(4); // mode + 3 bytes
+    expect(env[5]).toBe(0); // raw mode
+    expect(Array.from(env.subarray(6))).toEqual([1, 2, 3]);
+  });
+  test('buildChannelList degree 3: updated + u32 size + blob', () => {
+    const body = buildChannelList([{ name: 'A', v0: 1, v1: 0, v2: 0, v3: 0, v4: 0, v5: 0, v6: 0, v7: 0, v8: 0, v9: 0, v10: 0, v11: 0 }], 3);
+    const r = new Reader(body);
+    expect(readScalar(r, 2, 3)).toBe(10); // opcode 10
+    expect(readScalar(r, 1, 3)).toBe(1); // updated=1
+    const envSize = readScalar(r, 4, 3);
+    expect(envSize).toBeGreaterThan(5);
+    expect(r.remaining).toBeGreaterThan(0);
+  });
+});
+
+// --- select exchange (5/7/6/13/12/9) ----------------------------------------------
+
+test('C→S 5 round-trip (TW cfg5=0: no extra; degree 2)', () => {
+  const body = buildSelect5({ selector: 7, ordinal: 2, extra: null }, 2, false);
+  expect(body.length).toBe(2 + 1 + 4); // opcode + u8 + u32
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(5);
+  const req = decodeSelect5(r, 2, false);
+  expect(req.selector).toBe(7);
+  expect(req.ordinal).toBe(2);
+  expect(req.extra).toBeNull();
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 5 round-trip (cfg5=1: u16 extra)', () => {
+  const body = buildSelect5({ selector: 3, ordinal: 0x1234, extra: 0xABCD }, 2, true);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(5);
+  const req = decodeSelect5(r, 2, true);
+  expect(req.selector).toBe(3);
+  expect(req.ordinal).toBe(0x1234);
+  expect(req.extra).toBe(0xabcd);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 7 error form (result only) and redirect form', () => {
+  const err = buildResult7(14, 3);
+  const re = new Reader(err);
+  expect(readScalar(re, 2, 3)).toBe(7);
+  expect(readScalar(re, 1, 3)).toBe(14);
+  expect(re.remaining).toBe(0);
+
+  const red = buildRedirect7(1, 7, 0x12345678, 0x7f000001, 3838, 3);
+  const rr = new Reader(red);
+  expect(readScalar(rr, 2, 3)).toBe(7);
+  expect(readScalar(rr, 1, 3)).toBe(1); // default branch result
+  expect(readScalar(rr, 1, 3)).toBe(7); // selector echo
+  expect(readScalar(rr, 4, 3)).toBe(0x12345678); // ordinalRaw (client keeps low 16)
+  expect(readScalar(rr, 4, 3)).toBe(0x7f000001); // 127.0.0.1 network-order
+  expect(readScalar(rr, 2, 3)).toBe(3838);
+  expect(rr.remaining).toBe(0);
+});
+
+test('C→S 6 extended round-trip (SelectServer 0x66189D variant)', () => {
+  const body = buildSelect6Extended({
+    variant: 'extended',
+    players: [
+      { userId: 'tester', accountValueA: 0x11223344, accountValueB: 0x55667788 },
+      { userId: 'bob', accountValueA: 0, accountValueB: 0 },
+    ],
+    routeContext: null, connectionState: 2, contextA: 0x11111111, contextB: 0x22222222,
+  }, 2);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(6);
+  const req = decodeSelect6(r, 2);
+  expect(req.variant).toBe('extended');
+  expect(req.players.length).toBe(2);
+  expect(req.players[0]?.userId).toBe('tester');
+  expect(req.players[0]?.accountValueA).toBe(0x11223344);
+  expect(req.players[0]?.accountValueB).toBe(0x55667788);
+  expect(req.players[1]?.userId).toBe('bob');
+  expect(req.connectionState).toBe(2);
+  expect(req.contextA).toBe(0x11111111);
+  expect(req.contextB).toBe(0x22222222);
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 6 basic variant parses (no B, no tail)', () => {
+  // manual: opcode u16 + count u8 + (str + u32)×1 — build via parts
+  const parts = [writeScalar(6, 2, 2), writeScalar(1, 1, 2), encodeString('solo', 2), writeScalar(9, 4, 2)];
+  const body = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of parts) { body.set(p, off); off += p.length; }
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(6);
+  const req = decodeSelect6(r, 2);
+  expect(req.variant).toBe('basic');
+  expect(req.players[0]?.userId).toBe('solo');
+  expect(req.players[0]?.accountValueB).toBeNull();
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 13 four payload bytes (TW cfg17=1 cfg23=1 → 6 with opcode)', () => {
+  const body = buildSelect13(1, 2, 0, 3, 3);
+  expect(body.length).toBe(6);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(13);
+  expect(readScalar(r, 1, 3)).toBe(1);
+  expect(readScalar(r, 1, 3)).toBe(2);
+  expect(readScalar(r, 1, 3)).toBe(0);
+  expect(readScalar(r, 1, 3)).toBe(3);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 12 count×i16 with sign extension', () => {
+  const body = buildChannelInfo12([300, -32767, -1], 3);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(12);
+  const vals = decodeChannelInfo12(r, 3);
+  expect(vals).toEqual([300, -32767, -1]);
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 9 cache stamp decode', () => {
+  const body = new Uint8Array([writeScalar(9, 2, 2), writeScalar(0xdeadbeef, 4, 2)].reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of [writeScalar(9, 2, 2), writeScalar(0xdeadbeef, 4, 2)]) { body.set(p, off); off += p.length; }
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(9);
+  expect(decodeCacheRefresh9(r, 2)).toBe(0xdeadbeef);
+  expect(r.remaining).toBe(0);
+});
+
+// --- UDP framing + dispatch (F01/F04–F10/F19–F24) ------------------------------------
+
+test('udp segment: pinned example 02 04 36 (CRC8 over [L]||body)', () => {
+  const seg = buildSegment(Uint8Array.of(0x04));
+  expect(Array.from(seg)).toEqual([0x02, 0x04, 0x36]);
+  const { segments, error } = parseDatagram(seg);
+  expect(error).toBeNull();
+  expect(segments.length).toBe(1);
+  expect(Array.from(segments[0]!)).toEqual([0x04]);
+});
+
+test('udp segment: empty body → 01 07 (F02 empty-segment path)', () => {
+  const seg = buildSegment(new Uint8Array(0));
+  expect(Array.from(seg)).toEqual([0x01, 0x07]);
+  const { segments, error } = parseDatagram(seg);
+  expect(error).toBeNull();
+  expect(segments.length).toBe(1);
+  expect(segments[0]!.length).toBe(0);
+});
+
+test('udp datagram: multi-segment + CRC failure stops but keeps earlier segments', () => {
+  const a = buildSegment(Uint8Array.of(0xaa));
+  const b = buildSegment(Uint8Array.of(0xbb));
+  const two = new Uint8Array(a.length + b.length);
+  two.set(a, 0); two.set(b, a.length);
+  const r1 = parseDatagram(two);
+  expect(r1.error).toBeNull();
+  expect(r1.segments.length).toBe(2);
+
+  const corrupt = two.slice();
+  corrupt[corrupt.length - 1] ^= 0xff; // break second CRC
+  const r2 = parseDatagram(corrupt);
+  expect(r2.segments.length).toBe(1); // first kept, stop at bad second
+  expect(r2.error).toContain('CRC');
+
+  const trunc = two.subarray(0, two.length - 1);
+  const r3 = parseDatagram(trunc);
+  expect(r3.segments.length).toBe(1);
+  expect(r3.error).toContain('truncated');
+});
+
+test('udp segment: body 254 ok, 255 rejected (F02)', () => {
+  const ok = buildSegment(new Uint8Array(254));
+  expect(ok.length).toBe(256);
+  expect(() => buildSegment(new Uint8Array(255))).toThrow();
+});
+
+test('udp dispatch: probe / peer-control / direct / timestamp / peer-update / unknown', () => {
+  expect(parseUdpSegment(Uint8Array.of(0x00, 0x05)).kind).toBe('probe');
+  const pc = parseUdpSegment(Uint8Array.of(0x00, 0x01, 7));
+  expect(pc).toEqual({ kind: 'peer-control', selector: 1, peerIndex: 7 });
+  const pc0 = parseUdpSegment(Uint8Array.of(0x00, 0x00, 3));
+  expect(pc0).toEqual({ kind: 'peer-control', selector: 0, peerIndex: 3 });
+  const dir = parseUdpSegment(Uint8Array.of(0x01, 0x05, 0x00, 0x06));
+  expect(dir.kind).toBe('direct');
+  if (dir.kind === 'direct') {
+    expect(dir.slot).toBe(5);
+    expect(gameplayOpcode(dir.gameBody)).toBe(6);
+  }
+  expect(parseUdpSegment(Uint8Array.of(0x04)).kind).toBe('timestamp');
+  expect(parseUdpSegment(Uint8Array.of(0x00, 0x09))).toEqual({ kind: 'peer-update', slot: 9 });
+  expect(parseUdpSegment(Uint8Array.of(0x77, 0x01)).kind).toBe('unknown');
+  expect(parseUdpSegment(Uint8Array.of(0x00, 0x05, 0x01)).kind).toBe('unknown'); // wrong len
+});
+
+test('udp state36 (F10) field layout', () => {
+  const b = new Uint8Array(36);
+  const dv = new DataView(b.buffer);
+  dv.setUint16(0, 1, false);
+  dv.setUint32(2, 0x11223344, false); // player
+  dv.setUint16(6, 7, false); // mode
+  dv.setUint32(8, 0xdeadbeef, false); // attr
+  dv.setUint32(12, 0xaaaa, false); // key0
+  dv.setUint16(16, 3838, false); // port0
+  dv.setUint32(18, 0xbbbb, false); // key1
+  dv.setUint16(22, 3839, false); // port1
+  dv.setUint32(24, 0x1234, false); // tail
+  b[28] = 2; b[32] = 3; // slots
+  const parsed = parseState36(b);
+  expect(parsed.player).toBe(0x11223344);
+  expect(parsed.mode).toBe(7);
+  expect(parsed.attr).toBe(0xdeadbeef);
+  expect(parsed.keys).toEqual([0xaaaa, 0xbbbb]);
+  expect(parsed.ports).toEqual([3838, 3839]);
+  expect(parsed.tail).toBe(0x1234);
+  expect(parsed.slots).toEqual([2, 3]);
+  // dispatch recognizes it
+  expect(parseUdpSegment(b).kind).toBe('state');
+});
+
+test('udp aux builders: 00 05 response, 00 02 login continuation', () => {
+  expect(Array.from(buildProbeResponse())).toEqual([0x00, 0x05]);
+  expect(Array.from(buildLoginContinue())).toEqual([0x00, 0x02]);
+});

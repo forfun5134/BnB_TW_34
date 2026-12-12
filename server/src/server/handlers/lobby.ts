@@ -1,0 +1,93 @@
+// Lobby handlers — C→S 80 (create) / 76 (join) → S→C 82/83 plus 103 snapshots.
+// Evidence: packet-gameplay §1, packet-match-lifecycle §1 (建房／入房), spec C105/C107.
+import type { Connection } from '../connection';
+import { onOpcode } from '../registry';
+import {
+  buildCreateResult82,
+  buildJoinResult83,
+  buildSetPlayer103,
+  decodeCreate80,
+  decodeJoin76,
+  type SetPlayer103,
+} from '../../protocol/room';
+import { assignSlot, createRoom, getRoom, joinRoom, type Room } from '../rooms';
+
+// --- snapshot helpers ----------------------------------------------------------
+
+/** 【Server 決定】push S→C 103 for every member (spec L101: 快照制先做; official first
+ *  packet after 82/83 = E06 external). Values: joinIndicator=0 (no JoinSession msg),
+ *  slotBits = current room state (stable playerKey per membership, r90), UserBody zeros
+ *  + name=accountId, accessory empty. */
+function buildMemberBody(room: Room, member: Connection): SetPlayer103 {
+  const slot = room.slots.get(member) ?? 0;
+  return {
+    slot,
+    playerKey: member.roomPlayerKey ?? 0,
+    joinIndicator: 0,
+    slotAttrA: 0,
+    slotAttrB: 0,
+    unassignedByte: 0,
+    extra: null,
+    slotBits: room.bits.get(member) ?? [slot === 0 ? 0x03 : 0x01, 0, 0],
+    user: {
+      name: member.accountId ?? '',
+      fields: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      extra30: '',
+      tail16: [0, 0, 0],
+    },
+    postUserValue: 0,
+    postUserFlag: 0,
+    extraUserText: '',
+    extraUserValue: 0,
+  };
+}
+
+function pushSnapshot(conn: Connection, roomKey: number): void {
+  const room = getRoom(roomKey);
+  if (!room) return;
+  for (const member of room.members) conn.send(buildSetPlayer103(conn.txDegree, buildMemberBody(room, member)));
+  console.log(`[lobby] snapshot 103 × ${room.members.size} member(s) → conn`);
+}
+
+/** 【Server 決定】existing members also receive the joiner's 103 (official = E06 external). */
+function notifyMembersOfJoiner(conn: Connection, roomKey: number): void {
+  const room = getRoom(roomKey);
+  if (!room) return;
+  const body = buildMemberBody(room, conn);
+  for (const member of room.members) {
+    if (member !== conn && member.isOpen) member.send(buildSetPlayer103(member.txDegree, body));
+  }
+}
+
+// --- handlers ------------------------------------------------------------------
+
+/** C→S `80` — create room (gameplay §1; degree 2). */
+onOpcode(80, (conn, _opcode, body) => {
+  const req = decodeCreate80(body, 2);
+  const room = createRoom(req.value, conn);
+  conn.send(buildCreateResult82(conn.txDegree, 0, room.key, room.value, room.attrA, room.attrB, room.fireIcon));
+  console.log(`[lobby] create → 82 result=0 key=${room.key}`);
+  pushSnapshot(conn, room.key);
+});
+
+/** C→S `76` — join room (three evidenced variants; password policy = Server decision). */
+onOpcode(76, (conn, _opcode, body) => {
+  const req = decodeJoin76(body, 2);
+  const outcome =
+    req.variant === 'invite'
+      ? joinRoom(req.key, req.value, '')
+      : joinRoom(req.key, req.value, req.password);
+  if ('error' in outcome) {
+    conn.send(buildJoinResult83(conn.txDegree, outcome.error));
+    console.log(`[lobby] join key=${req.key} → 83 result=${outcome.error}`);
+    return;
+  }
+  const room = outcome.room;
+  room.members.add(conn);
+  assignSlot(room, conn);
+  conn.roomKey = room.key;
+  conn.send(buildJoinResult83(conn.txDegree, 0, room.fireIcon, room.key, room.attrB, room.attrA));
+  console.log(`[lobby] join key=${room.key} variant=${req.variant} → 83 result=0`);
+  pushSnapshot(conn, room.key);
+  notifyMembersOfJoiner(conn, room.key);
+});

@@ -1,5 +1,5 @@
 // BnB TW34 server — TypeScript 7.1 + Bun 1.4.5 + SQLite.
-// Offline evidence only: docs/packet-*.md (C01–C118), CA.exe PE32 + IDA C export.
+// Offline evidence only: docs/packet-*.md (C01–C121), CA.exe PE32 + IDA C export.
 import { DB_PATH, PORT, VERSION } from './config';
 import { openDb } from './db/schema';
 import { Connection } from './server/connection';

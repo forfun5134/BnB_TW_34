@@ -121,7 +121,7 @@
 |---|---|---|
 | `net/` | 幀外框（prefix／長度／frame XOR／CRC）、欄位 codec（u8/u16/u32/u64／str／blob）、E/D 替換表 | 完成（原生 codec 驗證組） |
 | `protocol/` | 每封包族 codec：connect、login、channel、select、udp、room（大廳＋Prepare）、prepare（Ready/Start/地圖/host ops/離房/踢人投票 91→112→92→113）、game（137 開局 init／126 錄） | 完成 |
-| `server/` | 連線管線、opcode registry、handlers（session／room 兩組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
+| `server/` | 連線管線、opcode registry、handlers（session／lobby／prepare／room／game 五組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
 | `db/` | SQLite DDL（帳號等表） | 完成 |
 | 遊戲層 | 開局包 137／126 已實作（C121）；Game TCP gameplay 後段、UDP gameplay、結算、房間清單 | 部分——其餘**未實作**（缺遊戲規則與對端權威證據） |
 

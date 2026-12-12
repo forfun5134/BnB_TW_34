@@ -1,0 +1,135 @@
+import { describe, expect, test } from 'bun:test';
+import { crc8, crc32 } from '../src/net/crc';
+import { frameXorDecode, frameXorEncode } from '../src/net/frameXor';
+import { buildFrame, parseFrame } from '../src/net/framing';
+import { PrefixState } from '../src/net/prefix';
+import { Reader, decodeBlob, decodeString, encodeBlob, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { dSub, eSub } from '../src/assets/edtables';
+
+const enc = new TextEncoder();
+
+describe('CRC (matches verify_packet_codecs reference)', () => {
+  test('crc8 poly 0x07 init 0', () => {
+    expect(crc8(enc.encode('123456789'))).toBe(0xf4);
+    expect(crc8(new Uint8Array(0))).toBe(0);
+  });
+  test('crc32 poly 0x04C11DB7 init 0', () => {
+    expect(crc32(enc.encode('123456789'))).toBe(0x89a1897f);
+    expect(crc32(new Uint8Array(0))).toBe(0);
+  });
+});
+
+describe('frame XOR (720F10/720FB0)', () => {
+  const cases: Array<[Uint8Array, number]> = [
+    [new Uint8Array(0), 40],
+    [enc.encode('a'), 40],
+    [enc.encode('abc'), 43],
+    [Uint8Array.from([1, 2, 3, 4, 5, 6, 7]), 0x89abcdef],
+    [Uint8Array.from({ length: 33 }, (_, i) => i), 40],
+  ];
+  for (const [body, k] of cases) {
+    test(`roundtrip len=${body.length} k=${k}`, () => {
+      const c = frameXorEncode(body, k);
+      const back = frameXorDecode(c, k);
+      expect(Array.from(back)).toEqual(Array.from(body));
+      if (body.length > 0) expect(Array.from(c)).not.toEqual(Array.from(body));
+    });
+  }
+  test('matches verify reference tail semantics (no full word uses t0)', () => {
+    // reference: tail = prev if n else t0
+    const body = Uint8Array.of(0x11, 0x22); // no full word
+    const k = 40;
+    const c = frameXorEncode(body, k);
+    const t0 = (k ^ 0x53351d9c) >>> 0;
+    expect(c[0]).toBe(0x11 ^ (t0 & 0xff));
+    expect(c[1]).toBe(0x22 ^ ((t0 >>> 8) & 0xff));
+  });
+});
+
+describe('field codec', () => {
+  test('scalar degree 0 raw BE', () => {
+    expect(Array.from(writeScalar(0x1234, 2, 0))).toEqual([0x12, 0x34]);
+    expect(readScalar(new Reader(writeScalar(0x1234, 2, 0)), 2, 0)).toBe(0x1234);
+  });
+  test('scalar degree 2 masks (u8 ^0x5A, u16 ^0xA569, u32 ^0x96CA5395)', () => {
+    expect(Array.from(writeScalar(0x00, 1, 2))).toEqual([0x5a]);
+    expect(Array.from(writeScalar(0x1234, 2, 2))).toEqual([(0x1234 ^ 0xa569) >> 8, (0x1234 ^ 0xa569) & 0xff]);
+    const u32 = writeScalar(0xdeadbeef, 4, 2);
+    expect(readScalar(new Reader(u32), 4, 2)).toBe(0xdeadbeef);
+  });
+  test('blob roundtrip all degrees', () => {
+    const data = Uint8Array.from({ length: 40 }, (_, i) => (i * 7) & 0xff);
+    for (const degree of [0, 1, 2, 3] as const) {
+      const c = encodeBlob(data, degree);
+      expect(Array.from(decodeBlob(c, degree))).toEqual(Array.from(data));
+    }
+  });
+  test('string roundtrip all degrees', () => {
+    for (const degree of [0, 1, 2, 3] as const) {
+      const c = encodeString('頻道 A-1', degree);
+      const r = new Reader(c);
+      expect(decodeString(r, degree)).toBe('頻道 A-1');
+      expect(r.remaining).toBe(0);
+    }
+  });
+});
+
+describe('prefix state (protocol §2 synthetic example)', () => {
+  test('first S→C 0x77 with R=40 derives s=0x12; next after +3 is 0x68', () => {
+    const p = new PrefixState();
+    expect(p.R).toBe(40);
+    expect(p.T).toBe(40);
+    // derive s from first byte as the client would
+    const s = (((0x77 ^ ((102 + p.R) & 0xff)) - 231) & 0xff);
+    expect(s).toBe(0x12);
+    p.s = s;
+    p.onTxFrame(); // R += 3
+    expect(p.txPrefixByte()).toBe(0x68);
+  });
+  test('C→S expected prefix uses 192 base', () => {
+    const p = new PrefixState();
+    p.s = 0x12;
+    // ((0x12+231) ^ (192+40)) & 0xff = (0xf9 ^ 0xe8) = 0x11
+    expect(p.rxPrefixExpected()).toBe(0x11);
+  });
+});
+
+describe('E/D tables (C102)', () => {
+  test('every row is a permutation and D = E^-1', () => {
+    for (let sel = 0; sel < 16; sel++) {
+      const seen = new Set<number>();
+      for (let b = 0; b < 256; b++) {
+        const e = eSub(sel, b);
+        seen.add(e);
+        expect(dSub(sel, e)).toBe(b);
+      }
+      expect(seen.size).toBe(256);
+    }
+  });
+});
+
+describe('frame build/parse roundtrip (all degrees × kinds)', () => {
+  const body = (() => {
+    // opcode u16 BE + payload
+    const b = new Uint8Array(2 + 10);
+    b[0] = 0x00;
+    b[1] = 73;
+    for (let i = 0; i < 10; i++) b[2 + i] = i * 3;
+    return b;
+  })();
+  for (const kind of ['connect', 'base'] as const) {
+    for (const degree of [0, 1, 2, 3] as const) {
+      test(`${kind} degree ${degree}`, () => {
+        const wire = buildFrame(kind, degree, body, 0x77, 40);
+        const parsed = parseFrame(kind, degree, wire, 40);
+        expect(parsed).not.toBeNull();
+        expect(Array.from(parsed!.frame.bodyFieldCoded)).toEqual(Array.from(body));
+        expect(parsed!.frame.total).toBe(wire.length);
+      });
+    }
+  }
+  test('incomplete frame returns null', () => {
+    const wire = buildFrame('base', 2, body, 0x77, 40);
+    expect(parseFrame('base', 2, wire.subarray(0, wire.length - 1), 40)).toBeNull();
+  });
+});

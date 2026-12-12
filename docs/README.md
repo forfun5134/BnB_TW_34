@@ -46,7 +46,7 @@
 | `audit_doc_addresses.py` | VA/行號可解析性（幽靈地址防護） |
 | `audit_doc_offsets.py` | 結構偏移常數 |
 | `audit_doc_structure.py` | ID universe、F 列、fragment anchors |
-| `audit_c_links.py` | `sub_<addr>` 連結與 C 範圍（"118"/144） |
+| `audit_c_links.py` | `sub_<addr>` 連結與 C 範圍（"121"/147） |
 | `audit_packet_inventory.py` | opcode inventory 與 census 交叉 |
 | `audit_config_helpers.py` | cfg/mask helper literal census |
 | `audit_vtable_manifest.py` | vtable manifest |
@@ -63,9 +63,9 @@ server/src/
 ├── config.ts           # TW profile（port 3838、version 34）
 ├── net/                # 純 codec：crc / frameXor / fieldCodec / framing / prefix
 ├── assets/edtables.ts  # E/D 替換表（PE VA 0x8CE480/0x8CF480，16×256）
-├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare
-├── server/             # connection 管線、registry 分派、handlers（session/room）、rooms、udp
+├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare/game
+├── server/             # connection 管線、registry 分派、handlers（session/lobby/prepare/room/game）、rooms、udp
 └── db/schema.ts        # SQLite DDL
 ```
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（60 tests）＋四連線冒煙（登入→房間→Prepare→host ops→離房）＋`python3 tools/run_all_audits.py` 電池×2。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（65 tests／4 檔）＋四連線冒煙（登入→房間→Prepare→Start/137→host ops→投票→離房）＋`python3 tools/run_all_audits.py` 電池×2。
