@@ -3,7 +3,8 @@
 import { DB_PATH, PORT, VERSION } from './config';
 import { openDb } from './db/schema';
 import { Connection } from './server/connection';
-import { bindDb, route, sendConnect0 } from './server/router';
+import { bindDb, bindUdp, route, sendConnect0 } from './server/router';
+import { startUdp } from './server/udp';
 
 const db = openDb(DB_PATH);
 bindDb(db);
@@ -32,3 +33,6 @@ Bun.listen({
 });
 
 console.log(`[listen] 0.0.0.0:${PORT} — TW v${VERSION}, Bun ${Bun.version}`);
+
+// UDP side = TCP port+1 (F09/F21/F20 endpoint evidence)
+bindUdp(startUdp(PORT + 1));

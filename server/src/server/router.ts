@@ -13,6 +13,7 @@ import {
   decodeSelect6,
 } from '../protocol/select';
 import { PORT, REDIRECT_IPV4, VERSION } from '../config';
+import { notifyLogin, type UdpState } from './udp';
 
 /** Seed for this deployment's prefix state (low byte = s; documented example uses 0x12). */
 export const PREFIX_SEED = 0x12;
@@ -93,13 +94,37 @@ onOpcode(2, (conn, _opcode, body) => {
     // C→S request opcode offline — flows lists opcode 9 as diagnostic only).
     conn.send(buildChannelList(defaultChannels(), conn.txDegree));
     console.log(`[channel] pushed S→C 10 (${defaultChannels().length} channels)`);
+    // 【Server 決定】aux `00 02` login continuation (F20 value/source; timing external U11):
+    // send once the client's UDP endpoint is known.
+    const ip = (conn.remoteAddress() ?? '').replace(/^::ffff:/, '');
+    if (udpRef && ip) notifyLogin(udpRef, ip);
   }
+});
+
+/** Base C→S `148` — manager event notify (gameplay §2.3: u8 event, u32 elapsedMs, u8 managerAttr).
+ *  Server response not evidenced (S→C 127 timing = external) → log only. */
+onOpcode(148, (conn, _opcode, body) => {
+  const event = readScalar(body, 1, 2);
+  const elapsed = readScalar(body, 4, 2);
+  const attr = readScalar(body, 1, 2);
+  console.log(`[event] C→S 148 event=${event} elapsedMs=${elapsed} managerAttr=${attr}`);
+});
+
+/** Base C→S `150` — manager event notify (u8 event; S→C 127 same u8, timing external) → log only. */
+onOpcode(150, (conn, _opcode, body) => {
+  const event = readScalar(body, 1, 2);
+  console.log(`[event] C→S 150 event=${event}`);
 });
 
 import type { Database } from 'bun:sqlite';
 let dbRef: Database | null = null;
 export function bindDb(db: Database): void {
   dbRef = db;
+}
+
+let udpRef: UdpState | null = null;
+export function bindUdp(state: UdpState): void {
+  udpRef = state;
 }
 function getDb(): Database {
   if (!dbRef) throw new Error('db not bound');

@@ -19,6 +19,14 @@ import {
   decodeSelect5,
   decodeSelect6,
 } from '../src/protocol/select';
+import { buildSegment, parseDatagram } from '../src/net/udpFraming';
+import {
+  buildLoginContinue,
+  buildProbeResponse,
+  gameplayOpcode,
+  parseState36,
+  parseUdpSegment,
+} from '../src/protocol/udp';
 
 const enc = new TextEncoder();
 
@@ -342,4 +350,99 @@ test('C→S 9 cache stamp decode', () => {
   expect(readScalar(r, 2, 2)).toBe(9);
   expect(decodeCacheRefresh9(r, 2)).toBe(0xdeadbeef);
   expect(r.remaining).toBe(0);
+});
+
+// --- UDP framing + dispatch (F01/F04–F10/F19–F24) ------------------------------------
+
+test('udp segment: pinned example 02 04 36 (CRC8 over [L]||body)', () => {
+  const seg = buildSegment(Uint8Array.of(0x04));
+  expect(Array.from(seg)).toEqual([0x02, 0x04, 0x36]);
+  const { segments, error } = parseDatagram(seg);
+  expect(error).toBeNull();
+  expect(segments.length).toBe(1);
+  expect(Array.from(segments[0]!)).toEqual([0x04]);
+});
+
+test('udp segment: empty body → 01 07 (F02 empty-segment path)', () => {
+  const seg = buildSegment(new Uint8Array(0));
+  expect(Array.from(seg)).toEqual([0x01, 0x07]);
+  const { segments, error } = parseDatagram(seg);
+  expect(error).toBeNull();
+  expect(segments.length).toBe(1);
+  expect(segments[0]!.length).toBe(0);
+});
+
+test('udp datagram: multi-segment + CRC failure stops but keeps earlier segments', () => {
+  const a = buildSegment(Uint8Array.of(0xaa));
+  const b = buildSegment(Uint8Array.of(0xbb));
+  const two = new Uint8Array(a.length + b.length);
+  two.set(a, 0); two.set(b, a.length);
+  const r1 = parseDatagram(two);
+  expect(r1.error).toBeNull();
+  expect(r1.segments.length).toBe(2);
+
+  const corrupt = two.slice();
+  corrupt[corrupt.length - 1] ^= 0xff; // break second CRC
+  const r2 = parseDatagram(corrupt);
+  expect(r2.segments.length).toBe(1); // first kept, stop at bad second
+  expect(r2.error).toContain('CRC');
+
+  const trunc = two.subarray(0, two.length - 1);
+  const r3 = parseDatagram(trunc);
+  expect(r3.segments.length).toBe(1);
+  expect(r3.error).toContain('truncated');
+});
+
+test('udp segment: body 254 ok, 255 rejected (F02)', () => {
+  const ok = buildSegment(new Uint8Array(254));
+  expect(ok.length).toBe(256);
+  expect(() => buildSegment(new Uint8Array(255))).toThrow();
+});
+
+test('udp dispatch: probe / peer-control / direct / timestamp / peer-update / unknown', () => {
+  expect(parseUdpSegment(Uint8Array.of(0x00, 0x05)).kind).toBe('probe');
+  const pc = parseUdpSegment(Uint8Array.of(0x00, 0x01, 7));
+  expect(pc).toEqual({ kind: 'peer-control', selector: 1, peerIndex: 7 });
+  const pc0 = parseUdpSegment(Uint8Array.of(0x00, 0x00, 3));
+  expect(pc0).toEqual({ kind: 'peer-control', selector: 0, peerIndex: 3 });
+  const dir = parseUdpSegment(Uint8Array.of(0x01, 0x05, 0x00, 0x06));
+  expect(dir.kind).toBe('direct');
+  if (dir.kind === 'direct') {
+    expect(dir.slot).toBe(5);
+    expect(gameplayOpcode(dir.gameBody)).toBe(6);
+  }
+  expect(parseUdpSegment(Uint8Array.of(0x04)).kind).toBe('timestamp');
+  expect(parseUdpSegment(Uint8Array.of(0x00, 0x09))).toEqual({ kind: 'peer-update', slot: 9 });
+  expect(parseUdpSegment(Uint8Array.of(0x77, 0x01)).kind).toBe('unknown');
+  expect(parseUdpSegment(Uint8Array.of(0x00, 0x05, 0x01)).kind).toBe('unknown'); // wrong len
+});
+
+test('udp state36 (F10) field layout', () => {
+  const b = new Uint8Array(36);
+  const dv = new DataView(b.buffer);
+  dv.setUint16(0, 1, false);
+  dv.setUint32(2, 0x11223344, false); // player
+  dv.setUint16(6, 7, false); // mode
+  dv.setUint32(8, 0xdeadbeef, false); // attr
+  dv.setUint32(12, 0xaaaa, false); // key0
+  dv.setUint16(16, 3838, false); // port0
+  dv.setUint32(18, 0xbbbb, false); // key1
+  dv.setUint16(22, 3839, false); // port1
+  dv.setUint32(24, 0x1234, false); // tail
+  b[28] = 2; b[32] = 3; // slots
+  const parsed = parseState36(b);
+  expect(parsed.player).toBe(0x11223344);
+  expect(parsed.mode).toBe(7);
+  expect(parsed.attr).toBe(0xdeadbeef);
+  expect(parsed.keys).toEqual([0xaaaa, 0xbbbb]);
+  expect(parsed.ports).toEqual([3838, 3839]);
+  expect(parsed.tail).toBe(0x1234);
+  expect(parsed.slots).toEqual([2, 3]);
+  // dispatch recognizes it
+  expect(parseUdpSegment(b).kind).toBe('state');
+});
+
+test('udp aux builders: 00 05 response, 00 02 login continuation', () => {
+  expect(Array.from(buildProbeResponse())).toEqual([0x00, 0x05]);
+  expect(Array.from(buildLoginContinue())).toEqual([0x00, 0x02]);
 });

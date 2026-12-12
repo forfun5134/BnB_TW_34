@@ -67,6 +67,11 @@ export class Connection {
     return this.alive;
   }
 
+  /** Peer IP (used to correlate the TCP session with the UDP endpoint). */
+  remoteAddress(): string | undefined {
+    return this.socket.remoteAddress;
+  }
+
   private grow(extra: number): void {
     if (this.rxLen + extra <= this.rx.length) return;
     let cap = this.rx.length;

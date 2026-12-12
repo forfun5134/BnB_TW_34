@@ -31,7 +31,12 @@ export const S2C = {
 /** C→S opcodes the server consumes. */
 export const C2S = {
   CONNECT: 0, // handshake
-  LOGIN: 1,
+  LOGIN: 2, // Base login request (flows L170: degree 2; r84 smoke verified)
+  SELECT_CHANNEL: 5, // u8 selector + u32 ordinal (flows §4)
+  REDIRECT_ACK: 6, // post-redirect player table (flows redirect-tx6-builders)
+  CACHE_REFRESH: 9, // u32 stamp, no documented reply
+  EVENT_148: 148, // u8 event, u32 elapsedMs, u8 managerAttr (gameplay §2.3)
+  EVENT_150: 150, // u8 event (gameplay §2.3)
   CHAT: 20,
   READY: 114, // Start pending (L114 row)
   START: 115,

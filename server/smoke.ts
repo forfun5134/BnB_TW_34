@@ -2,6 +2,9 @@
 // Connect → login(2) → status0(4) → channel list(10) → cache9 (no reply) →
 // select5(5) → redirect7(7) ⟶ reconnect → handshake → select6(6) → enter13(13)
 import net from 'node:net';
+import dgram from 'node:dgram';
+import { buildSegment } from './src/net/udpFraming';
+import { buildLoginContinue, buildProbeResponse } from './src/protocol/udp';
 import { buildFrame, parseFrame } from './src/net/framing';
 import { Reader, decodeString, encodeKeyedString, encodeString, readScalar, writeScalar } from './src/net/fieldCodec';
 
@@ -156,6 +159,23 @@ function dial(): Promise<net.Socket> {
 }
 
 async function run(): Promise<void> {
+  // UDP side: probe first (establishes endpoint), expect echo; then after TCP login expect 00 02
+  const udp = dgram.createSocket('udp4');
+  const udpSeen: number[][] = [];
+  udp.on('message', (m) => udpSeen.push(Array.from(m)));
+  await new Promise<void>((res) => udp.bind(0, '127.0.0.1', res));
+  const sendUdp = (body: number[]) =>
+    new Promise<void>((res) => udp.send(buildSegment(Uint8Array.from(body)), 3839, '127.0.0.1', res));
+  // probe → expect echo 00 05 (F19/F24 value)
+  await sendUdp([0x00, 0x05]);
+  await Bun.sleep(150);
+  // peer control + direct gameplay → no evidenced reply (log only)
+  await sendUdp([0x00, 0x00, 0x00]);
+  await sendUdp([0x01, 0x00, 0x00, 0x05]); // slot 0, gameBody opcode 5 (known no-op)
+  await sendUdp([0x04]);
+  await Bun.sleep(150);
+  console.log('UDP after probe:', JSON.stringify(udpSeen));
+
   // connection 1: handshake → login → 10 → 9 (silent) → 5 → 7
   const c1sock = await dial();
   const c1 = new Peer();
@@ -164,7 +184,9 @@ async function run(): Promise<void> {
   c1.send(c1sock, makeConnectReply());
   await Bun.sleep(150);
   c1.send(c1sock, makeLogin());
-  await Bun.sleep(200);
+  await Bun.sleep(250);
+  // login success + known endpoint → server sends aux 00 02 once (F20)
+  console.log('UDP after login:', JSON.stringify(udpSeen));
   c1.send(c1sock, makeCache9());
   await Bun.sleep(100);
   c1.send(c1sock, makeSelect5());
@@ -188,7 +210,16 @@ async function run(): Promise<void> {
   const expect2 = '0,13';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
-  console.log(ok1 && ok2 ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2})`);
-  process.exit(ok1 && ok2 ? 0 : 1);
+  // UDP expectations: probe echo `00 05` first, login continuation `00 02` second; no other replies
+  const hex = (a: number[]) => a.map((x) => x.toString(16).padStart(2, '0')).join(' ');
+  const okUdp =
+    udpSeen.length === 2 &&
+    hex(udpSeen[0] ?? []) === hex(Array.from(buildSegment(buildProbeResponse()))) &&
+    hex(udpSeen[1] ?? []) === hex(Array.from(buildSegment(buildLoginContinue())));
+  console.log('UDP replies:', udpSeen.map(hex).join(' | '));
+  const pass = ok1 && ok2 && okUdp;
+  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; udp=${udpSeen.map(hex).join('|')})`);
+  udp.close();
+  process.exit(pass ? 0 : 1);
 }
 run();
