@@ -38,6 +38,15 @@ import {
   decodePrepare83,
   type SetPlayer103,
 } from '../src/protocol/room';
+import {
+  buildMapSync115,
+  buildMapUpdate111,
+  buildSlotUpdate105,
+  buildStartAck114,
+  decodeMapChange86,
+  decodeReady85,
+  decodeStart93,
+} from '../src/protocol/prepare';
 
 const enc = new TextEncoder();
 
@@ -628,3 +637,132 @@ test('S→C 103 snapshot structure (Prepare reader incl. accessory tail)', () =>
   expect(readScalar(r, 1, 3)).toBe(0);
   expect(r.remaining).toBe(0);
 });
+
+// --- Prepare control (85/93/86 → 105/114/111/115) ---------------------------------
+
+test('C→S 85 ready round-trip (u8 ready + u32 stamp)', () => {
+  const r = new Reader(Uint8Array.from([0])); // placeholder replaced below
+  const body = new Uint8Array([...writeScalar(1, 1, 2), ...writeScalar(0xcafe, 4, 2)]);
+  const rr = new Reader(body);
+  const req = decodeReady85(rr, 2);
+  expect(req.ready).toBe(1);
+  expect(req.eventCacheStamp).toBe(0xcafe);
+  expect(rr.remaining).toBe(0);
+  void r;
+});
+
+test('C→S 93 start: three tail shapes (4/5/9 remaining)', () => {
+  // no conditional tail: fixed14 + stamp4
+  const mk = (extra: number[]) => new Uint8Array([
+    ...writeScalar(7, 4, 2), ...writeScalar(0x22, 4, 2), ...writeScalar(0, 1, 2),
+    ...writeScalar(7, 4, 2), ...writeScalar(1, 1, 2),
+    ...extra,
+    ...writeScalar(0x99, 4, 2),
+  ]);
+  const r1 = new Reader(mk([]));
+  const a = decodeStart93(r1, 2);
+  expect(a.selectedMapIndex).toBe(7);
+  expect(a.mapProperty).toBe(0x22);
+  expect(a.requestedMapIndex).toBe(7);
+  expect(a.mapGroupCheck).toBe(1);
+  expect(a.mapDataCode).toBeNull();
+  expect(a.eventCacheStamp).toBe(0x99);
+  expect(r1.remaining).toBe(0);
+
+  const r2 = new Reader(mk([...writeScalar(1, 1, 2)])); // code≠0 → +1
+  const b = decodeStart93(r2, 2);
+  expect(b.mapDataCode).toBe(1);
+  expect(b.mapDataCrc).toBeNull();
+  expect(b.eventCacheStamp).toBe(0x99);
+  expect(r2.remaining).toBe(0);
+
+  const r3 = new Reader(mk([...writeScalar(0, 1, 2), ...writeScalar(0xabc, 4, 2)])); // code0 + crc
+  const c = decodeStart93(r3, 2);
+  expect(c.mapDataCode).toBe(0);
+  expect(c.mapDataCrc).toBe(0xabc);
+  expect(c.eventCacheStamp).toBe(0x99);
+  expect(r3.remaining).toBe(0);
+});
+
+test('C→S 86 map change round-trip', () => {
+  const body = new Uint8Array([...writeScalar(0x1234, 2, 2), ...writeScalar(9, 4, 2)]);
+  const r = new Reader(body);
+  const req = decodeMapChange86(r, 2);
+  expect(req.mapProperty).toBe(0x1234);
+  expect(req.mapIndex).toBe(9);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 105 slot update (slot + blob3 bits + attrB)', () => {
+  const body = buildSlotUpdate105(3, 2, [0x07, 0, 0], 5);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(105);
+  expect(readScalar(r, 1, 3)).toBe(2);
+  const b01 = readScalar(r, 2, 3); // blob 2-chunk
+  const b2 = readScalar(r, 1, 3); // blob 1-chunk
+  expect(b2).toBe(0);
+  // readScalar already applies the field mask → value = original LE bytes
+  expect(b01 & 0xff).toBe(0x07);
+  expect(readScalar(r, 1, 3)).toBe(5); // slotAttrB
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 114 ack + 111 map update', () => {
+  const a = buildStartAck114(3, 0);
+  const r1 = new Reader(a);
+  expect(readScalar(r1, 2, 3)).toBe(114);
+  expect(readScalar(r1, 1, 3)).toBe(0);
+  expect(r1.remaining).toBe(0);
+
+  const b = buildMapUpdate111(3, 0x55, 3);
+  const r2 = new Reader(b);
+  expect(readScalar(r2, 2, 3)).toBe(111);
+  expect(readScalar(r2, 2, 3)).toBe(0x55);
+  expect(readScalar(r2, 4, 3)).toBe(3);
+  expect(r2.remaining).toBe(0);
+});
+
+test('S→C 115 normal-mode body parses to rem=0', () => {
+  const body = buildMapSync115(3, {
+    roundContext: 0x11223344, mapNameIndex: 0, mapText: '', mapSelector: 0,
+    attrA: 1, attrB: 2,
+    entries: [
+      { slot: 0, attr104: 0, attr80: 0, attr92: 0, ignored: 0, userValue: 0 },
+      { slot: 1, attr104: 3, attr80: 4, attr92: 5, ignored: 6, userValue: 0x7f },
+    ],
+  });
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(115);
+  expect(readScalar(r, 4, 3)).toBe(0x11223344);
+  expect(readScalar(r, 2, 3)).toBe(0); // mapNameIndex
+  expect(decodeStr3Local(r, 3)).toBe(''); // mapText empty passes client prefix check
+  expect(readScalar(r, 4, 3)).toBe(0); // mapSelector
+  expect(readScalar(r, 1, 3)).toBe(1); // attrA
+  expect(readScalar(r, 1, 3)).toBe(2); // attrB
+  expect(readScalar(r, 1, 3)).toBe(2); // count
+  expect(readScalar(r, 1, 3)).toBe(0); // slot
+  readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
+  expect(readScalar(r, 4, 3)).toBe(0); // userValue
+  expect(readScalar(r, 1, 3)).toBe(1); // slot2
+  readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
+  expect(readScalar(r, 4, 3)).toBe(0x7f);
+  expect(readScalar(r, 1, 3)).toBe(0); // hasEventData
+  expect(r.remaining).toBe(0);
+});
+
+function decodeStr3Local(r: Reader, d: number): string {
+  const len = readScalar(r, 2, d);
+  const raw = r.take(len);
+  const out = new Uint8Array(raw.length);
+  let src = 0, dst = 0;
+  while (src < raw.length) {
+    const chunk = raw.length - src >= 4 ? 4 : raw.length - src >= 2 ? 2 : 1;
+    let be = 0;
+    for (let i = 0; i < chunk; i++) be = ((be << 8) | raw[src + i]) >>> 0;
+    const mask = chunk === 4 ? 0x96ca5395 : chunk === 2 ? 0xa569 : 0x5a;
+    const x = (be ^ mask) >>> 0;
+    for (let i = chunk - 1; i >= 0; i--) out[dst + i] = (x >>> (8 * i)) & 0xff;
+    src += chunk; dst += chunk;
+  }
+  return new TextDecoder().decode(out);
+}

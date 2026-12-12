@@ -41,6 +41,20 @@ function makeCreate80(): Uint8Array {
 function makePrepare83(): Uint8Array {
   return join([writeScalar(83, 2, 2), encodeString('My Room', 2), encodeString('roompw', 2), writeScalar(2, 1, 2), writeScalar(5, 1, 2)]);
 }
+function makeReady85(ready: number): Uint8Array {
+  return join([writeScalar(85, 2, 2), writeScalar(ready, 1, 2), writeScalar(0x12345678, 4, 2)]);
+}
+function makeStart93(): Uint8Array {
+  return join([
+    writeScalar(93, 2, 2),
+    writeScalar(0, 4, 2), writeScalar(0, 4, 2), writeScalar(0, 1, 2),
+    writeScalar(0, 4, 2), writeScalar(1, 1, 2),
+    writeScalar(0xabcdef, 4, 2), // stamp (no conditional tail)
+  ]);
+}
+function makeMapChange86(): Uint8Array {
+  return join([writeScalar(86, 2, 2), writeScalar(0x55, 2, 2), writeScalar(3, 4, 2)]);
+}
 function makeJoin76(key: number, value: number): Uint8Array {
   return join([
     writeScalar(76, 2, 2), writeScalar(key, 2, 2), writeScalar(value, 4, 2),
@@ -171,6 +185,33 @@ class Peer {
         const name = new TextDecoder().decode(dec);
         this.seen.snapshotSlots.push(slot);
         this.seen.notes.push(`setplayer103 slot=${slot} key=0x${pkey.toString(16)} joinInd=${ji} name="${name}"`);
+      } else if (opcode === 105) {
+        const slot = readScalar(r, 1, 3);
+        const bits01 = readScalar(r, 2, 3);
+        const bits2 = readScalar(r, 1, 3);
+        const attrB = readScalar(r, 1, 3);
+        this.seen.notes.push(`slotupd105 slot=${slot} bits0=${(bits01 & 0xff).toString(16)} bits2=${bits2} attrB=${attrB} rem=${r.remaining}`);
+      } else if (opcode === 114) {
+        this.seen.notes.push(`startack114 result=${readScalar(r, 1, 3)} rem=${r.remaining}`);
+      } else if (opcode === 111) {
+        const prop = readScalar(r, 2, 3);
+        const idx = readScalar(r, 4, 3);
+        this.seen.notes.push(`mapupd111 prop=0x${prop.toString(16)} idx=${idx} rem=${r.remaining}`);
+      } else if (opcode === 115) {
+        const rc = readScalar(r, 4, 3);
+        const mni = readScalar(r, 2, 3);
+        const mapText = decodeStr3(r, 3);
+        const ms = readScalar(r, 4, 3);
+        const a = readScalar(r, 1, 3), b = readScalar(r, 1, 3);
+        const count = readScalar(r, 1, 3);
+        const slots: number[] = [];
+        for (let i = 0; i < count; i++) {
+          slots.push(readScalar(r, 1, 3));
+          readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
+          readScalar(r, 4, 3);
+        }
+        const hasEv = readScalar(r, 1, 3);
+        this.seen.notes.push(`mapsync115 rc=0x${rc.toString(16)} nameIdx=${mni} text="${mapText}" sel=${ms} attrs=${a},${b} count=${count} slots=[${slots.join(',')}] hasEvent=${hasEv} rem=${r.remaining}`);
       } else if (opcode === 94) {
         const title = decodeStr3(r, 3);
         const pass = decodeStr3(r, 3);
@@ -327,15 +368,25 @@ async function run(): Promise<void> {
   c4.send(c4sock, makeJoin76(key, value));
   await Bun.sleep(300);
   console.log('C4:', c4.seen.opcodes.join(','), '|', c4.seen.notes.join(' | '));
-  c4sock.end();
   await Bun.sleep(150);
   console.log('C2 after join:', c2.seen.opcodes.join(','));
+  // owner drives: ready → 105 broadcast; start → 114+115 broadcast; map change → 111 broadcast
+  c2.send(c2sock, makeReady85(1));
+  await Bun.sleep(200);
+  c2.send(c2sock, makeStart93());
+  await Bun.sleep(250);
+  c2.send(c2sock, makeMapChange86());
+  await Bun.sleep(250);
+  console.log('C2 after control:', c2.seen.opcodes.join(','));
+  console.log('C2 ctrl notes:', c2.seen.notes.slice(-4).join(' | '));
+  console.log('C4 ctrl notes:', c4.seen.notes.slice(-4).join(' | '));
   c2sock.end();
+  c4sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13,82,103,94,103';
+  const expect2 = '0,13,82,103,94,103,105,114,115,111';
   const expect3 = '0,4,10,7';
-  const expect4 = '0,13,83,103,103';
+  const expect4 = '0,13,83,103,103,105,114,115,111';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;

@@ -202,7 +202,7 @@ export function buildSetPlayer103(degree: Degree, p: SetPlayer103): Uint8Array {
 }
 
 /** slotBits is blob[3]: chunked 2+1 with field masks at degree>0 (protocol §2 blob). */
-function encodeBlobSlotBits(bits: [number, number, number], degree: Degree): Uint8Array {
+export function encodeBlobSlotBits(bits: [number, number, number], degree: Degree): Uint8Array {
   const raw = Uint8Array.from(bits);
   if (degree === 0) return raw;
   // 3 bytes → one 2-chunk + one 1-chunk: LE read → xor → BE write

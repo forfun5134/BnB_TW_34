@@ -22,7 +22,16 @@ import {
   decodePrepare83,
   type SetPlayer103,
 } from '../protocol/room';
-import { assignSlot, createRoom, getRoom, joinRoom } from './rooms';
+import { assignSlot, createRoom, getRoom, joinRoom, setReady } from './rooms';
+import {
+  buildMapSync115,
+  buildMapUpdate111,
+  buildSlotUpdate105,
+  buildStartAck114,
+  decodeMapChange86,
+  decodeReady85,
+  decodeStart93,
+} from '../protocol/prepare';
 import { PORT, REDIRECT_IPV4, VERSION } from '../config';
 import { notifyLogin, type UdpState } from './udp';
 
@@ -227,6 +236,53 @@ onOpcode(83, (conn, _opcode, body) => {
   });
   for (const member of room.members) member.send(reply);
   console.log(`[room] prepare 83 title="${room.title}" → 94 long × ${room.members.size}`);
+});
+
+/** C→S `85` — Ready: update slotBits ready field, broadcast S→C 105 to the room
+ *  【Server 決定】official incremental publishing = E06 external; shape evidenced. */
+onOpcode(85, (conn, _opcode, body) => {
+  const req = decodeReady85(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] ready 85 without room — ignored'); return; }
+  const slot = room.slots.get(conn) ?? 0;
+  const bits = setReady(room, conn, req.ready);
+  const msg = buildSlotUpdate105(conn.txDegree, slot, bits, 0);
+  for (const member of room.members) member.send(msg);
+  console.log(`[room] ready slot=${slot} ready=${req.ready} stamp=0x${req.eventCacheStamp.toString(16)} → 105 × ${room.members.size}`);
+});
+
+/** C→S `93` — Start: broadcast S→C 114 (ack, result=0) then 115 (Game switch, normal mode).
+ *  【Server 決定】mapNameIndex=0/mapText=""/mapSelector=0 (client validation: prefix match +
+ *  in-range → passes), roundContext=0, hasEventData=0; official order/result = external. */
+onOpcode(93, (conn, _opcode, body) => {
+  const req = decodeStart93(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] start 93 without room — ignored'); return; }
+  console.log(
+    `[room] start mapIdx=${req.selectedMapIndex} prop=0x${req.mapProperty.toString(16)} req=${req.requestedMapIndex} dataCode=${req.mapDataCode} stamp=0x${req.eventCacheStamp.toString(16)}`,
+  );
+  const entries = [...room.members].map((m) => ({
+    slot: room.slots.get(m) ?? 0, attr104: 0, attr80: 0, attr92: 0, ignored: 0, userValue: 0,
+  }));
+  const ack = buildStartAck114(conn.txDegree, 0);
+  const sync = buildMapSync115(conn.txDegree, {
+    roundContext: 0, mapNameIndex: 0, mapText: '', mapSelector: 0,
+    attrA: 0, attrB: 0, entries,
+  });
+  for (const member of room.members) { member.send(ack); member.send(sync); }
+  console.log(`[room] start → 114+115 × ${room.members.size} (${entries.length} entries)`);
+});
+
+/** C→S `86` — map change (owner): store + broadcast S→C 111. */
+onOpcode(86, (conn, _opcode, body) => {
+  const req = decodeMapChange86(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] mapchange 86 without room — ignored'); return; }
+  room.mapProperty = req.mapProperty;
+  room.mapIndex = req.mapIndex;
+  const msg = buildMapUpdate111(conn.txDegree, req.mapProperty, req.mapIndex);
+  for (const member of room.members) member.send(msg);
+  console.log(`[room] mapchange 86 prop=0x${req.mapProperty.toString(16)} idx=${req.mapIndex} → 111 × ${room.members.size}`);
 });
 
 import type { Database } from 'bun:sqlite';

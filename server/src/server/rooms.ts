@@ -17,6 +17,11 @@ export interface Room {
   roomType: number;
   members: Set<Connection>;
   slots: Map<Connection, number>;
+  /** current slotBits[0..2] per member (ready state lives in bits[0] field bits[4:2]). */
+  bits: Map<Connection, [number, number, number]>;
+  /** current map (C→S 86 → S→C 111). */
+  mapProperty: number;
+  mapIndex: number;
 }
 
 const rooms = new Map<number, Room>();
@@ -27,6 +32,8 @@ export function createRoom(value: number, owner: Connection): Room {
   const room: Room = {
     key, value, title: '', password: '', attrA: 0, attrB: 0, fireIcon: 0,
     roomOption: 0, roomType: 0, members: new Set([owner]), slots: new Map([[owner, 0]]),
+    bits: new Map([[owner, [0x03, 0, 0] as [number, number, number]]]),
+    mapProperty: 0, mapIndex: 0,
   };
   rooms.set(key, room);
   owner.roomKey = key;
@@ -47,7 +54,18 @@ export function assignSlot(room: Room, conn: Connection): number {
   let slot = 0;
   while (used.has(slot) && slot < 7) slot++;
   room.slots.set(conn, slot);
+  room.bits.set(conn, [slot === 0 ? 0x03 : 0x01, 0, 0]);
   return slot;
+}
+
+/** Set/clear the ready field ((bits[0]>>2)&7 = 1/0) — 4FCF18 semantics. */
+export function setReady(room: Room, conn: Connection, ready: number): [number, number, number] {
+  const bits = room.bits.get(conn) ?? [0x01, 0, 0];
+  const cur = bits[0];
+  const field = ready === 1 ? 1 : 0;
+  bits[0] = (cur & ~0x1c) | (field << 2);
+  room.bits.set(conn, bits);
+  return bits;
 }
 
 export function getRoom(key: number | undefined): Room | undefined {
