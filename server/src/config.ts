@@ -25,3 +25,19 @@ export function flag(n: number): boolean {
 
 /** SQLite path. */
 export const DB_PATH = process.env.DB_PATH ?? 'bnb-tw34.db';
+
+/** S→C `7` 轉服 endpoint 的 IPv4（flows §4：Client 對該值做 htonl 後交 socket →
+ *  wire logical u32 為 network-order 值，127.0.0.1 → 0x7F000001）。
+ *  【Server 決定】預設 127.0.0.1，BNB_REDIRECT_IP 可覆寫。 */
+export const REDIRECT_IPV4: number = parseIpv4(process.env['BNB_REDIRECT_IP'] ?? '127.0.0.1');
+
+/** "a.b.c.d" → network-order u32（0x7F000001 for 127.0.0.1）。 */
+export function parseIpv4(s: string): number {
+  const parts = s.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((x) => !Number.isInteger(x) || x < 0 || x > 255)) {
+    throw new Error(`invalid IPv4: ${s}`);
+  }
+  const [a, b, c, d] = parts as [number, number, number, number];
+  return ((a << 24) | (b << 16) | (c << 8) | d) >>> 0;
+}
+

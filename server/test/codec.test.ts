@@ -7,6 +7,18 @@ import { Reader, decodeBlob, decodeKeyedString, decodeString, encodeBlob, encode
 import { buildLoginReply, parseLoginRequest } from '../src/protocol/login';
 import { buildChannelList, decodeChannelPayload, encodeChannelPayload, smartStreamEnvelope } from '../src/protocol/channel';
 import { dSub, eSub } from '../src/assets/edtables';
+import {
+  buildChannelInfo12,
+  buildRedirect7,
+  buildResult7,
+  buildSelect13,
+  buildSelect5,
+  buildSelect6Extended,
+  decodeCacheRefresh9,
+  decodeChannelInfo12,
+  decodeSelect5,
+  decodeSelect6,
+} from '../src/protocol/select';
 
 const enc = new TextEncoder();
 
@@ -217,4 +229,117 @@ describe('channel list (C108 schema)', () => {
     expect(envSize).toBeGreaterThan(5);
     expect(r.remaining).toBeGreaterThan(0);
   });
+});
+
+// --- select exchange (5/7/6/13/12/9) ----------------------------------------------
+
+test('C→S 5 round-trip (TW cfg5=0: no extra; degree 2)', () => {
+  const body = buildSelect5({ selector: 7, ordinal: 2, extra: null }, 2, false);
+  expect(body.length).toBe(2 + 1 + 4); // opcode + u8 + u32
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(5);
+  const req = decodeSelect5(r, 2, false);
+  expect(req.selector).toBe(7);
+  expect(req.ordinal).toBe(2);
+  expect(req.extra).toBeNull();
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 5 round-trip (cfg5=1: u16 extra)', () => {
+  const body = buildSelect5({ selector: 3, ordinal: 0x1234, extra: 0xABCD }, 2, true);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(5);
+  const req = decodeSelect5(r, 2, true);
+  expect(req.selector).toBe(3);
+  expect(req.ordinal).toBe(0x1234);
+  expect(req.extra).toBe(0xabcd);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 7 error form (result only) and redirect form', () => {
+  const err = buildResult7(14, 3);
+  const re = new Reader(err);
+  expect(readScalar(re, 2, 3)).toBe(7);
+  expect(readScalar(re, 1, 3)).toBe(14);
+  expect(re.remaining).toBe(0);
+
+  const red = buildRedirect7(1, 7, 0x12345678, 0x7f000001, 3838, 3);
+  const rr = new Reader(red);
+  expect(readScalar(rr, 2, 3)).toBe(7);
+  expect(readScalar(rr, 1, 3)).toBe(1); // default branch result
+  expect(readScalar(rr, 1, 3)).toBe(7); // selector echo
+  expect(readScalar(rr, 4, 3)).toBe(0x12345678); // ordinalRaw (client keeps low 16)
+  expect(readScalar(rr, 4, 3)).toBe(0x7f000001); // 127.0.0.1 network-order
+  expect(readScalar(rr, 2, 3)).toBe(3838);
+  expect(rr.remaining).toBe(0);
+});
+
+test('C→S 6 extended round-trip (SelectServer 0x66189D variant)', () => {
+  const body = buildSelect6Extended({
+    variant: 'extended',
+    players: [
+      { userId: 'tester', accountValueA: 0x11223344, accountValueB: 0x55667788 },
+      { userId: 'bob', accountValueA: 0, accountValueB: 0 },
+    ],
+    routeContext: null, connectionState: 2, contextA: 0x11111111, contextB: 0x22222222,
+  }, 2);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(6);
+  const req = decodeSelect6(r, 2);
+  expect(req.variant).toBe('extended');
+  expect(req.players.length).toBe(2);
+  expect(req.players[0]?.userId).toBe('tester');
+  expect(req.players[0]?.accountValueA).toBe(0x11223344);
+  expect(req.players[0]?.accountValueB).toBe(0x55667788);
+  expect(req.players[1]?.userId).toBe('bob');
+  expect(req.connectionState).toBe(2);
+  expect(req.contextA).toBe(0x11111111);
+  expect(req.contextB).toBe(0x22222222);
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 6 basic variant parses (no B, no tail)', () => {
+  // manual: opcode u16 + count u8 + (str + u32)×1 — build via parts
+  const parts = [writeScalar(6, 2, 2), writeScalar(1, 1, 2), encodeString('solo', 2), writeScalar(9, 4, 2)];
+  const body = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of parts) { body.set(p, off); off += p.length; }
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(6);
+  const req = decodeSelect6(r, 2);
+  expect(req.variant).toBe('basic');
+  expect(req.players[0]?.userId).toBe('solo');
+  expect(req.players[0]?.accountValueB).toBeNull();
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 13 four payload bytes (TW cfg17=1 cfg23=1 → 6 with opcode)', () => {
+  const body = buildSelect13(1, 2, 0, 3, 3);
+  expect(body.length).toBe(6);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(13);
+  expect(readScalar(r, 1, 3)).toBe(1);
+  expect(readScalar(r, 1, 3)).toBe(2);
+  expect(readScalar(r, 1, 3)).toBe(0);
+  expect(readScalar(r, 1, 3)).toBe(3);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 12 count×i16 with sign extension', () => {
+  const body = buildChannelInfo12([300, -32767, -1], 3);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(12);
+  const vals = decodeChannelInfo12(r, 3);
+  expect(vals).toEqual([300, -32767, -1]);
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 9 cache stamp decode', () => {
+  const body = new Uint8Array([writeScalar(9, 2, 2), writeScalar(0xdeadbeef, 4, 2)].reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of [writeScalar(9, 2, 2), writeScalar(0xdeadbeef, 4, 2)]) { body.set(p, off); off += p.length; }
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(9);
+  expect(decodeCacheRefresh9(r, 2)).toBe(0xdeadbeef);
+  expect(r.remaining).toBe(0);
 });

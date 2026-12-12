@@ -5,7 +5,14 @@ import { readScalar, type Reader } from '../net/fieldCodec';
 import { buildConnectOk, parseConnectRequest } from '../protocol/connect';
 import { buildLoginReply, parseLoginRequest } from '../protocol/login';
 import { buildChannelList, type ChannelEntry } from '../protocol/channel';
-import { VERSION } from '../config';
+import {
+  buildRedirect7,
+  buildSelect13,
+  decodeCacheRefresh9,
+  decodeSelect5,
+  decodeSelect6,
+} from '../protocol/select';
+import { PORT, REDIRECT_IPV4, VERSION } from '../config';
 
 /** Seed for this deployment's prefix state (low byte = s; documented example uses 0x12). */
 export const PREFIX_SEED = 0x12;
@@ -42,6 +49,33 @@ export function route(conn: Connection, opcode: number, body: Reader): void {
 }
 
 // --- built-in handlers -------------------------------------------------------
+
+/** Base C→S `9` — cache stamp（flows：degree 2、u32 stamp；無文件化回覆 → 僅記錄）。 */
+onOpcode(9, (conn, _opcode, body) => {
+  const stamp = decodeCacheRefresh9(body, 2);
+  console.log(`[cache] C→S 9 stamp=0x${stamp.toString(16)} (no documented reply)`);
+});
+
+/** Base C→S `5` — 選頻道（flows §4：u8 selector + u32 ordinal；TW cfg(5)=0 無 extra）。
+ *  【Server 決定】單服部署 → 以 S→C `7` default 轉服型回自家 endpoint（result=1 為
+ *  非錯誤集 {0,2,4,5,11,12,13,15,16,17,14} 的 default 分支；官方成功值無離線證據）。 */
+onOpcode(5, (conn, _opcode, body) => {
+  const req = decodeSelect5(body, 2, false);
+  console.log(`[select] C→S 5 selector=${req.selector} ordinal=${req.ordinal}`);
+  conn.send(buildRedirect7(1, req.selector, req.ordinal, REDIRECT_IPV4, PORT, conn.txDegree));
+  console.log(`[select] reply S→C 7 redirect → ${(REDIRECT_IPV4 >>> 24) & 0xff}.${(REDIRECT_IPV4 >>> 16) & 0xff}.${(REDIRECT_IPV4 >>> 8) & 0xff}.${REDIRECT_IPV4 & 0xff}:${PORT}`);
+});
+
+/** Base C→S `6` — 轉服後重送（擴充版 0x66189D：str+u32A+u32B×n＋state＋ctxA＋ctxB）。
+ *  【Server 決定】回 S→C `13` 進場確認（TW cfg(17)/cfg(23)=1 → 4 欄）；
+ *  packed/option/a/b 官方值無離線證據 → 全 0（Client 端語意：packed 個位 0 → (0,0)）。 */
+onOpcode(6, (conn, _opcode, body) => {
+  const req = decodeSelect6(body, 2);
+  const who = req.players.map((p) => p.userId).join(',');
+  console.log(`[select] C→S 6 variant=${req.variant} players=[${who}] state=${req.connectionState}`);
+  conn.send(buildSelect13(0, 0, 0, 0, conn.txDegree));
+  console.log('[select] reply S→C 13 (packed=0 option=0 a=0 b=0)');
+});
 
 /** Base C→S `2` — login request (flows §3). Degree 2 per 62F408. */
 onOpcode(2, (conn, _opcode, body) => {

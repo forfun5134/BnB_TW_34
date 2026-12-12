@@ -1,0 +1,194 @@
+// Full-chain smoke using the server's own codec modules:
+// Connect → login(2) → status0(4) → channel list(10) → cache9 (no reply) →
+// select5(5) → redirect7(7) ⟶ reconnect → handshake → select6(6) → enter13(13)
+import net from 'node:net';
+import { buildFrame, parseFrame } from './src/net/framing';
+import { Reader, decodeString, encodeKeyedString, encodeString, readScalar, writeScalar } from './src/net/fieldCodec';
+
+const HOST = '127.0.0.1';
+const PORT = 3838;
+
+interface Seen { opcodes: number[]; notes: string[]; }
+
+function makeConnectReply(): Uint8Array {
+  const parts = [
+    writeScalar(0, 1, 0), writeScalar(34, 2, 0), writeScalar(34, 2, 0),
+    writeScalar(0x12, 4, 0), encodeString('CA', 0), writeScalar(0, 1, 0),
+    writeScalar(0, 4, 0), writeScalar(0, 1, 0), encodeString('CA', 0),
+    writeScalar(1, 4, 0),
+  ];
+  return join(parts);
+}
+const ACCOUNT = `smoke${Date.now() % 1000000}`; // fresh account → status 0 (first-login creates)
+function makeLogin(): Uint8Array {
+  return join([
+    writeScalar(2, 2, 2), writeScalar(1, 1, 2),
+    encodeKeyedString(ACCOUNT, 0x11223344, 2), encodeKeyedString('pw', 0x44332211, 2),
+    writeScalar(0, 16, 2), writeScalar(0x1020304, 4, 2), writeScalar(0, 4, 2),
+  ]);
+}
+function makeCache9(): Uint8Array {
+  return join([writeScalar(9, 2, 2), writeScalar(0xcafebabe, 4, 2)]);
+}
+function makeSelect5(): Uint8Array {
+  return join([writeScalar(5, 2, 2), writeScalar(1, 1, 2), writeScalar(0, 4, 2)]);
+}
+function makeSelect6(): Uint8Array {
+  return join([
+    writeScalar(6, 2, 2), writeScalar(1, 1, 2), encodeString(ACCOUNT, 2),
+    writeScalar(0x11223344, 4, 2), writeScalar(0, 4, 2),
+    writeScalar(0, 1, 2), writeScalar(0, 4, 2), writeScalar(0, 4, 2),
+  ]);
+}
+function join(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of parts) { out.set(p, off); off += p.length; }
+  return out;
+}
+
+class Peer {
+  buf = new Uint8Array(0);
+  kind: 'connect' | 'base' = 'connect';
+  seen: Seen = { opcodes: [], notes: [] };
+  /** our TX counter (client T, init 40) and our RX counter (client R, init 40). */
+  T = 40;
+  R = 40;
+  static readonly S = 0x12;
+
+  feed(d: Uint8Array): void {
+    const b = new Uint8Array(this.buf.length + d.length);
+    b.set(this.buf, 0); b.set(d, this.buf.length); this.buf = b;
+    for (;;) {
+      let parsed;
+      try {
+        parsed = parseFrame(this.kind, this.kind === 'connect' ? 0 : 3, this.buf, this.R);
+      } catch (err) {
+        this.seen.notes.push(`FRAME ERROR ${err}`);
+        return;
+      }
+      if (!parsed) return;
+      const { bodyFieldCoded, total } = parsed.frame;
+      this.buf = this.buf.subarray(total);
+      const r = new Reader(bodyFieldCoded);
+      const opcode = readScalar(r, this.kind === 'connect' ? 1 : 2, this.kind === 'connect' ? 0 : 3);
+      this.seen.opcodes.push(opcode);
+      if (this.kind === 'connect') {
+        this.seen.notes.push(`connect reply opcode=${opcode}`);
+        // stay in connect for TX until we send our reply; RX flips in send()
+      } else if (opcode === 4) {
+        this.seen.notes.push(`login status=${readScalar(r, 1, 3)}`);
+      } else if (opcode === 10) {
+        const updated = readScalar(r, 1, 3);
+        const envSize = readScalar(r, 4, 3);
+        const blob = bodyFieldCoded.subarray(r.pos);
+        const env = decodeBlobDegree3(blob);
+        const n = env[1] | (env[2] << 8) | (env[3] << 16) | (env[4] << 24);
+        const count = env[6] | (env[7] << 8);
+        const r2 = new Reader(env);
+        r2.pos = 8; // after 0x18 | u32le n | mode | u16le count
+        const names: string[] = [];
+        for (let i = 0; i < count; i++) {
+          const nl = r2.pos;
+          const nameLen = env[nl] | (env[nl + 1] << 8) | (env[nl + 2] << 16) | ((env[nl + 3] << 24) >>> 0); // str32 = u32le
+          r2.pos += 4;
+          const bytes = r2.take(nameLen);
+          names.push(new TextDecoder().decode(bytes));
+          r2.pos += 2 + 1 + 1 + 2 + 4 + 2 + 2 + 2; // v0..v11 = 16 bytes
+        }
+        this.seen.notes.push(`channel10 updated=${updated} envSize=${envSize} magic=0x${env[0].toString(16)} mode=${env[5]} count=${count} names=[${names.join(',')}]`);
+      } else if (opcode === 7) {
+        const result = readScalar(r, 1, 3);
+        const sel = readScalar(r, 1, 3);
+        const ord = readScalar(r, 4, 3);
+        const ip = readScalar(r, 4, 3);
+        const port = readScalar(r, 2, 3);
+        this.seen.notes.push(`redirect7 result=${result} selector=${sel} ordinal=${ord} ip=${(ip >>> 24) & 0xff}.${(ip >>> 16) & 0xff}.${(ip >>> 8) & 0xff}.${ip & 0xff} port=${port} rem=${r.remaining}`);
+      } else if (opcode === 13) {
+        this.seen.notes.push(`enter13 packed=${readScalar(r, 1, 3)} option=${readScalar(r, 1, 3)} a=${readScalar(r, 1, 3)} b=${readScalar(r, 1, 3)} rem=${r.remaining}`);
+      } else {
+        this.seen.notes.push(`opcode ${opcode} rem=${r.remaining}`);
+      }
+      this.R = (this.R + 3) >>> 0;
+    }
+  }
+
+  send(sock: net.Socket, body: Uint8Array): void {
+    const kind = this.kind;
+    const degree = kind === 'connect' ? 0 : 2;
+    const prefixByte = kind === 'connect'
+      ? 0x11 // first C→S byte (T=40): ((s+231)^(192+40)) = 0x11
+      : (((Peer.S + 231) ^ (192 + this.T)) & 0xff);
+    const wire = buildFrame(kind, degree, body, prefixByte, this.T);
+    sock.write(wire);
+    this.T = (this.T + 3) >>> 0;
+    // server flips to Base framing upon consuming our Connect reply — switch too
+    if (kind === 'connect') this.kind = 'base';
+  }
+}
+
+function decodeBlobDegree3(blob: Uint8Array): Uint8Array {
+  // field blob codec: chunks of 4/2/1, each read LE, xor mask, written BE
+  const out = new Uint8Array(blob.length);
+  let src = 0, dst = 0;
+  const mask = (n: number) => (n === 4 ? 0x96ca5395 : n === 2 ? 0xa569 : 0x5a);
+  while (src < blob.length) {
+    let chunk = Math.min(4, blob.length - src);
+    while (chunk > 1 && (blob.length - src) % chunk !== 0 && blob.length - src < chunk) chunk--;
+    // consume in 4s then 2s then 1s strictly:
+    chunk = blob.length - src >= 4 ? 4 : blob.length - src >= 2 ? 2 : 1;
+    // decode direction: BE read → xor → LE write (inverse of encodeBlob)
+    let be = 0;
+    for (let i = 0; i < chunk; i++) be = ((be << 8) | blob[src + i]) >>> 0;
+    const x = (be ^ mask(chunk)) >>> 0;
+    for (let i = chunk - 1; i >= 0; i--) out[dst + i] = (x >>> (8 * i)) & 0xff;
+    src += chunk; dst += chunk;
+  }
+  return out;
+}
+
+function dial(): Promise<net.Socket> {
+  return new Promise((resolve, reject) => {
+    const sock = net.connect({ port: PORT, host: HOST });
+    sock.once('connect', () => resolve(sock));
+    sock.once('error', reject);
+  });
+}
+
+async function run(): Promise<void> {
+  // connection 1: handshake → login → 10 → 9 (silent) → 5 → 7
+  const c1sock = await dial();
+  const c1 = new Peer();
+  c1sock.on('data', (d) => c1.feed(d));
+  await Bun.sleep(120);
+  c1.send(c1sock, makeConnectReply());
+  await Bun.sleep(150);
+  c1.send(c1sock, makeLogin());
+  await Bun.sleep(200);
+  c1.send(c1sock, makeCache9());
+  await Bun.sleep(100);
+  c1.send(c1sock, makeSelect5());
+  await Bun.sleep(250);
+  console.log('C1:', c1.seen.opcodes.join(','), '|', c1.seen.notes.join(' | '));
+  c1sock.end();
+
+  // connection 2: handshake → 6 → 13
+  const c2sock = await dial();
+  const c2 = new Peer();
+  c2sock.on('data', (d) => c2.feed(d));
+  await Bun.sleep(120);
+  c2.send(c2sock, makeConnectReply());
+  await Bun.sleep(150);
+  c2.send(c2sock, makeSelect6());
+  await Bun.sleep(250);
+  console.log('C2:', c2.seen.opcodes.join(','), '|', c2.seen.notes.join(' | '));
+  c2sock.end();
+
+  const expect1 = '0,4,10,7';
+  const expect2 = '0,13';
+  const ok1 = c1.seen.opcodes.join(',') === expect1;
+  const ok2 = c2.seen.opcodes.join(',') === expect2;
+  console.log(ok1 && ok2 ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2})`);
+  process.exit(ok1 && ok2 ? 0 : 1);
+}
+run();
