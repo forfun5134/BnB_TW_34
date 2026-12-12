@@ -15,6 +15,9 @@ export class Connection {
   rxDegree: Degree = 0;
   /** Transmit degree (post-Connect normal branch sets 3, audit L101). */
   txDegree: Degree = 0;
+  /** Session state (set at login / C→S 6 redirect / room join). */
+  accountId: string | undefined;
+  roomKey: number | undefined;
 
   private rx = new Uint8Array(64 * 1024);
   private rxLen = 0;

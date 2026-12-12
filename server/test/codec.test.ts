@@ -27,6 +27,17 @@ import {
   parseState36,
   parseUdpSegment,
 } from '../src/protocol/udp';
+import {
+  buildCreate80,
+  buildCreateResult82,
+  buildJoinResult83,
+  buildPrepareField94,
+  buildSetPlayer103,
+  decodeCreate80,
+  decodeJoin76,
+  decodePrepare83,
+  type SetPlayer103,
+} from '../src/protocol/room';
 
 const enc = new TextEncoder();
 
@@ -445,4 +456,175 @@ test('udp state36 (F10) field layout', () => {
 test('udp aux builders: 00 05 response, 00 02 login continuation', () => {
   expect(Array.from(buildProbeResponse())).toEqual([0x00, 0x05]);
   expect(Array.from(buildLoginContinue())).toEqual([0x00, 0x02]);
+});
+
+// --- room flow (80/76/82/83/94/103) ------------------------------------------------
+
+test('C→S 80 create round-trip (count + choices + u32 value)', () => {
+  const body = buildCreate80({ choices: [12, 3], value: 0x12345678 }, 2);
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 2)).toBe(80);
+  const req = decodeCreate80(r, 2);
+  expect(req.choices).toEqual([12, 3]);
+  expect(req.value).toBe(0x12345678);
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 76 join: manual (password first), invite (raw 0x5A), type128 (raw 0x5B)', () => {
+  // manual: u16 key + u32 value + str password + count + choices (no flag byte)
+  const manual = new Uint8Array([
+    ...writeScalar(76, 2, 2), ...writeScalar(9, 2, 2), ...writeScalar(0xdead, 4, 2),
+    ...encodeString('pw', 2), ...writeScalar(2, 1, 2), ...writeScalar(1, 1, 2), ...writeScalar(2, 1, 2),
+  ]);
+  const r1 = new Reader(manual);
+  expect(readScalar(r1, 2, 2)).toBe(76);
+  const m = decodeJoin76(r1, 2);
+  expect(m.variant).toBe('manual');
+  if (m.variant === 'manual') {
+    expect(m.key).toBe(9); expect(m.value).toBe(0xdead);
+    expect(m.password).toBe('pw'); expect(m.choices).toEqual([1, 2]);
+  }
+  expect(r1.remaining).toBe(0);
+
+  // invite: u16 + u32 + u8=0 + count + choices
+  const invite = new Uint8Array([
+    ...writeScalar(76, 2, 2), ...writeScalar(9, 2, 2), ...writeScalar(0xdead, 4, 2),
+    ...writeScalar(0, 1, 2), ...writeScalar(1, 1, 2), ...writeScalar(5, 1, 2),
+  ]);
+  const r2 = new Reader(invite);
+  expect(readScalar(r2, 2, 2)).toBe(76);
+  const inv = decodeJoin76(r2, 2);
+  expect(inv.variant).toBe('invite');
+  if (inv.variant === 'invite') { expect(inv.key).toBe(9); expect(inv.choices).toEqual([5]); }
+  expect(r2.remaining).toBe(0);
+
+  // type128: u16 + u32 + u8=1 + str + count + choices
+  const t128 = new Uint8Array([
+    ...writeScalar(76, 2, 2), ...writeScalar(9, 2, 2), ...writeScalar(0xdead, 4, 2),
+    ...writeScalar(1, 1, 2), ...encodeString('x', 2), ...writeScalar(1, 1, 2), ...writeScalar(4, 1, 2),
+  ]);
+  const r3 = new Reader(t128);
+  expect(readScalar(r3, 2, 2)).toBe(76);
+  const t = decodeJoin76(r3, 2);
+  expect(t.variant).toBe('type128');
+  if (t.variant === 'type128') { expect(t.password).toBe('x'); expect(t.choices).toEqual([4]); }
+  expect(r3.remaining).toBe(0);
+});
+
+test('S→C 82/83 result forms (success tail + error short)', () => {
+  const ok82 = buildCreateResult82(3, 0, 5, 0xabc, 1, 2, 3);
+  const r1 = new Reader(ok82);
+  expect(readScalar(r1, 2, 3)).toBe(82);
+  expect(readScalar(r1, 1, 3)).toBe(0);
+  expect(readScalar(r1, 2, 3)).toBe(5);
+  expect(readScalar(r1, 4, 3)).toBe(0xabc);
+  expect(readScalar(r1, 1, 3)).toBe(1);
+  expect(readScalar(r1, 1, 3)).toBe(2);
+  expect(readScalar(r1, 1, 3)).toBe(3);
+  expect(r1.remaining).toBe(0);
+  expect(buildCreateResult82(3, 4).length).toBe(2 + 1); // error = opcode + result only
+
+  const ok83 = buildJoinResult83(3, 0, 7, 5, 2, 1);
+  const r2 = new Reader(ok83);
+  expect(readScalar(r2, 2, 3)).toBe(83);
+  expect(readScalar(r2, 1, 3)).toBe(0);
+  expect(readScalar(r2, 1, 3)).toBe(7); // fireIcon first
+  expect(readScalar(r2, 2, 3)).toBe(5);
+  expect(readScalar(r2, 1, 3)).toBe(2); // attrB
+  expect(readScalar(r2, 1, 3)).toBe(1); // attrA
+  expect(r2.remaining).toBe(0);
+  expect(buildJoinResult83(3, 2).length).toBe(2 + 1);
+});
+
+test('C→S 83 Prepare: short/long by remainder; S→C 94 long echo', () => {
+  const short = new Uint8Array([...encodeString('T', 2), ...encodeString('P', 2)]);
+  const r1 = new Reader(short);
+  const f1 = decodePrepare83(r1, 2);
+  expect(f1.title).toBe('T'); expect(f1.password).toBe('P');
+  expect(f1.roomOption).toBeNull();
+  expect(r1.remaining).toBe(0);
+
+  const long = new Uint8Array([...encodeString('T', 2), ...encodeString('P', 2), ...writeScalar(2, 1, 2), ...writeScalar(5, 1, 2)]);
+  const r2 = new Reader(long);
+  const f2 = decodePrepare83(r2, 2);
+  expect(f2.roomOption).toBe(2); expect(f2.roomType).toBe(5);
+  expect(r2.remaining).toBe(0);
+
+  const reply = buildPrepareField94(3, { title: 'T', password: 'P', roomOption: 2, roomType: 5 });
+  const r3 = new Reader(reply);
+  expect(readScalar(r3, 2, 3)).toBe(94);
+  const { decodeString } = { decodeString: (rr: Reader, d: number) => {
+    const len = readScalar(rr, 2, d);
+    const bytes = rr.take(len);
+    // content is blob-coded — decode via src helper
+    return null;
+  } };
+  // full decode with real helper:
+  const r4 = new Reader(reply.subarray(0));
+  expect(readScalar(r4, 2, 3)).toBe(94);
+  const title = decodeStr(r4, 3);
+  const pass = decodeStr(r4, 3);
+  expect(title).toBe('T'); expect(pass).toBe('P');
+  expect(readScalar(r4, 1, 3)).toBe(2);
+  expect(readScalar(r4, 1, 3)).toBe(5);
+  expect(r4.remaining).toBe(0);
+});
+
+function decodeStr(r: Reader, d: number): string {
+  const len = readScalar(r, 2, d);
+  const raw = r.take(len);
+  // inverse of encodeString content (blob): chunks 4/2/1 BE-read → xor → LE-write
+  const out = new Uint8Array(raw.length);
+  const mask = (n: number) => (n === 4 ? 0x96ca5395 : n === 2 ? 0xa569 : 0x5a);
+  let src = 0, dst = 0;
+  while (src < raw.length) {
+    const chunk = raw.length - src >= 4 ? 4 : raw.length - src >= 2 ? 2 : 1;
+    let be = 0;
+    for (let i = 0; i < chunk; i++) be = ((be << 8) | raw[src + i]) >>> 0;
+    const x = (be ^ mask(chunk)) >>> 0;
+    for (let i = chunk - 1; i >= 0; i--) out[dst + i] = (x >>> (8 * i)) & 0xff;
+    src += chunk; dst += chunk;
+  }
+  return new TextDecoder().decode(out);
+}
+
+test('S→C 103 snapshot structure (Prepare reader incl. accessory tail)', () => {
+  const body: SetPlayer103 = {
+    slot: 1, playerKey: 0x200, joinIndicator: 0, slotAttrA: 0, slotAttrB: 0, unassignedByte: 0,
+    extra: null, slotBits: [0x01, 0, 0],
+    user: { name: 'alice', fields: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], extra30: '', tail16: [0, 0, 0] },
+    postUserValue: 0, postUserFlag: 0, extraUserText: '', extraUserValue: 0,
+  };
+  const wire = buildSetPlayer103(3, body);
+  const r = new Reader(wire);
+  expect(readScalar(r, 2, 3)).toBe(103);
+  expect(readScalar(r, 1, 3)).toBe(1); // slot
+  expect(readScalar(r, 4, 3)).toBe(0x200); // playerKey
+  expect(readScalar(r, 1, 3)).toBe(0); // joinIndicator → no extra byte
+  expect(readScalar(r, 1, 3)).toBe(0); // slotAttrA
+  expect(readScalar(r, 1, 3)).toBe(0); // slotAttrB
+  expect(readScalar(r, 1, 3)).toBe(0); // unassigned
+  // slotBits blob[3] at degree3: 2-chunk + 1-chunk
+  const b0 = readScalar(r, 2, 3); // first two bytes via u16 field
+  const b2 = readScalar(r, 1, 3);
+  expect((b0 & 0xff) === 0x01 || ((b0 >> 8) & 0xff) === 0x01).toBe(true);
+  expect(b2).toBe(0);
+  const name = decodeStr(r, 3);
+  expect(name).toBe('alice');
+  // u8,u8,u32 | u16,u32,u32,u32,u32 | u8,u32
+  readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 4, 3);
+  readScalar(r, 2, 3); readScalar(r, 4, 3); readScalar(r, 4, 3); readScalar(r, 4, 3); readScalar(r, 4, 3);
+  readScalar(r, 1, 3); readScalar(r, 4, 3);
+  expect(decodeStr(r, 3)).toBe(''); // cfg30 str present (cfg30=1)
+  readScalar(r, 2, 3); readScalar(r, 2, 3); readScalar(r, 2, 3); // u16×3; final conditional u16 omitted
+  readScalar(r, 4, 3); readScalar(r, 1, 3); // postUserValue, postUserFlag
+  expect(decodeStr(r, 3)).toBe(''); // cfg13 extraUserText present
+  readScalar(r, 4, 3); // extraUserValue
+  // accessory tail: u16 lead + u8 countA + u8 countB + u8,u8,u32 + u8 countC
+  expect(readScalar(r, 2, 3)).toBe(0);
+  expect(readScalar(r, 1, 3)).toBe(0);
+  expect(readScalar(r, 1, 3)).toBe(0);
+  readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 4, 3);
+  expect(readScalar(r, 1, 3)).toBe(0);
+  expect(r.remaining).toBe(0);
 });

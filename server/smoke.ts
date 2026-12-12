@@ -11,7 +11,11 @@ import { Reader, decodeString, encodeKeyedString, encodeString, readScalar, writ
 const HOST = '127.0.0.1';
 const PORT = 3838;
 
-interface Seen { opcodes: number[]; notes: string[]; }
+interface Seen {
+  opcodes: number[]; notes: string[];
+  roomKey?: number; roomValue?: number;
+  snapshotSlots: number[];
+}
 
 function makeConnectReply(): Uint8Array {
   const parts = [
@@ -22,7 +26,27 @@ function makeConnectReply(): Uint8Array {
   ];
   return join(parts);
 }
-const ACCOUNT = `smoke${Date.now() % 1000000}`; // fresh account → status 0 (first-login creates)
+const ACCOUNT = `smoke${Date.now() % 1000000}`;
+const ACCOUNT2 = `smoke2${Date.now() % 1000000}`;
+function makeLogin2(): Uint8Array {
+  return join([
+    writeScalar(2, 2, 2), writeScalar(1, 1, 2),
+    encodeKeyedString(ACCOUNT2, 0x11223344, 2), encodeKeyedString('pw2', 0x44332211, 2),
+    writeScalar(0, 16, 2), writeScalar(0x1020304, 4, 2), writeScalar(0, 4, 2),
+  ]);
+}
+function makeCreate80(): Uint8Array {
+  return join([writeScalar(80, 2, 2), writeScalar(1, 1, 2), writeScalar(12, 1, 2), writeScalar(0x1234, 4, 2)]);
+}
+function makePrepare83(): Uint8Array {
+  return join([writeScalar(83, 2, 2), encodeString('My Room', 2), encodeString('roompw', 2), writeScalar(2, 1, 2), writeScalar(5, 1, 2)]);
+}
+function makeJoin76(key: number, value: number): Uint8Array {
+  return join([
+    writeScalar(76, 2, 2), writeScalar(key, 2, 2), writeScalar(value, 4, 2),
+    encodeString('roompw', 2), writeScalar(1, 1, 2), writeScalar(3, 1, 2),
+  ]);
+} // fresh account → status 0 (first-login creates)
 function makeLogin(): Uint8Array {
   return join([
     writeScalar(2, 2, 2), writeScalar(1, 1, 2),
@@ -36,9 +60,9 @@ function makeCache9(): Uint8Array {
 function makeSelect5(): Uint8Array {
   return join([writeScalar(5, 2, 2), writeScalar(1, 1, 2), writeScalar(0, 4, 2)]);
 }
-function makeSelect6(): Uint8Array {
+function makeSelect6(account: string = ACCOUNT): Uint8Array {
   return join([
-    writeScalar(6, 2, 2), writeScalar(1, 1, 2), encodeString(ACCOUNT, 2),
+    writeScalar(6, 2, 2), writeScalar(1, 1, 2), encodeString(account, 2),
     writeScalar(0x11223344, 4, 2), writeScalar(0, 4, 2),
     writeScalar(0, 1, 2), writeScalar(0, 4, 2), writeScalar(0, 4, 2),
   ]);
@@ -53,7 +77,7 @@ function join(parts: Uint8Array[]): Uint8Array {
 class Peer {
   buf = new Uint8Array(0);
   kind: 'connect' | 'base' = 'connect';
-  seen: Seen = { opcodes: [], notes: [] };
+  seen: Seen = { opcodes: [], notes: [], snapshotSlots: [] };
   /** our TX counter (client T, init 40) and our RX counter (client R, init 40). */
   T = 40;
   R = 40;
@@ -109,6 +133,50 @@ class Peer {
         this.seen.notes.push(`redirect7 result=${result} selector=${sel} ordinal=${ord} ip=${(ip >>> 24) & 0xff}.${(ip >>> 16) & 0xff}.${(ip >>> 8) & 0xff}.${ip & 0xff} port=${port} rem=${r.remaining}`);
       } else if (opcode === 13) {
         this.seen.notes.push(`enter13 packed=${readScalar(r, 1, 3)} option=${readScalar(r, 1, 3)} a=${readScalar(r, 1, 3)} b=${readScalar(r, 1, 3)} rem=${r.remaining}`);
+      } else if (opcode === 82) {
+        const result = readScalar(r, 1, 3);
+        if (result === 0) {
+          this.seen.roomKey = readScalar(r, 2, 3);
+          this.seen.roomValue = readScalar(r, 4, 3);
+          const a = readScalar(r, 1, 3), b = readScalar(r, 1, 3), fi = readScalar(r, 1, 3);
+          this.seen.notes.push(`create82 result=0 key=${this.seen.roomKey} value=0x${(this.seen.roomValue ?? 0).toString(16)} attrs=${a},${b},${fi} rem=${r.remaining}`);
+        } else this.seen.notes.push(`create82 result=${result}`);
+      } else if (opcode === 83) {
+        const result = readScalar(r, 1, 3);
+        if (result === 0) {
+          const fi = readScalar(r, 1, 3), key = readScalar(r, 2, 3), b = readScalar(r, 1, 3), a = readScalar(r, 1, 3);
+          this.seen.notes.push(`join83 result=0 fireIcon=${fi} key=${key} attrs=${b},${a} rem=${r.remaining}`);
+        } else this.seen.notes.push(`join83 result=${result}`);
+      } else if (opcode === 103) {
+        const slot = readScalar(r, 1, 3);
+        const pkey = readScalar(r, 4, 3);
+        const ji = readScalar(r, 1, 3);
+        readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3); // attrA attrB unassigned
+        if (ji !== 0) readScalar(r, 1, 3);
+        readScalar(r, 2, 3); readScalar(r, 1, 3); // slotBits blob[3]
+        const nameLen = readScalar(r, 2, 3);
+        const nameBytes = r.take(nameLen);
+        // content blob-decode (degree 3)
+        const dec = new Uint8Array(nameBytes.length);
+        { let src = 0, dst = 0;
+          while (src < nameBytes.length) {
+            const chunk = nameBytes.length - src >= 4 ? 4 : nameBytes.length - src >= 2 ? 2 : 1;
+            let be = 0;
+            for (let i = 0; i < chunk; i++) be = ((be << 8) | nameBytes[src + i]) >>> 0;
+            const mask = chunk === 4 ? 0x96ca5395 : chunk === 2 ? 0xa569 : 0x5a;
+            const x = (be ^ mask) >>> 0;
+            for (let i = chunk - 1; i >= 0; i--) dec[dst + i] = (x >>> (8 * i)) & 0xff;
+            src += chunk; dst += chunk;
+          } }
+        const name = new TextDecoder().decode(dec);
+        this.seen.snapshotSlots.push(slot);
+        this.seen.notes.push(`setplayer103 slot=${slot} key=0x${pkey.toString(16)} joinInd=${ji} name="${name}"`);
+      } else if (opcode === 94) {
+        const title = decodeStr3(r, 3);
+        const pass = decodeStr3(r, 3);
+        const opt = readScalar(r, 1, 3);
+        const typ = readScalar(r, 1, 3);
+        this.seen.notes.push(`roominfo94 title="${title}" password="${pass}" option=${opt} type=${typ} rem=${r.remaining}`);
       } else {
         this.seen.notes.push(`opcode ${opcode} rem=${r.remaining}`);
       }
@@ -128,6 +196,23 @@ class Peer {
     // server flips to Base framing upon consuming our Connect reply — switch too
     if (kind === 'connect') this.kind = 'base';
   }
+}
+
+function decodeStr3(r: Reader, d: number): string {
+  const len = readScalar(r, 2, d);
+  const raw = r.take(len);
+  const out = new Uint8Array(raw.length);
+  let src = 0, dst = 0;
+  while (src < raw.length) {
+    const chunk = raw.length - src >= 4 ? 4 : raw.length - src >= 2 ? 2 : 1;
+    let be = 0;
+    for (let i = 0; i < chunk; i++) be = ((be << 8) | raw[src + i]) >>> 0;
+    const mask = chunk === 4 ? 0x96ca5395 : chunk === 2 ? 0xa569 : 0x5a;
+    const x = (be ^ mask) >>> 0;
+    for (let i = chunk - 1; i >= 0; i--) out[dst + i] = (x >>> (8 * i)) & 0xff;
+    src += chunk; dst += chunk;
+  }
+  return new TextDecoder().decode(out);
 }
 
 function decodeBlobDegree3(blob: Uint8Array): Uint8Array {
@@ -203,13 +288,58 @@ async function run(): Promise<void> {
   await Bun.sleep(150);
   c2.send(c2sock, makeSelect6());
   await Bun.sleep(250);
+  // room flow: create → 82+103, prepare → 94
+  c2.send(c2sock, makeCreate80());
+  await Bun.sleep(200);
+  c2.send(c2sock, makePrepare83());
+  await Bun.sleep(200);
   console.log('C2:', c2.seen.opcodes.join(','), '|', c2.seen.notes.join(' | '));
+  // (c2sock stays open until player 2 joins — joiner-notify 103 goes to existing members)
+
+  // player 2 full chain: login → select → redirect → lobby → join with password
+  const c3sock = await dial();
+  const c3 = new Peer();
+  c3sock.on('data', (d) => c3.feed(d));
+  await Bun.sleep(120);
+  c3.send(c3sock, makeConnectReply());
+  await Bun.sleep(150);
+  c3.send(c3sock, makeLogin2());
+  await Bun.sleep(250);
+  c3.send(c3sock, makeSelect5());
+  await Bun.sleep(200);
+  console.log('C3:', c3.seen.opcodes.join(','), '|', c3.seen.notes.join(' | '));
+  c3sock.end();
+
+  const c4sock = await dial();
+  const c4 = new Peer();
+  c4sock.on('data', (d) => c4.feed(d));
+  await Bun.sleep(120);
+  c4.send(c4sock, makeConnectReply());
+  await Bun.sleep(150);
+  c4.send(c4sock, makeSelect6(ACCOUNT2));
+  await Bun.sleep(250);
+  const key = c2.seen.roomKey;
+  const value = c2.seen.roomValue;
+  if (key === undefined || value === undefined) {
+    console.log('SMOKE FAIL (no room key/value from 82)');
+    process.exit(1);
+  }
+  c4.send(c4sock, makeJoin76(key, value));
+  await Bun.sleep(300);
+  console.log('C4:', c4.seen.opcodes.join(','), '|', c4.seen.notes.join(' | '));
+  c4sock.end();
+  await Bun.sleep(150);
+  console.log('C2 after join:', c2.seen.opcodes.join(','));
   c2sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13';
+  const expect2 = '0,13,82,103,94,103';
+  const expect3 = '0,4,10,7';
+  const expect4 = '0,13,83,103,103';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
+  const ok3 = c3.seen.opcodes.join(',') === expect3;
+  const ok4 = c4.seen.opcodes.join(',') === expect4;
   // UDP expectations: probe echo `00 05` first, login continuation `00 02` second; no other replies
   const hex = (a: number[]) => a.map((x) => x.toString(16).padStart(2, '0')).join(' ');
   const okUdp =
@@ -217,8 +347,8 @@ async function run(): Promise<void> {
     hex(udpSeen[0] ?? []) === hex(Array.from(buildSegment(buildProbeResponse()))) &&
     hex(udpSeen[1] ?? []) === hex(Array.from(buildSegment(buildLoginContinue())));
   console.log('UDP replies:', udpSeen.map(hex).join(' | '));
-  const pass = ok1 && ok2 && okUdp;
-  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; udp=${udpSeen.map(hex).join('|')})`);
+  const pass = ok1 && ok2 && ok3 && ok4 && okUdp;
+  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')})`);
   udp.close();
   process.exit(pass ? 0 : 1);
 }

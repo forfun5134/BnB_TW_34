@@ -12,6 +12,17 @@ import {
   decodeSelect5,
   decodeSelect6,
 } from '../protocol/select';
+import {
+  buildCreateResult82,
+  buildJoinResult83,
+  buildPrepareField94,
+  buildSetPlayer103,
+  decodeCreate80,
+  decodeJoin76,
+  decodePrepare83,
+  type SetPlayer103,
+} from '../protocol/room';
+import { assignSlot, createRoom, getRoom, joinRoom } from './rooms';
 import { PORT, REDIRECT_IPV4, VERSION } from '../config';
 import { notifyLogin, type UdpState } from './udp';
 
@@ -74,6 +85,7 @@ onOpcode(6, (conn, _opcode, body) => {
   const req = decodeSelect6(body, 2);
   const who = req.players.map((p) => p.userId).join(',');
   console.log(`[select] C→S 6 variant=${req.variant} players=[${who}] state=${req.connectionState}`);
+  if (req.players[0]) conn.accountId = req.players[0].userId; // session continuity (E01 external → use packet userId)
   conn.send(buildSelect13(0, 0, 0, 0, conn.txDegree));
   console.log('[select] reply S→C 13 (packed=0 option=0 a=0 b=0)');
 });
@@ -87,6 +99,7 @@ onOpcode(2, (conn, _opcode, body) => {
   // canonical account store); wrong password on existing account → status 3 (ErrLoginUnknown).
   const db = getDb();
   const status = authenticate(db, player?.accountId ?? '', player?.password ?? '');
+  if (status === 0) conn.accountId = player?.accountId;
   conn.send(buildLoginReply(status, conn.txDegree));
   console.log(`[login] reply status=${status}`);
   if (status === 0) {
@@ -114,6 +127,106 @@ onOpcode(148, (conn, _opcode, body) => {
 onOpcode(150, (conn, _opcode, body) => {
   const event = readScalar(body, 1, 2);
   console.log(`[event] C→S 150 event=${event}`);
+});
+
+// --- room flow (Lobby 80/76 → 82/83 + Prepare 83/94 + snapshot 103) --------------
+
+let playerKeyCounter = 0x100;
+
+/** 【Server 決定】push S→C 103 for every member (spec L101: 快照制先做; official first
+ *  packet after 82/83 = E06 external). Values: joinIndicator=0 (no JoinSession msg),
+ *  slotBits=[open|master…], UserBody fields zeros + name=accountId, accessory empty. */
+function buildMemberBody(room: import('./rooms').Room, member: Connection): SetPlayer103 {
+  const slot = room.slots.get(member) ?? 0;
+  return {
+    slot,
+    playerKey: (playerKeyCounter++ & 0xffffffff) >>> 0,
+    joinIndicator: 0,
+    slotAttrA: 0,
+    slotAttrB: 0,
+    unassignedByte: 0,
+    extra: null,
+    slotBits: [slot === 0 ? 0x03 : 0x01, 0, 0], // bit0 open, bit1 master(owner=slot0)
+    user: {
+      name: member.accountId ?? '',
+      fields: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      extra30: '',
+      tail16: [0, 0, 0],
+    },
+    postUserValue: 0,
+    postUserFlag: 0,
+    extraUserText: '',
+    extraUserValue: 0,
+  };
+}
+
+function pushSnapshot(conn: Connection, roomKey: number): void {
+  const room = getRoom(roomKey);
+  if (!room) return;
+  for (const member of room.members) conn.send(buildSetPlayer103(conn.txDegree, buildMemberBody(room, member)));
+  console.log(`[room] snapshot 103 × ${room.members.size} member(s) → conn`);
+}
+
+/** 【Server 決定】existing members also receive the joiner's 103 (official = E06 external). */
+function notifyMembersOfJoiner(conn: Connection, roomKey: number): void {
+  const room = getRoom(roomKey);
+  if (!room) return;
+  const body = buildMemberBody(room, conn);
+  for (const member of room.members) {
+    if (member !== conn && member.isOpen) member.send(buildSetPlayer103(member.txDegree, body));
+  }
+}
+
+/** C→S `80` — create room (gameplay §1; degree 2). */
+onOpcode(80, (conn, _opcode, body) => {
+  const req = decodeCreate80(body, 2);
+  const room = createRoom(req.value, conn);
+  conn.send(buildCreateResult82(conn.txDegree, 0, room.key, room.value, room.attrA, room.attrB, room.fireIcon));
+  console.log(`[room] create → 82 result=0 key=${room.key}`);
+  pushSnapshot(conn, room.key);
+});
+
+/** C→S `76` — join room (three evidenced variants; password policy = Server decision). */
+onOpcode(76, (conn, _opcode, body) => {
+  const req = decodeJoin76(body, 2);
+  const outcome =
+    req.variant === 'invite'
+      ? joinRoom(req.key, req.value, '')
+      : joinRoom(req.key, req.value, req.password);
+  if ('error' in outcome) {
+    conn.send(buildJoinResult83(conn.txDegree, outcome.error));
+    console.log(`[room] join key=${req.key} → 83 result=${outcome.error}`);
+    return;
+  }
+  const room = outcome.room;
+  room.members.add(conn);
+  assignSlot(room, conn);
+  conn.roomKey = room.key;
+  conn.send(buildJoinResult83(conn.txDegree, 0, room.fireIcon, room.key, room.attrB, room.attrA));
+  console.log(`[room] join key=${room.key} variant=${req.variant} → 83 result=0`);
+  pushSnapshot(conn, room.key);
+  notifyMembersOfJoiner(conn, room.key);
+});
+
+/** C→S `83` (Prepare) — room field modify: str title, str password [, u8 option, u8 type].
+ *  【Server 決定】reply S→C 94 long form (our category ∉ {43..71,80,81}) to ALL room members
+ *  (official ack/broadcast = match-lifecycle 未證 → decision). */
+onOpcode(83, (conn, _opcode, body) => {
+  const f = decodePrepare83(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) {
+    console.log('[room] prepare 83 without room — ignored');
+    return;
+  }
+  room.title = f.title.slice(0, 21); // client TX truncates >22→21 (match-lifecycle)
+  room.password = f.password;
+  if (f.roomOption !== null) room.roomOption = f.roomOption;
+  if (f.roomType !== null) room.roomType = f.roomType;
+  const reply = buildPrepareField94(conn.txDegree, {
+    title: room.title, password: room.password, roomOption: room.roomOption, roomType: room.roomType,
+  });
+  for (const member of room.members) member.send(reply);
+  console.log(`[room] prepare 83 title="${room.title}" → 94 long × ${room.members.size}`);
 });
 
 import type { Database } from 'bun:sqlite';
