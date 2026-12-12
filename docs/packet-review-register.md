@@ -201,11 +201,11 @@
 
 <a id="server-implementation-gate"></a>
 
-## Server 開工門檻：尚未通過
+## Server 開工門檻：已通過（需求方裁定）
 
-最終目標是在封包研究達到使用者要求後，重寫完整 Server；指定方案為 **TypeScript 7.1 + Bun 1.4.5 + SQLite**。目前只做封包審查、Markdown 與離線驗證，**不建立 Server 骨架、不實作 handler 或資料庫 schema**。
+最終目標是在封包研究達到使用者要求後，重寫完整 Server；指定方案為 **TypeScript 7.1 + Bun 1.4.5 + SQLite**。門檻原為「絕大部分 Packet 結構的語意和相關用途弄清後才允許開工」；**已由需求方指令裁定通過**（原文：「開始仔細寫個完整的Server，方案為 TypeScript 7.1 + Bun 1.4.5 + SQLite」），`server/` 自此持續實作（分層 codec／router／handlers／rooms／db，以型別檢查、單元測試與四連線冒煙逐階段驗證）。**證據邊界不變**：實作細節只依離線文件／C 證據，缺口與未知項保留未知，不用合成 fixture 充數；驗收第三關（獨立雙端證據）仍未過，文件不得宣稱完成。
 
-「絕大部分已弄清楚」不能以已結案 ID、writer site 或 reader 函式數當分母。先補 L01 的分派矩陣，以方向、transport、stage、opcode、subtype 和組態條件識別每條實際路徑；逐條標示 **欄位形狀、欄位用途、本機狀態／時序、對端權威** 各自的證據或未知。未定位、保留與確認不消費須分開。即使 Client 路徑可重播，也不得把沒有獨立證據的 Server 行為視為已確認。Connect、登入、轉服、房間、對戰與結算的核心缺口尚未收斂，仍維持不開工。
+「絕大部分已弄清楚」不能以已結案 ID、writer site 或 reader 函式數當分母。先補 L01 的分派矩陣，以方向、transport、stage、opcode、subtype 和組態條件識別每條實際路徑；逐條標示 **欄位形狀、欄位用途、本機狀態／時序、對端權威** 各自的證據或未知。未定位、保留與確認不消費須分開。即使 Client 路徑可重播，也不得把沒有獨立證據的 Server 行為視為已確認。此方法論沿用為審查紀律：Connect、登入、轉服、房間與 Prepare 核心已實作並驗證；對戰與結算仍缺遊戲規則與對端權威證據，維持開放。
 
 ### 完整性判定（逐驗收項上限）
 

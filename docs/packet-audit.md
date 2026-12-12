@@ -2,7 +2,7 @@
 
 [逐項總盤點](packet-review-register.md) · [主規格](packet-protocol.md) · [啟動與轉服](packet-flows.md) · [玩法](packet-gameplay.md) · [對戰生命週期](packet-match-lifecycle.md) · [UDP 專項覆核](packet-udp-review.md)
 
-**結論：這份 PE 的基本編解碼及部分 Client 分支可重現；實際 TW 連線設定與雙端行為尚未閉合，[Server 開工門檻](packet-review-register.md#server-implementation-gate)仍未通過。** 這次用反編譯查呼叫與資料來源、用 PE 指令／vtable 核對型別和分派，再用 Unicorn 執行可隔離的原生路徑。這些方法都基於同一份 Client，不能替代獨立的合法雙向樣本；測試沒有啟動完整 Client，也沒有連線。
+**結論：這份 PE 的基本編解碼及部分 Client 分支可重現；實際 TW 連線設定與雙端行為尚未閉合；[Server 開工門檻](packet-review-register.md#server-implementation-gate)已由需求方裁定通過（`server/` 實作中），雙端行為仍未閉合。** 這次用反編譯查呼叫與資料來源、用 PE 指令／vtable 核對型別和分派，再用 Unicorn 執行可隔離的原生路徑。這些方法都基於同一份 Client，不能替代獨立的合法雙向樣本；測試沒有啟動完整 Client，也沒有連線。
 
 ## 1. 優先盤點：哪些已知，哪些仍卡住
 

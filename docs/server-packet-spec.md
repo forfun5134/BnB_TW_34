@@ -3,7 +3,7 @@
 <a id="server-spec-scope"></a>
 ## 0. 目的、技術棧與判讀法
 
-本文件把 81 輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C120）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清（判定見 §9）。
+本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C120）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
 
 - **證據等級**沿用[總表](packet-review-register.md)：【原生】＝原生指令在 fixture 內執行且可重跑；【靜態】＝僅 PE／C 讀出；【外部】＝無獨立雙端證據。
 - **判定詞**沿用既有詞彙：本機效果／無匹配／已知 no-op／未知證據／未實作交付。
@@ -103,9 +103,26 @@
 | UDP relay 封裝轉換、peer 應答、選路、重送 | E08 | **UDP 必需** | 直連先做；relay 轉換自訂（client 已知兩側形狀） |
 | 私有枚舉語意／未識別功能 | E09 | 語意補完 | 不阻擋骨架 |
 
+上表各項自開工起已於 `server/` 以【Server 決定】註解逐項落地（本輪狀態見 §10）；一經選定即為此部署的協定語意，官方對照仍待雙端證據。
+
 <a id="server-spec-cosmetic"></a>
 ## 9. 業務欄位名缺口（不阻擋實作）與門檻判定
 
 - 欄位**形狀**已全數驗證（families：u8/u16/u32/str/blob/key/idx/packed）；缺的只是業務**名稱**與部分值域（L06／L09／L12／L13、U05／U07／U12 殘餘）——實作以形狀＋行為為準即可，名稱列於程式註解待對照真實版。
 - 資料面（SQLite）實體：帳號／角色（Login 3/4）、頻道（SelectServer 5/12/7）、房間與準備（Prepare 94–126）、賽季與 Quest 表（78/79/10）、結算與道具（151；規則＝E07 決定）。
-- **門檻判定（對齊總表「Server 開工門檻」方法論）**：「絕大部分」不以已結案 ID／writer site／reader 函式數為分母；分母＝[分派矩陣](packet-dispatch-ledger.md)（方向×transport×stage×opcode 軸逐格語意狀態）。本輪已建矩陣骨架（機器生成、逐格行為狀態）；subtype 語意與業務欄名部分收斂（C69–C71：113／118／56／226–234 具名＋全矩陣讀取簽章與具名掃描＋值域映射（17 全案 0–9、126 六值等）＋249 勘誤）；typed 後續包結構已結（C73：PUserInfoResult 604B 全欄位／PTimebombServer 兩欄制）；其餘仍未結（L09／L13 業務用途等；typed 兩層接手序已結＝General→Game→stage +184 必經順位）。**門檻尚未通過——矩陣語意狀態補齊後方可開工 Server 實作**；屆時以本文件為規格來源、以 §8 清單逐項作成設計決定並記錄。
+- **門檻判定（對齊總表「Server 開工門檻」方法論）**：「絕大部分」不以已結案 ID／writer site／reader 函式數為分母；分母＝[分派矩陣](packet-dispatch-ledger.md)（方向×transport×stage×opcode 軸逐格語意狀態）。本輪已建矩陣骨架（機器生成、逐格行為狀態）；subtype 語意與業務欄名部分收斂（C69–C71：113／118／56／226–234 具名＋全矩陣讀取簽章與具名掃描＋值域映射（17 全案 0–9、126 六值等）＋249 勘誤）；typed 後續包結構已結（C73：PUserInfoResult 604B 全欄位／PTimebombServer 兩欄制）；其餘仍未結（L09／L13 業務用途等；typed 兩層接手序已結＝General→Game→stage +184 必經順位）。**門檻已由需求方裁定通過**（指令原文：「開始仔細寫個完整的Server，方案為 TypeScript 7.1 + Bun 1.4.5 + SQLite」）；本文件為規格來源，§8 清單已逐項作成設計決定並記錄於 `server/` 程式註解，實作狀態見 §10。
+
+<a id="server-spec-status"></a>
+## 10. 實作狀態（`server/` 專案）
+
+分層與驗證方式（每階段固定跑型別檢查、單元測試、四連線冒煙與[稽核電池](../tools/run_all_audits.py)×2 逐 byte）：
+
+| 層 | 內容 | 狀態 |
+|---|---|---|
+| `net/` | 幀外框（prefix／長度／frame XOR／CRC）、欄位 codec（u8/u16/u32/u64／str／blob）、E/D 替換表 | 完成（原生 codec 驗證組） |
+| `protocol/` | 每封包族 codec：connect、login、channel、select、udp、room（大廳＋Prepare）、prepare（Ready/Start/地圖/host ops/離房） | 完成 |
+| `server/` | 連線管線、opcode registry、handlers（session／room 兩組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
+| `db/` | SQLite DDL（帳號等表） | 完成 |
+| 遊戲層 | Game TCP／UDP gameplay、結算、房間清單、投票鏈 | **未實作**（缺遊戲規則與對端權威證據） |
+
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（60 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/地圖→host ops→離房全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。

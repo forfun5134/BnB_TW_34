@@ -19,7 +19,7 @@
 | `verify_udp_transport` | 兩種原生 reader（`0x71F110`／`0x6755B5`）佇列與 dequeue、TX framer `0x71E510`、manager 拆封、直連／relay 同時送、control builders、adapter 優先與 control 延後 | 14 RX、4 TX、5 拆封案例 |
 | `verify_udp_gameplay` | `0x51BDDD` 全 65,536 opcode 軌跡、TX/RX 0–3、序號邊界、物件 prefix、cfg56 探針、物件尾 `+136/+140`、server-peer 狀態建包 | 65,536 routes＋分組邊界案例 |
 | `verify_udp_auxiliary_probe` | cfg25 raw probe 建送、重試邊界、cfg 收訊閘、`5CAF16` 三指令、兩個 Login override 四案例×2 表 | 6＋3＋8 組 |
-| `tools/audit_packet_inventory.py` | TX 454／RX 516 計數、162 條 PE edge、1,697 個相對連結、registry 段落計數 | 確定性輸出 |
+| `tools/audit_packet_inventory.py` | TX 454／RX 516 計數、162 條 PE edge、1,700 個相對連結、registry 段落計數 | 確定性輸出 |
 
 兩次全量執行（verifier＋inventory）輸出逐 byte 相同；`CA.exe`／`CA.exe.c` SHA256 不變（`f1128774…b14f`／`78786f2a…b2b3`）。
 
@@ -127,7 +127,7 @@ peer／Server 權威、真實選路、真實 probe 應答、relay 實際轉送�
 
 1. **面的閉合**：靜態清冊識別的 UDP 面——framing／佇列（2 readers＋1 framer）、peer manager（直連／relay／control／server-peer 三路徑）、adapter 分流、17 個 stage `+228` 槽、17 個同步物件 `+136/+140` 對、cfg25 控制、已定位 TCP 觸點——每面都有 F 編號與證據等級；沒有只列不查的面。
 2. **可做的都做完**：所有可離線執行的路徑已進 `tools/verify_packet_codecs.py`（含本輪新增的物件尾解碼／TX 鏡像、兩個 Login override、server-peer 狀態建包）；兩次全量輸出逐 byte 相同。RTTI／vtable 清冊（附錄 A）逐表列出，其中關鍵槽已由 verifier 直接斷言（從【靜態】升為【原生】斷言，不等於動態覆蓋全部呼叫端）。
-3. **不溢出的界線**：U01–U12 沒有一項被合成 fixture「測過就算」；差異保留項（F13）維持開放，F18 的「排序差異」已更正為誤讀（C27，原生回環）；三族「5」分開後不再有混淆風險。本表**不是**全域完成證明：未定位的路徑沒有分母，Server／雙端行為在通過 [E 表](packet-review-register.md#external-evidence) 驗收前一律未知；[Server 開工門檻](packet-review-register.md#server-implementation-gate)不受本表影響，仍未通過。四類未結項的總清冊見[全域盤點](packet-census.md)。
+3. **不溢出的界線**：U01–U12 沒有一項被合成 fixture「測過就算」；差異保留項（F13）維持開放，F18 的「排序差異」已更正為誤讀（C27，原生回環）；三族「5」分開後不再有混淆風險。本表**不是**全域完成證明：未定位的路徑沒有分母，Server／雙端行為在通過 [E 表](packet-review-register.md#external-evidence) 驗收前一律未知；[Server 開工門檻](packet-review-register.md#server-implementation-gate)不受本表影響，其狀態見該節（已裁定通過、驗收③未過）。四類未結項的總清冊見[全域盤點](packet-census.md)。
 
 ## 附錄 A：RTTI／vtable 清冊（【靜態】掃描；★＝verifier 已原生斷言——直接釘定位址或經 vtable 槽值釘定後原生執行，兩式同證）
 

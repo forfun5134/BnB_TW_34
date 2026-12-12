@@ -9,7 +9,7 @@
 | 順序 | 文件 | 一句話 |
 |---:|---|---|
 | 1 | [主規格 packet-protocol.md](packet-protocol.md) | 幀格式、prefix state、欄位 codec、CRC、分派外框——**一切的根** |
-| 2 | [覆核總表 packet-review-register.md](packet-review-register.md) | 144 項逐項狀態（C/L/E/N 四類）＋驗收三關 |
+| 2 | [覆核總表 packet-review-register.md](packet-review-register.md) | 146 項逐項狀態（C/L/E/N 四類）＋驗收三關 |
 | 3 | [全域盤點 packet-census.md](packet-census.md) | 未知／疑慮／硬編碼／缺失的總帳 |
 | 4 | [流程 packet-flows.md](packet-flows.md) | 啟動、登入、轉服、組態、頻道快取的生命週期 |
 | 5 | [分派矩陣 packet-dispatch-matrix.md](packet-dispatch-matrix.md) | 各 stage dispatcher 的 selector 表與語意 |
@@ -43,7 +43,7 @@
 |---|---|
 | `run_all_audits.py` | **電池**：10 項×2 逐 byte＋verify-groups＋PINNED |
 | `audit_doc_claims.py` | 29 式斷言（hex token/偏移/計數/★）＋citations |
-| `audit_doc_addresses.md` → `.py` | VA/行號可解析性（幽靈地址防護） |
+| `audit_doc_addresses.py` | VA/行號可解析性（幽靈地址防護） |
 | `audit_doc_offsets.py` | 結構偏移常數 |
 | `audit_doc_structure.py` | ID universe、F 列、fragment anchors |
 | `audit_c_links.py` | `sub_<addr>` 連結與 C 範圍（"118"/144） |
@@ -59,14 +59,13 @@
 
 ```
 server/src/
-├── index.ts            # 薄入口：config + db + listen
+├── index.ts            # 薄入口：config + db + listen + 斷線離房
 ├── config.ts           # TW profile（port 3838、version 34）
 ├── net/                # 純 codec：crc / frameXor / fieldCodec / framing / prefix
 ├── assets/edtables.ts  # E/D 替換表（PE VA 0x8CE480/0x8CF480，16×256）
-├── protocol/           # 每封包族 codec（connect 起）
-├── server/             # connection 管線 + opcode router
-├── db/schema.ts        # SQLite DDL
-└── game/               # （待建）session/channel/room/stage
+├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare
+├── server/             # connection 管線、registry 分派、handlers（session/room）、rooms、udp
+└── db/schema.ts        # SQLite DDL
 ```
 
-驗證：`cd server && bun test`（codec 24 組）＋`bunx tsc --noEmit`＋冒煙 Connect 握手。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（60 tests）＋四連線冒煙（登入→房間→Prepare→host ops→離房）＋`python3 tools/run_all_audits.py` 電池×2。
