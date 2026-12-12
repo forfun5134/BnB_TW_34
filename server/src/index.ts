@@ -3,7 +3,7 @@
 import { DB_PATH, PORT, VERSION } from './config';
 import { openDb } from './db/schema';
 import { Connection } from './server/connection';
-import { route } from './server/router';
+import { route, sendConnect0 } from './server/router';
 
 const db = openDb(DB_PATH);
 const row = db.query('SELECT count(*) AS c FROM accounts').get() as { c: number };
@@ -14,7 +14,8 @@ Bun.listen({
   port: PORT,
   socket: {
     open(socket) {
-      const conn = new Connection(socket as unknown as Bun.Socket, route);
+      // server speaks first: Connect 0 with version + prefix seed (flows §1)
+      const conn = new Connection(socket as unknown as Bun.Socket, route, sendConnect0);
       (socket as unknown as { conn?: Connection }).conn = conn;
     },
     data(socket, data) {

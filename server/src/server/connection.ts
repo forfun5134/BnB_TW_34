@@ -20,7 +20,10 @@ export class Connection {
   constructor(
     private readonly socket: Bun.Socket,
     private readonly onPacket: PacketHandler,
-  ) {}
+    onOpen?: (conn: Connection) => void,
+  ) {
+    onOpen?.(this);
+  }
 
   /** Feed raw socket bytes; complete frames are drained synchronously. */
   push(data: Uint8Array): void {

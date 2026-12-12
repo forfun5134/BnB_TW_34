@@ -31,8 +31,8 @@ HDR_RE = re.compile(r"^\s*//----- \(0*([0-9A-Fa-f]{5,8})\)")
 LABEL_ADDR_RE = re.compile(r"0x([0-9A-Fa-f]{5,8})|(?<![0-9A-Za-z_+#.\-])([0-9A-Fa-f]{6,8})(?![0-9A-Za-z_])")
 
 # Current register totals (packet-review-register.md) for the stale-total scan.
-CURRENT_RANGE_LAST = "118"    # docs cite ranges "C01–C118"
-CURRENT_TOTAL = 144
+CURRENT_RANGE_LAST = "119"    # docs cite ranges "C01–C119"
+CURRENT_TOTAL = 145
 STALE_RANGE_RE = re.compile(r"C01–C(\d+)")
 STALE_TOTAL_RE = re.compile(r"共\s*(\d+)\s*條審核事項")
 STALE_MAIN_RE = re.compile(r"主項總數\s*\*\*(\d+)\*\*")
