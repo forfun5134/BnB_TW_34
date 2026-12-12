@@ -1,0 +1,15 @@
+{
+  "name": "bnb-tw34-server",
+  "version": "0.1.0",
+  "description": "BnB TW34 server — TypeScript 7.1 + Bun 1.4.5 + SQLite (offline-evidence protocol implementation)",
+  "type": "module",
+  "scripts": {
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "beta"
+  }
+}
