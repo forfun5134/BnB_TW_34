@@ -22,10 +22,20 @@ export interface Room {
   /** current map (C→S 86 → S→C 111). */
   mapProperty: number;
   mapIndex: number;
+  /** slot open/close per slot 0..7 (C→S 90 flags bit0 → S→C 109; 【Server 決定】init all open). */
+  slotOpen: boolean[];
 }
 
 const rooms = new Map<number, Room>();
 let nextKey = 1;
+let nextPlayerKey = 0x100;
+
+/** Stable per-membership playerKey (103 carries it; 104/91 compare the full u32 —
+ *  【Server 決定】one key per room membership, assigned at create/join). */
+function assignPlayerKey(conn: Connection): number {
+  conn.roomPlayerKey = (nextPlayerKey++ & 0xffffffff) >>> 0;
+  return conn.roomPlayerKey;
+}
 
 export function createRoom(value: number, owner: Connection): Room {
   const key = nextKey++ & 0xffff;
@@ -34,9 +44,11 @@ export function createRoom(value: number, owner: Connection): Room {
     roomOption: 0, roomType: 0, members: new Set([owner]), slots: new Map([[owner, 0]]),
     bits: new Map([[owner, [0x03, 0, 0] as [number, number, number]]]),
     mapProperty: 0, mapIndex: 0,
+    slotOpen: [true, true, true, true, true, true, true, true],
   };
   rooms.set(key, room);
   owner.roomKey = key;
+  assignPlayerKey(owner);
   console.log(`[room] created key=${key} value=0x${value.toString(16)} owner=${owner.accountId ?? '?'}`);
   return room;
 }
@@ -48,14 +60,63 @@ export function joinRoom(key: number, value: number, password: string): { room: 
   return { room };
 }
 
-/** Assign the next free slot (0..7 — room detail scans 8 slots). */
+/** Assign the next free AND open slot (0..7 — room detail scans 8 slots).
+ *  【Server 決定】closed slots (C→S 90) are skipped; room-full has no evidenced
+ *  error code, so the legacy fallback (slot 7) is kept. */
 export function assignSlot(room: Room, conn: Connection): number {
   const used = new Set(room.slots.values());
   let slot = 0;
-  while (used.has(slot) && slot < 7) slot++;
+  while (slot < 8 && (used.has(slot) || !room.slotOpen[slot])) slot++;
+  if (slot >= 8) slot = 7; // room-full handling = unevidenced; legacy fallback
   room.slots.set(conn, slot);
   room.bits.set(conn, [slot === 0 ? 0x03 : 0x01, 0, 0]);
+  assignPlayerKey(conn);
   return slot;
+}
+
+/** Host = slot 0 occupant (master bit 0x02 rides with slot 0 — r88 bits model;
+ *  62C6C5 client check reads the master bit of the local slot). */
+export function isHost(room: Room, conn: Connection): boolean {
+  return room.slots.get(conn) === 0;
+}
+
+/** C→S 90: set slot open state (flags bit0) and mirror into the occupant's slotBits[0]. */
+export function setSlotOpen(room: Room, roomSlot: number, flags: number): void {
+  const open = (flags & 1) === 1;
+  room.slotOpen[roomSlot] = open;
+  for (const [member, slot] of room.slots) {
+    if (slot === roomSlot) {
+      const bits = room.bits.get(member);
+      if (bits) bits[0] = open ? bits[0] | 1 : bits[0] & ~1;
+    }
+  }
+}
+
+/** Remove a member (C→S 78 or socket close). Destroys the room when empty.
+ *  Returns what S→C 104 needs: the freed slot and the member's stable playerKey. */
+export function removeMember(
+  room: Room, conn: Connection,
+): { slot: number; playerKey: number } | undefined {
+  const slot = room.slots.get(conn);
+  if (slot === undefined) return undefined;
+  const playerKey = conn.roomPlayerKey ?? 0;
+  room.members.delete(conn);
+  room.slots.delete(conn);
+  room.bits.delete(conn);
+  conn.roomKey = undefined;
+  conn.roomPlayerKey = undefined;
+  if (room.members.size === 0) {
+    rooms.delete(room.key);
+    console.log(`[room] destroyed key=${room.key} (empty)`);
+  }
+  return { slot, playerKey };
+}
+
+/** C→S 87/88 local player index → room slot. 【Server 決定】one player per connection
+ *  (login creates a single player), so only index 0 maps — to the sender's own slot. */
+export function localIndexToSlot(room: Room, conn: Connection, localIndex: number): number | undefined {
+  if (localIndex !== 0) return undefined;
+  return room.slots.get(conn);
 }
 
 /** Set/clear the ready field ((bits[0]>>2)&7 = 1/0) — 4FCF18 semantics. */

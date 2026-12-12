@@ -156,3 +156,78 @@ export function buildMapSync115(degree: Degree, m: MapSync115): Uint8Array {
   parts.push(writeScalar(0, 1, degree)); // hasEventData = 0 (Server decision)
   return concat(parts);
 }
+
+// ---------------------------------------------------------------------------
+// Host ops & leave — evidence: match-lifecycle §pending table (90/88/87 builders
+// 4F975D/4F9697/4F95F2), §104 (4D9BB1 read order), dispatch-matrix 107/108/109.
+// ---------------------------------------------------------------------------
+
+/** C→S `78` — leave room. 【證據】62F476: session reset then bodyless 78 (no fields). */
+export function decodeLeave78(body: Reader): number {
+  return body.remaining; // caller logs; body must be empty on the wire
+}
+
+/** C→S `87` — character-select nibble: `u8 (localPlayerIndex<<4 | selectionNibble)`
+ *  (builder 4F95F2: `a3 & 0xF | 16*a2`). */
+export function decodeCharSel87(body: Reader, degree: Degree): { localIndex: number; nibble: number } {
+  const packed = readScalar(body, 1, degree);
+  return { localIndex: (packed >> 4) & 0x0f, nibble: packed & 0x0f };
+}
+
+/** C→S `88` — selection: `u8 localPlayerIndex, u8 selection` (builder 4F9697). */
+export function decodeCharSel88(body: Reader, degree: Degree): { localIndex: number; selection: number } {
+  const localIndex = readScalar(body, 1, degree);
+  const selection = readScalar(body, 1, degree);
+  return { localIndex, selection };
+}
+
+/** C→S `90` — host slot open/close: `u8 (roomSlot<<4 | flags)` (builder 4F975D;
+ *  local optimistic applies flags bit0 to slotBits[0] bit0). */
+export function decodeSlotToggle90(body: Reader, degree: Degree): { roomSlot: number; flags: number } {
+  const packed = readScalar(body, 1, degree);
+  return { roomSlot: (packed >> 4) & 0x0f, flags: packed & 0x0f };
+}
+
+/** S→C `104` — remove player: `u8 slot, u32 playerKey, u8 kicked`
+ *  (handler 4D9BB1 read order u8→u32→u8; kicked 0 = LeaveSession, ≠0 = BannedBySuperChief). */
+export function buildRemovePlayer104(
+  degree: Degree, slot: number, playerKey: number, kicked: number,
+): Uint8Array {
+  return concat([
+    writeScalar(104, 2, degree), writeScalar(slot, 1, degree),
+    writeScalar(playerKey >>> 0, 4, degree), writeScalar(kicked, 1, degree),
+  ]);
+}
+
+/** S→C `107` — nibble update: `u8 (slot<<4|lowNibble), u8 attrB, u8 (otherSlot<<4|attrNibble)`
+ *  (handler 4FBE7D: byte2 → 62B617 slot+20 = slotAttrB; otherSlot 15 = documented no-op).
+ *  【Server 決定】C→S 87 carries no attr/second-slot → attrB = server slotAttrB (0),
+ *  otherSlot = 15 (skip second slot — the documented sentinel). */
+export function buildCharSel107(
+  degree: Degree, slot: number, nibble: number, attrB: number, otherSlot = 15, otherNibble = 0,
+): Uint8Array {
+  return concat([
+    writeScalar(107, 2, degree),
+    writeScalar(((slot & 0x0f) << 4) | (nibble & 0x0f), 1, degree),
+    writeScalar(attrB & 0xff, 1, degree),
+    writeScalar((((otherSlot & 0x0f) << 4) | (otherNibble & 0x0f)) & 0xff, 1, degree),
+  ]);
+}
+
+/** S→C `108` — selection update: `u8 slot, u8 selection, u8 trailing`
+ *  (handler 4FA757: selection → slotBits[1] low 6 bits; trailing read-unused). */
+export function buildCharSel108(degree: Degree, slot: number, selection: number, trailing = 0): Uint8Array {
+  return concat([
+    writeScalar(108, 2, degree), writeScalar(slot, 1, degree),
+    writeScalar(selection, 1, degree), writeScalar(trailing, 1, degree),
+  ]);
+}
+
+/** S→C `109` — slot open/close: `u8 (slot<<4 | flags)` (handler 4F9108: flags bit0 →
+ *  slotBits[0] bit0; host-only pending clear is client-side). */
+export function buildSlotToggle109(degree: Degree, roomSlot: number, flags: number): Uint8Array {
+  return concat([
+    writeScalar(109, 2, degree),
+    writeScalar((((roomSlot & 0x0f) << 4) | (flags & 0x0f)) & 0xff, 1, degree),
+  ]);
+}

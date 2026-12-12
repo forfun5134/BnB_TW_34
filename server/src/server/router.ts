@@ -22,14 +22,32 @@ import {
   decodePrepare83,
   type SetPlayer103,
 } from '../protocol/room';
-import { assignSlot, createRoom, getRoom, joinRoom, setReady } from './rooms';
 import {
+  assignSlot,
+  createRoom,
+  getRoom,
+  isHost,
+  joinRoom,
+  localIndexToSlot,
+  removeMember,
+  setReady,
+  setSlotOpen,
+} from './rooms';
+import {
+  buildCharSel107,
+  buildCharSel108,
   buildMapSync115,
   buildMapUpdate111,
+  buildRemovePlayer104,
+  buildSlotToggle109,
   buildSlotUpdate105,
   buildStartAck114,
+  decodeCharSel87,
+  decodeCharSel88,
+  decodeLeave78,
   decodeMapChange86,
   decodeReady85,
+  decodeSlotToggle90,
   decodeStart93,
 } from '../protocol/prepare';
 import { PORT, REDIRECT_IPV4, VERSION } from '../config';
@@ -140,22 +158,21 @@ onOpcode(150, (conn, _opcode, body) => {
 
 // --- room flow (Lobby 80/76 → 82/83 + Prepare 83/94 + snapshot 103) --------------
 
-let playerKeyCounter = 0x100;
-
 /** 【Server 決定】push S→C 103 for every member (spec L101: 快照制先做; official first
  *  packet after 82/83 = E06 external). Values: joinIndicator=0 (no JoinSession msg),
- *  slotBits=[open|master…], UserBody fields zeros + name=accountId, accessory empty. */
+ *  slotBits = current room state (stable playerKey per membership, r90), UserBody zeros
+ *  + name=accountId, accessory empty. */
 function buildMemberBody(room: import('./rooms').Room, member: Connection): SetPlayer103 {
   const slot = room.slots.get(member) ?? 0;
   return {
     slot,
-    playerKey: (playerKeyCounter++ & 0xffffffff) >>> 0,
+    playerKey: member.roomPlayerKey ?? 0,
     joinIndicator: 0,
     slotAttrA: 0,
     slotAttrB: 0,
     unassignedByte: 0,
     extra: null,
-    slotBits: [slot === 0 ? 0x03 : 0x01, 0, 0], // bit0 open, bit1 master(owner=slot0)
+    slotBits: room.bits.get(member) ?? [slot === 0 ? 0x03 : 0x01, 0, 0],
     user: {
       name: member.accountId ?? '',
       fields: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -283,6 +300,75 @@ onOpcode(86, (conn, _opcode, body) => {
   const msg = buildMapUpdate111(conn.txDegree, req.mapProperty, req.mapIndex);
   for (const member of room.members) member.send(msg);
   console.log(`[room] mapchange 86 prop=0x${req.mapProperty.toString(16)} idx=${req.mapIndex} → 111 × ${room.members.size}`);
+});
+
+/** Leave path shared by C→S 78 and socket close: remove member, broadcast S→C 104
+ *  (`u8 slot, u32 key, u8 kicked=0` = LeaveSession) to the REMAINING members
+ *  (the leaver resets locally before sending 78 — evidence §離房). */
+export function leaveRoom(conn: Connection): void {
+  const room = getRoom(conn.roomKey);
+  if (!room) return;
+  const removed = removeMember(room, conn);
+  if (!removed) return;
+  const msg = buildRemovePlayer104(conn.txDegree, removed.slot, removed.playerKey, 0);
+  for (const member of room.members) member.send(msg);
+  console.log(
+    `[room] leave key=${room.key} slot=${removed.slot} key=0x${removed.playerKey.toString(16)} → 104 × ${room.members.size}`,
+  );
+}
+
+/** C→S `78` — leave room, bodyless (62F476: session reset then opcode 78, no fields). */
+onOpcode(78, (conn, _opcode, body) => {
+  const rem = decodeLeave78(body);
+  if (rem !== 0) console.log(`[room] leave 78 with ${rem} trailing byte(s)`);
+  leaveRoom(conn);
+});
+
+/** C→S `87` — character-select nibble (any member with a local slot mapping).
+ *  → S→C 107 to all: byte1 = mapped room slot, byte2 = slotAttrB (0), byte3 = 0xF0
+ *  (otherSlot 15 = documented no second-slot update). */
+onOpcode(87, (conn, _opcode, body) => {
+  const req = decodeCharSel87(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] charsel 87 without room — ignored'); return; }
+  const slot = localIndexToSlot(room, conn, req.localIndex);
+  if (slot === undefined) {
+    console.log(`[room] charsel 87 localIndex=${req.localIndex} unmapped — ignored`); return;
+  }
+  const msg = buildCharSel107(conn.txDegree, slot, req.nibble, 0);
+  for (const member of room.members) member.send(msg);
+  console.log(`[room] charsel 87 slot=${slot} nibble=${req.nibble} → 107 × ${room.members.size}`);
+});
+
+/** C→S `88` — selection (local index → room slot; selection → slotBits[1] low 6 bits).
+ *  → S→C 108 to all (`u8 slot, u8 selection, u8 trailing=0`). */
+onOpcode(88, (conn, _opcode, body) => {
+  const req = decodeCharSel88(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] charsel 88 without room — ignored'); return; }
+  const slot = localIndexToSlot(room, conn, req.localIndex);
+  if (slot === undefined) {
+    console.log(`[room] charsel 88 localIndex=${req.localIndex} unmapped — ignored`); return;
+  }
+  const bits = room.bits.get(conn);
+  if (bits) bits[1] = (bits[1] & ~0x3f) | (req.selection & 0x3f);
+  const msg = buildCharSel108(conn.txDegree, slot, req.selection, 0);
+  for (const member of room.members) member.send(msg);
+  console.log(`[room] charsel 88 slot=${slot} selection=${req.selection} → 108 × ${room.members.size}`);
+});
+
+/** C→S `90` — host slot open/close (host = slot 0). flags bit0 → slot state;
+ *  → S→C 109 to all (echo packed byte; host-only pending clear is client-side). */
+onOpcode(90, (conn, _opcode, body) => {
+  const req = decodeSlotToggle90(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] slottoggle 90 without room — ignored'); return; }
+  if (!isHost(room, conn)) { console.log('[room] slottoggle 90 from non-host — ignored'); return; }
+  if (req.roomSlot > 7) { console.log(`[room] slottoggle 90 slot=${req.roomSlot} out of range — ignored`); return; }
+  setSlotOpen(room, req.roomSlot, req.flags);
+  const msg = buildSlotToggle109(conn.txDegree, req.roomSlot, req.flags);
+  for (const member of room.members) member.send(msg);
+  console.log(`[room] slottoggle 90 slot=${req.roomSlot} flags=0x${req.flags.toString(16)} → 109 × ${room.members.size}`);
 });
 
 import type { Database } from 'bun:sqlite';

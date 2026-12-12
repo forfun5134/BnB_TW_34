@@ -3,7 +3,7 @@
 import { DB_PATH, PORT, VERSION } from './config';
 import { openDb } from './db/schema';
 import { Connection } from './server/connection';
-import { bindDb, bindUdp, route, sendConnect0 } from './server/router';
+import { bindDb, bindUdp, leaveRoom, route, sendConnect0 } from './server/router';
 import { startUdp } from './server/udp';
 
 const db = openDb(DB_PATH);
@@ -24,7 +24,11 @@ Bun.listen({
       (socket as unknown as { conn?: Connection }).conn?.push(data);
     },
     close(socket) {
-      (socket as unknown as { conn?: Connection }).conn?.close();
+      const conn = (socket as unknown as { conn?: Connection }).conn;
+      if (conn) {
+        leaveRoom(conn); // socket drop = same removal as C→S 78 (S→C 104 to the rest)
+        conn.close();
+      }
     },
     error(_socket, err) {
       console.error('[socket]', err);

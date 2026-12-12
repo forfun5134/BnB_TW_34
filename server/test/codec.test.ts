@@ -39,12 +39,20 @@ import {
   type SetPlayer103,
 } from '../src/protocol/room';
 import {
+  buildCharSel107,
+  buildCharSel108,
   buildMapSync115,
   buildMapUpdate111,
+  buildRemovePlayer104,
+  buildSlotToggle109,
   buildSlotUpdate105,
   buildStartAck114,
+  decodeCharSel87,
+  decodeCharSel88,
+  decodeLeave78,
   decodeMapChange86,
   decodeReady85,
+  decodeSlotToggle90,
   decodeStart93,
 } from '../src/protocol/prepare';
 
@@ -766,3 +774,106 @@ function decodeStr3Local(r: Reader, d: number): string {
   }
   return new TextDecoder().decode(out);
 }
+
+// --- Host ops & leave (87/88/90 → 107/108/109; 78 → 104) -----------------------
+
+function concatScalars(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+test('C→S 87/88/90 decode round-trips', () => {
+  // bodies are field-coded (u8 ^0x5A) — build via writeScalar like the client does
+  const r87 = new Reader(writeScalar(0x25, 1, 2)); // localIndex=2, nibble=5
+  expect(decodeCharSel87(r87, 2)).toEqual({ localIndex: 2, nibble: 5 });
+  expect(r87.remaining).toBe(0);
+
+  const r88 = new Reader(concatScalars([writeScalar(0, 1, 2), writeScalar(0x2a, 1, 2)]));
+  expect(decodeCharSel88(r88, 2)).toEqual({ localIndex: 0, selection: 0x2a });
+  expect(r88.remaining).toBe(0);
+
+  const r90 = new Reader(writeScalar(0x31, 1, 2)); // slot=3, flags=1 (open)
+  expect(decodeSlotToggle90(r90, 2)).toEqual({ roomSlot: 3, flags: 1 });
+  expect(r90.remaining).toBe(0);
+
+  const r78 = new Reader(new Uint8Array(0));
+  expect(decodeLeave78(r78)).toBe(0);
+});
+
+test('S→C 107/108/109/104 build parses back', () => {
+  const a = buildCharSel107(3, 0, 5, 0); // slot0 nibble5, attrB=0, otherSlot=15
+  const r1 = new Reader(a);
+  expect(readScalar(r1, 2, 3)).toBe(107);
+  expect(readScalar(r1, 1, 3)).toBe(0x05); // slot0<<4 | nibble5
+  expect(readScalar(r1, 1, 3)).toBe(0); // attrB
+  expect(readScalar(r1, 1, 3)).toBe(0xf0); // otherSlot 15 = no-op sentinel
+  expect(r1.remaining).toBe(0);
+
+  const b = buildCharSel108(3, 1, 0x2a, 0);
+  const r2 = new Reader(b);
+  expect(readScalar(r2, 2, 3)).toBe(108);
+  expect(readScalar(r2, 1, 3)).toBe(1);
+  expect(readScalar(r2, 1, 3)).toBe(0x2a);
+  expect(readScalar(r2, 1, 3)).toBe(0);
+  expect(r2.remaining).toBe(0);
+
+  const c = buildSlotToggle109(3, 3, 0);
+  const r3 = new Reader(c);
+  expect(readScalar(r3, 2, 3)).toBe(109);
+  expect(readScalar(r3, 1, 3)).toBe(0x30); // slot3<<4 | flags0
+  expect(r3.remaining).toBe(0);
+
+  const d = buildRemovePlayer104(3, 1, 0x101, 0);
+  const r4 = new Reader(d);
+  expect(readScalar(r4, 2, 3)).toBe(104);
+  expect(readScalar(r4, 1, 3)).toBe(1); // slot
+  expect(readScalar(r4, 4, 3)).toBe(0x101); // playerKey
+  expect(readScalar(r4, 1, 3)).toBe(0); // kicked = LeaveSession
+  expect(r4.remaining).toBe(0);
+});
+
+test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecycle', async () => {
+  const { createRoom, joinRoom, assignSlot, removeMember, isHost, setSlotOpen, getRoom } =
+    await import('../src/server/rooms');
+  const { Connection } = await import('../src/server/connection');
+  // minimal fake sockets (never used — we do not send)
+  const fake = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
+  const a = new Connection(fake(), () => {}, undefined as never);
+  const b = new Connection(fake(), () => {}, undefined as never);
+  const room = createRoom(0x1234, a);
+  expect(room.slotOpen.every(Boolean)).toBe(true);
+  expect(a.roomPlayerKey).toBe(0x100); // stable key at create
+  expect(isHost(room, a)).toBe(true);
+
+  const j = joinRoom(room.key, 0x1234, '');
+  expect('room' in j).toBe(true);
+  if ('room' in j) {
+    const slot = assignSlot(j.room, b);
+    expect(slot).toBe(1);
+    expect(b.roomPlayerKey).toBe(0x101);
+    expect(isHost(j.room, b)).toBe(false);
+
+    // host closes slot 2 (empty) → assignSlot skips it
+    setSlotOpen(j.room, 2, 0);
+    expect(j.room.slotOpen[2]).toBe(false);
+    const c = new Connection(fake(), () => {}, undefined as never);
+    expect(assignSlot(j.room, c)).toBe(3); // slot2 closed → next free open = 3
+    const cKey = c.roomPlayerKey;
+    // reopen + remove c → later joins reuse open slots
+    setSlotOpen(j.room, 2, 1);
+    const gone = removeMember(j.room, c);
+    expect(gone).toEqual({ slot: 3, playerKey: cKey });
+    expect(c.roomPlayerKey).toBeUndefined();
+    expect(c.roomKey).toBeUndefined();
+    expect(getRoom(room.key)).toBeDefined();
+
+    // remove everyone → room destroyed
+    removeMember(j.room, b);
+
+    const last = removeMember(j.room, a);
+    expect(last?.slot).toBe(0);
+    expect(getRoom(room.key)).toBeUndefined();
+  }
+});

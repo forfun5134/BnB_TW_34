@@ -18,6 +18,8 @@ export class Connection {
   /** Session state (set at login / C→S 6 redirect / room join). */
   accountId: string | undefined;
   roomKey: number | undefined;
+  /** Stable playerKey for the current room membership (assigned at create/join; 104 compares it). */
+  roomPlayerKey: number | undefined;
 
   private rx = new Uint8Array(64 * 1024);
   private rxLen = 0;

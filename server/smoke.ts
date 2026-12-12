@@ -52,6 +52,18 @@ function makeStart93(): Uint8Array {
     writeScalar(0xabcdef, 4, 2), // stamp (no conditional tail)
   ]);
 }
+function makeCharSel87(nibble: number): Uint8Array {
+  return join([writeScalar(87, 2, 2), writeScalar((0 << 4) | (nibble & 0xf), 1, 2)]);
+}
+function makeCharSel88(selection: number): Uint8Array {
+  return join([writeScalar(88, 2, 2), writeScalar(0, 1, 2), writeScalar(selection, 1, 2)]);
+}
+function makeSlotToggle90(roomSlot: number, flags: number): Uint8Array {
+  return join([writeScalar(90, 2, 2), writeScalar(((roomSlot & 0xf) << 4) | (flags & 0xf), 1, 2)]);
+}
+function makeLeave78(): Uint8Array {
+  return join([writeScalar(78, 2, 2)]);
+}
 function makeMapChange86(): Uint8Array {
   return join([writeScalar(86, 2, 2), writeScalar(0x55, 2, 2), writeScalar(3, 4, 2)]);
 }
@@ -185,6 +197,20 @@ class Peer {
         const name = new TextDecoder().decode(dec);
         this.seen.snapshotSlots.push(slot);
         this.seen.notes.push(`setplayer103 slot=${slot} key=0x${pkey.toString(16)} joinInd=${ji} name="${name}"`);
+      } else if (opcode === 104) {
+        const slot = readScalar(r, 1, 3);
+        const pkey = readScalar(r, 4, 3);
+        const kicked = readScalar(r, 1, 3);
+        this.seen.notes.push(`remove104 slot=${slot} key=0x${pkey.toString(16)} kicked=${kicked} rem=${r.remaining}`);
+      } else if (opcode === 107) {
+        const b1 = readScalar(r, 1, 3), attrB = readScalar(r, 1, 3), b3 = readScalar(r, 1, 3);
+        this.seen.notes.push(`charsel107 slot=${b1 >> 4} nibble=${b1 & 0xf} attrB=${attrB} other=${b3 >> 4} rem=${r.remaining}`);
+      } else if (opcode === 108) {
+        const slot = readScalar(r, 1, 3), sel = readScalar(r, 1, 3), tr = readScalar(r, 1, 3);
+        this.seen.notes.push(`charsel108 slot=${slot} selection=${sel} trailing=${tr} rem=${r.remaining}`);
+      } else if (opcode === 109) {
+        const b = readScalar(r, 1, 3);
+        this.seen.notes.push(`slottoggle109 slot=${b >> 4} flags=0x${(b & 0xf).toString(16)} rem=${r.remaining}`);
       } else if (opcode === 105) {
         const slot = readScalar(r, 1, 3);
         const bits01 = readScalar(r, 2, 3);
@@ -378,15 +404,28 @@ async function run(): Promise<void> {
   c2.send(c2sock, makeMapChange86());
   await Bun.sleep(250);
   console.log('C2 after control:', c2.seen.opcodes.join(','));
-  console.log('C2 ctrl notes:', c2.seen.notes.slice(-4).join(' | '));
+  // host ops: 87 → 107, 88 → 108, 90 (host) → 109 — all broadcast
+  c2.send(c2sock, makeCharSel87(5));
+  await Bun.sleep(200);
+  c2.send(c2sock, makeCharSel88(0x2a));
+  await Bun.sleep(200);
+  c2.send(c2sock, makeSlotToggle90(2, 0)); // host closes empty slot 2
+  await Bun.sleep(250);
+  console.log('C2 after hostops:', c2.seen.opcodes.join(','));
+  // C4 leaves with bodyless 78 → S→C 104 to the remaining member (C2 only)
+  c4.send(c4sock, makeLeave78());
+  await Bun.sleep(250);
+  console.log('C2 after leave:', c2.seen.opcodes.join(','));
+  console.log('C4 after leave:', c4.seen.opcodes.join(','));
+  console.log('C2 ctrl notes:', c2.seen.notes.slice(-7).join(' | '));
   console.log('C4 ctrl notes:', c4.seen.notes.slice(-4).join(' | '));
   c2sock.end();
   c4sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13,82,103,94,103,105,114,115,111';
+  const expect2 = '0,13,82,103,94,103,105,114,115,111,107,108,109,104';
   const expect3 = '0,4,10,7';
-  const expect4 = '0,13,83,103,103,105,114,115,111';
+  const expect4 = '0,13,83,103,103,105,114,115,111,107,108,109';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;
