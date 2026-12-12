@@ -6,6 +6,7 @@
 // −1/−2 = special status — client does NOT enter extension/seed setters.
 // prefixSeed → socket vtable+32 (724E90); prefix formula uses its low byte as s.
 // C→S response fields beyond u8 opcode are pending live sample (E01) → 【Server 決定】minimal accept.
+import { flag } from '../config';
 import { encodeString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
 
 export interface ConnectRequest {
@@ -28,11 +29,12 @@ export function buildConnectOk(version: number, prefixSeed: number, serverText =
     writeScalar(prefixSeed, 4, 0), // prefixSeed u32 (low byte becomes s)
     encodeString(serverText, 0), // serverText str
     Uint8Array.of(1), // hasExtension = 1 → tail follows
-    // extension (flag(4) gates the u8 a,b,c,d tail — TW profile has flag 4 → present)
+    // extension: u8 lead (read, unused) + str extensionText + u32 dynamicAssetState
+    // + [flag(4): u8 a,b,c,d] — TW region=8 → flag(4)=0 → tail ABSENT (flows extension order)
     Uint8Array.of(0), // extensionLead (read, unused)
     encodeString('', 0), // extensionText
     writeScalar(0, 4, 0), // dynamicAssetState
-    Uint8Array.of(0, 0, 0, 0), // flag(4): u8 a,b,c,d
+    ...(flag(4) ? [Uint8Array.of(0, 0, 0, 0)] : []), // flag(4): u8 a,b,c,d
   ]);
 }
 

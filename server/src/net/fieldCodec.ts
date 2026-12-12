@@ -1,6 +1,7 @@
 // Field codec — applied BEFORE frame XOR (protocol §2 欄位 codec 表).
 // degree 0: raw/BE; degree 1–3: scalar XOR masks, still written BE.
 // Cross-asserted by tools/verify_packet_codecs.py against native 0x720A40.. / 0x7228C0..
+import { frameXorDecode, frameXorEncode } from './frameXor';
 
 export const FIELD_MASK = { 1: 0x5a, 2: 0xa569, 4: 0x96ca5395, 8: 0x71b18589 } as const;
 
@@ -113,4 +114,23 @@ export function decodeString(r: Reader, degree: 0 | 1 | 2 | 3): string {
   const len = readScalar(r, 2, degree);
   const content = decodeBlob(r.take(len), degree);
   return new TextDecoder().decode(content);
+}
+
+/** keyed string (protocol §2: 720AF0/723720) — u16 byteLength (field codec) +
+ *  content transformed with frameXorEncode(content, key) EVEN at degree 0.
+ *  Login uses accountId key=0x11223344, password key=0x44332211. */
+export function encodeKeyedString(s: string, key: number, degree: 0 | 1 | 2 | 3): Uint8Array {
+  const raw = new TextEncoder().encode(s);
+  const len = writeScalar(raw.length, 2, degree);
+  const body = frameXorEncode(raw, key);
+  const out = new Uint8Array(len.length + body.length);
+  out.set(len, 0);
+  out.set(body, len.length);
+  return out;
+}
+
+export function decodeKeyedString(r: Reader, key: number, degree: 0 | 1 | 2 | 3): string {
+  const len = readScalar(r, 2, degree);
+  const body = r.take(len);
+  return new TextDecoder().decode(frameXorDecode(body, key));
 }

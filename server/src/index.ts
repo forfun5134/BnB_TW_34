@@ -3,9 +3,10 @@
 import { DB_PATH, PORT, VERSION } from './config';
 import { openDb } from './db/schema';
 import { Connection } from './server/connection';
-import { route, sendConnect0 } from './server/router';
+import { bindDb, route, sendConnect0 } from './server/router';
 
 const db = openDb(DB_PATH);
+bindDb(db);
 const row = db.query('SELECT count(*) AS c FROM accounts').get() as { c: number };
 console.log(`[db] ${DB_PATH} — ${row.c} account(s)`);
 

@@ -1,6 +1,6 @@
 # BnB TW 34：Packet 逆向筆記與相容性規格
 
-**這是從這一份 Client 建立的協定規格，不是完整 Server 規格。** 離線證據已覆蓋握手、一般 TCP、UDP 外框與遊戲子包，並追到啟動、登入、轉服、房間、對戰與結算 schema（C01–C119）。**Server 已依需求方裁定開工**（TypeScript 7.1＋Bun 1.4.5＋SQLite，見 `server/` 專案與 [`server/src/index.ts`](../server/src/index.ts)）：封包結構與語意面達「絕大部分」；E01–E09 遊戲規則與對端權威仍屬外部證據，文件不得宣稱其已確定。仍有許多欄位只能確認寬度、讀取次序或去向，不能宣稱業務語意、官方 Server 行為或覆蓋率已確定。
+**這是從這一份 Client 建立的協定規格，不是完整 Server 規格。** 離線證據已覆蓋握手、一般 TCP、UDP 外框與遊戲子包，並追到啟動、登入、轉服、房間、對戰與結算 schema（C01–C120）。**Server 已依需求方裁定開工**（TypeScript 7.1＋Bun 1.4.5＋SQLite，見 `server/` 專案與 [`server/src/index.ts`](../server/src/index.ts)）：封包結構與語意面達「絕大部分」；E01–E09 遊戲規則與對端權威仍屬外部證據，文件不得宣稱其已確定。仍有許多欄位只能確認寬度、讀取次序或去向，不能宣稱業務語意、官方 Server 行為或覆蓋率已確定。
 
 - [缺口、疑點與硬編碼覆核](packet-audit.md) · [逐項總盤點與驗收條件](packet-review-register.md)
 - [UDP 專項覆核：未知、疑慮、硬編碼與缺失盤點](packet-udp-review.md)

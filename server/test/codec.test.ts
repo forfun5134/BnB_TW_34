@@ -3,7 +3,8 @@ import { crc8, crc32 } from '../src/net/crc';
 import { frameXorDecode, frameXorEncode } from '../src/net/frameXor';
 import { buildFrame, parseFrame } from '../src/net/framing';
 import { PrefixState } from '../src/net/prefix';
-import { Reader, decodeBlob, decodeString, encodeBlob, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { Reader, decodeBlob, decodeKeyedString, decodeString, encodeBlob, encodeKeyedString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { buildLoginReply, parseLoginRequest } from '../src/protocol/login';
 import { dSub, eSub } from '../src/assets/edtables';
 
 const enc = new TextEncoder();
@@ -131,5 +132,55 @@ describe('frame build/parse roundtrip (all degrees × kinds)', () => {
   test('incomplete frame returns null', () => {
     const wire = buildFrame('base', 2, body, 0x77, 40);
     expect(parseFrame('base', 2, wire.subarray(0, wire.length - 1), 40)).toBeNull();
+  });
+});
+
+describe('keyed string + login (flows §3)', () => {
+  test('keyed string roundtrip both keys, degree 0 and 2', () => {
+    for (const degree of [0, 2] as const) {
+      for (const key of [0x11223344, 0x44332211]) {
+        const enc = encodeKeyedString('player_one', key, degree);
+        const r = new Reader(enc);
+        expect(decodeKeyedString(r, key, degree)).toBe('player_one');
+        expect(r.remaining).toBe(0);
+      }
+    }
+  });
+  test('keyed content differs from plain (transform applies even degree 0)', () => {
+    const keyed = encodeKeyedString('abcd', 0x11223344, 0);
+    const plain = encodeString('abcd', 0);
+    expect(Array.from(keyed.subarray(2))).not.toEqual(Array.from(plain.subarray(2)));
+  });
+  test('login request roundtrip (TW: flag2=0, flag4=0)', () => {
+    // build a C→S 2 body as the client would (degree 2)
+    const degree = 2 as const;
+    const parts = [
+      writeScalar(1, 1, degree), // playerCount
+      encodeKeyedString('tester', 0x11223344, degree),
+      encodeKeyedString('secret', 0x44332211, degree),
+      new Uint8Array(16), // clientEnvironment
+      writeScalar(0x01020304, 4, degree), // environmentCode
+      writeScalar(0x0a000001, 4, degree), // localIPv4
+    ];
+    let n = 0;
+    for (const p of parts) n += p.length;
+    const body = new Uint8Array(n);
+    let o = 0;
+    for (const p of parts) { body.set(p, o); o += p.length; }
+    const req = parseLoginRequest(new Reader(body), degree);
+    expect(req.players.length).toBe(1);
+    expect(req.players[0]!.accountId).toBe('tester');
+    expect(req.players[0]!.password).toBe('secret');
+    expect(req.environmentCode).toBe(0x01020304);
+    expect(req.localIPv4).toBe(0x0a000001);
+  });
+  test('login reply status 0 has no optA/optB (cfg5=0)', () => {
+    const body = buildLoginReply(0, 2);
+    // opcode u16 (masked) + status u8 = 3 bytes total
+    expect(body.length).toBe(3);
+    const r = new Reader(body);
+    expect(readScalar(r, 2, 2)).toBe(4); // opcode 4
+    expect(readScalar(r, 1, 2)).toBe(0); // status 0
+    expect(r.remaining).toBe(0);
   });
 });
