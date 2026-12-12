@@ -24,6 +24,19 @@ export interface Room {
   mapIndex: number;
   /** slot open/close per slot 0..7 (C→S 90 flags bit0 → S→C 109; 【Server 決定】init all open). */
   slotOpen: boolean[];
+  /** active ban/kick vote (C→S 91 → 112 → 92 → 113); null when none. */
+  vote: ActiveVote | null;
+}
+
+/** Active ban/kick vote. 【Server 決定】the requester auto-counts as agree=1 (their
+ *  initiation implies consent); every other non-target member must reply agree=1 —
+ *  unanimous, any decline fails immediately, no timeout (no evidenced timing). */
+export interface ActiveVote {
+  targetKey: number;
+  target: Connection;
+  requester: Connection;
+  /** members that still must reply (excludes target and requester). */
+  pending: Set<Connection>;
 }
 
 const rooms = new Map<number, Room>();
@@ -45,6 +58,7 @@ export function createRoom(value: number, owner: Connection): Room {
     bits: new Map([[owner, [0x03, 0, 0] as [number, number, number]]]),
     mapProperty: 0, mapIndex: 0,
     slotOpen: [true, true, true, true, true, true, true, true],
+    vote: null,
   };
   rooms.set(key, room);
   owner.roomKey = key;
@@ -131,4 +145,64 @@ export function setReady(room: Room, conn: Connection, ready: number): [number, 
 
 export function getRoom(key: number | undefined): Room | undefined {
   return key === undefined ? undefined : rooms.get(key);
+}
+
+// --- ban/kick vote (C→S 91/92 → S→C 112/113) ---------------------------------
+
+export type VoteStartResult =
+  | { error: 'active' | 'no-target' | 'self' }
+  | { vote: ActiveVote | null; target: Connection }; // vote=null → immediate pass
+
+/** C→S 91: open a vote. Host gate lives in the handler (client text path requires
+ *  the master bit); here we only validate target and membership. */
+export function startVote(
+  room: Room, requester: Connection, targetKey: number,
+): VoteStartResult {
+  if (room.vote) return { error: 'active' };
+  const target = [...room.members].find((m) => m.roomPlayerKey === targetKey);
+  if (!target) return { error: 'no-target' };
+  if (target === requester) return { error: 'self' };
+  const pending = new Set<Connection>();
+  for (const m of room.members) {
+    if (m !== target && m !== requester) pending.add(m);
+  }
+  if (pending.size === 0) {
+    // requester is the only voter besides the target → immediate pass, no 112 needed
+    return { vote: null, target };
+  }
+  const vote: ActiveVote = { targetKey, target, requester, pending };
+  room.vote = vote;
+  return { vote, target };
+}
+
+export type VoteCastResult =
+  | { outcome: 'ignored'; why: 'no-vote' | 'mismatch' | 'not-pending' }
+  | { outcome: 'pass' | 'fail'; vote: ActiveVote };
+
+/** C→S 92: count one reply. agree===1 counts as yes; anything else declines. */
+export function castVote(
+  room: Room, voter: Connection, targetKey: number, agree: number,
+): VoteCastResult {
+  const vote = room.vote;
+  if (!vote) return { outcome: 'ignored', why: 'no-vote' };
+  if (vote.targetKey !== targetKey) return { outcome: 'ignored', why: 'mismatch' };
+  if (!vote.pending.has(voter)) return { outcome: 'ignored', why: 'not-pending' };
+  if (agree !== 1) {
+    room.vote = null;
+    return { outcome: 'fail', vote };
+  }
+  vote.pending.delete(voter);
+  if (vote.pending.size === 0) {
+    room.vote = null;
+    return { outcome: 'pass', vote };
+  }
+  return { outcome: 'ignored', why: 'not-pending' }; // still waiting — not an error
+}
+
+/** Any membership change during a vote (leave/close) cancels it — 【Server 決定】. */
+export function cancelVote(room: Room, reason: string): boolean {
+  if (!room.vote) return false;
+  console.log(`[room] vote cancelled (${reason}) target=0x${room.vote.targetKey.toString(16)}`);
+  room.vote = null;
+  return true;
 }

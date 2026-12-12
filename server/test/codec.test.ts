@@ -39,6 +39,8 @@ import {
   type SetPlayer103,
 } from '../src/protocol/room';
 import {
+  buildBanPrompt112,
+  buildBanResult113,
   buildCharSel107,
   buildCharSel108,
   buildMapSync115,
@@ -49,7 +51,9 @@ import {
   buildStartAck114,
   decodeCharSel87,
   decodeCharSel88,
+  decodeKick91,
   decodeLeave78,
+  decodeVote92,
   decodeMapChange86,
   decodeReady85,
   decodeSlotToggle90,
@@ -876,4 +880,100 @@ test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecyc
     expect(last?.slot).toBe(0);
     expect(getRoom(room.key)).toBeUndefined();
   }
+});
+
+// --- Ban/kick vote (91/112/92/113) --------------------------------------------
+
+test('C→S 91/92 decode round-trips', () => {
+  const r91 = new Reader(concatScalars([
+    writeScalar(0xdeadbeef, 4, 2), writeScalar(1, 1, 2),
+  ]));
+  expect(decodeKick91(r91, 2)).toEqual({ targetKey: 0xdeadbeef, hasSuperChief: 1 });
+  expect(r91.remaining).toBe(0);
+
+  const r92 = new Reader(concatScalars([
+    writeScalar(0x101, 4, 2), writeScalar(0, 1, 2),
+  ]));
+  expect(decodeVote92(r92, 2)).toEqual({ targetKey: 0x101, agree: 0 });
+  expect(r92.remaining).toBe(0);
+});
+
+test('S→C 112/113 build parses back (str tail only for subtype 2/3/5)', () => {
+  const a = buildBanPrompt112(3, 0x101, 'player2');
+  const r1 = new Reader(a);
+  expect(readScalar(r1, 2, 3)).toBe(112);
+  expect(readScalar(r1, 4, 3)).toBe(0x101);
+  expect(decodeString(r1, 3)).toBe('player2');
+  expect(r1.remaining).toBe(0);
+
+  const b = buildBanResult113(3, 2, 'player2');
+  const r2 = new Reader(b);
+  expect(readScalar(r2, 2, 3)).toBe(113);
+  expect(readScalar(r2, 1, 3)).toBe(2);
+  expect(decodeString(r2, 3)).toBe('player2');
+  expect(r2.remaining).toBe(0);
+
+  const c = buildBanResult113(3, 0); // tail-less subtype
+  const r3 = new Reader(c);
+  expect(readScalar(r3, 2, 3)).toBe(113);
+  expect(readScalar(r3, 1, 3)).toBe(0);
+  expect(r3.remaining).toBe(0);
+});
+
+test('rooms vote state machine: pass/fail/errors/cancel', async () => {
+  const { createRoom, joinRoom, assignSlot, startVote, castVote, cancelVote, removeMember } =
+    await import('../src/server/rooms');
+  const { Connection } = await import('../src/server/connection');
+  const fake = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
+  const a = new Connection(fake(), () => {}, undefined as never);
+  const b = new Connection(fake(), () => {}, undefined as never);
+  const c = new Connection(fake(), () => {}, undefined as never);
+  const room = createRoom(1, a); // a = requester (host, slot0)
+  room.members.add(b);
+  assignSlot(room, b); // b = target
+  room.members.add(c);
+  assignSlot(room, c); // c = voter
+
+  const bKey = b.roomPlayerKey ?? 0;
+  const aKey = a.roomPlayerKey ?? 0;
+
+  // errors: self / unknown key / active
+  expect(startVote(room, a, aKey)).toEqual({ error: 'self' });
+  expect(startVote(room, a, 0x777)).toEqual({ error: 'no-target' });
+  const s1 = startVote(room, a, bKey);
+  expect('error' in s1).toBe(false);
+  if (!('error' in s1)) {
+    expect(s1.vote).not.toBeNull(); // c must still reply
+    // double-start blocked
+    expect(startVote(room, a, bKey)).toEqual({ error: 'active' });
+    // wrong key / non-pending voter ignored
+    expect(castVote(room, a, bKey, 1)).toEqual({ outcome: 'ignored', why: 'not-pending' }); // requester auto-agreed
+    expect(castVote(room, b, bKey, 1)).toEqual({ outcome: 'ignored', why: 'not-pending' }); // target not a voter
+    expect(castVote(room, c, 0x999, 1)).toEqual({ outcome: 'ignored', why: 'mismatch' });
+    // decline → fail
+    expect(castVote(room, c, bKey, 0)).toEqual({ outcome: 'fail', vote: s1.vote });
+    expect(room.vote).toBeNull();
+  }
+
+  // second round: agree → pass
+  const s2 = startVote(room, a, bKey);
+  expect('error' in s2).toBe(false);
+  if (!('error' in s2) && s2.vote) {
+    const mid = castVote(room, c, bKey, 1);
+    expect(mid).toEqual({ outcome: 'pass', vote: s2.vote });
+    expect(room.vote).toBeNull();
+  }
+
+  // cancel on leave
+  const s3 = startVote(room, a, bKey);
+  expect('error' in s3).toBe(false);
+  expect(cancelVote(room, 'test')).toBe(true);
+  expect(room.vote).toBeNull();
+  expect(cancelVote(room, 'test')).toBe(false); // nothing to cancel
+
+  // two-member room: requester + target only → immediate pass (vote === null)
+  removeMember(room, c);
+  const s4 = startVote(room, a, bKey);
+  expect('error' in s4).toBe(false);
+  if (!('error' in s4)) expect(s4.vote).toBeNull();
 });

@@ -15,6 +15,8 @@ import {
 } from '../../protocol/room';
 import {
   assignSlot,
+  cancelVote,
+  castVote,
   createRoom,
   getRoom,
   isHost,
@@ -23,6 +25,7 @@ import {
   removeMember,
   setReady,
   setSlotOpen,
+  startVote,
   type Room,
 } from '../rooms';
 import {
@@ -34,9 +37,13 @@ import {
   buildSlotToggle109,
   buildSlotUpdate105,
   buildStartAck114,
+  buildBanPrompt112,
+  buildBanResult113,
   decodeCharSel87,
   decodeCharSel88,
+  decodeKick91,
   decodeLeave78,
+  decodeVote92,
   decodeMapChange86,
   decodeReady85,
   decodeSlotToggle90,
@@ -208,6 +215,7 @@ onOpcode(86, (conn, _opcode, body) => {
 export function leaveRoom(conn: Connection): void {
   const room = getRoom(conn.roomKey);
   if (!room) return;
+  cancelVote(room, 'member-left'); // any membership change cancels an active vote
   const removed = removeMember(room, conn);
   if (!removed) return;
   const msg = buildRemovePlayer104(conn.txDegree, removed.slot, removed.playerKey, 0);
@@ -269,4 +277,72 @@ onOpcode(90, (conn, _opcode, body) => {
   const msg = buildSlotToggle109(conn.txDegree, req.roomSlot, req.flags);
   for (const member of room.members) member.send(msg);
   console.log(`[room] slottoggle 90 slot=${req.roomSlot} flags=0x${req.flags.toString(16)} → 109 × ${room.members.size}`);
+});
+
+// --- ban/kick vote (91 → 112 → 92 → 113 [+ 104]) ------------------------------
+
+/** Pass: 113 subtype 2 to everyone except the target, then 104 (kicked=1) to the
+ *  remaining members AND the removed target. 【Server 決定】order 113→104
+ *  (match-lifecycle: the order is not evidenced; 113 alone never removes). */
+function banPass(room: Room, target: Connection): void {
+  const name = target.accountId ?? '';
+  const targetKey = target.roomPlayerKey ?? 0;
+  const result113 = buildBanResult113(3, 2, name);
+  for (const member of room.members) {
+    if (member !== target) member.send(result113);
+  }
+  const removed = removeMember(room, target);
+  if (!removed) return;
+  const msg104 = buildRemovePlayer104(3, removed.slot, removed.playerKey, 1); // kicked=1 → BannedBySuperChief path
+  for (const member of room.members) member.send(msg104);
+  if (target.isOpen) target.send(msg104);
+  console.log(
+    `[room] ban pass target=0x${targetKey.toString(16)} slot=${removed.slot} → 113(2)+104(kicked=1)`,
+  );
+}
+
+/** Fail: 113 subtype 3 to everyone except the target. */
+function banFail(room: Room, target: Connection): void {
+  const result113 = buildBanResult113(3, 3, target.accountId ?? '');
+  for (const member of room.members) {
+    if (member !== target) member.send(result113);
+  }
+  console.log(`[room] ban fail target=0x${(target.roomPlayerKey ?? 0).toString(16)} → 113(3)`);
+}
+
+/** C→S `91` — kick/ban request. 【Server 決定】host-only (the evidenced client path
+ *  requires the master bit); hasSuperChief logged, unused (rule = external). */
+onOpcode(91, (conn, _opcode, body) => {
+  const req = decodeKick91(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] kick 91 without room — ignored'); return; }
+  if (!isHost(room, conn)) { console.log('[room] kick 91 from non-host — ignored'); return; }
+  const start = startVote(room, conn, req.targetKey);
+  if ('error' in start) {
+    console.log(`[room] kick 91 target=0x${req.targetKey.toString(16)} → ${start.error} — ignored`);
+    return;
+  }
+  if (start.vote === null) {
+    banPass(room, start.target); // requester is the only voter → immediate pass
+    return;
+  }
+  const prompt = buildBanPrompt112(3, req.targetKey, start.target.accountId ?? '');
+  for (const voter of start.vote.pending) voter.send(prompt);
+  console.log(
+    `[room] kick 91 target=0x${req.targetKey.toString(16)} superChief=${req.hasSuperChief} → 112 × ${start.vote.pending.size}`,
+  );
+});
+
+/** C→S `92` — vote reply. */
+onOpcode(92, (conn, _opcode, body) => {
+  const req = decodeVote92(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[room] vote 92 without room — ignored'); return; }
+  const result = castVote(room, conn, req.targetKey, req.agree);
+  if (result.outcome === 'ignored') {
+    console.log(`[room] vote 92 key=0x${req.targetKey.toString(16)} agree=${req.agree} → ${result.why} — ignored`);
+    return;
+  }
+  if (result.outcome === 'pass') banPass(room, result.vote.target);
+  else banFail(room, result.vote.target);
 });

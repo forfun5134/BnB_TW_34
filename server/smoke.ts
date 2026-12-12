@@ -15,6 +15,8 @@ interface Seen {
   opcodes: number[]; notes: string[];
   roomKey?: number; roomValue?: number;
   snapshotSlots: number[];
+  /** slot → playerKey seen in S→C 103 (stable per membership, r90). */
+  keysBySlot: Map<number, number>;
 }
 
 function makeConnectReply(): Uint8Array {
@@ -61,6 +63,16 @@ function makeCharSel88(selection: number): Uint8Array {
 function makeSlotToggle90(roomSlot: number, flags: number): Uint8Array {
   return join([writeScalar(90, 2, 2), writeScalar(((roomSlot & 0xf) << 4) | (flags & 0xf), 1, 2)]);
 }
+function makeKick91(targetKey: number): Uint8Array {
+  return join([
+    writeScalar(91, 2, 2), writeScalar(targetKey >>> 0, 4, 2), writeScalar(0, 1, 2),
+  ]);
+}
+function makeVote92(targetKey: number, agree: number): Uint8Array {
+  return join([
+    writeScalar(92, 2, 2), writeScalar(targetKey >>> 0, 4, 2), writeScalar(agree, 1, 2),
+  ]);
+}
 function makeLeave78(): Uint8Array {
   return join([writeScalar(78, 2, 2)]);
 }
@@ -103,7 +115,7 @@ function join(parts: Uint8Array[]): Uint8Array {
 class Peer {
   buf = new Uint8Array(0);
   kind: 'connect' | 'base' = 'connect';
-  seen: Seen = { opcodes: [], notes: [], snapshotSlots: [] };
+  seen: Seen = { opcodes: [], notes: [], snapshotSlots: [], keysBySlot: new Map() };
   /** our TX counter (client T, init 40) and our RX counter (client R, init 40). */
   T = 40;
   R = 40;
@@ -176,6 +188,7 @@ class Peer {
       } else if (opcode === 103) {
         const slot = readScalar(r, 1, 3);
         const pkey = readScalar(r, 4, 3);
+        this.seen.keysBySlot.set(slot, pkey);
         const ji = readScalar(r, 1, 3);
         readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3); // attrA attrB unassigned
         if (ji !== 0) readScalar(r, 1, 3);
@@ -197,6 +210,14 @@ class Peer {
         const name = new TextDecoder().decode(dec);
         this.seen.snapshotSlots.push(slot);
         this.seen.notes.push(`setplayer103 slot=${slot} key=0x${pkey.toString(16)} joinInd=${ji} name="${name}"`);
+      } else if (opcode === 112) {
+        const pkey = readScalar(r, 4, 3);
+        const text = decodeStr3(r, 3);
+        this.seen.notes.push(`banprompt112 key=0x${pkey.toString(16)} text="${text}" rem=${r.remaining}`);
+      } else if (opcode === 113) {
+        const subtype = readScalar(r, 1, 3);
+        const text = subtype === 2 || subtype === 3 || subtype === 5 ? decodeStr3(r, 3) : '';
+        this.seen.notes.push(`banresult113 subtype=${subtype} text="${text}" rem=${r.remaining}`);
       } else if (opcode === 104) {
         const slot = readScalar(r, 1, 3);
         const pkey = readScalar(r, 4, 3);
@@ -375,7 +396,6 @@ async function run(): Promise<void> {
   c3.send(c3sock, makeSelect5());
   await Bun.sleep(200);
   console.log('C3:', c3.seen.opcodes.join(','), '|', c3.seen.notes.join(' | '));
-  c3sock.end();
 
   const c4sock = await dial();
   const c4 = new Peer();
@@ -394,6 +414,14 @@ async function run(): Promise<void> {
   c4.send(c4sock, makeJoin76(key, value));
   await Bun.sleep(300);
   console.log('C4:', c4.seen.opcodes.join(','), '|', c4.seen.notes.join(' | '));
+  // third member C3 enters the room (becomes the vote's second voter)
+  c3.send(c3sock, makeSelect6(ACCOUNT2));
+  await Bun.sleep(250);
+  c3.send(c3sock, makeJoin76(c2.seen.roomKey ?? 0, c2.seen.roomValue ?? 0));
+  await Bun.sleep(300);
+  console.log('C3 after join:', c3.seen.opcodes.join(','));
+  console.log('C2 after members:', c2.seen.opcodes.join(','));
+  console.log('C4 after members:', c4.seen.opcodes.join(','));
   await Bun.sleep(150);
   console.log('C2 after join:', c2.seen.opcodes.join(','));
   // owner drives: ready → 105 broadcast; start → 114+115 broadcast; map change → 111 broadcast
@@ -412,20 +440,37 @@ async function run(): Promise<void> {
   c2.send(c2sock, makeSlotToggle90(2, 0)); // host closes empty slot 2
   await Bun.sleep(250);
   console.log('C2 after hostops:', c2.seen.opcodes.join(','));
-  // C4 leaves with bodyless 78 → S→C 104 to the remaining member (C2 only)
-  c4.send(c4sock, makeLeave78());
+  // ban vote: host C2 targets C4 → 112 to voter C3 → C3 agrees via 92 → pass
+  // → 113(2) to C2+C3, then 104 (kicked=1) to C2+C3+C4
+  const targetKey = c2.seen.keysBySlot.get(1);
+  if (targetKey === undefined) {
+    console.log('SMOKE FAIL (no key for slot 1)');
+    process.exit(1);
+  }
+  c2.send(c2sock, makeKick91(targetKey));
+  await Bun.sleep(250);
+  console.log('C3 after 91:', c3.seen.opcodes.join(','), '|', c3.seen.notes.slice(-1).join(''));
+  const voterKey = c3.seen.keysBySlot.get(1);
+  c3.send(c3sock, makeVote92(voterKey ?? 0, 1));
+  await Bun.sleep(250);
+  console.log('C2 after vote:', c2.seen.opcodes.join(','));
+  console.log('C4 after vote:', c4.seen.opcodes.join(','));
+  // C3 leaves with bodyless 78 → S→C 104 to the remaining member (C2 only)
+  c3.send(c3sock, makeLeave78());
   await Bun.sleep(250);
   console.log('C2 after leave:', c2.seen.opcodes.join(','));
-  console.log('C4 after leave:', c4.seen.opcodes.join(','));
-  console.log('C2 ctrl notes:', c2.seen.notes.slice(-7).join(' | '));
-  console.log('C4 ctrl notes:', c4.seen.notes.slice(-4).join(' | '));
+  console.log('C3 after leave:', c3.seen.opcodes.join(','));
+  console.log('C2 ctrl notes:', c2.seen.notes.slice(-4).join(' | '));
+  console.log('C3 vote notes:', c3.seen.notes.slice(-3).join(' | '));
+  console.log('C4 vote notes:', c4.seen.notes.slice(-2).join(' | '));
   c2sock.end();
+  c3sock.end();
   c4sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13,82,103,94,103,105,114,115,111,107,108,109,104';
-  const expect3 = '0,4,10,7';
-  const expect4 = '0,13,83,103,103,105,114,115,111,107,108,109';
+  const expect2 = '0,13,82,103,94,103,103,105,114,115,111,107,108,109,113,104,104';
+  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,111,107,108,109,112,113,104';
+  const expect4 = '0,13,83,103,103,103,105,114,115,111,107,108,109,104';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;

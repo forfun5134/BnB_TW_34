@@ -231,3 +231,46 @@ export function buildSlotToggle109(degree: Degree, roomSlot: number, flags: numb
     writeScalar((((roomSlot & 0x0f) << 4) | (flags & 0x0f)) & 0xff, 1, degree),
   ]);
 }
+
+// ---------------------------------------------------------------------------
+// Ban/kick vote chain — evidence: match-lifecycle §離房、踢人請求與投票:
+//   C→S 91 builder 5031B5 (`u32 targetPlayerKey, u8 hasSuperChief`);
+//   S→C 112 handler 502AE6 (`u32 targetPlayerKey, str displayText`) → C→S 92
+//   (`u32 targetPlayerKey, u8 agree`, 1=yes 0=no);
+//   S→C 113 handler 504DBE (`u8 subtype`; 2/3/5 additionally read `str`).
+// ---------------------------------------------------------------------------
+
+/** C→S `91` — kick/ban request (target looked up by FULL playerKey, not slot). */
+export function decodeKick91(body: Reader, degree: Degree): { targetKey: number; hasSuperChief: number } {
+  const targetKey = readScalar(body, 4, degree) >>> 0;
+  const hasSuperChief = readScalar(body, 1, degree);
+  return { targetKey, hasSuperChief };
+}
+
+/** C→S `92` — vote reply to a 112 prompt (1 = agree, 0 = decline). */
+export function decodeVote92(body: Reader, degree: Degree): { targetKey: number; agree: number } {
+  const targetKey = readScalar(body, 4, degree) >>> 0;
+  const agree = readScalar(body, 1, degree);
+  return { targetKey, agree };
+}
+
+/** S→C `112` — BanAgree dialog prompt. 【Server 決定】displayText = target's account
+ *  name (client uses the FULL key for lookup; text is display-only). */
+export function buildBanPrompt112(degree: Degree, targetKey: number, displayText: string): Uint8Array {
+  return concat([
+    writeScalar(112, 2, degree),
+    writeScalar(targetKey >>> 0, 4, degree),
+    encodeString(displayText, degree),
+  ]);
+}
+
+/** S→C `113` — ban result message. subtype 2 = BanUser / 3 = CannotBan carry `str`
+ *  (504DBE: only 2/3/5 read a tail string); 0/1/7 are tail-less.
+ *  【Server 決定】success → 2, failure → 3, text = target's account name. */
+export function buildBanResult113(degree: Degree, subtype: number, text?: string): Uint8Array {
+  const parts = [writeScalar(113, 2, degree), writeScalar(subtype, 1, degree)];
+  if ((subtype === 2 || subtype === 3 || subtype === 5) && text !== undefined) {
+    parts.push(encodeString(text, degree));
+  }
+  return concat(parts);
+}
