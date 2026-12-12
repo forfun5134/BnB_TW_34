@@ -109,7 +109,7 @@
 - 外部防護元件邊界（C43）：`LoadLibraryA`＋`74BE16(mod, 0xA)` 解析、init blob 9 槽（雙回呼 `74BE00/74BE0B`）、22 個 dispatch selector `{0,2,4–20,31,33,34}`、回傳碼 0/1/2/257/3、sel 18 錯報。
 - 重送／去重（C44）：`CGameMsgCache` 200ms flush；TCP 重建 opcode **107/108/110/111/112**（56/60-byte 記錄布局）；op111 只送一次（`rec+20` 標記）；RX op0/3 十筆序窗＋每 5 筆 activity；TX seq＝`byte_9195D0++`。
 - 註冊器直接呼叫者全集（C45）：三 tuple 註冊器 18 個直接 call site（`458C34`×4、`458F52`×2、`45D520`×12）；op1 長度 13 case 雙寫同 tuple（Block 表內嵌＋`52F253(stage+15528,slot)` 176-list）。勘誤（C46）：`45F112`／`50A4E2` 係 mid-instruction 幻影地址非函式入口，「純間接註冊器」主張撤銷；指令邊界×文件落點全量交叉僅此二假想。
-- 全域地址引用交叉檢查（C47）：13 份文件 4,408 個 hex token 五方交叉（PE 段表＋指令邊界＋call/jmp 目標＋C `sub_` 名＋asm 運算元）；code 4,080／data 173 全數解析、22 個明載非 VA 約定、7 個 C46 已記錄幻影、126 個映像外常數，**未解釋＝0、無新幻影**；永久工具 `tools/audit_doc_addresses.py`。
+- 全域地址引用交叉檢查（C47）：14 份文件 4,411 個 hex token 五方交叉（PE 段表＋指令邊界＋call/jmp 目標＋C `sub_` 名＋asm 運算元）；code 4,080／data 175 全數解析、22 個明載非 VA 約定、7 個 C46 已記錄幻影、127 個映像外常數，**未解釋＝0、無新幻影**；永久工具 `tools/audit_doc_addresses.py`。
 - 全域偏移／常數引用交叉檢查（C48）：`+N` 偏移 732 個＋`0xNNNN` 常數 608 個雙源驗證（asm 運算元／C 字面，同時接受 byte 偏移與 dword-index 兩種記法）；1,340 項全數收斂、**未解釋＝0**；負對照（虛構值）確認鑑別力；永久工具 `tools/audit_doc_offsets.py`。
 - 硬編碼 helper 普查複核（C49）：四 helper 的 C literal／非 literal／不重複 literal／PE call（`537/5/54/541` 等，合計 1,112／7／1,155）、mask 三入口合併 28 種（naive 45）、尾跳 1 條、差額恆等式 1,119＋39−3＝1,155 全部重算相符；永久工具 `tools/audit_config_helpers.py`。
 - C 行號連結稽核（C50）：1,371 條 `CA.exe.c#L` 連結逐一驗證（label 位址宿主函式＝目標行宿主函式），修正 7 條缺陷（3 條指向錯誤函式、4 條指向空白行）；跨文件過時計數掃描 0 殘留；永久工具 `tools/audit_c_links.py`。
