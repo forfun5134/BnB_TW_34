@@ -1,12 +1,11 @@
 import { expect, test } from 'bun:test';
-import { Reader, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { Reader, concat, readScalar, writeScalar } from '../src/net/fieldCodec';
 import {
   buildStartInit137,
   decodeSpawn126,
   ipv4ToWireDword,
   PEER_SLOTS_137,
 } from '../src/protocol/game';
-import { concatScalars } from './helpers';
 
 // --- Game start init (137) & spawn notice (126) ---------------------------------
 
@@ -63,7 +62,7 @@ test('S→C 137 body parses to rem=0 with 10 peer entries', () => {
 });
 
 test('C→S 126 decode round-trips (4×u8, record-only)', () => {
-  const r = new Reader(concatScalars([
+  const r = new Reader(concat([
     writeScalar(0, 1, 2), writeScalar(1, 1, 2),
     writeScalar(3, 1, 2), writeScalar(0xff, 1, 2),
   ]));

@@ -19,7 +19,7 @@
 //   5: CNewUserDlgChina registration branch (static only)
 //   others: read status, return (no ErrLoginUnknown)
 import { CFG_5, CFG_32, flag } from '../config';
-import { decodeKeyedString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
+import { concat, decodeKeyedString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
 
 export const LOGIN_KEYS = { account: 0x11223344, password: 0x44332211 } as const;
 
@@ -84,13 +84,5 @@ export function buildLoginReply(status: LoginStatus, degree: 0 | 1 | 2 | 3): Uin
     default:
       break; // 1/2/3/5/others: status only
   }
-  let n = 0;
-  for (const p of parts) n += p.length;
-  const out = new Uint8Array(n);
-  let o = 0;
-  for (const p of parts) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
+  return concat(parts);
 }

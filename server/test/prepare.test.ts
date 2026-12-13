@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { Reader, decodeString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { Reader, concat, decodeString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
 import {
   buildBanCause119,
   buildBanNotice118,
@@ -23,7 +23,6 @@ import {
   decodeStart93,
   decodeVote92,
 } from '../src/protocol/prepare';
-import { decodeStr, concatScalars } from './helpers';
 
 // --- Prepare control (85/93/86 → 105/114/111/115) ---------------------------------
 
@@ -120,7 +119,7 @@ test('S→C 115 normal-mode body parses to rem=0', () => {
   expect(readScalar(r, 2, 3)).toBe(115);
   expect(readScalar(r, 4, 3)).toBe(0x11223344);
   expect(readScalar(r, 2, 3)).toBe(0); // mapNameIndex
-  expect(decodeStr(r, 3)).toBe(''); // mapText empty passes client prefix check
+  expect(decodeString(r, 3)).toBe(''); // mapText empty passes client prefix check
   expect(readScalar(r, 4, 3)).toBe(0); // mapSelector
   expect(readScalar(r, 1, 3)).toBe(1); // attrA
   expect(readScalar(r, 1, 3)).toBe(2); // attrB
@@ -145,7 +144,7 @@ test('C→S 87/88/90 decode round-trips', () => {
   expect(decodeCharSel87(r87, 2)).toEqual({ localIndex: 2, nibble: 5 });
   expect(r87.remaining).toBe(0);
 
-  const r88 = new Reader(concatScalars([writeScalar(0, 1, 2), writeScalar(0x2a, 1, 2)]));
+  const r88 = new Reader(concat([writeScalar(0, 1, 2), writeScalar(0x2a, 1, 2)]));
   expect(decodeCharSel88(r88, 2)).toEqual({ localIndex: 0, selection: 0x2a });
   expect(r88.remaining).toBe(0);
 
@@ -192,13 +191,13 @@ test('S→C 107/108/109/104 build parses back', () => {
 // --- Ban/kick vote (91/112/92/113) --------------------------------------------
 
 test('C→S 91/92 decode round-trips', () => {
-  const r91 = new Reader(concatScalars([
+  const r91 = new Reader(concat([
     writeScalar(0xdeadbeef, 4, 2), writeScalar(1, 1, 2),
   ]));
   expect(decodeKick91(r91, 2)).toEqual({ targetKey: 0xdeadbeef, hasSuperChief: 1 });
   expect(r91.remaining).toBe(0);
 
-  const r92 = new Reader(concatScalars([
+  const r92 = new Reader(concat([
     writeScalar(0x101, 4, 2), writeScalar(0, 1, 2),
   ]));
   expect(decodeVote92(r92, 2)).toEqual({ targetKey: 0x101, agree: 0 });

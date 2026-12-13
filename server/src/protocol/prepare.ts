@@ -20,16 +20,9 @@
 //     local name for mapNameIndex (empty string passes: strlen=0 compare) AND
 //     5094E2(mapSelector) in-range (0 ≤ idx < local map count → selector 0 OK).
 //     Server decisions: mapNameIndex=0, mapText="", mapSelector=0, roundContext=0, hasEventData=0.
-import { Reader, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, concat, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
 import { encodeBlobSlotBits } from './room';
-
-const concat = (parts: Uint8Array[]): Uint8Array => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-};
 
 // --- C→S 85 Ready ---------------------------------------------------------------
 

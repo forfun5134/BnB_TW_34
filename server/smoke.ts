@@ -227,11 +227,11 @@ class Peer {
         this.seen.notes.push(`setplayer103 slot=${slot} key=0x${pkey.toString(16)} joinInd=${ji} name="${name}"`);
       } else if (opcode === 112) {
         const pkey = readScalar(r, 4, 3);
-        const text = decodeStr3(r, 3);
+        const text = decodeString(r, 3);
         this.seen.notes.push(`banprompt112 key=0x${pkey.toString(16)} text="${text}" rem=${r.remaining}`);
       } else if (opcode === 113) {
         const subtype = readScalar(r, 1, 3);
-        const text = subtype === 2 || subtype === 3 || subtype === 5 ? decodeStr3(r, 3) : '';
+        const text = subtype === 2 || subtype === 3 || subtype === 5 ? decodeString(r, 3) : '';
         this.seen.notes.push(`banresult113 subtype=${subtype} text="${text}" rem=${r.remaining}`);
       } else if (opcode === 104) {
         const slot = readScalar(r, 1, 3);
@@ -262,7 +262,7 @@ class Peer {
       } else if (opcode === 115) {
         const rc = readScalar(r, 4, 3);
         const mni = readScalar(r, 2, 3);
-        const mapText = decodeStr3(r, 3);
+        const mapText = decodeString(r, 3);
         const ms = readScalar(r, 4, 3);
         const a = readScalar(r, 1, 3), b = readScalar(r, 1, 3);
         const count = readScalar(r, 1, 3);
@@ -293,8 +293,8 @@ class Peer {
         }
         this.seen.notes.push(`start137 token=0x${token.toString(16)} timer=${timerA}/${timerB} tick=${tick} udp=${(ip >>> 24) & 0xff}.${(ip >>> 16) & 0xff}.${(ip >>> 8) & 0xff}.${ip & 0xff}:${port} attr=${attr} present=${presentCount}/10 rem=${r.remaining}`);
       } else if (opcode === 94) {
-        const title = decodeStr3(r, 3);
-        const pass = decodeStr3(r, 3);
+        const title = decodeString(r, 3);
+        const pass = decodeString(r, 3);
         const opt = readScalar(r, 1, 3);
         const typ = readScalar(r, 1, 3);
         this.seen.notes.push(`roominfo94 title="${title}" password="${pass}" option=${opt} type=${typ} rem=${r.remaining}`);
@@ -315,7 +315,7 @@ class Peer {
           for (let i = 0; i < 8; i++) {
             if (readScalar(r, 1, 3)) {
               readScalar(r, 1, 3); // attr
-              decodeStr3(r, 3); // playerText
+              decodeString(r, 3); // playerText
               readScalar(r, 2, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
               slots.push(i);
             }
@@ -352,22 +352,6 @@ class Peer {
   }
 }
 
-function decodeStr3(r: Reader, d: number): string {
-  const len = readScalar(r, 2, d);
-  const raw = r.take(len);
-  const out = new Uint8Array(raw.length);
-  let src = 0, dst = 0;
-  while (src < raw.length) {
-    const chunk = raw.length - src >= 4 ? 4 : raw.length - src >= 2 ? 2 : 1;
-    let be = 0;
-    for (let i = 0; i < chunk; i++) be = ((be << 8) | raw[src + i]) >>> 0;
-    const mask = chunk === 4 ? 0x96ca5395 : chunk === 2 ? 0xa569 : 0x5a;
-    const x = (be ^ mask) >>> 0;
-    for (let i = chunk - 1; i >= 0; i--) out[dst + i] = (x >>> (8 * i)) & 0xff;
-    src += chunk; dst += chunk;
-  }
-  return new TextDecoder().decode(out);
-}
 
 function decodeBlobDegree3(blob: Uint8Array): Uint8Array {
   // field blob codec: chunks of 4/2/1, each read LE, xor mask, written BE

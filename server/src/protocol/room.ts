@@ -28,15 +28,8 @@
 //     Accessory tail: u16 lead; u8 countA; countA×(u8,u16); u8 countB; countB×(u32×3);
 //                     u8,u8,u32; u8 countC; countC×(u32×3)
 // TW cfg: cfg(13)=1, cfg(30)=1 → both conditional blocks PRESENT.
-import { Reader, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, concat, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
-
-const concat = (parts: Uint8Array[]): Uint8Array => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-};
 
 // --- C→S 80 create -------------------------------------------------------------
 

@@ -5,6 +5,14 @@ import { frameXorDecode, frameXorEncode } from './frameXor';
 
 export const FIELD_MASK = { 1: 0x5a, 2: 0xa569, 4: 0x96ca5395, 8: 0x71b18589 } as const;
 
+/** Concatenate byte chunks into one buffer (shared by protocol builders & tests). */
+export function concat(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
 /** Write one scalar with the degree's field codec. Returns bytes (BE). */
 export function writeScalar(value: bigint | number, byteWidth: 1 | 2 | 4 | 8, degree: 0 | 1 | 2 | 3): Uint8Array {
   const v = typeof value === 'bigint' ? value : BigInt(value >>> 0);

@@ -12,7 +12,7 @@
 //   C→S `9`  cache stamp   = u32 stamp（degree 2 內層含 opcode 共 6 bytes；無文件化回覆）
 // degree：C→S 為 client TX＝2；S→C 為 client RX＝3。
 import type { Degree } from '../net/framing';
-import { Reader, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, concat, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
 
 /** C→S `5`：選頻道（builder gate `0x4C1124`；cfg(5) 決定 extra 尾欄，TW 初值 0）。 */
 export interface SelectRequest5 {
@@ -158,14 +158,3 @@ export function decodeCacheRefresh9(r: Reader, degree: Degree): number {
   return readScalar(r, 4, degree);
 }
 
-function concat(parts: Uint8Array[]): Uint8Array {
-  let n = 0;
-  for (const p of parts) n += p.length;
-  const out = new Uint8Array(n);
-  let off = 0;
-  for (const p of parts) {
-    out.set(p, off);
-    off += p.length;
-  }
-  return out;
-}

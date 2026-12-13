@@ -20,15 +20,8 @@
 // htonl(hostlong) → socket` — the receiver byte-swaps, so the wire value is the
 // big-endian form a<<24|b<<16|c<<8|d (same convention as config parseIpv4 /
 // S→C 7 redirect: 127.0.0.1 → 0x7F000001).
-import { Reader, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, concat, readScalar, writeScalar } from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
-
-const concat = (parts: Uint8Array[]): Uint8Array => {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-};
 
 /** Peer-entry count on the wire: 50CF08() + 2 = 8 + 2 (see header evidence). */
 export const PEER_SLOTS_137 = 10;

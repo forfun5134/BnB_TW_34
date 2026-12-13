@@ -7,7 +7,7 @@
 // prefixSeed → socket vtable+32 (724E90); prefix formula uses its low byte as s.
 // C→S response fields beyond u8 opcode are pending live sample (E01) → 【Server 決定】minimal accept.
 import { flag } from '../config';
-import { encodeString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
+import { concat, encodeString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
 
 export interface ConnectRequest {
   opcode: number;
@@ -38,14 +38,3 @@ export function buildConnectOk(version: number, prefixSeed: number, serverText =
   ]);
 }
 
-function concat(parts: Uint8Array[]): Uint8Array {
-  let n = 0;
-  for (const p of parts) n += p.length;
-  const out = new Uint8Array(n);
-  let o = 0;
-  for (const p of parts) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
-}

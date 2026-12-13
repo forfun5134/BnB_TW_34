@@ -6,7 +6,7 @@
 //     str32 name (u32le len + raw bytes); u16le v0; u8 v1,v2; u16le v3; u8 v4..v7;
 //     u16le v8,v9; u8 v10,v11
 //   S→C `79` adds a u32 cacheStamp prefix gated by app+97==0 (client-side; we send plain 10).
-import { encodeBlob, writeScalar, type Reader } from '../net/fieldCodec';
+import { concat, encodeBlob, writeScalar, type Reader } from '../net/fieldCodec';
 
 export interface ChannelEntry {
   name: string;
@@ -35,15 +35,7 @@ export function encodeChannelPayload(channels: ChannelEntry[]): Uint8Array {
     parts.push(Uint8Array.of(ch.v4, ch.v5, ch.v6, ch.v7));
     parts.push(le16(ch.v8), le16(ch.v9), Uint8Array.of(ch.v10, ch.v11));
   }
-  let n = 0;
-  for (const p of parts) n += p.length;
-  const out = new Uint8Array(n);
-  let o = 0;
-  for (const p of parts) {
-    out.set(p, o);
-    o += p.length;
-  }
-  return out;
+  return concat(parts);
 }
 
 /** Wrap raw bytes in a SmartStream envelope (raw mode, no zlib). */
