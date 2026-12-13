@@ -18,7 +18,7 @@ Prepare 內的房間資料修改另走[雙向欄位覆核](#prepare-room-info-83
 |---|---|
 | 一般建房 C→S `80`／S→C `82` | [建房 builder `0x4F2D3A`](../CA.exe.c#L214394) 在建包前 reset；[成功 `82`](../CA.exe.c#L203790) 不再於該分支 reset，而是交一般 strategy `0x4F2EA6` 寫房間欄位並排程 Prepare。`82` 的成功 body 不含玩家記錄。 |
 | S→C `83` 加入 | [讀完 `result` 即 reset](../CA.exe.c#L204249)，不只成功分支。成功時一般 strategy `0x4F2C4B` 讀一個房間旗標並排程 Prepare；`0x4E3FD9` 隨後從封包與大廳快取填房間欄位，不填玩家。 |
-| S→C `84` 找空房 | [成功分支](../CA.exe.c#L204607) 讀完結果尾段後先 reset，再查大廳快取。找到房間記錄才交一般 strategy `0x4F2C2E` 排程 Prepare；這個 strategy 不讀玩家記錄。 |
+| S→C `84` 找空房 | [成功分支](../CA.exe.c#L204607) 讀完結果尾段後先 reset，再查大廳快取。找到房間記錄才交一般 strategy `0x4F2C2E` 排程 Prepare；這個 strategy 不讀玩家記錄。請求端＝C→S `77` 自動加入（[建包](../CA.exe.c#L206437)立 `+252(this,1)` 等待旗，應答清）。 |
 
 這些是正常路徑的**本機狀態變更**。不要把 `86` 房間明細的八組顯示資料當成進房後的 roster 初始化。
 

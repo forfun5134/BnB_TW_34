@@ -40,8 +40,16 @@ function makeLogin2(): Uint8Array {
 function makeCreate80(): Uint8Array {
   return join([writeScalar(80, 2, 2), writeScalar(1, 1, 2), writeScalar(12, 1, 2), writeScalar(0x1234, 4, 2)]);
 }
-function makePrepare83(): Uint8Array {
-  return join([writeScalar(83, 2, 2), encodeString('My Room', 2), encodeString('roompw', 2), writeScalar(2, 1, 2), writeScalar(5, 1, 2)]);
+function makePrepare83(password: string = 'roompw'): Uint8Array {
+  return join([writeScalar(83, 2, 2), encodeString('My Room', 2), encodeString(password, 2), writeScalar(2, 1, 2), writeScalar(5, 1, 2)]);
+}
+function makeDetail86(key: number): Uint8Array {
+  // C→S 86 room-detail request: u16 roomListKey only (4D3BA3 single-flight form)
+  return join([writeScalar(86, 2, 2), writeScalar(key, 2, 2)]);
+}
+function makeAutoJoin77(): Uint8Array {
+  // C→S 77 auto-join: u8 count, count×u8 choice, u8 joinType (4E86E4, flag 8 variant)
+  return join([writeScalar(77, 2, 2), writeScalar(1, 1, 2), writeScalar(3, 1, 2), writeScalar(8, 1, 2)]);
 }
 function makeReady85(ready: number): Uint8Array {
   return join([writeScalar(85, 2, 2), writeScalar(ready, 1, 2), writeScalar(0x12345678, 4, 2)]);
@@ -290,6 +298,39 @@ class Peer {
         const opt = readScalar(r, 1, 3);
         const typ = readScalar(r, 1, 3);
         this.seen.notes.push(`roominfo94 title="${title}" password="${pass}" option=${opt} type=${typ} rem=${r.remaining}`);
+      } else if (opcode === 84) {
+        const result = readScalar(r, 1, 3);
+        if (result === 0) {
+          const k = readScalar(r, 2, 3);
+          readScalar(r, 4, 3); // value (client reads but does not use)
+          const attrB = readScalar(r, 1, 3), attrA = readScalar(r, 1, 3);
+          this.seen.notes.push(`findempty84 result=0 key=${k} attrs=${attrB},${attrA} rem=${r.remaining}`);
+        } else {
+          this.seen.notes.push(`findempty84 result=${result} rem=${r.remaining}`);
+        }
+      } else if (opcode === 86) {
+        const valid = readScalar(r, 1, 3);
+        if (valid !== 0) {
+          const slots: number[] = [];
+          for (let i = 0; i < 8; i++) {
+            if (readScalar(r, 1, 3)) {
+              readScalar(r, 1, 3); // attr
+              decodeStr3(r, 3); // playerText
+              readScalar(r, 2, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
+              slots.push(i);
+            }
+          }
+          const tail = readScalar(r, 4, 3);
+          this.seen.notes.push(`detail86 valid=1 slots=[${slots.join(',')}] tail=${tail} rem=${r.remaining}`);
+        } else {
+          this.seen.notes.push(`detail86 valid=0 rem=${r.remaining}`);
+        }
+      } else if (opcode === 118) {
+        const subtype = readScalar(r, 1, 3);
+        const wv = subtype === 0 || subtype === 1 ? readScalar(r, 2, 3) : -1;
+        this.seen.notes.push(`banchief118 subtype=${subtype} warning=${wv} rem=${r.remaining}`);
+      } else if (opcode === 119) {
+        this.seen.notes.push(`bancause119 reason=${readScalar(r, 1, 3)} rem=${r.remaining}`);
       } else {
         this.seen.notes.push(`opcode ${opcode} rem=${r.remaining}`);
       }
@@ -491,14 +532,46 @@ async function run(): Promise<void> {
   console.log('C2 ctrl notes:', c2.seen.notes.slice(-4).join(' | '));
   console.log('C3 vote notes:', c3.seen.notes.slice(-3).join(' | '));
   console.log('C4 vote notes:', c4.seen.notes.slice(-2).join(' | '));
+  // --- r95 additions: detail86 / rejoin / 118 chief-target / 119 chiefless / 77 auto-join ---
+  // C3 (roomless) requests the room detail → valid=1 with only slot 0 occupied
+  c3.send(c3sock, makeDetail86(key));
+  await Bun.sleep(200);
+  console.log('C3 after detail86:', c3.seen.notes.slice(-1).join(''));
+  // C3 rejoins (password still roompw) → 83 + 103 snapshots; host C2 is notified
+  c3.send(c3sock, makeJoin76(key, value));
+  await Bun.sleep(300);
+  // C3 targets the chief C2 → 118(2) BanChiefNotStart to C3 only
+  c3.send(c3sock, makeKick91(c2.seen.keysBySlot.get(0) ?? 0));
+  await Bun.sleep(200);
+  console.log('C3 after chief-kick:', c3.seen.notes.slice(-1).join(''));
+  // host C2 leaves → room is chiefless with only C3 inside
+  c2.send(c2sock, makeLeave78());
+  await Bun.sleep(200);
+  // C3 sends 91 in the chiefless room → 119(0) BanCauseNoChief to C3 only
+  c3.send(c3sock, makeKick91(0x100));
+  await Bun.sleep(200);
+  console.log('C3 after chiefless91:', c3.seen.notes.slice(-1).join(''));
+  // C4 auto-join while the room is still passworded → 84 result=2 (CantFindEmptyRoom)
+  c4.send(c4sock, makeAutoJoin77());
+  await Bun.sleep(200);
+  console.log('C4 after autojoin-denied:', c4.seen.notes.slice(-1).join(''));
+  // C3 clears the room password via 83 → 94 back to C3
+  c3.send(c3sock, makePrepare83(''));
+  await Bun.sleep(200);
+  // C4 auto-joins again → 84 result=0 + 103 snapshots (C3 gets the joiner notify)
+  c4.send(c4sock, makeAutoJoin77());
+  await Bun.sleep(300);
+  console.log('C2 final:', c2.seen.opcodes.join(','));
+  console.log('C3 final:', c3.seen.opcodes.join(','));
+  console.log('C4 final:', c4.seen.opcodes.join(','));
   c2sock.end();
   c3sock.end();
   c4sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13,82,103,94,103,103,105,114,115,137,111,107,108,109,113,104,104';
-  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104';
-  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104';
+  const expect2 = '0,13,82,103,94,103,103,105,114,115,137,111,107,108,109,113,104,104,103';
+  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104,86,83,103,103,118,104,119,94,103';
+  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104,84,84,103,103';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;
@@ -513,8 +586,14 @@ async function run(): Promise<void> {
     hex(udpSeen[0] ?? []) === hex(Array.from(buildSegment(buildProbeResponse()))) &&
     hex(udpSeen[1] ?? []) === hex(Array.from(buildSegment(buildLoginContinue())));
   console.log('UDP replies:', udpSeen.map(hex).join(' | '));
-  const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137;
-  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')}; ok137=${ok137} notes137=[${[c2, c3, c4].map((c) => c.seen.notes.find((n) => n.startsWith('start137')) ?? 'none').join(' | ')}])`);
+  // r95 note assertions: detail86 / 118 chief-target / 119 chiefless / 84 deny+join
+  const okDetail = c3.seen.notes.includes('detail86 valid=1 slots=[0] tail=0 rem=0');
+  const ok118 = c3.seen.notes.includes('banchief118 subtype=2 warning=-1 rem=0');
+  const ok119 = c3.seen.notes.includes('bancause119 reason=0 rem=0');
+  const ok84denied = c4.seen.notes.includes('findempty84 result=2 rem=0');
+  const ok84joined = c4.seen.notes.some((n) => n.startsWith('findempty84 result=0 key='));
+  const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137 && okDetail && ok118 && ok119 && ok84denied && ok84joined;
+  console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')}; ok137=${ok137} detail=${okDetail} r118=${ok118} r119=${ok119} deny=${ok84denied} join=${ok84joined}; notes137=[${[c2, c3, c4].map((c) => c.seen.notes.find((n) => n.startsWith('start137')) ?? 'none').join(' | ')}])`);
   udp.close();
   process.exit(pass ? 0 : 1);
 }

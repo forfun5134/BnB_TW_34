@@ -1,5 +1,5 @@
 // Room member ops — leave (78 → 104), character select (87/88 → 107/108), slot toggle
-// (90 → 109) and the ban/kick vote chain (91 → 112 → 92 → 113 [+ 104]).
+// (90 → 109) and the ban/kick vote chain (91 → 112 → 92 → 113 [+ 104], refusals 118/119).
 // Evidence: packet-gameplay §1, packet-match-lifecycle (§104, §離房), C121 (126 lives in game.ts).
 import type { Connection } from '../connection';
 import { onOpcode } from '../registry';
@@ -10,6 +10,8 @@ import {
   buildSlotToggle109,
   buildBanPrompt112,
   buildBanResult113,
+  buildBanNotice118,
+  buildBanCause119,
   decodeCharSel87,
   decodeCharSel88,
   decodeKick91,
@@ -21,6 +23,7 @@ import {
   cancelVote,
   castVote,
   getRoom,
+  hasChief,
   isHost,
   localIndexToSlot,
   removeMember,
@@ -131,11 +134,26 @@ function banFail(room: Room, target: Connection): void {
 }
 
 /** C→S `91` — kick/ban request. 【Server 決定】host-only (the evidenced client path
- *  requires the master bit); hasSuperChief logged, unused (rule = external). */
+ *  requires the master bit); hasSuperChief logged, unused (rule = external).
+ *  Two server-side refusals (C122; official triggers external E06): a room with no
+ *  chief (slot 0 empty) → S→C 119 reason 0 to the requester only; a target that IS
+ *  the chief → S→C 118 subtype 2 (BanChiefNotStart — the pre-start phase) to the
+ *  requester only. Both notifications make the receiving client reset and send 78. */
 onOpcode(91, (conn, _opcode, body) => {
   const req = decodeKick91(body, 2);
   const room = getRoom(conn.roomKey);
   if (!room) { console.log('[room] kick 91 without room — ignored'); return; }
+  if (!hasChief(room)) {
+    conn.send(buildBanCause119(conn.txDegree, 0));
+    console.log('[room] kick 91 in chiefless room → 119(0) to requester');
+    return;
+  }
+  const target = [...room.members].find((m) => m.roomPlayerKey === req.targetKey);
+  if (target && room.slots.get(target) === 0) {
+    conn.send(buildBanNotice118(conn.txDegree, 2));
+    console.log(`[room] kick 91 target=chief key=0x${req.targetKey.toString(16)} → 118(2) to requester`);
+    return;
+  }
   if (!isHost(room, conn)) { console.log('[room] kick 91 from non-host — ignored'); return; }
   const start = startVote(room, conn, req.targetKey);
   if ('error' in start) {

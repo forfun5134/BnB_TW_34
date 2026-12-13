@@ -274,3 +274,32 @@ export function buildBanResult113(degree: Degree, subtype: number, text?: string
   }
   return concat(parts);
 }
+
+// ---------------------------------------------------------------------------
+// Server notifications — evidence: packet-match-lifecycle §踢人請求與投票 (C69/C70):
+//   S→C 118 handler 502D04: u8 subtype — 0 BanChiefWarning / 1 BanChiefOddSlotWarning
+//     additionally read u16 warningValue (formatted into the warning; unit unevidenced),
+//     warning only (no leave); 2 BanChiefNotStart / 3 BanChiefOddSlot / 4 BanChiefNoPlay
+//     have no tail and reset + schedule return + 62F476 (client sends 78); other values
+//     read no tail and take no leave branch.
+//   S→C 119 handler 4FD63F: reset first, then u8 reason — 0 BanCauseNoChief /
+//     1 BanCauseNoPlayerInPlayWith / 2 BanCauseLoseTournament; every value schedules
+//     the return stage + 62F476 (client leaves).
+//   Server decisions (official triggers external, E06): a 91 whose target is the room
+//   chief → 118 subtype 2 to the requester only; a 91 arriving while the room has no
+//   chief (slot 0 empty) → 119 reason 0 to the requester only.
+// ---------------------------------------------------------------------------
+
+/** S→C `118` — chief-ban notice (subtype 0/1 carry a trailing u16 warningValue). */
+export function buildBanNotice118(degree: Degree, subtype: number, warningValue = 0): Uint8Array {
+  const parts = [writeScalar(118, 2, degree), writeScalar(subtype & 0xff, 1, degree)];
+  if (subtype === 0 || subtype === 1) {
+    parts.push(writeScalar(warningValue & 0xffff, 2, degree));
+  }
+  return concat(parts);
+}
+
+/** S→C `119` — ban cause (bare u8 reason). */
+export function buildBanCause119(degree: Degree, reason: number): Uint8Array {
+  return concat([writeScalar(119, 2, degree), writeScalar(reason & 0xff, 1, degree)]);
+}

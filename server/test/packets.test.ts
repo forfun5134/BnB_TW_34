@@ -3,15 +3,22 @@ import { Reader, decodeString, encodeString, readScalar, writeScalar } from '../
 import {
   buildCreate80,
   buildCreateResult82,
+  buildFindEmpty84,
   buildJoinResult83,
   buildPrepareField94,
+  buildRoomDetail86,
   buildSetPlayer103,
+  decodeAutoJoin77,
   decodeCreate80,
+  decodeDetailRequest86,
   decodeJoin76,
   decodePrepare83,
+  type RoomDetailSlot,
   type SetPlayer103,
 } from '../src/protocol/room';
 import {
+  buildBanCause119,
+  buildBanNotice118,
   buildBanPrompt112,
   buildBanResult113,
   buildCharSel107,
@@ -488,4 +495,92 @@ test('C→S 126 decode round-trips (4×u8, record-only)', () => {
   ]));
   expect(decodeSpawn126(r, 2)).toEqual({ a: 0, b: 1, slot: 3, c: 0xff });
   expect(r.remaining).toBe(0);
+});
+
+// --- Auto-join 77 / find-empty 84 / room detail 86 (C122) ------------------------
+
+test('C→S 77 auto-join round-trips (u8 count + choices + joinType)', () => {
+  const r = new Reader(concatScalars([
+    writeScalar(2, 1, 2), writeScalar(3, 1, 2), writeScalar(12, 1, 2), writeScalar(8, 1, 2),
+  ]));
+  expect(decodeAutoJoin77(r, 2)).toEqual({ count: 2, choices: [3, 12], joinType: 8 });
+  expect(r.remaining).toBe(0);
+  // count=0 edge: bare type byte only
+  const r0 = new Reader(concatScalars([writeScalar(0, 1, 2), writeScalar(2, 1, 2)]));
+  expect(decodeAutoJoin77(r0, 2)).toEqual({ count: 0, choices: [], joinType: 2 });
+  expect(r0.remaining).toBe(0);
+});
+
+test('S→C 84 result=0 tail order key,value,attrB,attrA; result=2 bare', () => {
+  const body = buildFindEmpty84(3, 0, { key: 0x1234, value: 0xdeadbeef, attrA: 5, attrB: 7 });
+  const r = new Reader(body);
+  expect(readScalar(r, 2, 3)).toBe(84);
+  expect(readScalar(r, 1, 3)).toBe(0);
+  expect(readScalar(r, 2, 3)).toBe(0x1234);
+  expect(readScalar(r, 4, 3)).toBe(0xdeadbeef);
+  expect(readScalar(r, 1, 3)).toBe(7); // attrB first (4E62D9 read order)
+  expect(readScalar(r, 1, 3)).toBe(5); // attrA second
+  expect(r.remaining).toBe(0);
+  const err = new Reader(buildFindEmpty84(3, 2));
+  expect(readScalar(err, 2, 3)).toBe(84);
+  expect(readScalar(err, 1, 3)).toBe(2);
+  expect(err.remaining).toBe(0);
+});
+
+test('C→S 86 detail request decodes its u16 key', () => {
+  const r = new Reader(concatScalars([writeScalar(0x4321, 2, 2)]));
+  expect(decodeDetailRequest86(r, 2)).toBe(0x4321);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 86 detail: valid=0 bare; valid=1 eight-slot scan + u32 tail', () => {
+  const bad = new Reader(buildRoomDetail86(3, 0, []));
+  expect(readScalar(bad, 2, 3)).toBe(86);
+  expect(readScalar(bad, 1, 3)).toBe(0);
+  expect(bad.remaining).toBe(0);
+
+  const slots: RoomDetailSlot[] = [];
+  for (let i = 0; i < 8; i++) {
+    slots.push(
+      i === 0
+        ? { present: true, attr: 2, playerText: 'hostA', attr16: 30, attr2: 1, attr3: 4 }
+        : i === 3
+          ? { present: true, attr: 0, playerText: 'p4', attr16: 0, attr2: 0, attr3: 0 }
+          : { present: false, attr: 0, playerText: '', attr16: 0, attr2: 0, attr3: 0 },
+    );
+  }
+  const r = new Reader(buildRoomDetail86(3, 1, slots, 0x11223344));
+  expect(readScalar(r, 2, 3)).toBe(86);
+  expect(readScalar(r, 1, 3)).toBe(1);
+  const seen: number[] = [];
+  for (let i = 0; i < 8; i++) {
+    const present = readScalar(r, 1, 3);
+    if (present) {
+      seen.push(i);
+      expect(readScalar(r, 1, 3)).toBe(i === 0 ? 2 : 0);
+      expect(decodeStr(r, 3)).toBe(i === 0 ? 'hostA' : 'p4');
+      expect(readScalar(r, 2, 3)).toBe(i === 0 ? 30 : 0);
+      expect(readScalar(r, 1, 3)).toBe(i === 0 ? 1 : 0);
+      expect(readScalar(r, 1, 3)).toBe(i === 0 ? 4 : 0);
+    }
+  }
+  expect(seen).toEqual([0, 3]);
+  expect(readScalar(r, 4, 3)).toBe(0x11223344);
+  expect(r.remaining).toBe(0);
+});
+
+test('S→C 118/119 ban notices (502D04/4FD63F shapes)', () => {
+  const hard = new Reader(buildBanNotice118(3, 2));
+  expect(readScalar(hard, 2, 3)).toBe(118);
+  expect(readScalar(hard, 1, 3)).toBe(2);
+  expect(hard.remaining).toBe(0);
+  const warn = new Reader(buildBanNotice118(3, 1, 77));
+  expect(readScalar(warn, 2, 3)).toBe(118);
+  expect(readScalar(warn, 1, 3)).toBe(1);
+  expect(readScalar(warn, 2, 3)).toBe(77);
+  expect(warn.remaining).toBe(0);
+  const cause = new Reader(buildBanCause119(3, 0));
+  expect(readScalar(cause, 2, 3)).toBe(119);
+  expect(readScalar(cause, 1, 3)).toBe(0);
+  expect(cause.remaining).toBe(0);
 });

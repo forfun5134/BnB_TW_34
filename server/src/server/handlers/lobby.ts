@@ -4,13 +4,15 @@ import type { Connection } from '../connection';
 import { onOpcode } from '../registry';
 import {
   buildCreateResult82,
+  buildFindEmpty84,
   buildJoinResult83,
   buildSetPlayer103,
+  decodeAutoJoin77,
   decodeCreate80,
   decodeJoin76,
   type SetPlayer103,
 } from '../../protocol/room';
-import { assignSlot, createRoom, getRoom, joinRoom, type Room } from '../rooms';
+import { assignSlot, createRoom, findAutoJoinRoom, getRoom, joinRoom, type Room } from '../rooms';
 
 // --- snapshot helpers ----------------------------------------------------------
 
@@ -88,6 +90,37 @@ onOpcode(76, (conn, _opcode, body) => {
   conn.roomKey = room.key;
   conn.send(buildJoinResult83(conn.txDegree, 0, room.fireIcon, room.key, room.attrB, room.attrA));
   console.log(`[lobby] join key=${room.key} variant=${req.variant} → 83 result=0`);
+  pushSnapshot(conn, room.key);
+  notifyMembersOfJoiner(conn, room.key);
+});
+
+/** C→S `77` — auto-join (找空房): u8 count, count×u8 playerChoice, u8 joinType.
+ *  【Server 決定】joinType and the per-player choices are recorded only (official use
+ *  external); pick = first room (creation order) with a free slot and no password;
+ *  success replies S→C 84 result=0 + 103 snapshots + joiner notify (mirrors the 76
+ *  join flow — the client resets and schedules Prepare itself); none found →
+ *  84 result=2 (CantFindEmptyRoom); already in a room → 84 result=2 as well. */
+onOpcode(77, (conn, _opcode, body) => {
+  const req = decodeAutoJoin77(body, 2);
+  console.log(
+    `[lobby] autojoin77 count=${req.count} choices=[${req.choices.join(',')}] type=${req.joinType}`,
+  );
+  if (conn.roomKey !== undefined) {
+    conn.send(buildFindEmpty84(conn.txDegree, 2));
+    console.log('[lobby] autojoin77 while in room → 84 result=2');
+    return;
+  }
+  const room = findAutoJoinRoom();
+  if (!room) {
+    conn.send(buildFindEmpty84(conn.txDegree, 2));
+    console.log('[lobby] autojoin77 → 84 result=2 (no empty room)');
+    return;
+  }
+  room.members.add(conn);
+  assignSlot(room, conn);
+  conn.roomKey = room.key;
+  conn.send(buildFindEmpty84(conn.txDegree, 0, room));
+  console.log(`[lobby] autojoin77 key=${room.key} → 84 result=0`);
   pushSnapshot(conn, room.key);
   notifyMembersOfJoiner(conn, room.key);
 });

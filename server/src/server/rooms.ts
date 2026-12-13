@@ -206,3 +206,18 @@ export function cancelVote(room: Room, reason: string): boolean {
   room.vote = null;
   return true;
 }
+
+/** Auto-join (C→S 77 → S→C 84) room pick: first room (creation order) with a free
+ *  slot and no password. 【Server 決定】official auto-join rules are external (E06). */
+export function findAutoJoinRoom(): Room | undefined {
+  for (const room of rooms.values()) {
+    if (room.members.size < 8 && room.password === '') return room;
+  }
+  return undefined;
+}
+
+/** True when some member occupies slot 0 (the chief/host slot). */
+export function hasChief(room: Room): boolean {
+  for (const slot of room.slots.values()) if (slot === 0) return true;
+  return false;
+}

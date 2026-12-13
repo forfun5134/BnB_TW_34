@@ -1,8 +1,14 @@
-// Prepare handlers — C→S 83 (room field) / 85 (ready) / 93 (start) / 86 (map change)
-// → S→C 94 / 105 / 114+115+137 / 111.
+// Prepare handlers — C→S 83 (room field) / 85 (ready) / 93 (start) / 86 (map change
+// or room-detail request, dual shape) → S→C 94 / 105 / 114+115+137 / 111 / 86.
 // Evidence: packet-match-lifecycle §1–§2 (Prepare), C116 (115 → stage 13), C121 (137).
 import { onOpcode } from '../registry';
-import { buildPrepareField94, decodePrepare83 } from '../../protocol/room';
+import {
+  buildPrepareField94,
+  buildRoomDetail86,
+  decodeDetailRequest86,
+  decodePrepare83,
+  type RoomDetailSlot,
+} from '../../protocol/room';
 import { getRoom, setReady } from '../rooms';
 import {
   buildMapSync115,
@@ -80,8 +86,33 @@ onOpcode(93, (conn, _opcode, body) => {
   );
 });
 
-/** C→S `86` — map change (owner): store + broadcast S→C 111. */
+/** C→S `86` has two shapes (C122): a room-detail request (`u16 roomListKey`, body
+ *  remaining = 2 → S→C 86 detail reply to the requester) and the owner map change
+ *  (`u16 mapProperty, u32 selectedMapIndex`, remaining = 6 → store + broadcast 111).
+ *  The branch keys on exact body length — the two forms are unambiguous on the wire. */
 onOpcode(86, (conn, _opcode, body) => {
+  if (body.remaining === 2) {
+    const key = decodeDetailRequest86(body, 2);
+    const target = getRoom(key);
+    if (!target) {
+      conn.send(buildRoomDetail86(conn.txDegree, 0, []));
+      console.log(`[lobby] detail86 key=${key} → valid=0 (no such room)`);
+      return;
+    }
+    const slots: RoomDetailSlot[] = [];
+    for (let slot = 0; slot < 8; slot++) {
+      const member = [...target.slots.entries()].find(([, s]) => s === slot)?.[0];
+      slots.push(
+        member
+          ? { present: true, attr: 0, playerText: member.accountId ?? '', attr16: 0, attr2: 0, attr3: 0 }
+          : { present: false, attr: 0, playerText: '', attr16: 0, attr2: 0, attr3: 0 },
+      );
+    }
+    conn.send(buildRoomDetail86(conn.txDegree, 1, slots, 0));
+    const occupied = slots.filter((s) => s.present).length;
+    console.log(`[lobby] detail86 key=${key} → valid=1 (${occupied}/8 slots) — 【Server 決定】attrs=0, playerText=accountId, tail=0`);
+    return;
+  }
   const req = decodeMapChange86(body, 2);
   const room = getRoom(conn.roomKey);
   if (!room) { console.log('[prepare] mapchange 86 without room — ignored'); return; }

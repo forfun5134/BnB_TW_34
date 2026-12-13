@@ -3,7 +3,7 @@
 <a id="server-spec-scope"></a>
 ## 0. 目的、技術棧與判讀法
 
-本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C121）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
+本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C122）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
 
 - **證據等級**沿用[總表](packet-review-register.md)：【原生】＝原生指令在 fixture 內執行且可重跑；【靜態】＝僅 PE／C 讀出；【外部】＝無獨立雙端證據。
 - **判定詞**沿用既有詞彙：本機效果／無匹配／已知 no-op／未知證據／未實作交付。
@@ -120,9 +120,9 @@
 | 層 | 內容 | 狀態 |
 |---|---|---|
 | `net/` | 幀外框（prefix／長度／frame XOR／CRC）、欄位 codec（u8/u16/u32/u64／str／blob）、E/D 替換表 | 完成（原生 codec 驗證組） |
-| `protocol/` | 每封包族 codec：connect、login、channel、select、udp、room（大廳＋Prepare）、prepare（Ready/Start/地圖/host ops/離房/踢人投票 91→112→92→113）、game（137 開局 init／126 錄） | 完成 |
+| `protocol/` | 每封包族 codec：connect、login、channel、select、udp、room（大廳＋Prepare＋自動加入 77/84＋明細 86）、prepare（Ready/Start/地圖/host ops/離房/踢人投票 91→112→92→113＋拒絕 118/119）、game（137 開局 init／126 錄） | 完成 |
 | `server/` | 連線管線、opcode registry、handlers（session／lobby／prepare／room／game 五組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
 | `db/` | SQLite DDL（帳號等表） | 完成 |
 | 遊戲層 | 開局包 137／126 已實作（C121）；Game TCP gameplay 後段、UDP gameplay、結算、房間清單 | 部分——其餘**未實作**（缺遊戲規則與對端權威證據） |
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（65 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→離房全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（70 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。

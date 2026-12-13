@@ -214,3 +214,95 @@ export function encodeBlobSlotBits(bits: [number, number, number], degree: Degre
   out[2] = (raw[2]! ^ 0x5a) & 0xff;
   return out;
 }
+
+// --- C→S 77 auto-join / S→C 84 find-empty result --------------------------------
+// Evidence: packet-gameplay §1 (lobby), C122 (r95):
+//   C→S 77 builder 4E86E4: u8 localPlayerCount, count×u8 playerChoice (4E865F —
+//     channel-128 special writes 12), u8 joinType (cfg61 registry value else
+//     a2-null?8:2; UI cmds 0x7DC→8 / 0x7DF→2 / 0x7DD→CSelectAutoJoinTypeDlg);
+//     vtable+252(this,1) sets the lobby wait flag.
+//   S→C 84 reader 4E62D9: u8 result — 0: u16 roomListKey, u32 value (read-unused),
+//     u8 attrB, u8 attrA → reset + room lookup + strategy+20 (Normal 4F2C2E reads
+//     nothing more) → schedule Prepare; 2 CantFindEmptyRoom; 3 InvalidGrade;
+//     4 InvalidLucci; 5 InvalidGachapon; 6 DontHaveTMItemJoin; 7 UserRejectJoinSession;
+//     8 InvalidLevel; 1 & >8 = bare no-op. vtable+252(this,0) clears the wait flag.
+
+export interface AutoJoin77 {
+  count: number;
+  choices: number[];
+  joinType: number;
+}
+
+export function decodeAutoJoin77(r: Reader, degree: Degree): AutoJoin77 {
+  const count = readScalar(r, 1, degree);
+  const choices: number[] = [];
+  for (let i = 0; i < count; i++) choices.push(readScalar(r, 1, degree));
+  const joinType = readScalar(r, 1, degree);
+  return { count, choices, joinType };
+}
+
+/** S→C `84` — find-empty-room result (result 0 carries the room tail). */
+export function buildFindEmpty84(
+  degree: Degree, result: number,
+  room?: { key: number; value: number; attrA: number; attrB: number },
+): Uint8Array {
+  const parts = [writeScalar(84, 2, degree), writeScalar(result, 1, degree)];
+  if (result === 0 && room) {
+    parts.push(
+      writeScalar(room.key, 2, degree),
+      writeScalar(room.value >>> 0, 4, degree),
+      writeScalar(room.attrB & 0xff, 1, degree), // read order: attrB first (gameplay §1)
+      writeScalar(room.attrA & 0xff, 1, degree),
+    );
+  }
+  return concat(parts);
+}
+
+// --- C→S 86 detail request / S→C 86 room detail ---------------------------------
+// Evidence: C122 (r95):
+//   C→S 86 request builder 4D3BA3: u16 roomListKey, single-flight gate (+2550),
+//     4D3523 refreshes the slot buttons while pending.
+//   S→C 86 reader 4E51B3: u8 valid (0 → NotValidRoomInfo message); valid≠0 → strategy
+//     vtable+28 → Normal CNormalLobbyStrategy 4F319F: 8 × u8 present
+//     [≠0: u8 attribute, str playerText, u16 attribute, u8 attribute, u8 attribute],
+//     then u32 tail → CRoomDetailInfoDialog.
+
+/** C→S `86` detail request — returns the targeted roomListKey. */
+export function decodeDetailRequest86(r: Reader, degree: Degree): number {
+  return readScalar(r, 2, degree);
+}
+
+export interface RoomDetailSlot {
+  present: boolean;
+  attr: number;
+  playerText: string;
+  attr16: number;
+  attr2: number;
+  attr3: number;
+}
+
+/** S→C `86` — room detail (valid=0 → bare error form). */
+export function buildRoomDetail86(
+  degree: Degree, valid: number, slots: RoomDetailSlot[], tail = 0,
+): Uint8Array {
+  const parts = [writeScalar(86, 2, degree), writeScalar(valid, 1, degree)];
+  if (valid !== 0) {
+    for (let i = 0; i < 8; i++) {
+      const s = slots[i];
+      if (!s || !s.present) {
+        parts.push(writeScalar(0, 1, degree));
+        continue;
+      }
+      parts.push(
+        writeScalar(1, 1, degree),
+        writeScalar(s.attr & 0xff, 1, degree),
+        encodeString(s.playerText, degree),
+        writeScalar(s.attr16 & 0xffff, 2, degree),
+        writeScalar(s.attr2 & 0xff, 1, degree),
+        writeScalar(s.attr3 & 0xff, 1, degree),
+      );
+    }
+    parts.push(writeScalar(tail >>> 0, 4, degree));
+  }
+  return concat(parts);
+}
