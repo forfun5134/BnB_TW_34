@@ -9,6 +9,7 @@ import '../src/server/handlers/prepare';
 import '../src/server/handlers/room';
 import '../src/server/handlers/game';
 import '../src/server/handlers/chat';
+import '../src/server/handlers/register';
 import { buildChannelList } from '../src/protocol/channel';
 import { buildChatLine20 } from '../src/protocol/chat';
 import { buildLoginReply } from '../src/protocol/login';

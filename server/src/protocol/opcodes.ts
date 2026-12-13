@@ -58,9 +58,24 @@ export const C2S = {
   CONNECT: 0, // connect-phase handshake (router.ts)
   LOGIN: 2, // Base login request (flows L170: degree 2; r84 smoke verified)
   UDP_CHECK: 3, // CheckUDP probe (C93, udp.ts)
+  REGISTER_SUBMIT: 4, // registration submit, dual mode/password shape (C142) — record-only
   SELECT_CHANNEL: 5, // u8 selector + u32 ordinal (flows §4)
   REDIRECT_ACK: 6, // post-redirect player table (flows redirect-tx6-builders)
   CACHE_REFRESH: 9, // u32 stamp, no documented reply
+  JUMP_ACK: 12, // empty jump/transfer confirm ×3 sites (C143) — record-only
+  TIME_SYNC: 13, // u32×3 time sync; cfg(53)=0 TW → no 4th field (C143) — record-only
+  CHAT_BATCH: 16, // u8 n + n×str submit/batch list (C140) — record-only
+  CHAT_DIRECT: 20, // str target + str text directed submit (C140) — record-only
+  ASK_EXCHANGE: 22, // u8 code + str name (Ch_BtAskExchange row button, C141) — record-only
+  ID_CHECK: 34, // u8 which + str id (CNewUserWithPTDlg, C142) — record-only
+  REGISTER_PTW: 35, // str×5 + u8 + str×2 (CNewUserWithPTDlg, C142) — record-only
+  REGISTER_ALT: 36, // str + str + u8 (CNewUserWithPTDlg, C142) — record-only
+  PERMISSION_REQ: 39, // u8(0) (CPermissionMan region, C142) — record-only
+  FIND_PASSWORD: 45, // str×3, middle = plain pw (flag(64)=0 TW) (C142) — record-only
+  CHAT_CHANNEL: 47, // u32 channel + u8 n + n×str channel-mode submit (C140) — record-only
+  STAGE_REQ: 68, // str one-shot pending request (C141) — record-only
+  STAGE_CODE: 71, // u8 (C141) — record-only
+  LANE_PAIR: 74, // u8 + u8 (C143) — record-only
   JOIN_ROOM: 76, // manual (password first), invite (raw 0x5A), type128 (0x5B)
   AUTO_JOIN: 77, // 找空房: count + choices + joinType (C122)
   LEAVE_ROOM: 78,

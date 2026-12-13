@@ -1,5 +1,6 @@
 // Session handlers — login (2), channel select (5/6), cache stamp (9), manager
-// events (148/150). Evidence: packet-flows §3–§4, gameplay §2.3.
+// events (148/150), market state (98), jump/time/lane (12/13/74, C143).
+// Evidence: packet-flows §3–§4, gameplay §2.3.
 import { readScalar } from '../../net/fieldCodec';
 import { onOpcode } from '../registry';
 import { parseLoginRequest } from '../../protocol/login';
@@ -13,6 +14,7 @@ import {
 } from '../../protocol/select';
 import { buildLoginReply } from '../../protocol/login';
 import { decodeMarketState98 } from '../../protocol/market';
+import { decodeJumpAck12, decodeLane74, decodeTimeSync13 } from '../../protocol/lowfreq';
 import { PORT, REDIRECT_IPV4 } from '../../config';
 import { notifyLogin, type UdpState } from '../udp';
 import type { Database } from 'bun:sqlite';
@@ -130,4 +132,25 @@ onOpcode(150, (_conn, _opcode, body) => {
 onOpcode(98, (_conn, _opcode, body) => {
   const { state } = decodeMarketState98(body, 2);
   console.log(`[market] C→S 98 state=${state} — recorded, no reply`);
+});
+
+// --- C143 low-frequency session/lane messages (all record-only) ---------------
+
+/** Base C→S `12` — empty jump/transfer confirm (three TX sites; pairs with
+ *  nothing evidenced — S→C 12 SelectServer is server-initiated). */
+onOpcode(12, (_conn, _opcode, body) => {
+  decodeJumpAck12(body, 2);
+  console.log(`[session] C→S 12 jump confirm (empty) — recorded, no reply`);
+});
+
+/** Base C→S `13` — time sync `u32×3` (cfg(53)=0 in TW → no 4th field). */
+onOpcode(13, (_conn, _opcode, body) => {
+  const { time, a, b } = decodeTimeSync13(body, 2);
+  console.log(`[session] C→S 13 time=${time} a=${a} b=${b} — recorded, no reply`);
+});
+
+/** Base C→S `74` — `u8, u8` lane pair (trigger = L13 residual). */
+onOpcode(74, (_conn, _opcode, body) => {
+  const { a, b } = decodeLane74(body, 2);
+  console.log(`[session] C→S 74 a=${a} b=${b} — recorded, no reply`);
 });

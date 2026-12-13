@@ -48,6 +48,7 @@ AUDITS = [
     ("claims", ["tools/audit_doc_claims.py"]),
     ("manifest", ["tools/audit_vtable_manifest.py"]),
     ("ledger", ["tools/build_dispatch_ledger.py"]),
+    ("c2s-coverage", ["tools/audit_c2s_coverage.py"]),
 ]
 VERIFY = ("verify", ["tools/verify_packet_codecs.py"])
 

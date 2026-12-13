@@ -3,7 +3,7 @@
 <a id="server-spec-scope"></a>
 ## 0. 目的、技術棧與判讀法
 
-本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C139）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
+本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C143）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
 
 - **證據等級**沿用[總表](packet-review-register.md)：【原生】＝原生指令在 fixture 內執行且可重跑；【靜態】＝僅 PE／C 讀出；【外部】＝無獨立雙端證據。
 - **判定詞**沿用既有詞彙：本機效果／無匹配／已知 no-op／未知證據／未實作交付。
@@ -37,7 +37,7 @@
 | 訊息 | 方向 | 形狀／語意 | 證據 |
 |---|---|---|---|
 | S→C `3` | S→C | 8 bytes：`u8 status(0..4)`＋2×u16 分段計數＋`u32 unix`＋`u16` 尾段（status=0 亦帶全形；成功尾段欄位＝L06 名稱未知、形狀已知） | [login-reply-first-pass](packet-flows.md#login-reply-first-pass)【原生】 |
-| C→S `4` | C→S | 4 bytes（op＋3 key bytes）；成功→bootstrap、status 3→ErrLoginUnknown、status 4→依 cfg(32)／flag(64) 選錯誤文案 | [flows](packet-flows.md#login-success-sequence)【原生】 |
+| C→S `4` | C→S | 註冊提交＝兩型（C142；r85 舊列「4 bytes＋key bytes」＝方向標錯＋形狀過時——PE 無此建包，「status 3→ErrLoginUnknown、status 4→依 cfg(32)／flag(64) 選錯誤文案」實為 S→C `4` 回覆側）：`u8 mode,str,u8`（mode0/1）／`u8,str,u8,str,u8`（mode2）＝`sub_4B1CAE`；`str×5,u8,str×2`＝`sub_4B35B1` | [flows](packet-flows.md#login-success-sequence)【原生】；形狀＝packet-review-register C142【原生】 |
 | bootstrap 快取 | S→C | Quest 表 `78`（raw＋分段維度）、`79`、`10` 接收分支；影像清單（`ndadata\`、`.pak`）；filter 正規化集合 29 bytes | [channel-cache-refresh](packet-flows.md#channel-cache-refresh)、[quest-config](packet-flows.md#channel-quest-config)、[filter](packet-flows.md#bootstrap-filter-consumption)、[image](packet-flows.md#bootstrap-image-consumption)【原生】；內容檔＝L05／L07【Server 決定】資料面 |
 | SelectServer `12` | S→C | stage 差異（槽步進 20）；本機 gate | [select-server-exchange](packet-flows.md#select-server-exchange)【原生】 |
 | C→S `5` | C→S | `u8 channelSelector; u32 ordinal; [cfg(5): u16 extra]` | [flows](packet-flows.md)【原生】 |
@@ -121,8 +121,8 @@
 |---|---|---|
 | `net/` | 幀外框（prefix／長度／frame XOR／CRC）、欄位 codec（u8/u16/u32/u64／str／blob）、E/D 替換表 | 完成（原生 codec 驗證組） |
 | `protocol/` | 每封包族 codec：connect、login、channel（含 CUserMap 頁索引 64/79 解碼）、select、udp、room（大廳＋Prepare＋自動加入 77/84＋明細 86＋清單家族 32/231/322/326/363＋ladder 120/121＋回房 156）、prepare（Ready/Start/地圖/host ops/離房/踢人投票 91→112→92→113＋拒絕 118/119）、game（137 開局 init／126 錄／99/100/101 錄）、dialog（103/104/105 對話框提交録）、settlement（151 結算全案，C128） | 完成 |
-| `server/` | 連線管線、opcode registry、handlers（session／lobby／prepare／room／game 五組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
+| `server/` | 連線管線、opcode registry、handlers（session／lobby／prepare／room／chat／game／register 七組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
 | `db/` | SQLite DDL（帳號等表） | 完成 |
-| 遊戲層 | 開局包 137／126（C121）、結算 151＋回房 156 觸發（C128/C129）、ladder 120/121（C127）、清單家族 wire 面（C123–C126）、CUserMap 頁索引 64/79＋道具狀態 99＋exchange/shop 100/101＋對話框 103/104/105 record-only（C136–C139）已實作 | 部分——Game TCP gameplay 後段、UDP gameplay 與結算數值規則**未實作**（缺遊戲規則與對端權威證據＝E07） |
+| 遊戲層 | 開局包 137／126（C121）、結算 151＋回房 156 觸發（C128/C129）、ladder 120/121（C127）、清單家族 wire 面（C123–C126）、CUserMap 頁索引 64/79＋道具狀態 99＋exchange/shop 100/101＋對話框 103/104/105＋聊天變體 16/47/20/22/68/71＋註冊族 4/34/35/36/45/39＋低頻 12/13/74 record-only（C136–C143）已實作 | 部分——Game TCP gameplay 後段、UDP gameplay 與結算數值規則**未實作**（缺遊戲規則與對端權威證據＝E07） |
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（97 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房→密碼231/ladder120-121/清單32/326/363→156 觸發結算151+回房156→368 靜默→房名94/聊天97+20/槽位89+96/市場98→頁索引64/79、道具99、exchange100、shop101、對話框103/104/105 全鏈靜默）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（114 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房→密碼231/ladder120-121/清單32/326/363→156 觸發結算151+回房156→368 靜默→房名94/聊天97+20/槽位89+96/市場98→頁索引64/79、道具99、exchange100、shop101、對話框103/104/105、聊天16/47/20/22/68/71、註冊4/34/35/36/45/39、低頻12/13/74 全鏈靜默）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。

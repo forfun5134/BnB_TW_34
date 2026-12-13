@@ -7,7 +7,16 @@
 // logged-in Base connection (our server has no per-channel membership model).
 import type { Connection } from '../connection';
 import { onOpcode } from '../registry';
-import { decodeChatSend97, buildChatLine20 } from '../../protocol/chat';
+import {
+  buildChatLine20,
+  decodeAsk22,
+  decodeChatBatch16,
+  decodeChatChannel47,
+  decodeChatSend97,
+  decodeDirected20,
+  decodeStageCode71,
+  decodeStageReq68,
+} from '../../protocol/chat';
 import { getRoom } from '../rooms';
 
 /** All Base-phase connections (lobby chat scope). Tracked from index.ts. */
@@ -40,4 +49,44 @@ onOpcode(97, (conn, _opcode, body) => {
     n++;
   }
   console.log(`[chat] 97 "${text}" → 20 × ${n} (lobby)`);
+});
+
+// --- C140/C142 chat-stage variants (all record-only) ---------------------------
+// No S→C counterpart is evidenced for the C→S direction of any of these six;
+// the client's local echo / dialog toasts are client-side only (C140/C143).
+
+/** C→S `16` — `u8 n, n×str` submit/batch list. */
+onOpcode(16, (_conn, _opcode, body) => {
+  const { items } = decodeChatBatch16(body, 2);
+  console.log(`[chat] 16 batch n=${items.length} — recorded, no reply`);
+});
+
+/** C→S `47` — `u32 channel, u8 n, n×str` channel-mode submit. */
+onOpcode(47, (_conn, _opcode, body) => {
+  const { channel, items } = decodeChatChannel47(body, 2);
+  console.log(`[chat] 47 channel=${channel} n=${items.length} — recorded, no reply`);
+});
+
+/** C→S `20` — `str target, str text` directed submit. */
+onOpcode(20, (_conn, _opcode, body) => {
+  const { target, text } = decodeDirected20(body, 2);
+  console.log(`[chat] 20 → "${target}" "${text}" — recorded, no reply`);
+});
+
+/** C→S `22` — `u8 code, str name` AskExchange row-button family. */
+onOpcode(22, (_conn, _opcode, body) => {
+  const { code, name } = decodeAsk22(body, 2);
+  console.log(`[chat] 22 code=${code} name="${name}" — recorded, no reply`);
+});
+
+/** C→S `68` — `str` one-shot pending request (WaitPlease gate client-side). */
+onOpcode(68, (_conn, _opcode, body) => {
+  const { payload } = decodeStageReq68(body, 2);
+  console.log(`[chat] 68 payload="${payload}" — recorded, no reply`);
+});
+
+/** C→S `71` — single `u8`. */
+onOpcode(71, (_conn, _opcode, body) => {
+  const { code } = decodeStageCode71(body, 2);
+  console.log(`[chat] 71 code=${code} — recorded, no reply`);
 });

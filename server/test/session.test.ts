@@ -15,6 +15,7 @@ import {
   decodeSelect6,
 } from '../src/protocol/select';
 import { buildSegment, parseDatagram } from '../src/net/udpFraming';
+import { decodeJumpAck12, decodeLane74, decodeTimeSync13 } from '../src/protocol/lowfreq';
 import {
   buildLoginContinue,
   buildProbeResponse,
@@ -312,4 +313,24 @@ test('udp state36 (F10) field layout', () => {
 test('udp aux builders: 00 05 response, 00 02 login continuation', () => {
   expect(Array.from(buildProbeResponse())).toEqual([0x00, 0x05]);
   expect(Array.from(buildLoginContinue())).toEqual([0x00, 0x02]);
+});
+
+test('C→S 12/13/74 low-frequency decoders (r104/C143)', () => {
+  // 12 = empty jump confirm — nothing to read
+  const r12 = new Reader(new Uint8Array(0));
+  expect(decodeJumpAck12(r12, 2)).toEqual({});
+  expect(r12.remaining).toBe(0);
+  // 13 = u32×3 (cfg(53)=0 in TW → no 4th u32)
+  const body13 = new Uint8Array([
+    ...writeScalar(1000, 4, 2),
+    ...writeScalar(2000, 4, 2),
+    ...writeScalar(3000, 4, 2),
+  ]);
+  const r13 = new Reader(body13);
+  expect(decodeTimeSync13(r13, 2)).toEqual({ time: 1000, a: 2000, b: 3000 });
+  expect(r13.remaining).toBe(0);
+  // 74 = u8,u8
+  const r74 = new Reader(new Uint8Array([...writeScalar(5, 1, 2), ...writeScalar(6, 1, 2)]));
+  expect(decodeLane74(r74, 2)).toEqual({ a: 5, b: 6 });
+  expect(r74.remaining).toBe(0);
 });

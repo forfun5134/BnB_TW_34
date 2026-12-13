@@ -1,6 +1,15 @@
 import { expect, test } from 'bun:test';
-import { Reader, decodeString, encodeString, readScalar } from '../src/net/fieldCodec';
-import { buildChatLine20, decodeChatSend97 } from '../src/protocol/chat';
+import { Reader, decodeString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import {
+  buildChatLine20,
+  decodeAsk22,
+  decodeChatBatch16,
+  decodeChatChannel47,
+  decodeChatSend97,
+  decodeDirected20,
+  decodeStageCode71,
+  decodeStageReq68,
+} from '../src/protocol/chat';
 import { decodeMarketState98 } from '../src/protocol/market';
 import { Connection } from '../src/server/connection';
 import { route } from '../src/server/registry';
@@ -78,4 +87,71 @@ test('C→S 98 market state decodes u8 and replies nothing (r102/C135)', () => {
   const { conn: c, sent } = conn('m');
   route(c, 98, new Reader(new Uint8Array([1])));
   expect(sent.length).toBe(0); // record-only — no S→C 98 counterpart
+});
+
+test('C→S 16 batch decodes u8 n + n×str with full consumption (r104/C140)', () => {
+  const body = new Uint8Array([
+    ...writeScalar(2, 1, 2),
+    ...encodeString('first', 2),
+    ...encodeString('second', 2),
+  ]);
+  const r = new Reader(body);
+  expect(decodeChatBatch16(r, 2)).toEqual({ items: ['first', 'second'] });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 47 channel-mode decodes u32 + u8 n + n×str (r104/C140)', () => {
+  const body = new Uint8Array([
+    ...writeScalar(0x11223344, 4, 2),
+    ...writeScalar(1, 1, 2),
+    ...encodeString('channel text', 2),
+  ]);
+  const r = new Reader(body);
+  expect(decodeChatChannel47(r, 2)).toEqual({
+    channel: 0x11223344,
+    items: ['channel text'],
+  });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 20 directed submit decodes target + text (r104/C140)', () => {
+  const body = new Uint8Array([
+    ...encodeString('bob', 2),
+    ...encodeString('private hello', 2),
+  ]);
+  const r = new Reader(body);
+  expect(decodeDirected20(r, 2)).toEqual({ target: 'bob', text: 'private hello' });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 22 AskExchange decodes u8 + str (r104/C141)', () => {
+  const body = new Uint8Array([...writeScalar(3, 1, 2), ...encodeString('carol', 2)]);
+  const r = new Reader(body);
+  expect(decodeAsk22(r, 2)).toEqual({ code: 3, name: 'carol' });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 68 pending request decodes its str (r104/C141)', () => {
+  const r = new Reader(encodeString('query target', 2));
+  expect(decodeStageReq68(r, 2)).toEqual({ payload: 'query target' });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 71 decodes its single u8 (r104/C141)', () => {
+  const r = new Reader(writeScalar(7, 1, 2));
+  expect(decodeStageCode71(r, 2)).toEqual({ code: 7 });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 16/47/20/22/68/71 route as record-only with no reply (r104)', () => {
+  const { conn: c, sent } = conn('r104');
+  route(c, 16, new Reader(new Uint8Array([...writeScalar(1, 1, 2), ...encodeString('x', 2)])));
+  route(c, 47, new Reader(new Uint8Array([
+    ...writeScalar(1, 4, 2), ...writeScalar(1, 1, 2), ...encodeString('y', 2),
+  ])));
+  route(c, 20, new Reader(new Uint8Array([...encodeString('t', 2), ...encodeString('z', 2)])));
+  route(c, 22, new Reader(new Uint8Array([...writeScalar(0, 1, 2), ...encodeString('n', 2)])));
+  route(c, 68, new Reader(encodeString('p', 2)));
+  route(c, 71, new Reader(writeScalar(1, 1, 2)));
+  expect(sent.length).toBe(0);
 });

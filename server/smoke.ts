@@ -507,6 +507,96 @@ function makeUserRestrict105(): Uint8Array {
     encodeString('restrict-b', 2), writeScalar(0, 1, 2),
   ]);
 }
+// --- r104 builders (C140–C143): chat variants / registration / low-freq -------
+function makeChatBatch16(): Uint8Array {
+  // C→S 16 batch/submit: u8 n + n×str
+  return concat([
+    writeScalar(16, 2, 2), writeScalar(1, 1, 2), encodeString('batch item', 2),
+  ]);
+}
+function makeChatChannel47(): Uint8Array {
+  // C→S 47 channel-mode submit: u32 channel + u8 n + n×str
+  return concat([
+    writeScalar(47, 2, 2), writeScalar(3, 4, 2),
+    writeScalar(1, 1, 2), encodeString('channel text', 2),
+  ]);
+}
+function makeDirected20(): Uint8Array {
+  // C→S 20 directed submit: str target + str text
+  return concat([
+    writeScalar(20, 2, 2), encodeString('bob', 2), encodeString('psst', 2),
+  ]);
+}
+function makeAsk22(): Uint8Array {
+  // C→S 22 AskExchange row button: u8 code + str name
+  return concat([
+    writeScalar(22, 2, 2), writeScalar(1, 1, 2), encodeString('carol', 2),
+  ]);
+}
+function makeStageReq68(): Uint8Array {
+  // C→S 68 one-shot pending request: str
+  return concat([writeScalar(68, 2, 2), encodeString('where-is-bob', 2)]);
+}
+function makeStageCode71(): Uint8Array {
+  // C→S 71: u8
+  return concat([writeScalar(71, 2, 2), writeScalar(4, 1, 2)]);
+}
+function makeRegister4(): Uint8Array {
+  // C→S 4 registration submit (mode-led TW shape): u8 mode + str id + u8 flag
+  return concat([
+    writeScalar(4, 2, 2), writeScalar(0, 1, 2),
+    encodeString('newbie', 2), writeScalar(0, 1, 2),
+  ]);
+}
+function makeIdCheck34(): Uint8Array {
+  // C→S 34 id pre-check: u8 which + str id
+  return concat([
+    writeScalar(34, 2, 2), writeScalar(1, 1, 2), encodeString('newbie', 2),
+  ]);
+}
+function makeRegister35(): Uint8Array {
+  // C→S 35 PTW submit: str×5 + u8 + str×2
+  return concat([
+    writeScalar(35, 2, 2),
+    ...['a', 'b', 'c', 'd', 'e'].map((s) => encodeString(s, 2)),
+    writeScalar(0, 1, 2), encodeString('srv-1', 2), encodeString('srv-2', 2),
+  ]);
+}
+function makeRegister36(): Uint8Array {
+  // C→S 36: str + str + u8
+  return concat([
+    writeScalar(36, 2, 2), encodeString('u', 2), encodeString('v', 2),
+    writeScalar(1, 1, 2),
+  ]);
+}
+function makeFindPassword45(): Uint8Array {
+  // C→S 45 find-password: str×3 (TW flag(64)=0 → plain middle str)
+  return concat([
+    writeScalar(45, 2, 2), encodeString('acct', 2),
+    encodeString('pw', 2), encodeString('hint', 2),
+  ]);
+}
+function makePermission39(): Uint8Array {
+  // C→S 39: u8(0)
+  return concat([writeScalar(39, 2, 2), writeScalar(0, 1, 2)]);
+}
+function makeJump12(): Uint8Array {
+  // C→S 12 empty jump confirm
+  return writeScalar(12, 2, 2);
+}
+function makeTimeSync13(): Uint8Array {
+  // C→S 13 time sync: u32×3 (cfg(53)=0 TW → no 4th u32)
+  return concat([
+    writeScalar(13, 2, 2), writeScalar(111, 4, 2),
+    writeScalar(222, 4, 2), writeScalar(333, 4, 2),
+  ]);
+}
+function makeLane74(): Uint8Array {
+  // C→S 74: u8 + u8
+  return concat([
+    writeScalar(74, 2, 2), writeScalar(5, 1, 2), writeScalar(6, 1, 2),
+  ]);
+}
 
 async function run(): Promise<void> {
   // UDP side: probe first (establishes endpoint), expect echo; then after TCP login expect 00 02
@@ -728,6 +818,40 @@ async function run(): Promise<void> {
   await Bun.sleep(80);
   c3.send(c3sock, makeUserRestrict105());
   await Bun.sleep(150);
+  // --- r104 (C140–C143): chat variants / registration / low-freq → silence ---
+  const before104 = c3.seen.opcodes.length;
+  c3.send(c3sock, makeChatBatch16());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeChatChannel47());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeDirected20());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeAsk22());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeStageReq68());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeStageCode71());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeRegister4());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeIdCheck34());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeRegister35());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeRegister36());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeFindPassword45());
+  await Bun.sleep(60);
+  c3.send(c3sock, makePermission39());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeJump12());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeTimeSync13());
+  await Bun.sleep(60);
+  c3.send(c3sock, makeLane74());
+  await Bun.sleep(200);
+  // record-only: all fifteen must produce zero replies
+  const okR104 = c3.seen.opcodes.length === before104;
   console.log('C3 after r101:', c3.seen.opcodes.join(','));
   console.log('C4 after r101:', c4.seen.opcodes.join(','));
   console.log('C2 final:', c2.seen.opcodes.join(','));
@@ -770,7 +894,7 @@ async function run(): Promise<void> {
   const okRet156 = [c3, c4].every((c) => c.seen.notes.includes('return156 attr=0 rem=0'));
   const okLadder = c3.seen.notes.includes('ladderwait120 rem=0') && c3.seen.notes.includes('laddercancel121 rem=0');
   const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137 && okDetail && ok118 && ok119 && ok84denied && ok84joined
-    && ok231 && okSettle && okRet156 && okLadder;
+    && ok231 && okSettle && okRet156 && okLadder && okR104;
   console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')}; ok137=${ok137} detail=${okDetail} r118=${ok118} r119=${ok119} deny=${ok84denied} join=${ok84joined}; notes137=[${[c2, c3, c4].map((c) => c.seen.notes.find((n) => n.startsWith('start137')) ?? 'none').join(' | ')}])`);
   udp.close();
   process.exit(pass ? 0 : 1);
