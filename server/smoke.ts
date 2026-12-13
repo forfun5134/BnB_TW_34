@@ -6,7 +6,16 @@ import dgram from 'node:dgram';
 import { buildSegment } from './src/net/udpFraming';
 import { buildLoginContinue, buildProbeResponse } from './src/protocol/udp';
 import { buildFrame, parseFrame } from './src/net/framing';
-import { Reader, decodeString, encodeKeyedString, encodeString, readScalar, writeScalar } from './src/net/fieldCodec';
+import {
+  Reader,
+  concat,
+  decodeBlob,
+  decodeString,
+  encodeKeyedString,
+  encodeString,
+  readScalar,
+  writeScalar,
+} from './src/net/fieldCodec';
 
 const HOST = '127.0.0.1';
 const PORT = 3838;
@@ -26,36 +35,36 @@ function makeConnectReply(): Uint8Array {
     writeScalar(0, 4, 0), writeScalar(0, 1, 0), encodeString('CA', 0),
     writeScalar(1, 4, 0),
   ];
-  return join(parts);
+  return concat(parts);
 }
 const ACCOUNT = `smoke${Date.now() % 1000000}`;
 const ACCOUNT2 = `smoke2${Date.now() % 1000000}`;
 function makeLogin2(): Uint8Array {
-  return join([
+  return concat([
     writeScalar(2, 2, 2), writeScalar(1, 1, 2),
     encodeKeyedString(ACCOUNT2, 0x11223344, 2), encodeKeyedString('pw2', 0x44332211, 2),
     writeScalar(0, 16, 2), writeScalar(0x1020304, 4, 2), writeScalar(0, 4, 2),
   ]);
 }
 function makeCreate80(): Uint8Array {
-  return join([writeScalar(80, 2, 2), writeScalar(1, 1, 2), writeScalar(12, 1, 2), writeScalar(0x1234, 4, 2)]);
+  return concat([writeScalar(80, 2, 2), writeScalar(1, 1, 2), writeScalar(12, 1, 2), writeScalar(0x1234, 4, 2)]);
 }
 function makePrepare83(password: string = 'roompw'): Uint8Array {
-  return join([writeScalar(83, 2, 2), encodeString('My Room', 2), encodeString(password, 2), writeScalar(2, 1, 2), writeScalar(5, 1, 2)]);
+  return concat([writeScalar(83, 2, 2), encodeString('My Room', 2), encodeString(password, 2), writeScalar(2, 1, 2), writeScalar(5, 1, 2)]);
 }
 function makeDetail86(key: number): Uint8Array {
   // C→S 86 room-detail request: u16 roomListKey only (4D3BA3 single-flight form)
-  return join([writeScalar(86, 2, 2), writeScalar(key, 2, 2)]);
+  return concat([writeScalar(86, 2, 2), writeScalar(key, 2, 2)]);
 }
 function makeAutoJoin77(): Uint8Array {
   // C→S 77 auto-join: u8 count, count×u8 choice, u8 joinType (4E86E4, flag 8 variant)
-  return join([writeScalar(77, 2, 2), writeScalar(1, 1, 2), writeScalar(3, 1, 2), writeScalar(8, 1, 2)]);
+  return concat([writeScalar(77, 2, 2), writeScalar(1, 1, 2), writeScalar(3, 1, 2), writeScalar(8, 1, 2)]);
 }
 function makeReady85(ready: number): Uint8Array {
-  return join([writeScalar(85, 2, 2), writeScalar(ready, 1, 2), writeScalar(0x12345678, 4, 2)]);
+  return concat([writeScalar(85, 2, 2), writeScalar(ready, 1, 2), writeScalar(0x12345678, 4, 2)]);
 }
 function makeStart93(): Uint8Array {
-  return join([
+  return concat([
     writeScalar(93, 2, 2),
     writeScalar(0, 4, 2), writeScalar(0, 4, 2), writeScalar(0, 1, 2),
     writeScalar(0, 4, 2), writeScalar(1, 1, 2),
@@ -64,67 +73,61 @@ function makeStart93(): Uint8Array {
 }
 function makeSpawn126(a: number, b: number, slot: number, c: number): Uint8Array {
   // C→S Game spawn notice — 4×u8 (720A40); sent only after 137 set +14708≠0 (C37)
-  return join([
+  return concat([
     writeScalar(126, 2, 2),
     writeScalar(a, 1, 2), writeScalar(b, 1, 2), writeScalar(slot, 1, 2), writeScalar(c, 1, 2),
   ]);
 }
 function makeCharSel87(nibble: number): Uint8Array {
-  return join([writeScalar(87, 2, 2), writeScalar((0 << 4) | (nibble & 0xf), 1, 2)]);
+  return concat([writeScalar(87, 2, 2), writeScalar((0 << 4) | (nibble & 0xf), 1, 2)]);
 }
 function makeCharSel88(selection: number): Uint8Array {
-  return join([writeScalar(88, 2, 2), writeScalar(0, 1, 2), writeScalar(selection, 1, 2)]);
+  return concat([writeScalar(88, 2, 2), writeScalar(0, 1, 2), writeScalar(selection, 1, 2)]);
 }
 function makeSlotToggle90(roomSlot: number, flags: number): Uint8Array {
-  return join([writeScalar(90, 2, 2), writeScalar(((roomSlot & 0xf) << 4) | (flags & 0xf), 1, 2)]);
+  return concat([writeScalar(90, 2, 2), writeScalar(((roomSlot & 0xf) << 4) | (flags & 0xf), 1, 2)]);
 }
 function makeKick91(targetKey: number): Uint8Array {
-  return join([
+  return concat([
     writeScalar(91, 2, 2), writeScalar(targetKey >>> 0, 4, 2), writeScalar(0, 1, 2),
   ]);
 }
 function makeVote92(targetKey: number, agree: number): Uint8Array {
-  return join([
+  return concat([
     writeScalar(92, 2, 2), writeScalar(targetKey >>> 0, 4, 2), writeScalar(agree, 1, 2),
   ]);
 }
 function makeLeave78(): Uint8Array {
-  return join([writeScalar(78, 2, 2)]);
+  return concat([writeScalar(78, 2, 2)]);
 }
 function makeMapChange86(): Uint8Array {
-  return join([writeScalar(86, 2, 2), writeScalar(0x55, 2, 2), writeScalar(3, 4, 2)]);
+  return concat([writeScalar(86, 2, 2), writeScalar(0x55, 2, 2), writeScalar(3, 4, 2)]);
 }
 function makeJoin76(key: number, value: number): Uint8Array {
-  return join([
+  return concat([
     writeScalar(76, 2, 2), writeScalar(key, 2, 2), writeScalar(value, 4, 2),
     encodeString('roompw', 2), writeScalar(1, 1, 2), writeScalar(3, 1, 2),
   ]);
 } // fresh account → status 0 (first-login creates)
 function makeLogin(): Uint8Array {
-  return join([
+  return concat([
     writeScalar(2, 2, 2), writeScalar(1, 1, 2),
     encodeKeyedString(ACCOUNT, 0x11223344, 2), encodeKeyedString('pw', 0x44332211, 2),
     writeScalar(0, 16, 2), writeScalar(0x1020304, 4, 2), writeScalar(0, 4, 2),
   ]);
 }
 function makeCache9(): Uint8Array {
-  return join([writeScalar(9, 2, 2), writeScalar(0xcafebabe, 4, 2)]);
+  return concat([writeScalar(9, 2, 2), writeScalar(0xcafebabe, 4, 2)]);
 }
 function makeSelect5(): Uint8Array {
-  return join([writeScalar(5, 2, 2), writeScalar(1, 1, 2), writeScalar(0, 4, 2)]);
+  return concat([writeScalar(5, 2, 2), writeScalar(1, 1, 2), writeScalar(0, 4, 2)]);
 }
 function makeSelect6(account: string = ACCOUNT): Uint8Array {
-  return join([
+  return concat([
     writeScalar(6, 2, 2), writeScalar(1, 1, 2), encodeString(account, 2),
     writeScalar(0x11223344, 4, 2), writeScalar(0, 4, 2),
     writeScalar(0, 1, 2), writeScalar(0, 4, 2), writeScalar(0, 4, 2),
   ]);
-}
-function join(parts: Uint8Array[]): Uint8Array {
-  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-  let off = 0;
-  for (const p of parts) { out.set(p, off); off += p.length; }
-  return out;
 }
 
 class Peer {
@@ -162,7 +165,7 @@ class Peer {
         const updated = readScalar(r, 1, 3);
         const envSize = readScalar(r, 4, 3);
         const blob = bodyFieldCoded.subarray(r.pos);
-        const env = decodeBlobDegree3(blob);
+        const env = decodeBlob(blob, 3);
         const n = env[1] | (env[2] << 8) | (env[3] << 16) | (env[4] << 24);
         const count = env[6] | (env[7] << 8);
         const r2 = new Reader(env);
@@ -353,25 +356,6 @@ class Peer {
 }
 
 
-function decodeBlobDegree3(blob: Uint8Array): Uint8Array {
-  // field blob codec: chunks of 4/2/1, each read LE, xor mask, written BE
-  const out = new Uint8Array(blob.length);
-  let src = 0, dst = 0;
-  const mask = (n: number) => (n === 4 ? 0x96ca5395 : n === 2 ? 0xa569 : 0x5a);
-  while (src < blob.length) {
-    let chunk = Math.min(4, blob.length - src);
-    while (chunk > 1 && (blob.length - src) % chunk !== 0 && blob.length - src < chunk) chunk--;
-    // consume in 4s then 2s then 1s strictly:
-    chunk = blob.length - src >= 4 ? 4 : blob.length - src >= 2 ? 2 : 1;
-    // decode direction: BE read → xor → LE write (inverse of encodeBlob)
-    let be = 0;
-    for (let i = 0; i < chunk; i++) be = ((be << 8) | blob[src + i]) >>> 0;
-    const x = (be ^ mask(chunk)) >>> 0;
-    for (let i = chunk - 1; i >= 0; i--) out[dst + i] = (x >>> (8 * i)) & 0xff;
-    src += chunk; dst += chunk;
-  }
-  return out;
-}
 
 function dial(): Promise<net.Socket> {
   return new Promise((resolve, reject) => {

@@ -1,13 +1,17 @@
 import { expect, test } from 'bun:test';
+import {
+  assignSlot, cancelVote, castVote, createRoom, getRoom, isHost,
+  joinRoom, removeMember, setSlotOpen, startVote,
+} from '../src/server/rooms';
+import { Connection } from '../src/server/connection';
 
-test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecycle', async () => {
-  const { createRoom, joinRoom, assignSlot, removeMember, isHost, setSlotOpen, getRoom } =
-    await import('../src/server/rooms');
-  const { Connection } = await import('../src/server/connection');
-  // minimal fake sockets (never used — we do not send)
-  const fake = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
-  const a = new Connection(fake(), () => {}, undefined as never);
-  const b = new Connection(fake(), () => {}, undefined as never);
+// minimal fake socket (never used — tests never send) + a fresh Connection factory
+const fake = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
+const conn = () => new Connection(fake(), () => {}, undefined as never);
+
+test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecycle', () => {
+  const a = conn();
+  const b = conn();
   const room = createRoom(0x1234, a);
   expect(room.slotOpen.every(Boolean)).toBe(true);
   expect(a.roomPlayerKey).toBe(0x100); // stable key at create
@@ -24,7 +28,7 @@ test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecyc
     // host closes slot 2 (empty) → assignSlot skips it
     setSlotOpen(j.room, 2, 0);
     expect(j.room.slotOpen[2]).toBe(false);
-    const c = new Connection(fake(), () => {}, undefined as never);
+    const c = conn();
     expect(assignSlot(j.room, c)).toBe(3); // slot2 closed → next free open = 3
     const cKey = c.roomPlayerKey;
     // reopen + remove c → later joins reuse open slots
@@ -44,14 +48,10 @@ test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecyc
   }
 });
 
-test('rooms vote state machine: pass/fail/errors/cancel', async () => {
-  const { createRoom, joinRoom, assignSlot, startVote, castVote, cancelVote, removeMember } =
-    await import('../src/server/rooms');
-  const { Connection } = await import('../src/server/connection');
-  const fake = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
-  const a = new Connection(fake(), () => {}, undefined as never);
-  const b = new Connection(fake(), () => {}, undefined as never);
-  const c = new Connection(fake(), () => {}, undefined as never);
+test('rooms vote state machine: pass/fail/errors/cancel', () => {
+  const a = conn();
+  const b = conn();
+  const c = conn();
   const room = createRoom(1, a); // a = requester (host, slot0)
   room.members.add(b);
   assignSlot(room, b); // b = target
