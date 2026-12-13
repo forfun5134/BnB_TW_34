@@ -9,7 +9,7 @@
 | 順序 | 文件 | 一句話 |
 |---:|---|---|
 | 1 | [主規格 packet-protocol.md](packet-protocol.md) | 幀格式、prefix state、欄位 codec、CRC、分派外框——**一切的根** |
-| 2 | [覆核總表 packet-review-register.md](packet-review-register.md) | 148 項逐項狀態（C/L/E/N 四類）＋驗收三關 |
+| 2 | [覆核總表 packet-review-register.md](packet-review-register.md) | 157 項逐項狀態（C/L/E/N 四類）＋驗收三關 |
 | 3 | [全域盤點 packet-census.md](packet-census.md) | 未知／疑慮／硬編碼／缺失的總帳 |
 | 4 | [流程 packet-flows.md](packet-flows.md) | 啟動、登入、轉服、組態、頻道快取的生命週期 |
 | 5 | [分派矩陣 packet-dispatch-matrix.md](packet-dispatch-matrix.md) | 各 stage dispatcher 的 selector 表與語意 |
@@ -26,7 +26,7 @@
 
 | 前綴 | 意義 | 現況 |
 |---|---|---|
-| **C###** | 已結案的比對與更正 | C01–C122（122 項） |
+| **C###** | 已結案的比對與更正 | C01–C131（131 項） |
 | **L##** | 離線可補證但未結的開放項 | 14 項（多數已收斂至外部殘餘） |
 | **E##** | 無獨立外部來源不得宣稱完成 | E01–E09（全外部：遊戲規則/對端權威） |
 | **U##** | UDP 專項 | U01–U12 |
@@ -35,7 +35,7 @@
 | **M##** | UDP 其他 | M01–M06 |
 | **N##** | 未實作／缺失 | N01–N03 |
 
-主項總數 **148**（C=122、L=14、E=9、N=3）；UDP 專項另計 U/H/F/M。
+主項總數 **157**（C=131、L=14、E=9、N=3）；UDP 專項另計 U/H/F/M。
 
 ## 3. 稽核工具（`tools/`）
 
@@ -46,7 +46,7 @@
 | `audit_doc_addresses.py` | VA/行號可解析性（幽靈地址防護） |
 | `audit_doc_offsets.py` | 結構偏移常數 |
 | `audit_doc_structure.py` | ID universe、F 列、fragment anchors |
-| `audit_c_links.py` | `sub_<addr>` 連結與 C 範圍（"122"/148） |
+| `audit_c_links.py` | `sub_<addr>` 連結與 C 範圍（"131"/157） |
 | `audit_packet_inventory.py` | opcode inventory 與 census 交叉 |
 | `audit_config_helpers.py` | cfg/mask helper literal census |
 | `audit_vtable_manifest.py` | vtable manifest |
@@ -63,9 +63,9 @@ server/src/
 ├── config.ts           # TW profile（port 3838、version 34）
 ├── net/                # 純 codec：crc / frameXor / fieldCodec / framing / prefix / udpFraming
 ├── assets/edtables.ts  # E/D 替換表（PE VA 0x8CE480/0x8CF480，16×256）
-├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare/game＋opcodes 對照表
+├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare/game/settlement＋opcodes 對照表
 ├── server/             # connection 管線、registry 分派、router 入口、handlers（session/lobby/prepare/room/game）、rooms、udp
 └── db/schema.ts        # SQLite DDL
 ```
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（72 tests／7 檔）＋四連線冒煙（登入→房間→Prepare→Start/137→host ops→投票→明細/自動加入→離房）＋`python3 tools/run_all_audits.py` 電池×2。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（84 tests／8 檔）＋四連線冒煙（登入→房間→Prepare→Start/137→host ops→投票→明細/自動加入→離房→密碼231/ladder120-121/清單32→結算151+回房156→record-only368）＋`python3 tools/run_all_audits.py` 電池×2。

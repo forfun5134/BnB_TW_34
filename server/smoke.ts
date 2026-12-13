@@ -87,6 +87,37 @@ function makeCharSel88(selection: number): Uint8Array {
 function makeSlotToggle90(roomSlot: number, flags: number): Uint8Array {
   return concat([writeScalar(90, 2, 2), writeScalar(((roomSlot & 0xf) << 4) | (flags & 0xf), 1, 2)]);
 }
+function makeLadder120(): Uint8Array {
+  return concat([writeScalar(120, 2, 2)]); // C→S LadderWait request (empty)
+}
+function makeLadder121(): Uint8Array {
+  return concat([writeScalar(121, 2, 2)]); // C→S LadderCancel request (empty)
+}
+function makeListQuery32(): Uint8Array {
+  // C→S 32: u8 count + count×(str,u8,u32) — one entry, sub_5CB203 shape
+  return concat([
+    writeScalar(32, 2, 2), writeScalar(1, 1, 2),
+    encodeString('room-1', 2), writeScalar(1, 1, 2), writeScalar(0x100, 4, 2),
+  ]);
+}
+function makeSettleAck151(): Uint8Array {
+  return concat([writeScalar(151, 2, 2)]); // C→S Prepare-entered announce (empty)
+}
+function makeReturnReq156(): Uint8Array {
+  return concat([
+    writeScalar(156, 2, 2), writeScalar(1, 2, 2), writeScalar(0, 2, 2), writeScalar(0, 2, 2),
+  ]);
+}
+function makeState326(): Uint8Array {
+  return concat([writeScalar(326, 2, 2), writeScalar(1, 1, 2), writeScalar(2, 1, 2)]);
+}
+function makeListAck363(): Uint8Array {
+  // C→S 363: u32 len + blob (empty exchange)
+  return concat([writeScalar(363, 2, 2), writeScalar(0, 4, 2)]);
+}
+function makeBackSquare368(): Uint8Array {
+  return concat([writeScalar(368, 2, 2)]); // C→S return-to-Square notice (empty)
+}
 function makeKick91(targetKey: number): Uint8Array {
   return concat([
     writeScalar(91, 2, 2), writeScalar(targetKey >>> 0, 4, 2), writeScalar(0, 1, 2),
@@ -258,6 +289,52 @@ class Peer {
         this.seen.notes.push(`slotupd105 slot=${slot} bits0=${(bits01 & 0xff).toString(16)} bits2=${bits2} attrB=${attrB} rem=${r.remaining}`);
       } else if (opcode === 114) {
         this.seen.notes.push(`startack114 result=${readScalar(r, 1, 3)} rem=${r.remaining}`);
+      } else if (opcode === 231) {
+        const law = readScalar(r, 1, 3), x = readScalar(r, 2, 3), tail = readScalar(r, 1, 3);
+        this.seen.notes.push(`pwdresult231 law=${law} x=${x} tail=${tail} rem=${r.remaining}`);
+      } else if (opcode === 120) {
+        this.seen.notes.push(`ladderwait120 rem=${r.remaining}`);
+      } else if (opcode === 121) {
+        this.seen.notes.push(`laddercancel121 rem=${r.remaining}`);
+      } else if (opcode === 322) {
+        const len = readScalar(r, 4, 3);
+        r.take(len);
+        this.seen.notes.push(`listdata322 len=${len} rem=${r.remaining}`);
+      } else if (opcode === 151) {
+        const prefix: number[] = [];
+        for (let i = 0; i < 5; i++) prefix.push(readScalar(r, 1, 3));
+        const kinds: number[] = [];
+        for (let i = 0; i < 8; i++) {
+          const kind = readScalar(r, 1, 3);
+          kinds.push(kind);
+          if (kind === 1) {
+            readScalar(r, 4, 3); // skipped u32
+            readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
+            readScalar(r, 4, 3); readScalar(r, 1, 3); readScalar(r, 4, 3);
+            readScalar(r, 2, 3); readScalar(r, 2, 3); readScalar(r, 2, 3);
+            readScalar(r, 1, 3); readScalar(r, 1, 3); // f108, f112 (cfg8)
+            readScalar(r, 2, 3); readScalar(r, 2, 3); readScalar(r, 4, 3);
+            readScalar(r, 1, 3); // f128 (cfg30); cfg58=0 → absent
+          } else if (kind === 2) {
+            readScalar(r, 4, 3);
+            readScalar(r, 1, 3); readScalar(r, 1, 3); readScalar(r, 1, 3);
+            readScalar(r, 2, 3);
+          } else if (kind !== 0) {
+            this.seen.notes.push(`settle151 BAD kind=${kind}`);
+            break;
+          }
+        }
+        const tails: number[] = [];
+        for (let i = 0; i < 8; i++) {
+          if (kinds[i] === 1) tails.push(readScalar(r, 1, 3));
+          else tails.push(-1);
+        }
+        this.seen.notes.push(
+          `settle151 prefix=[${prefix.join(',')}] kinds=[${kinds.join(',')}] tails=[${tails.join(',')}] rem=${r.remaining}`,
+        );
+      } else if (opcode === 156) {
+        const attr = readScalar(r, 1, 3);
+        this.seen.notes.push(`return156 attr=${attr} rem=${r.remaining}`);
       } else if (opcode === 111) {
         const prop = readScalar(r, 2, 3);
         const idx = readScalar(r, 4, 3);
@@ -529,6 +606,30 @@ async function run(): Promise<void> {
   // C4 auto-joins again → 84 result=0 + 103 snapshots (C3 gets the joiner notify)
   c4.send(c4sock, makeAutoJoin77());
   await Bun.sleep(300);
+  // --- r101: ladder / room-list / settlement-return family (C123–C131) ---
+  // ladder: 120 → S→C 120 to the requester only; 121 → S→C 121
+  c3.send(c3sock, makeLadder120());
+  await Bun.sleep(150);
+  c3.send(c3sock, makeLadder121());
+  await Bun.sleep(150);
+  // list family: 32 / 363 / 326 all record-only (S→C 322 pairing/content = U09)
+  c3.send(c3sock, makeListQuery32());
+  await Bun.sleep(150);
+  c3.send(c3sock, makeListAck363());
+  await Bun.sleep(100);
+  c3.send(c3sock, makeState326());
+  await Bun.sleep(100);
+  // Prepare-entered 151 announce → record-only (no reply)
+  c3.send(c3sock, makeSettleAck151());
+  await Bun.sleep(100);
+  // return request 156 → S→C 151 + 156 broadcast to C3+C4 (結算→回房 order)
+  c3.send(c3sock, makeReturnReq156());
+  await Bun.sleep(250);
+  // return-to-Square 368 → record-only (S→C 368 cfg(56)=0 never sent)
+  c3.send(c3sock, makeBackSquare368());
+  await Bun.sleep(100);
+  console.log('C3 after r101:', c3.seen.opcodes.join(','));
+  console.log('C4 after r101:', c4.seen.opcodes.join(','));
   console.log('C2 final:', c2.seen.opcodes.join(','));
   console.log('C3 final:', c3.seen.opcodes.join(','));
   console.log('C4 final:', c4.seen.opcodes.join(','));
@@ -537,9 +638,9 @@ async function run(): Promise<void> {
   c4sock.end();
 
   const expect1 = '0,4,10,7';
-  const expect2 = '0,13,82,103,94,103,103,105,114,115,137,111,107,108,109,113,104,104,103';
-  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104,86,83,103,103,118,104,119,94,103';
-  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104,84,84,103,103';
+  const expect2 = '0,13,82,103,94,231,103,103,105,114,115,137,111,107,108,109,113,104,104,103';
+  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104,86,83,103,103,118,104,119,94,231,103,120,121,151,156';
+  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104,84,84,103,103,151,156';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;
@@ -560,7 +661,16 @@ async function run(): Promise<void> {
   const ok119 = c3.seen.notes.includes('bancause119 reason=0 rem=0');
   const ok84denied = c4.seen.notes.includes('findempty84 result=2 rem=0');
   const ok84joined = c4.seen.notes.some((n) => n.startsWith('findempty84 result=0 key='));
-  const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137 && okDetail && ok118 && ok119 && ok84denied && ok84joined;
+  // r101 note assertions: 231 pwd result, 322 empty list data, 151 settlement
+  // consumption (rem=0), 156 return attr, ladder empties
+  const ok231 = [c2, c3].every((c) => c.seen.notes.includes('pwdresult231 law=1 x=0 tail=0 rem=0'));
+  const ok32rec = c3.seen.notes.includes('list query 32'); // server-side log only — no reply expected
+  const okSettle = [c3, c4].every((c) =>
+    c.seen.notes.some((n) => n.startsWith('settle151 prefix=[0,0,1,0,0]') && n.endsWith('rem=0')));
+  const okRet156 = [c3, c4].every((c) => c.seen.notes.includes('return156 attr=0 rem=0'));
+  const okLadder = c3.seen.notes.includes('ladderwait120 rem=0') && c3.seen.notes.includes('laddercancel121 rem=0');
+  const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137 && okDetail && ok118 && ok119 && ok84denied && ok84joined
+    && ok231 && okSettle && okRet156 && okLadder;
   console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')}; ok137=${ok137} detail=${okDetail} r118=${ok118} r119=${ok119} deny=${ok84denied} join=${ok84joined}; notes137=[${[c2, c3, c4].map((c) => c.seen.notes.find((n) => n.startsWith('start137')) ?? 'none').join(' | ')}])`);
   udp.close();
   process.exit(pass ? 0 : 1);

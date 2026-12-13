@@ -3,7 +3,7 @@
 <a id="server-spec-scope"></a>
 ## 0. 目的、技術棧與判讀法
 
-本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C122）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
+本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C131）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
 
 - **證據等級**沿用[總表](packet-review-register.md)：【原生】＝原生指令在 fixture 內執行且可重跑；【靜態】＝僅 PE／C 讀出；【外部】＝無獨立雙端證據。
 - **判定詞**沿用既有詞彙：本機效果／無匹配／已知 no-op／未知證據／未實作交付。
@@ -50,9 +50,9 @@
 ## 4. 頻道／Lobby／房間／準備
 
 - **chat 群組 `13`**（C→S／S→C 同群組）：raw 首輪＋typed registry（Game `73`／Game `186`／General）雙軌；callback 登錄／移除生命週期已定位——[dispatch-matrix](packet-dispatch-matrix.md)【原生】。
-- **S→C raw 清單**（list 群組）：組 32／231／322／326＝房間清單家族；`322/326` 尾段之後 TCP `363` 回包（H09；用途＝U09 殘餘）。
+- **S→C raw 清單**（list 群組）：組 32／231／322／326＝房間清單家族；`322/326` 尾段之後 TCP `363` 回包（H09；用途＝U09 殘餘）。Server wire 面已落地（C123–C126）：C→S `32`＝`u8 count`＋`count×(str,u8,u32)` decode＋記錄、S→C `231` 密碼結果回覆、S→C `322`（`u32` 低16位長度＋空 blob【Server 決定】）、C→S `363`／`326` 記錄——內容格式與配對仍＝U09，不捏造。
 - **Prepare／PreparePractice raw 分派**：primary vtable+184（Prepare `0x5053AF`／Practice `0x4F79F4`）；本層 26 個明確 selector（94 房名／105 slot／107／108／109 packed／111 地圖／112 投票詢問／113 投票狀態／114 Start pending／115 開局條件／116 房名通知／117 四欄／118 警告離房／119 提示回房／120 LadderWait／121 LadderCancel／126 拒絕提示…）——[dispatch-matrix](packet-dispatch-matrix.md)【原生】；欄位業務名＝L09。
-- **開局鏈**：`115 → 137` 已實作（C→S `93` Start 鏈尾廣播；137 schema、peer 迴圈 10 筆與字段【Server 決定】見覆核總表 C121）；`368`（cfg(56) 替代開局 schema）、`369`／`171`（未證每局必收，不發）與 C→S `368`（回 Square 無 body）仍留 L10——[audit P0](packet-audit.md)【原生】局部。
+- **開局鏈**：`115 → 137` 已實作（C→S `93` Start 鏈尾廣播；137 schema、peer 迴圈 10 筆與字段【Server 決定】見覆核總表 C121）；`368`（cfg(56) 替代開局 schema）、`369`／`171`（未證每局必收，不發）仍留 L10；C→S `368`（回 Square 無 body）＝record-only 已實作（C131）——[audit P0](packet-audit.md)【原生】局部。
 - **cfg 值域**：登錄後 cfg(2)×5（flags）。此包隨附 TW 組態＝區域 `8`、版號 `34`、35 個整數預設＋2 個具名（couple／quest）——[bundled-tw-config](packet-audit.md#bundled-tw-config)【原生】；部署值＝E03【Server 決定】。
 
 <a id="server-spec-game"></a>
@@ -120,9 +120,9 @@
 | 層 | 內容 | 狀態 |
 |---|---|---|
 | `net/` | 幀外框（prefix／長度／frame XOR／CRC）、欄位 codec（u8/u16/u32/u64／str／blob）、E/D 替換表 | 完成（原生 codec 驗證組） |
-| `protocol/` | 每封包族 codec：connect、login、channel、select、udp、room（大廳＋Prepare＋自動加入 77/84＋明細 86）、prepare（Ready/Start/地圖/host ops/離房/踢人投票 91→112→92→113＋拒絕 118/119）、game（137 開局 init／126 錄） | 完成 |
+| `protocol/` | 每封包族 codec：connect、login、channel、select、udp、room（大廳＋Prepare＋自動加入 77/84＋明細 86＋清單家族 32/231/322/326/363＋ladder 120/121＋回房 156）、prepare（Ready/Start/地圖/host ops/離房/踢人投票 91→112→92→113＋拒絕 118/119）、game（137 開局 init／126 錄）、settlement（151 結算全案，C128） | 完成 |
 | `server/` | 連線管線、opcode registry、handlers（session／lobby／prepare／room／game 五組）、房間狀態（slot/bits/key/開關）、UDP 傳輸 | 完成 |
 | `db/` | SQLite DDL（帳號等表） | 完成 |
-| 遊戲層 | 開局包 137／126 已實作（C121）；Game TCP gameplay 後段、UDP gameplay、結算、房間清單 | 部分——其餘**未實作**（缺遊戲規則與對端權威證據） |
+| 遊戲層 | 開局包 137／126（C121）、結算 151＋回房 156 觸發（C128/C129）、ladder 120/121（C127）、清單家族 wire 面（C123–C126）已實作 | 部分——Game TCP gameplay 後段、UDP gameplay 與結算數值規則**未實作**（缺遊戲規則與對端權威證據＝E07） |
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（72 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（84 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房→密碼231/ladder120-121/清單32/326/363→156 觸發結算151+回房156→368 靜默全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。

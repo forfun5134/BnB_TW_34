@@ -20,6 +20,17 @@ import {
   decodeSlotToggle90,
 } from '../../protocol/prepare';
 import {
+  buildLadderCancel121,
+  buildLadderWait120,
+  buildReturn156,
+  decodeEmpty,
+  decodeListAck363,
+  decodeListQuery32,
+  decodeReturnReq156,
+  decodeStateReport326,
+} from '../../protocol/room';
+import { buildSettlement151, type SettleSlot } from '../../protocol/settlement';
+import {
   cancelVote,
   castVote,
   getRoom,
@@ -183,4 +194,93 @@ onOpcode(92, (conn, _opcode, body) => {
   }
   if (result.outcome === 'pass') banPass(room, result.vote.target);
   else banFail(room, result.vote.target);
+});
+
+// --- r101: room-list family / ladder / settlement return (C123–C131) ----------
+
+/** C→S `32` — list/key-dialog query (`u8 count + count×(str,u8,u32)`,
+ *  builder sub_5CB203).  Record-only: the S→C 322 pairing/content is the
+ *  external protection boundary (E08/U09) and the query reply is unpinned. */
+onOpcode(32, (conn, _opcode, body) => {
+  const q = decodeListQuery32(body, 2);
+  console.log(
+    `[room] list query 32 n=${q.entries.length} rem=${body.remaining} — recorded, no reply` +
+      (q.entries.length ? ` first="${q.entries[0]!.text}"` : ''),
+  );
+  void conn;
+});
+
+/** C→S `120` — LadderWait request (empty) → reply S→C 120 to the requester
+ *  (client sets pending=7).  【Server 決定】official ladder matchmaking = E06. */
+onOpcode(120, (conn, _opcode, body) => {
+  const rem = decodeEmpty(body);
+  if (rem !== 0) console.log(`[room] ladder 120 with ${rem} trailing byte(s)`);
+  conn.send(buildLadderWait120(conn.txDegree));
+  console.log('[room] ladder wait 120 → 120 to requester');
+});
+
+/** C→S `121` — LadderCancel request (empty) → reply S→C 121 to the requester. */
+onOpcode(121, (conn, _opcode, body) => {
+  const rem = decodeEmpty(body);
+  if (rem !== 0) console.log(`[room] ladder 121 with ${rem} trailing byte(s)`);
+  conn.send(buildLadderCancel121(conn.txDegree));
+  console.log('[room] ladder cancel 121 → 121 to requester');
+});
+
+/** C→S `151` — Prepare-entered announce (empty; sub_4F8958, called from the
+ *  stage-enter virtual sub_4F9971).  Record-only: the official reply is E06 —
+ *  unknown responses are not invented. */
+onOpcode(151, (_conn, _opcode, body) => {
+  const rem = decodeEmpty(body);
+  console.log(`[room] settle ack 151 rem=${rem} — recorded, no reply`);
+});
+
+/** C→S `156` — return request (`u16×3`, send-index ×4 sites).  【Server 決定】
+ *  reply = broadcast S→C 151 (settlement, neutral values) then S→C 156
+ *  (u8 sessionAttr=0) to the room — the documented 結算→回房 order; the client
+ *  schedules stage 12 after 156 (sub_51F7AE tail).  Settlement trigger in real
+ *  play = game-end authority (E07) — our server pairs it with the return. */
+onOpcode(156, (conn, _opcode, body) => {
+  const req = decodeReturnReq156(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) {
+    console.log('[room] return 156 without room — ignored');
+    return;
+  }
+  const occupied = new Set(room.slots.values());
+  const slots: SettleSlot[] = [];
+  for (let i = 0; i < 8; i++) slots.push(occupied.has(i) ? { kind: 1 } : { kind: 0 });
+  const settle = buildSettlement151(conn.txDegree, slots);
+  const ret = buildReturn156(conn.txDegree, 0);
+  for (const member of room.members) {
+    member.send(settle);
+    member.send(ret);
+  }
+  console.log(
+    `[room] return 156 a=${req.a} b=${req.b} c=${req.c} → 151+156 × ${room.members.size}` +
+      ` (kind1 slots: ${[...occupied].sort((x, y) => x - y).join(',')})`,
+  );
+});
+
+/** C→S `326` — state report (`u8 a, u8 b`, builder sub_4DE6C3).  The S→C 326
+ *  counterpart is cfg(25)-gated and TW cfg(25)=0 → client never reads it;
+ *  record-only. */
+onOpcode(326, (_conn, _opcode, body) => {
+  const s = decodeStateReport326(body, 2);
+  console.log(`[room] state report 326 a=${s.a} b=${s.b} rem=${body.remaining} — recorded, no reply`);
+});
+
+/** C→S `363` — list ack (`u32 len; blob`, the client half of the protected
+ *  322 exchange).  Record-only (content = E08/U09 boundary). */
+onOpcode(363, (_conn, _opcode, body) => {
+  const ack = decodeListAck363(body, 2);
+  console.log(`[room] list ack 363 len=${ack.len} content=${ack.content.length}B — recorded, no reply`);
+});
+
+/** C→S `368` — return-to-Square notice (empty, sub_5E9BA6/sub_62F4B5).  The
+ *  S→C 368 variant is cfg(56)-gated and TW cfg(56)=0 → never sent (C116).
+ *  Record-only. */
+onOpcode(368, (_conn, _opcode, body) => {
+  const rem = decodeEmpty(body);
+  console.log(`[room] back-square 368 rem=${rem} — recorded, no reply`);
 });

@@ -9,6 +9,7 @@ import {
   decodeDetailRequest86,
   decodePrepare83,
   type RoomDetailSlot,
+  buildPwdResult231,
 } from '../../protocol/room';
 import { getRoom, setReady } from '../rooms';
 import {
@@ -33,6 +34,7 @@ onOpcode(83, (conn, _opcode, body) => {
     console.log('[prepare] field 83 without room — ignored');
     return;
   }
+  const pwdChanged = f.password !== room.password;
   room.title = f.title.slice(0, 21); // client TX truncates >22→21 (match-lifecycle)
   room.password = f.password;
   if (f.roomOption !== null) room.roomOption = f.roomOption;
@@ -42,6 +44,13 @@ onOpcode(83, (conn, _opcode, body) => {
   });
   for (const member of room.members) member.send(reply);
   console.log(`[prepare] field 83 title="${room.title}" → 94 long × ${room.members.size}`);
+  // r101 (C124): a password CHANGE also earns S→C 231 PwdChangedSuccess
+  // (u8==1; reader sub_4F48A8/sub_4FBA15) to the changer — pairing by law
+  // semantics, 【Server 決定】(official trigger unpinned).
+  if (pwdChanged) {
+    conn.send(buildPwdResult231(conn.txDegree, true));
+    console.log('[prepare] password changed → 231 PwdChangedSuccess to changer');
+  }
 });
 
 /** C→S `85` — Ready: update slotBits ready field, broadcast S→C 105 to the room

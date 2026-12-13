@@ -1,4 +1,4 @@
-// Protocol opcodes — the implemented wire surface (C68–C122 evidence).
+// Protocol opcodes — the implemented wire surface (C68–C131 evidence).
 // S→C = server sends; C→S = client sends. Cross-checked by test/opcodes.test.ts:
 // every registered handler ∈ C2S, and each S→C builder below starts with its
 // table value. Entries marked "ext" document the evidenced universe the client
@@ -41,11 +41,15 @@ export const S2C = {
   BAN_NOTICE: 118, // chief-ban notice (C69)
   BAN_CAUSE: 119, // ban cause (C69)
   GAME_INIT: 137, // Game start init, shared return family 51DE10 (C121)
-  GAME_RESULT: 151, // ext: result decode entry (C110) — 未實作
-  RETURN_TO_ROOM: 156, // ext: 6214E5 gate (C116) — 未實作
+  GAME_RESULT: 151, // settlement result — buildSettlement151 (C110+C128, default path)
+  RETURN_TO_ROOM: 156, // return directive u8 sessionAttr — buildReturn156 (C129)
   GAME_INIT_EXTRA: 171, // ext — 已決不做
   MAP_SYNC_ALT: 368, // ext: cfg(56) variant — 已決不做
   GAME_INIT_UDP: 369, // ext: cfg(56) UDP peer reset first — 已決不做
+  PWD_RESULT: 231, // password-change result u8,u16,u8 (C124) — buildPwdResult231
+  LADDER_WAIT: 120, // empty: client sets pending=7 LadderWait (C127) — buildLadderWait120
+  LADDER_CANCEL: 121, // empty: clears pending=7 (C127) — buildLadderCancel121
+  LIST_DATA: 322, // u32 low16 len + blob (C125; content = empty, E08/U09 boundary)
 } as const;
 
 /** C→S opcodes the server consumes (Base registry + connect/UDP layers). */
@@ -72,4 +76,12 @@ export const C2S = {
   GAME_SPAWN: 126, // 4×u8 record-only notice (C37)
   EVENT_148: 148, // u8 event, u32 elapsedMs, u8 managerAttr (gameplay §2.3)
   EVENT_150: 150, // u8 event (gameplay §2.3)
+  LIST_QUERY: 32, // u8 count + count×(str,u8,u32) key-dialog query (C123) — record-only
+  LADDER_WAIT: 120, // empty ladder request → reply S→C 120 (C127)
+  LADDER_CANCEL: 121, // empty ladder cancel → reply S→C 121 (C127)
+  SETTLE_ACK: 151, // empty Prepare-entered announce (C130) — record-only
+  RETURN_REQ: 156, // u16×3 return request → S→C 151+156 (C129)
+  STATE_REPORT: 326, // u8,u8 state report (C126) — record-only, S→C 326 cfg(25)=0
+  LIST_ACK: 363, // u32 len + blob list ack (C125) — record-only
+  BACK_SQUARE: 368, // empty return-to-Square notice (C131) — record-only
 } as const;

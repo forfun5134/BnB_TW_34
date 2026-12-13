@@ -28,7 +28,9 @@
 //     Accessory tail: u16 lead; u8 countA; countA×(u8,u16); u8 countB; countB×(u32×3);
 //                     u8,u8,u32; u8 countC; countC×(u32×3)
 // TW cfg: cfg(13)=1, cfg(30)=1 → both conditional blocks PRESENT.
-import { Reader, concat, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
+import {
+  Reader, concat, decodeBlob, decodeString, encodeBlob, encodeString, readScalar, writeScalar,
+} from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
 
 // --- C→S 80 create -------------------------------------------------------------
@@ -298,4 +300,87 @@ export function buildRoomDetail86(
     parts.push(writeScalar(tail >>> 0, 4, degree));
   }
   return concat(parts);
+}
+
+// --- r101 room-list family / ladder / settlement return -----------------------
+// Evidence (C123–C131): packet-dispatch-matrix §Prepare + §CStage rows,
+// packet-send-index rows 32/151/156/326/363/120/121, packet-match-lifecycle §4.
+
+/** C→S `32` — list/key query (builder sub_5CB203, CEKeyDlg):
+ *  `u8 count; count×(str entry, u8 b, u32 c)`; entries without a string send
+ *  the "000000" default.  【Server 決定】reply pairing unpinned (U09) — the
+ *  handler records only. */
+export interface ListQuery32 { entries: Array<{ text: string; b: number; c: number }> }
+
+export function decodeListQuery32(r: Reader, degree: Degree): ListQuery32 {
+  const count = readScalar(r, 1, degree);
+  const entries: ListQuery32['entries'] = [];
+  for (let i = 0; i < count; i++) {
+    entries.push({ text: decodeString(r, degree), b: readScalar(r, 1, degree), c: readScalar(r, 4, degree) });
+  }
+  return { entries };
+}
+
+/** S→C `231` — password-change result (reader sub_4F48A8 / display sub_4FBA15):
+ *  `u8, u16, u8`; u8==1 → PwdChangedSuccess, any other → PwdChangeFailed.
+ *  Paired by 【Server 決定】 with a successful C→S 83 password change. */
+export function buildPwdResult231(degree: Degree, ok: boolean, extra16 = 0, tail8 = 0): Uint8Array {
+  return concat([
+    writeScalar(231, 2, degree),
+    writeScalar(ok ? 1 : 0, 1, degree),
+    writeScalar(extra16 & 0xffff, 2, degree),
+    writeScalar(tail8 & 0xff, 1, degree),
+  ]);
+}
+
+/** S→C `322` — list data (RX at CA.exe.c L209332): `u32 len (low16 = blob
+ *  length); blob bytes`.  The blob body is the external protection DLL's
+ *  format (E08/U09) — we send an EMPTY blob 【Server 決定】; pairing with
+ *  C→S 32 is a documented server decision, content is not fabricated. */
+export function buildListData322(degree: Degree, content: Uint8Array = new Uint8Array(0)): Uint8Array {
+  const blob = encodeBlob(content, degree);
+  if (blob.length > 0xffff) throw new Error('listdata322: blob exceeds low16 length field');
+  return concat([writeScalar(322, 2, degree), writeScalar(blob.length, 4, degree), blob]);
+}
+
+/** C→S `363` — list ack (builder at CA.exe.c L219066 region, sub_4E1393 flow):
+ *  `u32 len; blob` echoing the protected exchange. Record-only handler. */
+export function decodeListAck363(r: Reader, degree: Degree): { len: number; content: Uint8Array } {
+  const len = readScalar(r, 4, degree);
+  if (len > 0xffff || len > r.remaining) throw new Error(`listack363: bad len ${len} rem=${r.remaining}`);
+  const raw = r.take(len);
+  return { len, content: decodeBlob(raw, degree) };
+}
+
+/** C→S `326` — state report (builder sub_4DE6C3): `u8 a, u8 b` where b =
+ *  *(dword_8D1930+8).  The S→C 326 counterpart is cfg(25)-gated (TW=0 → the
+ *  client never reads it) → we record the request and send nothing. */
+export function decodeStateReport326(r: Reader, degree: Degree): { a: number; b: number } {
+  return { a: readScalar(r, 1, degree), b: readScalar(r, 1, degree) };
+}
+
+/** S→C `120` — LadderWait: empty body; the client sets pending=7 (sub_4FD893). */
+export function buildLadderWait120(degree: Degree): Uint8Array {
+  return concat([writeScalar(120, 2, degree)]);
+}
+
+/** S→C `121` — LadderCancel: empty body; clears pending=7 (sub_4FD94B). */
+export function buildLadderCancel121(degree: Degree): Uint8Array {
+  return concat([writeScalar(121, 2, degree)]);
+}
+
+/** C→S `120`/`121` — empty-body ladder requests (send-index: five 120 sites
+ *  sub_55C9ED/55CB3B/55CB9E/55CBF7/55CC9E, one 121 site sub_512458). */
+export function decodeEmpty(r: Reader): number { return r.remaining; }
+
+/** S→C `156` — return directive (reader sub_51F7AE): `u8 sessionAttr` only —
+ *  the 3-record ladder block runs solely for channel types 120/121 (our
+ *  channels are normal → skipped). Then the client schedules stage 12. */
+export function buildReturn156(degree: Degree, sessionAttr = 0): Uint8Array {
+  return concat([writeScalar(156, 2, degree), writeScalar(sessionAttr & 0xff, 1, degree)]);
+}
+
+/** C→S `156` — return request (send-index: u16,u16,u16 × 4 sites). */
+export function decodeReturnReq156(r: Reader, degree: Degree): { a: number; b: number; c: number } {
+  return { a: readScalar(r, 2, degree), b: readScalar(r, 2, degree), c: readScalar(r, 2, degree) };
 }
