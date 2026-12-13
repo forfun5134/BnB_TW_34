@@ -1,5 +1,6 @@
-// Lobby handlers — C→S 80 (create) / 76 (join) → S→C 82/83 plus 103 snapshots.
-// Evidence: packet-gameplay §1, packet-match-lifecycle §1 (建房／入房), spec C105/C107.
+// Lobby handlers — C→S 80 (create) / 76 (join) / 77 (auto-join → S→C 84) →
+// S→C 82/83 plus 103 snapshots.
+// Evidence: packet-gameplay §1, packet-match-lifecycle §1 (建房／入房), spec C105/C107, C122.
 import type { Connection } from '../connection';
 import { onOpcode } from '../registry';
 import {
@@ -61,6 +62,22 @@ function notifyMembersOfJoiner(conn: Connection, roomKey: number): void {
   }
 }
 
+/** Join-side membership bookkeeping shared by 76 (manual/invite/type128) and
+ *  77 (auto-join): member set, slot assignment, roomKey. */
+function attachToRoom(conn: Connection, room: Room): void {
+  room.members.add(conn);
+  assignSlot(room, conn);
+  conn.roomKey = room.key;
+}
+
+/** Join-complete tail shared by 76/77: push the 103 snapshot to the joiner and
+ *  the joiner's 103 to existing members — runs after the success reply (83/84)
+ *  so the client's stage transition keys off that reply first. */
+function finishJoin(conn: Connection, roomKey: number): void {
+  pushSnapshot(conn, roomKey);
+  notifyMembersOfJoiner(conn, roomKey);
+}
+
 // --- handlers ------------------------------------------------------------------
 
 /** C→S `80` — create room (gameplay §1; degree 2). */
@@ -85,13 +102,10 @@ onOpcode(76, (conn, _opcode, body) => {
     return;
   }
   const room = outcome.room;
-  room.members.add(conn);
-  assignSlot(room, conn);
-  conn.roomKey = room.key;
+  attachToRoom(conn, room);
   conn.send(buildJoinResult83(conn.txDegree, 0, room.fireIcon, room.key, room.attrB, room.attrA));
   console.log(`[lobby] join key=${room.key} variant=${req.variant} → 83 result=0`);
-  pushSnapshot(conn, room.key);
-  notifyMembersOfJoiner(conn, room.key);
+  finishJoin(conn, room.key);
 });
 
 /** C→S `77` — auto-join (找空房): u8 count, count×u8 playerChoice, u8 joinType.
@@ -116,11 +130,8 @@ onOpcode(77, (conn, _opcode, body) => {
     console.log('[lobby] autojoin77 → 84 result=2 (no empty room)');
     return;
   }
-  room.members.add(conn);
-  assignSlot(room, conn);
-  conn.roomKey = room.key;
+  attachToRoom(conn, room);
   conn.send(buildFindEmpty84(conn.txDegree, 0, room));
   console.log(`[lobby] autojoin77 key=${room.key} → 84 result=0`);
-  pushSnapshot(conn, room.key);
-  notifyMembersOfJoiner(conn, room.key);
+  finishJoin(conn, room.key);
 });

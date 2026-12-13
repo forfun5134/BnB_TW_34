@@ -38,17 +38,6 @@ export function buildConnectOk(version: number, prefixSeed: number, serverText =
   ]);
 }
 
-/** Build a reject Connect (−1 server-full / −2 maintenance) — short form:
- *  client does not enter extension/seed setters, so no seed/text/extension tail. */
-export function buildConnectReject(status: -1 | -2): Uint8Array {
-  const word = status === -1 ? 0xffff : 0xfffe; // i16 two's complement BE
-  return concat([
-    Uint8Array.of(0),
-    writeScalar(0, 2, 0), // versionWordA
-    writeScalar(word, 2, 0), // versionOrStatus = −1 / −2
-  ]);
-}
-
 function concat(parts: Uint8Array[]): Uint8Array {
   let n = 0;
   for (const p of parts) n += p.length;

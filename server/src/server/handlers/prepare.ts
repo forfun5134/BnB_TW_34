@@ -1,7 +1,9 @@
 // Prepare handlers — C→S 83 (room field) / 85 (ready) / 93 (start) / 86 (map change
 // or room-detail request, dual shape) → S→C 94 / 105 / 114+115+137 / 111 / 86.
 // Evidence: packet-match-lifecycle §1–§2 (Prepare), C116 (115 → stage 13), C121 (137).
+import type { Connection } from '../connection';
 import { onOpcode } from '../registry';
+import type { Reader } from '../../net/fieldCodec';
 import {
   buildPrepareField94,
   buildRoomDetail86,
@@ -86,31 +88,37 @@ onOpcode(93, (conn, _opcode, body) => {
   );
 });
 
+/** 86 detail request (C122, remaining = 2): reply with the 8-slot table of
+ *  room `key` — valid=0 when the room is missing; 【Server 決定】attrs=0,
+ *  playerText=accountId, tail=0. */
+function replyRoomDetail(conn: Connection, key: number): void {
+  const target = getRoom(key);
+  if (!target) {
+    conn.send(buildRoomDetail86(conn.txDegree, 0, []));
+    console.log(`[lobby] detail86 key=${key} → valid=0 (no such room)`);
+    return;
+  }
+  const slots: RoomDetailSlot[] = [];
+  for (let slot = 0; slot < 8; slot++) {
+    const member = [...target.slots.entries()].find(([, s]) => s === slot)?.[0];
+    slots.push(
+      member
+        ? { present: true, attr: 0, playerText: member.accountId ?? '', attr16: 0, attr2: 0, attr3: 0 }
+        : { present: false, attr: 0, playerText: '', attr16: 0, attr2: 0, attr3: 0 },
+    );
+  }
+  conn.send(buildRoomDetail86(conn.txDegree, 1, slots, 0));
+  const occupied = slots.filter((s) => s.present).length;
+  console.log(`[lobby] detail86 key=${key} → valid=1 (${occupied}/8 slots) — 【Server 決定】attrs=0, playerText=accountId, tail=0`);
+}
+
 /** C→S `86` has two shapes (C122): a room-detail request (`u16 roomListKey`, body
  *  remaining = 2 → S→C 86 detail reply to the requester) and the owner map change
  *  (`u16 mapProperty, u32 selectedMapIndex`, remaining = 6 → store + broadcast 111).
  *  The branch keys on exact body length — the two forms are unambiguous on the wire. */
 onOpcode(86, (conn, _opcode, body) => {
   if (body.remaining === 2) {
-    const key = decodeDetailRequest86(body, 2);
-    const target = getRoom(key);
-    if (!target) {
-      conn.send(buildRoomDetail86(conn.txDegree, 0, []));
-      console.log(`[lobby] detail86 key=${key} → valid=0 (no such room)`);
-      return;
-    }
-    const slots: RoomDetailSlot[] = [];
-    for (let slot = 0; slot < 8; slot++) {
-      const member = [...target.slots.entries()].find(([, s]) => s === slot)?.[0];
-      slots.push(
-        member
-          ? { present: true, attr: 0, playerText: member.accountId ?? '', attr16: 0, attr2: 0, attr3: 0 }
-          : { present: false, attr: 0, playerText: '', attr16: 0, attr2: 0, attr3: 0 },
-      );
-    }
-    conn.send(buildRoomDetail86(conn.txDegree, 1, slots, 0));
-    const occupied = slots.filter((s) => s.present).length;
-    console.log(`[lobby] detail86 key=${key} → valid=1 (${occupied}/8 slots) — 【Server 決定】attrs=0, playerText=accountId, tail=0`);
+    replyRoomDetail(conn, decodeDetailRequest86(body, 2));
     return;
   }
   const req = decodeMapChange86(body, 2);
