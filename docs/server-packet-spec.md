@@ -125,4 +125,4 @@
 | `db/` | SQLite DDL（帳號等表） | 完成 |
 | 遊戲層 | 開局包 137／126 已實作（C121）；Game TCP gameplay 後段、UDP gameplay、結算、房間清單 | 部分——其餘**未實作**（缺遊戲規則與對端權威證據） |
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（70 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（72 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。

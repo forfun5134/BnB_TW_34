@@ -68,4 +68,4 @@ server/src/
 └── db/schema.ts        # SQLite DDL
 ```
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（70 tests／6 檔）＋四連線冒煙（登入→房間→Prepare→Start/137→host ops→投票→明細/自動加入→離房）＋`python3 tools/run_all_audits.py` 電池×2。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（72 tests／7 檔）＋四連線冒煙（登入→房間→Prepare→Start/137→host ops→投票→明細/自動加入→離房）＋`python3 tools/run_all_audits.py` 電池×2。

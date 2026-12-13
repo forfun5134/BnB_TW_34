@@ -19,7 +19,7 @@
 //   5: CNewUserDlgChina registration branch (static only)
 //   others: read status, return (no ErrLoginUnknown)
 import { CFG_5, CFG_32, flag } from '../config';
-import { decodeKeyedString, encodeKeyedString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
+import { decodeKeyedString, readScalar, Reader, writeScalar } from '../net/fieldCodec';
 
 export const LOGIN_KEYS = { account: 0x11223344, password: 0x44332211 } as const;
 

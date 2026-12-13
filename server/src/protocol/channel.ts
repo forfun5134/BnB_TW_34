@@ -6,7 +6,7 @@
 //     str32 name (u32le len + raw bytes); u16le v0; u8 v1,v2; u16le v3; u8 v4..v7;
 //     u16le v8,v9; u8 v10,v11
 //   S→C `79` adds a u32 cacheStamp prefix gated by app+97==0 (client-side; we send plain 10).
-import { encodeBlob, writeScalar, type Reader, readScalar } from '../net/fieldCodec';
+import { encodeBlob, writeScalar, type Reader } from '../net/fieldCodec';
 
 export interface ChannelEntry {
   name: string;

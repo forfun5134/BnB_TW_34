@@ -20,7 +20,7 @@
 //     local name for mapNameIndex (empty string passes: strlen=0 compare) AND
 //     5094E2(mapSelector) in-range (0 ≤ idx < local map count → selector 0 OK).
 //     Server decisions: mapNameIndex=0, mapText="", mapSelector=0, roundContext=0, hasEventData=0.
-import { Reader, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
 import { encodeBlobSlotBits } from './room';
 

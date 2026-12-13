@@ -3,7 +3,6 @@
 // Evidence: packet-match-lifecycle §1–§2 (Prepare), C116 (115 → stage 13), C121 (137).
 import type { Connection } from '../connection';
 import { onOpcode } from '../registry';
-import type { Reader } from '../../net/fieldCodec';
 import {
   buildPrepareField94,
   buildRoomDetail86,

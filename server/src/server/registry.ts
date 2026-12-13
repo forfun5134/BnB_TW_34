@@ -17,6 +17,11 @@ export function setConnectPhase(fn: (conn: Connection, body: Reader) => void): v
   connectPhase = fn;
 }
 
+/** Registered Base-phase opcodes (sorted) — used by test/opcodes.test.ts. */
+export function registeredOpcodes(): number[] {
+  return [...baseHandlers.keys()].sort((a, b) => a - b);
+}
+
 export function route(conn: Connection, opcode: number, body: Reader): void {
   if (conn.kind === 'connect') {
     connectPhase?.(conn, body);

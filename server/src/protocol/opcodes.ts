@@ -1,5 +1,8 @@
-// Protocol opcodes — from the dispatch ledger (C68–C118 evidence).
-// S→C = server sends; C→S = client sends.
+// Protocol opcodes — the implemented wire surface (C68–C122 evidence).
+// S→C = server sends; C→S = client sends. Cross-checked by test/opcodes.test.ts:
+// every registered handler ∈ C2S, and each S→C builder below starts with its
+// table value. Entries marked "ext" document the evidenced universe the client
+// understands but this server does not push/consume yet.
 
 /** Connect handshake (H=1 frames) — versionOrStatus −1/−2 branches (C109). */
 export const CONNECT = {
@@ -9,41 +12,64 @@ export const CONNECT = {
   SERVER_FULL_OR_REJECT: -2,
 } as const;
 
-/** S→C TCP opcodes used by the server (subset with full schema evidence). */
+/** S→C opcodes the server sends (or the client-side gated variants it knows). */
 export const S2C = {
+  LOGIN_REPLY: 4, // Base login status reply (buildLoginReply; flows §3)
+  REDIRECT: 7, // post-select redirect to a new IP/port (buildRedirect7)
   CHANNEL_LIST: 10, // channel cache (C108: schema 65CCC7)
-  CHANNEL_LIST_ALT: 79, // gated by cache stamp (4DB449)
-  QUEST_CONFIG: 78, // quest config table (C114)
-  USER_INFO_RESULT: 73, // typed PUserInfoResult (C73)
+  SELECT_RESULT: 13, // select-6 reply: packed/option/a/b (flows §4)
+  TRANSFER: 18, // ext: eventCacheStamp SmartStream (match-lifecycle)
+  USER_INFO_RESULT: 73, // ext: typed PUserInfoResult (C73) — our login reply is 4
+  QUEST_CONFIG: 78, // ext: quest config table (C114) — not pushed
+  CHANNEL_LIST_ALT: 79, // ext: gated by cache stamp (4DB449) — we send plain 10
+  CREATE_RESULT: 82, // create-room result (gameplay §1)
+  JOIN_RESULT: 83, // join-room result (manual/invite/type128)
+  FIND_EMPTY: 84, // auto-join result (C122)
+  ROOM_INFO: 86, // u8 valid → NotValidRoomInfo (C107/C122)
+  PREPARE_FIELD: 94, // room-field echo to all members (match-lifecycle §1)
   SET_PLAYER: 103, // create/replace slot player (C76)
   REMOVE_PLAYER: 104,
+  SLOT_UPDATE: 105, // ready/attr slot update (C85)
+  CHAR_SEL_RESULT: 107, // nibble update broadcast (C87)
+  CHAR_SEL_UPDATE: 108, // selection update broadcast (C88)
+  SLOT_TOGGLE: 109, // open/close broadcast (C90)
+  MAP_UPDATE: 111, // map change broadcast (C86)
+  BAN_PROMPT: 112, // ban-vote prompt to the requester (C91)
+  BAN_RESULT: 113, // ban/kick result (C92)
+  START_ACK: 114, // Start ack — S→C, distinct from C→S 93
   MAP_SYNC: 115, // switch to Game: map + player state (C116)
-  MAP_SYNC_ALT: 368,
-  GAME_INIT: 137, // shared return family 51DE10
-  GAME_INIT_UDP: 369, // cfg(56) UDP peer reset first
-  GAME_INIT_EXTRA: 171,
-  GAME_RESULT: 151, // result decode entry (C110)
-  RETURN_TO_ROOM: 156, // 6214E5 gate (C116)
-  ROOM_INFO: 86, // u8 valid → NotValidRoomInfo (C107)
-  TRANSFER: 18, // eventCacheStamp SmartStream (match-lifecycle)
+  BAN_NOTICE: 118, // chief-ban notice (C69)
+  BAN_CAUSE: 119, // ban cause (C69)
+  GAME_INIT: 137, // Game start init, shared return family 51DE10 (C121)
+  GAME_RESULT: 151, // ext: result decode entry (C110) — 未實作
+  RETURN_TO_ROOM: 156, // ext: 6214E5 gate (C116) — 未實作
+  GAME_INIT_EXTRA: 171, // ext — 已決不做
+  MAP_SYNC_ALT: 368, // ext: cfg(56) variant — 已決不做
+  GAME_INIT_UDP: 369, // ext: cfg(56) UDP peer reset first — 已決不做
 } as const;
 
-/** C→S opcodes the server consumes. */
+/** C→S opcodes the server consumes (Base registry + connect/UDP layers). */
 export const C2S = {
-  CONNECT: 0, // handshake
+  CONNECT: 0, // connect-phase handshake (router.ts)
   LOGIN: 2, // Base login request (flows L170: degree 2; r84 smoke verified)
+  UDP_CHECK: 3, // CheckUDP probe (C93, udp.ts)
   SELECT_CHANNEL: 5, // u8 selector + u32 ordinal (flows §4)
   REDIRECT_ACK: 6, // post-redirect player table (flows redirect-tx6-builders)
   CACHE_REFRESH: 9, // u32 stamp, no documented reply
+  JOIN_ROOM: 76, // manual (password first), invite (raw 0x5A), type128 (0x5B)
+  AUTO_JOIN: 77, // 找空房: count + choices + joinType (C122)
+  LEAVE_ROOM: 78,
+  CREATE_ROOM: 80,
+  ROOM_FIELD: 83, // Prepare room field modify (match-lifecycle §1)
+  READY: 85, // Ready flag + eventCacheStamp (r83 correction: 85, not 114)
+  DETAIL_OR_MAP_CHANGE: 86, // dual shape keyed on body length (C122)
+  CHAR_SEL: 87, // char-select broadcast request
+  CHAR_SEL_CHOICE: 88, // char selection set
+  SLOT_TOGGLE: 90, // open/close request
+  KICK: 91, // kick/ban request (full target playerKey)
+  BAN_VOTE: 92, // vote agree/disagree (r92; 112 is the S→C prompt)
+  START: 93, // Start (r83 correction: 93, not 115)
+  GAME_SPAWN: 126, // 4×u8 record-only notice (C37)
   EVENT_148: 148, // u8 event, u32 elapsedMs, u8 managerAttr (gameplay §2.3)
   EVENT_150: 150, // u8 event (gameplay §2.3)
-  CHAT: 20,
-  READY: 114, // Start pending (L114 row)
-  START: 115,
-  CREATE_ROOM: 80,
-  JOIN_ROOM: 81,
-  ROOM_FIELD: 83, // Prepare room field modify (match-lifecycle §1)
-  BAN_VOTE: 112, // BanAgree
-  TRANSFER_REQ: 7, // transfer family (C98)
-  UDP_CHECK: 3, // CheckUDP (C93)
 } as const;

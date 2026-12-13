@@ -1,6 +1,5 @@
 // Session handlers — login (2), channel select (5/6), cache stamp (9), manager
 // events (148/150). Evidence: packet-flows §3–§4, gameplay §2.3.
-import type { Connection } from '../connection';
 import { readScalar } from '../../net/fieldCodec';
 import { onOpcode } from '../registry';
 import { parseLoginRequest } from '../../protocol/login';
@@ -59,7 +58,7 @@ function authenticate(db: Database, username: string, password: string): 0 | 1 |
 // --- handlers ------------------------------------------------------------------
 
 /** Base C→S `9` — cache stamp（flows：degree 2、u32 stamp；無文件化回覆 → 僅記錄）。 */
-onOpcode(9, (conn, _opcode, body) => {
+onOpcode(9, (_conn, _opcode, body) => {
   const stamp = decodeCacheRefresh9(body, 2);
   console.log(`[cache] C→S 9 stamp=0x${stamp.toString(16)} (no documented reply)`);
 });
@@ -112,7 +111,7 @@ onOpcode(2, (conn, _opcode, body) => {
 
 /** Base C→S `148` — manager event notify (gameplay §2.3: u8 event, u32 elapsedMs, u8 managerAttr).
  *  Server response not evidenced (S→C 127 timing = external) → log only. */
-onOpcode(148, (conn, _opcode, body) => {
+onOpcode(148, (_conn, _opcode, body) => {
   const event = readScalar(body, 1, 2);
   const elapsed = readScalar(body, 4, 2);
   const attr = readScalar(body, 1, 2);
@@ -120,7 +119,7 @@ onOpcode(148, (conn, _opcode, body) => {
 });
 
 /** Base C→S `150` — manager event notify (u8 event; S→C 127 same u8, timing external) → log only. */
-onOpcode(150, (conn, _opcode, body) => {
+onOpcode(150, (_conn, _opcode, body) => {
   const event = readScalar(body, 1, 2);
   console.log(`[event] C→S 150 event=${event}`);
 });
