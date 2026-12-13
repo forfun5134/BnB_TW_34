@@ -12,6 +12,7 @@ import {
   decodeSelect6,
 } from '../../protocol/select';
 import { buildLoginReply } from '../../protocol/login';
+import { decodeMarketState98 } from '../../protocol/market';
 import { PORT, REDIRECT_IPV4 } from '../../config';
 import { notifyLogin, type UdpState } from '../udp';
 import type { Database } from 'bun:sqlite';
@@ -122,4 +123,11 @@ onOpcode(148, (_conn, _opcode, body) => {
 onOpcode(150, (_conn, _opcode, body) => {
   const event = readScalar(body, 1, 2);
   console.log(`[event] C→S 150 event=${event}`);
+});
+
+/** Base C→S `98` — UserMarket state announce (u8 0/1; chain 263 → 280 → 98,
+ *  C135). Record-only: market rules = E05/E07 external, no S→C 98 counterpart. */
+onOpcode(98, (_conn, _opcode, body) => {
+  const { state } = decodeMarketState98(body, 2);
+  console.log(`[market] C→S 98 state=${state} — recorded, no reply`);
 });

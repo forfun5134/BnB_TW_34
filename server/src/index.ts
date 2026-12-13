@@ -4,6 +4,7 @@ import { DB_PATH, PORT, VERSION } from './config';
 import { openDb } from './db/schema';
 import { Connection } from './server/connection';
 import { bindDb, bindUdp, leaveRoom, route, sendConnect0 } from './server/router';
+import { trackConn, untrackConn } from './server/handlers/chat';
 import { startUdp } from './server/udp';
 
 const db = openDb(DB_PATH);
@@ -18,6 +19,7 @@ Bun.listen({
     open(socket) {
       // server speaks first: Connect 0 with version + prefix seed (flows §1)
       const conn = new Connection(socket as unknown as Bun.Socket, route, sendConnect0);
+      trackConn(conn);
       (socket as unknown as { conn?: Connection }).conn = conn;
     },
     data(socket, data) {
@@ -27,6 +29,7 @@ Bun.listen({
       const conn = (socket as unknown as { conn?: Connection }).conn;
       if (conn) {
         leaveRoom(conn); // socket drop = same removal as C→S 78 (S→C 104 to the rest)
+        untrackConn(conn);
         conn.close();
       }
     },

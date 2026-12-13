@@ -8,7 +8,9 @@ import '../src/server/handlers/lobby';
 import '../src/server/handlers/prepare';
 import '../src/server/handlers/room';
 import '../src/server/handlers/game';
+import '../src/server/handlers/chat';
 import { buildChannelList } from '../src/protocol/channel';
+import { buildChatLine20 } from '../src/protocol/chat';
 import { buildLoginReply } from '../src/protocol/login';
 import { buildRedirect7, buildSelect13 } from '../src/protocol/select';
 import {
@@ -69,6 +71,7 @@ test('S→C builders start with their opcodes.S2C value (degree 2)', () => {
     ['FIND_EMPTY', buildFindEmpty84(2, 2)],
     ['ROOM_INFO', buildRoomDetail86(2, 0, [])],
     ['PREPARE_FIELD', buildPrepareField94(2, { title: 't', password: '', roomOption: null, roomType: null })],
+    ['CHAT_LINE', buildChatLine20(2, 'alice', 'hi')],
     ['SET_PLAYER', buildSetPlayer103(2, p)],
     ['REMOVE_PLAYER', buildRemovePlayer104(2, 0, 1, 0)],
     ['SLOT_UPDATE', buildSlotUpdate105(2, 0, [0, 0, 0], 0)],

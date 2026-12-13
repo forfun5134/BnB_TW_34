@@ -11,15 +11,18 @@ import {
   type RoomDetailSlot,
   buildPwdResult231,
 } from '../../protocol/room';
-import { getRoom, setReady } from '../rooms';
+import { getRoom, isHost, setReady } from '../rooms';
 import {
   buildMapSync115,
   buildMapUpdate111,
   buildSlotUpdate105,
   buildStartAck114,
   decodeMapChange86,
+  decodePracticeSlot96,
   decodeReady85,
+  decodeSlotCfg89,
   decodeStart93,
+  decodeTitleReq94,
 } from '../../protocol/prepare';
 import { buildStartInit137, PEER_SLOTS_137 } from '../../protocol/game';
 import { buildGameStartInit } from './game';
@@ -137,4 +140,43 @@ onOpcode(86, (conn, _opcode, body) => {
   const msg = buildMapUpdate111(conn.txDegree, req.mapProperty, req.mapIndex);
   for (const member of room.members) member.send(msg);
   console.log(`[prepare] mapchange 86 prop=0x${req.mapProperty.toString(16)} idx=${req.mapIndex} → 111 × ${room.members.size}`);
+});
+
+// --- r102 (C132/C134) ----------------------------------------------------------
+
+/** C→S `94` — title-only change (chat command 27 = "/rt" + "/방제"): str title.
+ *  Client gates non-leaders locally (RoomLeaderOnly, sub_62C6C5) and truncates
+ *  args >22 → 21 bytes before TX (sub_4189C7) — the server re-applies the same
+ *  sanitize defensively. Reply = S→C 94 field echo to ALL members (same packet
+ *  the 83 path uses; official pairing = match-lifecycle §1). */
+onOpcode(94, (conn, _opcode, body) => {
+  const { title } = decodeTitleReq94(body, 2);
+  const room = getRoom(conn.roomKey);
+  if (!room) { console.log('[prepare] title 94 without room — ignored'); return; }
+  if (!isHost(room, conn)) {
+    console.log('[prepare] title 94 from non-host — dropped (RoomLeaderOnly)');
+    return;
+  }
+  room.title = title.slice(0, 21); // client TX sanitizes >22→21 (case 27 evidence)
+  const reply = buildPrepareField94(conn.txDegree, {
+    title: room.title, password: room.password, roomOption: room.roomOption, roomType: room.roomType,
+  });
+  for (const member of room.members) member.send(reply);
+  console.log(`[prepare] title 94 → "${room.title}" → 94 echo × ${room.members.size}`);
+});
+
+/** C→S `89` — Prepare AI/strategy slot config (u8×4, AIBattle cmd map 4000/4100
+ *  family). Record-only: AI-slot semantics = E01 external, no S→C counterpart. */
+onOpcode(89, (_conn, _opcode, body) => {
+  const s = decodeSlotCfg89(body, 2);
+  console.log(
+    `[prepare] slot cfg 89 room=${s.roomValue} param=${s.param} flag=${s.flag} slotVal=${s.slotValue} — recorded, no reply`,
+  );
+});
+
+/** C→S `96` — Practice slot toggle (u8 slot, u8 flag; cmds 3600-3607/3700-3707).
+ *  Record-only: practice pairing = E06 external, no S→C counterpart. */
+onOpcode(96, (_conn, _opcode, body) => {
+  const s = decodePracticeSlot96(body, 2);
+  console.log(`[prepare] practice slot 96 slot=${s.slot} flag=${s.flag} — recorded, no reply`);
 });

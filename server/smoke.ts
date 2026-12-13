@@ -442,6 +442,28 @@ function dial(): Promise<net.Socket> {
   });
 }
 
+// --- r102 (C132–C135): title / chat / slot / market -----------------------------
+function makeTitle94(title: string): Uint8Array {
+  // C→S 94 title-only change (chat cmd 27 "/rt"+"/방제"): str title
+  return concat([writeScalar(94, 2, 2), encodeString(title, 2)]);
+}
+function makeChat97(text: string): Uint8Array {
+  // C→S 97 chat message: str text (rate limit is client-side)
+  return concat([writeScalar(97, 2, 2), encodeString(text, 2)]);
+}
+function makeSlotCfg89(): Uint8Array {
+  // C→S 89 Prepare slot config: u8×4 (roomValue, param, flag, slotValue)
+  return concat([writeScalar(89, 2, 2), writeScalar(1, 1, 2), writeScalar(4, 1, 2), writeScalar(1, 1, 2), writeScalar(3, 1, 2)]);
+}
+function makePractice96(): Uint8Array {
+  // C→S 96 Practice slot toggle: u8 slot, u8 flag
+  return concat([writeScalar(96, 2, 2), writeScalar(3, 1, 2), writeScalar(1, 1, 2)]);
+}
+function makeMarket98(state: number): Uint8Array {
+  // C→S 98 UserMarket state announce: u8 0/1
+  return concat([writeScalar(98, 2, 2), writeScalar(state, 1, 2)]);
+}
+
 async function run(): Promise<void> {
   // UDP side: probe first (establishes endpoint), expect echo; then after TCP login expect 00 02
   const udp = dgram.createSocket('udp4');
@@ -628,6 +650,23 @@ async function run(): Promise<void> {
   // return-to-Square 368 → record-only (S→C 368 cfg(56)=0 never sent)
   c3.send(c3sock, makeBackSquare368());
   await Bun.sleep(100);
+  // --- r102 (C132–C135): title change / chat / slot+market record-only ---
+  // C4 holds slot 0 (host after C2 left) → title 94 echoes S→C 94 to both members
+  c4.send(c4sock, makeTitle94('New Title 123'));
+  await Bun.sleep(200);
+  // non-host C3 attempts94 → dropped (RoomLeaderOnly), no packet
+  c3.send(c3sock, makeTitle94('hack'));
+  await Bun.sleep(150);
+  // C3 chats97 → S→C 20 line to C4 only (sender self-renders locally)
+  c3.send(c3sock, makeChat97('hello room'));
+  await Bun.sleep(200);
+  // record-only family:89 / 96 / 98 → silence
+  c3.send(c3sock, makeSlotCfg89());
+  await Bun.sleep(100);
+  c3.send(c3sock, makePractice96());
+  await Bun.sleep(100);
+  c3.send(c3sock, makeMarket98(1));
+  await Bun.sleep(150);
   console.log('C3 after r101:', c3.seen.opcodes.join(','));
   console.log('C4 after r101:', c4.seen.opcodes.join(','));
   console.log('C2 final:', c2.seen.opcodes.join(','));
@@ -639,8 +678,8 @@ async function run(): Promise<void> {
 
   const expect1 = '0,4,10,7';
   const expect2 = '0,13,82,103,94,231,103,103,105,114,115,137,111,107,108,109,113,104,104,103';
-  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104,86,83,103,103,118,104,119,94,231,103,120,121,151,156';
-  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104,84,84,103,103,151,156';
+  const expect3 = '0,4,10,7,13,83,103,103,103,105,114,115,137,111,107,108,109,112,113,104,86,83,103,103,118,104,119,94,231,103,120,121,151,156,94';
+  const expect4 = '0,13,83,103,103,103,105,114,115,137,111,107,108,109,104,84,84,103,103,151,156,94,20';
   const ok1 = c1.seen.opcodes.join(',') === expect1;
   const ok2 = c2.seen.opcodes.join(',') === expect2;
   const ok3 = c3.seen.opcodes.join(',') === expect3;

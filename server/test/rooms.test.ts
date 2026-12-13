@@ -14,7 +14,8 @@ test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecyc
   const b = conn();
   const room = createRoom(0x1234, a);
   expect(room.slotOpen.every(Boolean)).toBe(true);
-  expect(a.roomPlayerKey).toBe(0x100); // stable key at create
+  // relative: other test files may create rooms first (shared nextPlayerKey)
+  expect(a.roomPlayerKey).toBeGreaterThanOrEqual(0x100);
   expect(isHost(room, a)).toBe(true);
 
   const j = joinRoom(room.key, 0x1234, '');
@@ -22,7 +23,7 @@ test('rooms: stable playerKey, host=slot0, slotOpen toggle, removeMember lifecyc
   if ('room' in j) {
     const slot = assignSlot(j.room, b);
     expect(slot).toBe(1);
-    expect(b.roomPlayerKey).toBe(0x101);
+    expect(b.roomPlayerKey).toBe((a.roomPlayerKey ?? 0) + 1); // relative: shared counter
     expect(isHost(j.room, b)).toBe(false);
 
     // host closes slot 2 (empty) → assignSlot skips it

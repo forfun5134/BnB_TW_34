@@ -3,7 +3,7 @@
 <a id="server-spec-scope"></a>
 ## 0. 目的、技術棧與判讀法
 
-本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C131）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
+本文件把多輪 Client 逆向（`CA.exe` PE32＋`CA.exe.c` IDA 匯出、C01–C135）所得的**全部線上行為面**整理為 Server 實作規格。需求方指定棧：**TypeScript 7.1＋Bun 1.4.5＋SQLite**。實作前門檻＝「絕大部分 Packet 結構的語意和相關用途」已弄清——**已由需求方裁定通過並開工**（判定沿革見 §9；實作狀態見 §10）。
 
 - **證據等級**沿用[總表](packet-review-register.md)：【原生】＝原生指令在 fixture 內執行且可重跑；【靜態】＝僅 PE／C 讀出；【外部】＝無獨立雙端證據。
 - **判定詞**沿用既有詞彙：本機效果／無匹配／已知 no-op／未知證據／未實作交付。
@@ -125,4 +125,4 @@
 | `db/` | SQLite DDL（帳號等表） | 完成 |
 | 遊戲層 | 開局包 137／126（C121）、結算 151＋回房 156 觸發（C128/C129）、ladder 120/121（C127）、清單家族 wire 面（C123–C126）已實作 | 部分——Game TCP gameplay 後段、UDP gameplay 與結算數值規則**未實作**（缺遊戲規則與對端權威證據＝E07） |
 
-驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（84 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房→密碼231/ladder120-121/清單32/326/363→156 觸發結算151+回房156→368 靜默全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。
+驗證：`cd server && bunx tsc --noEmit`（0 錯）＋`bun test`（90 tests 全綠）＋冒煙（登入→選服→建房→加入→Prepare→Ready/Start/137→地圖→host ops→投票→明細/自動加入/118/119→離房→密碼231/ladder120-121/清單32/326/363→156 觸發結算151+回房156→368 靜默→房名94/聊天97+20/槽位89+96/市場98 全鏈）＋電池兩輪逐 byte 相同。未實作項與開放殘餘見[全域盤點](packet-census.md)與[覆核總表](packet-review-register.md)；本節不宣稱驗收第三關已過。

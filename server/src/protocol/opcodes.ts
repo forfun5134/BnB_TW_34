@@ -27,6 +27,7 @@ export const S2C = {
   FIND_EMPTY: 84, // auto-join result (C122)
   ROOM_INFO: 86, // u8 valid → NotValidRoomInfo (C107/C122)
   PREPARE_FIELD: 94, // room-field echo to all members (match-lifecycle §1)
+  CHAT_LINE: 20, // chat line: str "sender : text" + u8 0 (C79/C133)
   SET_PLAYER: 103, // create/replace slot player (C76)
   REMOVE_PLAYER: 104,
   SLOT_UPDATE: 105, // ready/attr slot update (C85)
@@ -69,10 +70,15 @@ export const C2S = {
   DETAIL_OR_MAP_CHANGE: 86, // dual shape keyed on body length (C122)
   CHAR_SEL: 87, // char-select broadcast request
   CHAR_SEL_CHOICE: 88, // char selection set
+  SLOT_CFG: 89, // Prepare AI/strategy slot config u8×4 (C134) — record-only
   SLOT_TOGGLE: 90, // open/close request
   KICK: 91, // kick/ban request (full target playerKey)
   BAN_VOTE: 92, // vote agree/disagree (r92; 112 is the S→C prompt)
   START: 93, // Start (r83 correction: 93, not 115)
+  TITLE_REQ: 94, // chat-cmd /rt(방제) title-only change: str, leader-only (C132)
+  PRACTICE_SLOT: 96, // Practice slot toggle u8×2, cmds 3600/3700 (C134) — record-only
+  CHAT_SEND: 97, // chat message: str text; rate-limit is client-side (C133)
+  MARKET_STATE: 98, // UserMarket state announce u8 0/1 (C135) — record-only
   GAME_SPAWN: 126, // 4×u8 record-only notice (C37)
   EVENT_148: 148, // u8 event, u32 elapsedMs, u8 managerAttr (gameplay §2.3)
   EVENT_150: 150, // u8 event (gameplay §2.3)

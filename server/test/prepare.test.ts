@@ -18,11 +18,19 @@ import {
   decodeKick91,
   decodeLeave78,
   decodeMapChange86,
+  decodePracticeSlot96,
   decodeReady85,
+  decodeSlotCfg89,
   decodeSlotToggle90,
   decodeStart93,
+  decodeTitleReq94,
   decodeVote92,
 } from '../src/protocol/prepare';
+import { Connection } from '../src/server/connection';
+import { route } from '../src/server/registry';
+import { assignSlot, createRoom, joinRoom } from '../src/server/rooms';
+// side-effect: register 94/89/96 handlers
+import '../src/server/handlers/prepare';
 
 // --- Prepare control (85/93/86 → 105/114/111/115) ---------------------------------
 
@@ -240,4 +248,62 @@ test('S→C 118/119 ban notices (502D04/4FD63F shapes)', () => {
   expect(readScalar(cause, 2, 3)).toBe(119);
   expect(readScalar(cause, 1, 3)).toBe(0);
   expect(cause.remaining).toBe(0);
+});
+
+// --- r102 (C132/C134): title/slot requests --------------------------------------
+
+test('C→S 94/89/96 decode round-trips (r102)', () => {
+  const t = new Reader(encodeString('新標題', 2));
+  expect(decodeTitleReq94(t, 2)).toEqual({ title: '新標題' });
+  expect(t.remaining).toBe(0);
+
+  const s = new Reader(new Uint8Array([...writeScalar(1, 1, 2), ...writeScalar(5, 1, 2), ...writeScalar(1, 1, 2), ...writeScalar(30, 1, 2)]));
+  expect(decodeSlotCfg89(s, 2)).toEqual({ roomValue: 1, param: 5, flag: 1, slotValue: 30 });
+  expect(s.remaining).toBe(0);
+
+  const p = new Reader(new Uint8Array([...writeScalar(3, 1, 2), ...writeScalar(1, 1, 2)]));
+  expect(decodePracticeSlot96(p, 2)).toEqual({ slot: 3, flag: 1 });
+  expect(p.remaining).toBe(0);
+});
+
+test('C→S 94 title: host applies + S→C 94 echo to all; non-host dropped (r102/C132)', () => {
+  const fake = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
+  const mk = () => {
+    const c = new Connection(fake(), route, undefined as never);
+    c.enterBase();
+    const sent: Uint8Array[] = [];
+    (c as unknown as { send: (b: Uint8Array) => void }).send = (b) => sent.push(b);
+    return { c, sent };
+  };
+  const host = mk();
+  const guest = mk();
+  const room = createRoom(0x9494, host.c);
+  const j = joinRoom(room.key, 0x9494, '');
+  expect('room' in j).toBe(true);
+  if (!('room' in j)) return;
+  // mimic the C→S 76 handler: members.add + roomKey + slot
+  j.room.members.add(guest.c);
+  guest.c.roomKey = j.room.key;
+  assignSlot(j.room, guest.c);
+
+  // non-host attempt is dropped (client-side RoomLeaderOnly gate, sub_62C6C5)
+  route(guest.c, 94, new Reader(encodeString('hack', 2)));
+  expect(guest.sent.length).toBe(0);
+  expect(host.sent.length).toBe(0);
+
+  // host title change >21 bytes is sanitized (client TX truncates >22→21)
+  const long = 'T'.repeat(30);
+  route(host.c, 94, new Reader(encodeString(long, 2)));
+  expect(room.title.length).toBe(21);
+  // both members get the S→C 94 field echo (title + password + option/type)
+  for (const s of [host.sent, guest.sent]) {
+    expect(s.length).toBe(1);
+    const rr = new Reader(s[0]);
+    expect(readScalar(rr, 2, 3)).toBe(94);
+    expect(decodeString(rr, 3)).toBe('T'.repeat(21));
+    expect(decodeString(rr, 3)).toBe(''); // password unchanged
+    expect(readScalar(rr, 1, 3)).toBe(0); // roomOption
+    expect(readScalar(rr, 1, 3)).toBe(0); // roomType
+    expect(rr.remaining).toBe(0);
+  }
 });

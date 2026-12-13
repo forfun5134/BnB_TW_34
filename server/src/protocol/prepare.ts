@@ -20,7 +20,7 @@
 //     local name for mapNameIndex (empty string passes: strlen=0 compare) AND
 //     5094E2(mapSelector) in-range (0 ≤ idx < local map count → selector 0 OK).
 //     Server decisions: mapNameIndex=0, mapText="", mapSelector=0, roundContext=0, hasEventData=0.
-import { Reader, concat, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, concat, decodeString, encodeString, readScalar, writeScalar } from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
 import { encodeBlobSlotBits } from './room';
 
@@ -295,4 +295,42 @@ export function buildBanNotice118(degree: Degree, subtype: number, warningValue 
 /** S→C `119` — ban cause (bare u8 reason). */
 export function buildBanCause119(degree: Degree, reason: number): Uint8Array {
   return concat([writeScalar(119, 2, degree), writeScalar(reason & 0xff, 1, degree)]);
+}
+
+// ---------------------------------------------------------------------------
+// r102 (C132/C134) — chat-command slot/title requests:
+//   C→S `94` title-only change (chat cmd 27 = "/rt" + "/방제", sub_7E3D12 table):
+//     str title; leader gate = sub_62C6C5 (client blocks non-leaders with
+//     RoomLeaderOnly before TX); args >22 → truncate to 21 bytes (sub_4189C7,
+//     same sanitize the 83 path documents). Reply = S→C 94 field echo (C19).
+//   C→S `89` Prepare AI/strategy slot config (4 builders sub_505BD7/506254/
+//     507D72/50803B): u8 roomValue(sub_62C6C5), u8 slotOrParam, u8 flag,
+//     u8 slotValue(sub_62ADAC). AIBattle cmd map 4004-4007 → (slot,1),
+//     4104-4107 → (slot,0); single-flight gate *(this+3724). Record-only —
+//     AI-slot semantics = E01 external.
+//   C→S `96` Practice slot toggle (CPrepareStagePractice cmds 3600-3607 →
+//     (slot,1), 3700-3707 → (slot,0)): u8 slot; u8 flag; gated on slot
+//     occupancy sub_62A6DE + slotValue sub_62ADAC range checks. Record-only.
+// ---------------------------------------------------------------------------
+
+/** C→S `94` — title-only change payload (str title). */
+export function decodeTitleReq94(r: Reader, degree: Degree): { title: string } {
+  return { title: decodeString(r, degree) };
+}
+
+/** C→S `89` — Prepare slot config (u8×4). */
+export function decodeSlotCfg89(
+  r: Reader, degree: Degree,
+): { roomValue: number; param: number; flag: number; slotValue: number } {
+  return {
+    roomValue: readScalar(r, 1, degree),
+    param: readScalar(r, 1, degree),
+    flag: readScalar(r, 1, degree),
+    slotValue: readScalar(r, 1, degree),
+  };
+}
+
+/** C→S `96` — Practice slot toggle (u8 slot, u8 flag). */
+export function decodePracticeSlot96(r: Reader, degree: Degree): { slot: number; flag: number } {
+  return { slot: readScalar(r, 1, degree), flag: readScalar(r, 1, degree) };
 }
