@@ -15,6 +15,7 @@ import {
 import { buildLoginReply } from '../../protocol/login';
 import { decodeMarketState98 } from '../../protocol/market';
 import { decodeJumpAck12, decodeLane74, decodeTimeSync13 } from '../../protocol/lowfreq';
+import { decodeCrashChunk8, decodeCrashInfo7, decodeSystemInfo11 } from '../../protocol/crashinfo';
 import { PORT, REDIRECT_IPV4 } from '../../config';
 import { notifyLogin, type UdpState } from '../udp';
 import type { Database } from 'bun:sqlite';
@@ -153,4 +154,28 @@ onOpcode(13, (_conn, _opcode, body) => {
 onOpcode(74, (_conn, _opcode, body) => {
   const { a, b } = decodeLane74(body, 2);
   console.log(`[session] C→S 74 a=${a} b=${b} — recorded, no reply`);
+});
+
+// --- C145 crash / system-info uploads (all record-only) -----------------------
+
+/** Base C→S `7` — crash info text (CA_Crash_info.nfo upload). */
+onOpcode(7, (_conn, _opcode, body) => {
+  const { text } = decodeCrashInfo7(body, 2);
+  console.log(`[crash] C→S 7 info len=${text.length} — recorded, no reply`);
+});
+
+/** Base C→S `8` — crash dump chunk `u8 kind, u32 n[, blob]`. */
+onOpcode(8, (_conn, _opcode, body) => {
+  const { kind, n, data } = decodeCrashChunk8(body, 2);
+  console.log(
+    `[crash] C→S 8 kind=${kind} n=${n} data=${data?.length ?? 0} — recorded, no reply`,
+  );
+});
+
+/** Base C→S `11` — system info (ok=0 one byte / ok=1 5×str+u32×2). */
+onOpcode(11, (_conn, _opcode, body) => {
+  const info = decodeSystemInfo11(body, 2);
+  console.log(
+    `[sysinfo] C→S 11 ok=${info.ok} items=${info.items?.length ?? 0} — recorded, no reply`,
+  );
 });

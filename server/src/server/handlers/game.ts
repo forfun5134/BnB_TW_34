@@ -3,6 +3,8 @@
 // Evidence: packet-match-lifecycle §3, C121 (137 read order + 10-entry peer loop, 126 = 4×u8).
 import { onOpcode } from '../registry';
 import {
+  decodeCacheRebuild108,
+  decodeCacheRebuild135,
   decodeExchangeAction100,
   decodeItemState99,
   decodeShopPass101,
@@ -95,4 +97,22 @@ onOpcode(100, (_conn, _opcode, body) => {
 onOpcode(101, (_conn, _opcode, body) => {
   const req = decodeShopPass101(body, 2);
   console.log(`[game] shop pass 101 len=${req.text.length} — recorded, no reply`);
+});
+
+// --- C146 CGameMsgCache rebuild family (C44; all record-only) -----------------
+
+/** C→S `108` — slot-record rebuild from the *(this+31) table (7 fields). */
+onOpcode(108, (_conn, _opcode, body) => {
+  const rec = decodeCacheRebuild108(body, 2);
+  console.log(
+    `[game] C→S 108 head=0x${rec.head.toString(16)} a=${rec.a} … f=${rec.f} — recorded, no reply`,
+  );
+});
+
+/** C→S `135` — sibling rebuild from the *(this+34) table (rec8 = u8). */
+onOpcode(135, (_conn, _opcode, body) => {
+  const rec = decodeCacheRebuild135(body, 2);
+  console.log(
+    `[game] C→S 135 head=0x${rec.head.toString(16)} a=${rec.a} … f=${rec.f} — recorded, no reply`,
+  );
 });

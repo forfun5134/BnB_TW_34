@@ -99,3 +99,22 @@ export function decodeStageReq68(r: Reader, degree: Degree): { payload: string }
 export function decodeStageCode71(r: Reader, degree: Degree): { code: number } {
   return { code: readScalar(r, 1, degree) };
 }
+
+/** C→S `325` — CNexonClubDlg modal OK (result==3): `str list0, str input`
+ *  where list0 = first dword_8D1810 registry entry, input = dialog field
+ *  (sub_4B3046); cfg-bit gate sub_676ED8(dword_8D1AD0,2). */
+export function decodeClubModal325(
+  r: Reader, degree: Degree,
+): { list0: string; input: string } {
+  return { list0: decodeString(r, degree), input: decodeString(r, degree) };
+}
+
+/** C→S `364` — CChatStage two-str command (sub_4D2F23): `str a, str b`,
+ *  sent only when any of cfg-bits {3,2,6,11} on dword_8D1AD0 is set; three
+ *  sites (sub_488713 second str = this+7652, sub_585EFA sends the same
+ *  str twice). */
+export function decodeChatCmd364(
+  r: Reader, degree: Degree,
+): { a: string; b: string } {
+  return { a: decodeString(r, degree), b: decodeString(r, degree) };
+}

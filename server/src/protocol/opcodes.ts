@@ -58,6 +58,9 @@ export const C2S = {
   CONNECT: 0, // connect-phase handshake (router.ts)
   LOGIN: 2, // Base login request (flows L170: degree 2; r84 smoke verified)
   UDP_CHECK: 3, // CheckUDP probe (C93, udp.ts)
+  CRASH_INFO: 7, // str crash-info upload (C145) — record-only
+  CRASH_DUMP: 8, // u8 kind + u32 n [+ blob] dump chunk (C145) — record-only
+  SYSTEM_INFO: 11, // u8 ok [+ 5×str,u32,u32] system info (C145) — record-only
   REGISTER_SUBMIT: 4, // registration submit, dual mode/password shape (C142) — record-only
   SELECT_CHANNEL: 5, // u8 selector + u32 ordinal (flows §4)
   REDIRECT_ACK: 6, // post-redirect player table (flows redirect-tx6-builders)
@@ -67,12 +70,31 @@ export const C2S = {
   CHAT_BATCH: 16, // u8 n + n×str submit/batch list (C140) — record-only
   CHAT_DIRECT: 20, // str target + str text directed submit (C140) — record-only
   ASK_EXCHANGE: 22, // u8 code + str name (Ch_BtAskExchange row button, C141) — record-only
+  NEXON_CLUB: 29, // str id + str pw-or-md5 (CNexonClubDlg, C144) — record-only
+  SERVER_LIST: 37, // u8,u8,n×(str,u32),u8,u32 server-list upload (C144) — record-only
+  QUEST_ROW: 43, // u8 + u32 + u32 CQuestWnd row action (C144) — record-only
+  QUEST_BTN: 44, // u8 + u32 + u32 CQuestWnd button 263/264 (C144) — record-only
   ID_CHECK: 34, // u8 which + str id (CNewUserWithPTDlg, C142) — record-only
   REGISTER_PTW: 35, // str×5 + u8 + str×2 (CNewUserWithPTDlg, C142) — record-only
   REGISTER_ALT: 36, // str + str + u8 (CNewUserWithPTDlg, C142) — record-only
   PERMISSION_REQ: 39, // u8(0) (CPermissionMan region, C142) — record-only
   FIND_PASSWORD: 45, // str×3, middle = plain pw (flag(64)=0 TW) (C142) — record-only
+  PROFILE_UPLOAD: 65, // 9-field profile upload (C144) — record-only
+  LOBBY_SELECT: 67, // u16 idx + u32 id lobby list select (C145) — record-only
+  SELECT_SUBMIT: 81, // u16 + u32 server/channel select, pending-set w/ 12 (C145) — record-only
+  CACHE_REBUILD: 108, // 7-field CGameMsgCache slot rebuild (C44/C146) — record-only
+  CACHE_REBUILD2: 135, // sibling rebuild, rec8=u8 (C146; send-index空包誤記勘正) — record-only
   CHAT_CHANNEL: 47, // u32 channel + u8 n + n×str channel-mode submit (C140) — record-only
+  STAGE_CONFIRM: 264, // empty stage confirm, cfg(14)+state79 (C146) — record-only
+  PROFILE_FIELD: 292, // str PUserInfoResult follow-up (C144) — record-only
+  PAGE_ACTIVATE: 293, // str page id, triple-send head w/ 68+296 (C144) — record-only
+  PROFILE_TAIL: 295, // u8 + str conditional profile tail (C144) — record-only
+  PAGE_ACTIVATE2: 296, // str page id, triple-send tail (C144) — record-only
+  STAGE_PING: 306, // u8(0) per list entry at CStage init (C146) — record-only
+  PAGE_BYTE: 320, // u8 page-switch byte (C144) — record-only
+  SERVER_LIST_TAIL: 321, // empty tail after 37 mode==2 (C144) — record-only
+  CLUB_MODAL: 325, // str list0 + str input, CNexonClubDlg OK (C146) — record-only
+  CHAT_CMD: 364, // str + str CChatStage command, cfg-bit gated (C146) — record-only
   STAGE_REQ: 68, // str one-shot pending request (C141) — record-only
   STAGE_CODE: 71, // u8 (C141) — record-only
   LANE_PAIR: 74, // u8 + u8 (C143) — record-only

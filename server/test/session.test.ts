@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { Reader, decodeKeyedString, encodeKeyedString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { Reader, decodeKeyedString, encodeBlob, encodeKeyedString, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
 import { buildLoginReply, parseLoginRequest } from '../src/protocol/login';
 import { buildChannelList, decodeChannelPayload, encodeChannelPayload, smartStreamEnvelope } from '../src/protocol/channel';
 import {
@@ -16,6 +16,7 @@ import {
 } from '../src/protocol/select';
 import { buildSegment, parseDatagram } from '../src/net/udpFraming';
 import { decodeJumpAck12, decodeLane74, decodeTimeSync13 } from '../src/protocol/lowfreq';
+import { decodeCrashChunk8, decodeCrashInfo7, decodeSystemInfo11 } from '../src/protocol/crashinfo';
 import {
   buildLoginContinue,
   buildProbeResponse,
@@ -333,4 +334,37 @@ test('C→S 12/13/74 low-frequency decoders (r104/C143)', () => {
   const r74 = new Reader(new Uint8Array([...writeScalar(5, 1, 2), ...writeScalar(6, 1, 2)]));
   expect(decodeLane74(r74, 2)).toEqual({ a: 5, b: 6 });
   expect(r74.remaining).toBe(0);
+});
+
+test('C→S 7/8/11 crash & system-info decoders (r105/C145)', () => {
+  // 7 = str crash info
+  const r7 = new Reader(encodeString('crash dump text', 2));
+  expect(decodeCrashInfo7(r7, 2)).toEqual({ text: 'crash dump text' });
+  expect(r7.remaining).toBe(0);
+  // 8 kind=1 = u8,u32,blob (wire blob is field-coded)
+  const blob = new Uint8Array([1, 2, 3, 4]);
+  const r8a = new Reader(new Uint8Array([
+    ...writeScalar(1, 1, 2), ...writeScalar(4, 4, 2), ...encodeBlob(blob, 2),
+  ]));
+  expect(decodeCrashChunk8(r8a, 2)).toEqual({ kind: 1, n: 4, data: blob });
+  expect(r8a.remaining).toBe(0);
+  // 8 kind=0 = u8,u32 only (size announce)
+  const r8b = new Reader(new Uint8Array([...writeScalar(0, 1, 2), ...writeScalar(9999, 4, 2)]));
+  expect(decodeCrashChunk8(r8b, 2)).toEqual({ kind: 0, n: 9999 });
+  expect(r8b.remaining).toBe(0);
+  // 11 ok=0 = single u8
+  const r11a = new Reader(writeScalar(0, 1, 2));
+  expect(decodeSystemInfo11(r11a, 2)).toEqual({ ok: 0 });
+  expect(r11a.remaining).toBe(0);
+  // 11 ok=1 = 5×str + u32 + u32
+  const r11b = new Reader(new Uint8Array([
+    ...writeScalar(1, 1, 2),
+    ...encodeString('os', 2), ...encodeString('cpu', 2), ...encodeString('gpu', 2),
+    ...encodeString('mem', 2), ...encodeString('net', 2),
+    ...writeScalar(100, 4, 2), ...writeScalar(250, 4, 2),
+  ]));
+  expect(decodeSystemInfo11(r11b, 2)).toEqual({
+    ok: 1, items: ['os', 'cpu', 'gpu', 'mem', 'net'], totalLen: 100, elapsedMs: 250,
+  });
+  expect(r11b.remaining).toBe(0);
 });

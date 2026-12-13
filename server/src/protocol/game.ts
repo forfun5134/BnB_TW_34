@@ -153,3 +153,38 @@ export interface ShopPass101 {
 export function decodeShopPass101(r: Reader, degree: Degree): ShopPass101 {
   return { text: decodeString(r, degree) };
 }
+
+/** C→S `108` — CGameMsgCache slot-record rebuild (C44 family, one-shot
+ *  clears the slot): `u8(a2&0xF | 16*rec4), u16(rec8), u8(rec12), u8(rec16),
+ *  u8(rec20), u8(rec24), u16(rec28)` from the *(this+31)+32*a2 table;
+ *  gate sub_62C0BF(dword_8D1814, a2)==0. */
+export function decodeCacheRebuild108(
+  r: Reader, degree: Degree,
+): { head: number; a: number; b: number; c: number; d: number; e: number; f: number } {
+  return {
+    head: readScalar(r, 1, degree),
+    a: readScalar(r, 2, degree),
+    b: readScalar(r, 1, degree),
+    c: readScalar(r, 1, degree),
+    d: readScalar(r, 1, degree),
+    e: readScalar(r, 1, degree),
+    f: readScalar(r, 2, degree),
+  };
+}
+
+/** C→S `135` — sibling rebuild from the *(this+34)+32*a2 table: same
+ *  seven slots but rec8 is a u8 (not u16). send-index's "empty" reading is
+ *  corrected by the deep read. */
+export function decodeCacheRebuild135(
+  r: Reader, degree: Degree,
+): { head: number; a: number; b: number; c: number; d: number; e: number; f: number } {
+  return {
+    head: readScalar(r, 1, degree),
+    a: readScalar(r, 1, degree),
+    b: readScalar(r, 1, degree),
+    c: readScalar(r, 1, degree),
+    d: readScalar(r, 1, degree),
+    e: readScalar(r, 1, degree),
+    f: readScalar(r, 2, degree),
+  };
+}

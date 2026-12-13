@@ -11,6 +11,7 @@ import {
   concat,
   decodeBlob,
   decodeString,
+  encodeBlob,
   encodeKeyedString,
   encodeString,
   readScalar,
@@ -597,6 +598,92 @@ function makeLane74(): Uint8Array {
     writeScalar(74, 2, 2), writeScalar(5, 1, 2), writeScalar(6, 1, 2),
   ]);
 }
+// --- r105 builders (C144–C146): crash/profile/lobby/cache commands -----------
+function makeCrashInfo7(): Uint8Array {
+  return concat([writeScalar(7, 2, 2), encodeString('CA_Crash_info', 2)]);
+}
+function makeCrashChunk8(): Uint8Array {
+  // kind=1 data chunk: u8 + u32 + blob
+  return concat([
+    writeScalar(8, 2, 2), writeScalar(1, 1, 2),
+    writeScalar(4, 4, 2), encodeBlob(new Uint8Array([9, 8, 7, 6]), 2),
+  ]);
+}
+function makeSystemInfo11(): Uint8Array {
+  return concat([
+    writeScalar(11, 2, 2), writeScalar(1, 1, 2),
+    ...['os', 'cpu', 'gpu', 'mem', 'net'].map((s) => encodeString(s, 2)),
+    writeScalar(100, 4, 2), writeScalar(250, 4, 2),
+  ]);
+}
+function makeNexonClub29(): Uint8Array {
+  return concat([writeScalar(29, 2, 2), encodeString('club-id', 2), encodeString('pw', 2)]);
+}
+function makeServerList37(): Uint8Array {
+  return concat([
+    writeScalar(37, 2, 2), writeScalar(1, 1, 2), writeScalar(1, 1, 2),
+    encodeString('tw-server', 2), writeScalar(7, 4, 2),
+    writeScalar(1, 1, 2), writeScalar(34, 4, 2),
+  ]);
+}
+function makeQuest43(): Uint8Array {
+  return concat([
+    writeScalar(43, 2, 2), writeScalar(1, 1, 2),
+    writeScalar(501, 4, 2), writeScalar(2, 4, 2),
+  ]);
+}
+function makeQuest44(): Uint8Array {
+  return concat([
+    writeScalar(44, 2, 2), writeScalar(0, 1, 2),
+    writeScalar(501, 4, 2), writeScalar(1, 4, 2),
+  ]);
+}
+function makeProfile65(): Uint8Array {
+  return concat([
+    writeScalar(65, 2, 2), writeScalar(5, 1, 2),
+    encodeString('s1', 2), encodeString('s2', 2), writeScalar(1, 1, 2),
+    encodeString('s3', 2), writeScalar(0, 1, 2),
+    encodeString('s4', 2), encodeString('s5', 2), writeScalar(9, 1, 2),
+  ]);
+}
+function makeProfileMisc(): Uint8Array[] {
+  return [
+    concat([writeScalar(292, 2, 2), encodeString('field', 2)]),
+    concat([writeScalar(293, 2, 2), encodeString('page-a', 2)]),
+    concat([writeScalar(295, 2, 2), writeScalar(1, 1, 2), encodeString('tail', 2)]),
+    concat([writeScalar(296, 2, 2), encodeString('page-a', 2)]),
+    concat([writeScalar(320, 2, 2), writeScalar(3, 1, 2)]),
+    writeScalar(321, 2, 2),
+  ];
+}
+function makeLobby67(): Uint8Array {
+  return concat([writeScalar(67, 2, 2), writeScalar(2, 2, 2), writeScalar(55, 4, 2)]);
+}
+function makeSelect81(): Uint8Array {
+  return concat([writeScalar(81, 2, 2), writeScalar(4, 2, 2), writeScalar(66, 4, 2)]);
+}
+function makeStageMisc(): Uint8Array[] {
+  return [
+    writeScalar(264, 2, 2),
+    concat([writeScalar(306, 2, 2), writeScalar(0, 1, 2)]),
+    concat([writeScalar(325, 2, 2), encodeString('list0', 2), encodeString('input', 2)]),
+    concat([writeScalar(364, 2, 2), encodeString('cmd-a', 2), encodeString('cmd-b', 2)]),
+  ];
+}
+function makeCache108(): Uint8Array {
+  return concat([
+    writeScalar(108, 2, 2), writeScalar(0x25, 1, 2), writeScalar(1000, 2, 2),
+    writeScalar(1, 1, 2), writeScalar(2, 1, 2), writeScalar(3, 1, 2), writeScalar(4, 1, 2),
+    writeScalar(500, 2, 2),
+  ]);
+}
+function makeCache135(): Uint8Array {
+  return concat([
+    writeScalar(135, 2, 2), writeScalar(0x25, 1, 2), writeScalar(9, 1, 2),
+    writeScalar(1, 1, 2), writeScalar(2, 1, 2), writeScalar(3, 1, 2), writeScalar(4, 1, 2),
+    writeScalar(500, 2, 2),
+  ]);
+}
 
 async function run(): Promise<void> {
   // UDP side: probe first (establishes endpoint), expect echo; then after TCP login expect 00 02
@@ -852,6 +939,21 @@ async function run(): Promise<void> {
   await Bun.sleep(200);
   // record-only: all fifteen must produce zero replies
   const okR104 = c3.seen.opcodes.length === before104;
+  // --- r105 (C144–C146): crash/profile/lobby/cache commands → silence ---
+  const before105 = c3.seen.opcodes.length;
+  const r105Pkts = [
+    makeCrashInfo7(), makeCrashChunk8(), makeSystemInfo11(),
+    makeNexonClub29(), makeServerList37(), makeQuest43(), makeQuest44(),
+    makeProfile65(), ...makeProfileMisc(),
+    makeLobby67(), makeSelect81(), ...makeStageMisc(),
+    makeCache108(), makeCache135(),
+  ];
+  for (const pkt of r105Pkts) {
+    c3.send(c3sock, pkt);
+    await Bun.sleep(50);
+  }
+  await Bun.sleep(250);
+  const okR105 = c3.seen.opcodes.length === before105;
   console.log('C3 after r101:', c3.seen.opcodes.join(','));
   console.log('C4 after r101:', c4.seen.opcodes.join(','));
   console.log('C2 final:', c2.seen.opcodes.join(','));
@@ -894,7 +996,7 @@ async function run(): Promise<void> {
   const okRet156 = [c3, c4].every((c) => c.seen.notes.includes('return156 attr=0 rem=0'));
   const okLadder = c3.seen.notes.includes('ladderwait120 rem=0') && c3.seen.notes.includes('laddercancel121 rem=0');
   const pass = ok1 && ok2 && ok3 && ok4 && okUdp && ok137 && okDetail && ok118 && ok119 && ok84denied && ok84joined
-    && ok231 && okSettle && okRet156 && okLadder && okR104;
+    && ok231 && okSettle && okRet156 && okLadder && okR104 && okR105;
   console.log(pass ? 'SMOKE PASS' : `SMOKE FAIL (c1=${c1.seen.opcodes} want ${expect1}; c2=${c2.seen.opcodes} want ${expect2}; c3=${c3.seen.opcodes} want ${expect3}; c4=${c4.seen.opcodes} want ${expect4}; udp=${udpSeen.map(hex).join('|')}; ok137=${ok137} detail=${okDetail} r118=${ok118} r119=${ok119} deny=${ok84denied} join=${ok84joined}; notes137=[${[c2, c3, c4].map((c) => c.seen.notes.find((n) => n.startsWith('start137')) ?? 'none').join(' | ')}])`);
   udp.close();
   process.exit(pass ? 0 : 1);

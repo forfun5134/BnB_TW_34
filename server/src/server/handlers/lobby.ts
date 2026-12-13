@@ -16,6 +16,7 @@ import {
 import { assignSlot, createRoom, findAutoJoinRoom, getRoom, joinRoom, type Room } from '../rooms';
 import { decodeUserPageIndex } from '../../protocol/channel';
 import { decodeAdminPopup104, decodeMyPageCmd103, decodeUserRestrict105 } from '../../protocol/dialog';
+import { decodeLobbySelect67, decodeSelectSubmit81, decodeStageConfirm264, decodeStagePing306 } from '../../protocol/lobbycmd';
 
 // --- snapshot helpers ----------------------------------------------------------
 
@@ -181,4 +182,30 @@ onOpcode(105, (_conn, _opcode, body) => {
   console.log(
     `[lobby] user restrict 105 s1="${req.s1}" x=${req.x} y=${req.y} s2="${req.s2}" z=${req.z} — recorded, no reply`,
   );
+});
+
+// --- C145/C146 lobby/stage commands (all record-only) -------------------------
+
+/** C→S `67` — lobby list select `u16 idx, u32 id`. */
+onOpcode(67, (_conn, _opcode, body) => {
+  const { idx, id } = decodeLobbySelect67(body, 2);
+  console.log(`[lobby] C→S 67 idx=${idx} id=${id} — recorded, no reply`);
+});
+
+/** C→S `81` — server/channel select submit (pending-set family with 12). */
+onOpcode(81, (_conn, _opcode, body) => {
+  const { a, b } = decodeSelectSubmit81(body, 2);
+  console.log(`[lobby] C→S 81 a=${a} b=${b} — recorded, no reply`);
+});
+
+/** C→S `264` — empty stage confirm (cfg(14), state==79). */
+onOpcode(264, (_conn, _opcode, body) => {
+  decodeStageConfirm264(body, 2);
+  console.log(`[lobby] C→S 264 stage confirm (empty) — recorded, no reply`);
+});
+
+/** C→S `306` — stage init `u8(0)` (client sends one per list entry). */
+onOpcode(306, (_conn, _opcode, body) => {
+  const { value } = decodeStagePing306(body, 2);
+  console.log(`[lobby] C→S 306 value=${value} — recorded, no reply`);
 });

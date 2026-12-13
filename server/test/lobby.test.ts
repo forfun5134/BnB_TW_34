@@ -18,6 +18,20 @@ import {
 } from '../src/protocol/room';
 import { decodeUserPageIndex } from '../src/protocol/channel';
 import { decodeAdminPopup104, decodeMyPageCmd103, decodeUserRestrict105 } from '../src/protocol/dialog';
+import { decodeLobbySelect67, decodeSelectSubmit81, decodeStageConfirm264, decodeStagePing306 } from '../src/protocol/lobbycmd';
+import { route } from '../src/server/registry';
+import { Connection } from '../src/server/connection';
+// side-effect: register 67/81/264/306 handlers
+import '../src/server/handlers/lobby';
+
+const fakeLobby = () => ({ write: () => {}, end: () => {}, remoteAddress: 'x', remotePort: 1 }) as never;
+function conn(): { conn: Connection; sent: Uint8Array[] } {
+  const c = new Connection(fakeLobby(), route, undefined as never);
+  c.enterBase();
+  const sent: Uint8Array[] = [];
+  (c as unknown as { send: (b: Uint8Array) => void }).send = (b) => sent.push(b);
+  return { conn: c, sent };
+}
 
 // --- room flow (80/76/82/83/94/103) ------------------------------------------------
 
@@ -278,3 +292,30 @@ test('C→S 105 user-restrict submit decodes str+u16+u8+str+u8', () => {
   expect(r.remaining).toBe(0);
 });
 
+
+test('C→S 67/81/264/306 lobby-stage decoders (r105/C145-C146)', () => {
+  const r67 = new Reader(new Uint8Array([
+    ...writeScalar(3, 2, 2), ...writeScalar(77, 4, 2),
+  ]));
+  expect(decodeLobbySelect67(r67, 2)).toEqual({ idx: 3, id: 77 });
+  expect(r67.remaining).toBe(0);
+  const r81 = new Reader(new Uint8Array([
+    ...writeScalar(5, 2, 2), ...writeScalar(88, 4, 2),
+  ]));
+  expect(decodeSelectSubmit81(r81, 2)).toEqual({ a: 5, b: 88 });
+  expect(r81.remaining).toBe(0);
+  const r264 = new Reader(new Uint8Array(0));
+  expect(decodeStageConfirm264(r264, 2)).toEqual({});
+  const r306 = new Reader(writeScalar(0, 1, 2));
+  expect(decodeStagePing306(r306, 2)).toEqual({ value: 0 });
+  expect(r306.remaining).toBe(0);
+});
+
+test('C→S 67/81/264/306 route as record-only (r105)', () => {
+  const { conn: c, sent } = conn();
+  route(c, 67, new Reader(new Uint8Array([...writeScalar(0, 2, 2), ...writeScalar(1, 4, 2)])));
+  route(c, 81, new Reader(new Uint8Array([...writeScalar(0, 2, 2), ...writeScalar(1, 4, 2)])));
+  route(c, 264, new Reader(new Uint8Array(0)));
+  route(c, 306, new Reader(writeScalar(0, 1, 2)));
+  expect(sent.length).toBe(0);
+});

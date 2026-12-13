@@ -14,6 +14,8 @@ import {
   decodeChatChannel47,
   decodeChatSend97,
   decodeDirected20,
+  decodeChatCmd364,
+  decodeClubModal325,
   decodeStageCode71,
   decodeStageReq68,
 } from '../../protocol/chat';
@@ -89,4 +91,16 @@ onOpcode(68, (_conn, _opcode, body) => {
 onOpcode(71, (_conn, _opcode, body) => {
   const { code } = decodeStageCode71(body, 2);
   console.log(`[chat] 71 code=${code} — recorded, no reply`);
+});
+
+/** C→S `325` — CNexonClubDlg modal OK: `str list0, str input`. */
+onOpcode(325, (_conn, _opcode, body) => {
+  const { list0, input } = decodeClubModal325(body, 2);
+  console.log(`[chat] 325 list0="${list0}" input="${input}" — recorded, no reply`);
+});
+
+/** C→S `364` — CChatStage two-str command (cfg-bit gated). */
+onOpcode(364, (_conn, _opcode, body) => {
+  const { a, b } = decodeChatCmd364(body, 2);
+  console.log(`[chat] 364 a="${a}" b="${b}" — recorded, no reply`);
 });

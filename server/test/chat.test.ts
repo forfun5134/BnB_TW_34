@@ -5,7 +5,9 @@ import {
   decodeAsk22,
   decodeChatBatch16,
   decodeChatChannel47,
+  decodeChatCmd364,
   decodeChatSend97,
+  decodeClubModal325,
   decodeDirected20,
   decodeStageCode71,
   decodeStageReq68,
@@ -153,5 +155,26 @@ test('C→S 16/47/20/22/68/71 route as record-only with no reply (r104)', () => 
   route(c, 22, new Reader(new Uint8Array([...writeScalar(0, 1, 2), ...encodeString('n', 2)])));
   route(c, 68, new Reader(encodeString('p', 2)));
   route(c, 71, new Reader(writeScalar(1, 1, 2)));
+  expect(sent.length).toBe(0);
+});
+
+test('C→S 325/364 chat-stage pair decodes two strs (r105/C146)', () => {
+  const body = new Uint8Array([
+    ...encodeString('registry0', 2),
+    ...encodeString('user-input', 2),
+  ]);
+  const r1 = new Reader(body);
+  expect(decodeClubModal325(r1, 2)).toEqual({ list0: 'registry0', input: 'user-input' });
+  expect(r1.remaining).toBe(0);
+  const r2 = new Reader(body);
+  expect(decodeChatCmd364(r2, 2)).toEqual({ a: 'registry0', b: 'user-input' });
+  expect(r2.remaining).toBe(0);
+});
+
+test('C→S 325/364 route as record-only (r105)', () => {
+  const { conn: c, sent } = conn('r105');
+  const body = new Uint8Array([...encodeString('x', 2), ...encodeString('y', 2)]);
+  route(c, 325, new Reader(body));
+  route(c, 364, new Reader(body));
   expect(sent.length).toBe(0);
 });

@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import { Reader, concat, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
 import {
   buildStartInit137,
+  decodeCacheRebuild108,
+  decodeCacheRebuild135,
   decodeExchangeAction100,
   decodeItemState99,
   decodeShopPass101,
@@ -105,3 +107,32 @@ test('C→S 101 shop pass decodes its str (degree 2)', () => {
   expect(r.remaining).toBe(0);
 });
 
+
+test('C→S 108/135 cache rebuild pair decodes 7 fields (r105/C146)', () => {
+  // 108: u8, u16, u8×4, u16
+  const body108 = new Uint8Array([
+    ...writeScalar(0x25, 1, 2),
+    ...writeScalar(1000, 2, 2),
+    ...writeScalar(1, 1, 2), ...writeScalar(2, 1, 2),
+    ...writeScalar(3, 1, 2), ...writeScalar(4, 1, 2),
+    ...writeScalar(500, 2, 2),
+  ]);
+  const r1 = new Reader(body108);
+  expect(decodeCacheRebuild108(r1, 2)).toEqual({
+    head: 0x25, a: 1000, b: 1, c: 2, d: 3, e: 4, f: 500,
+  });
+  expect(r1.remaining).toBe(0);
+  // 135: u8, u8×5, u16 (rec8 is u8 — send-index "empty" corrected)
+  const body135 = new Uint8Array([
+    ...writeScalar(0x25, 1, 2),
+    ...writeScalar(9, 1, 2),
+    ...writeScalar(1, 1, 2), ...writeScalar(2, 1, 2),
+    ...writeScalar(3, 1, 2), ...writeScalar(4, 1, 2),
+    ...writeScalar(500, 2, 2),
+  ]);
+  const r2 = new Reader(body135);
+  expect(decodeCacheRebuild135(r2, 2)).toEqual({
+    head: 0x25, a: 9, b: 1, c: 2, d: 3, e: 4, f: 500,
+  });
+  expect(r2.remaining).toBe(0);
+});
