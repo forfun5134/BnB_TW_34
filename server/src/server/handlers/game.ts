@@ -3,6 +3,9 @@
 // Evidence: packet-match-lifecycle §3, C121 (137 read order + 10-entry peer loop, 126 = 4×u8).
 import { onOpcode } from '../registry';
 import {
+  decodeExchangeAction100,
+  decodeItemState99,
+  decodeShopPass101,
   decodeSpawn126,
   ipv4ToWireDword,
   PEER_SLOTS_137,
@@ -69,4 +72,27 @@ onOpcode(126, (_conn, _opcode, body) => {
   console.log(
     `[game] spawn 126 a=${req.a} b=${req.b} slot=${req.slot} c=${req.c} — recorded, no reply`,
   );
+});
+
+// --- C→S 99 / 100 / 101 (C137 / C138) -----------------------------------------
+
+/** C→S `99` — slot item-state list `u8 slot, u16 n, n×(u32×3)` (C137). The
+ *  triples mirror the client's per-item container; no S→C 99 exists → record-only. */
+onOpcode(99, (_conn, _opcode, body) => {
+  const req = decodeItemState99(body, 2);
+  console.log(
+    `[game] item state 99 slot=${req.slot} n=${req.triples.length} — recorded, no reply`,
+  );
+});
+
+/** C→S `100` — CExchangeStage action `u8 kind` (1/2/5 evidenced; C138). */
+onOpcode(100, (_conn, _opcode, body) => {
+  const req = decodeExchangeAction100(body, 2);
+  console.log(`[game] exchange action 100 kind=${req.kind} — recorded, no reply`);
+});
+
+/** C→S `101` — shop Nexon-pass dialog submission `str` (C138). */
+onOpcode(101, (_conn, _opcode, body) => {
+  const req = decodeShopPass101(body, 2);
+  console.log(`[game] shop pass 101 len=${req.text.length} — recorded, no reply`);
 });

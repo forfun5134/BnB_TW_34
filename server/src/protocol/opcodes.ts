@@ -79,6 +79,14 @@ export const C2S = {
   PRACTICE_SLOT: 96, // Practice slot toggle u8×2, cmds 3600/3700 (C134) — record-only
   CHAT_SEND: 97, // chat message: str text; rate-limit is client-side (C133)
   MARKET_STATE: 98, // UserMarket state announce u8 0/1 (C135) — record-only
+  USER_PAGE_A: 64, // CUserMap page request u16 index → S→C 72 fills list A (C136) — record-only
+  USER_PAGE_B: 79, // CUserMap page request u16 index → S→C 69 fills list B (C136) — record-only
+  ITEM_STATE: 99, // slot item-state list: u8 slot, u16 n, n×u32×3 (C137) — record-only
+  EXCHANGE_ACTION: 100, // CExchangeStage action u8 kind 1/2/5 (C138) — record-only
+  SHOP_PASS: 101, // CShopNexonPassCheckDlg submission str (C138) — record-only
+  MYPAGE_CMD: 103, // CMyPageDialog cmd u8×2 (C139) — record-only; S→C 103 = SET_PLAYER, unrelated
+  ADMIN_POPUP: 104, // CAdminPopupDlg option u16+u32+u8 (C139) — record-only; S→C 104 = REMOVE_PLAYER
+  USER_RESTRICT: 105, // CUserRestrictDlg Enter/OK str+u16+u8+str+u8 (C139) — record-only; S→C 105 = SLOT_UPDATE
   GAME_SPAWN: 126, // 4×u8 record-only notice (C37)
   EVENT_148: 148, // u8 event, u32 elapsedMs, u8 managerAttr (gameplay §2.3)
   EVENT_150: 150, // u8 event (gameplay §2.3)

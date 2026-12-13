@@ -6,7 +6,8 @@
 //     str32 name (u32le len + raw bytes); u16le v0; u8 v1,v2; u16le v3; u8 v4..v7;
 //     u16le v8,v9; u8 v10,v11
 //   S→C `79` adds a u32 cacheStamp prefix gated by app+97==0 (client-side; we send plain 10).
-import { concat, encodeBlob, writeScalar, type Reader } from '../net/fieldCodec';
+import { concat, encodeBlob, readScalar, writeScalar, type Reader } from '../net/fieldCodec';
+import type { Degree } from '../net/framing';
 
 export interface ChannelEntry {
   name: string;
@@ -116,4 +117,25 @@ function readLe16(r: Reader): number {
 function readLe32(r: Reader): number {
   const b = r.take(4);
   return new DataView(b.buffer, b.byteOffset).getUint32(0, true);
+}
+
+// --- CUserMap page request (C→S 64 / 79, C136) --------------------------------
+// Both opcodes share ONE wire shape: a single u16 requested index
+// (sub_4C4798 → C→S 64, sub_4C4815 → C→S 79; both `u16(v3)` writers).
+// The C-side twin fields prove the pairing: request reads CUserMap+1047/+2095
+// (index) with pending +1049/+2096; S→C 72 (sub_4C5051) answers 64 by writing
+// `u16 index + u8 count + count×UserSimpleInfo`, clearing pending +1049 and
+// stamping +1048=timeGetTime(); S→C 69 (sub_4C50F2) answers 79 the same way
+// against +2095/+2096. DISAMBIGUATION: C→S 79 here is the CUserMap list page
+// request — unrelated to S→C 79 (channel-cache stamp gate, channel.ts header)
+// and to S→C 64 (object-DB apply sub_4DB638). Page contents are E-domain
+// (list data not evidenced offline) → Server records and does not answer.
+export interface UserPageIndex {
+  /** Requested zero-based page index (client local; u16 on the wire). */
+  index: number;
+}
+
+/** C→S `64`/`79` — CUserMap page request body: `u16 index` (degree 2). */
+export function decodeUserPageIndex(r: Reader, degree: Degree): UserPageIndex {
+  return { index: readScalar(r, 2, degree) };
 }

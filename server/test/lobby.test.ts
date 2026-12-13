@@ -16,6 +16,8 @@ import {
   type RoomDetailSlot,
   type SetPlayer103,
 } from '../src/protocol/room';
+import { decodeUserPageIndex } from '../src/protocol/channel';
+import { decodeAdminPopup104, decodeMyPageCmd103, decodeUserRestrict105 } from '../src/protocol/dialog';
 
 // --- room flow (80/76/82/83/94/103) ------------------------------------------------
 
@@ -232,6 +234,47 @@ test('S→C 86 detail: valid=0 bare; valid=1 eight-slot scan + u32 tail', () => 
   }
   expect(seen).toEqual([0, 3]);
   expect(readScalar(r, 4, 3)).toBe(0x11223344);
+  expect(r.remaining).toBe(0);
+});
+
+// --- CUserMap page requests (64/79, C136) & dialog submissions (103/104/105, C139)
+
+test('C→S 64/79 page requests decode a single u16 index (shared shape)', () => {
+  for (const opcode of [64, 79]) {
+    const r = new Reader(concat([writeScalar(opcode, 2, 2), writeScalar(0x1234, 2, 2)]));
+    expect(readScalar(r, 2, 2)).toBe(opcode);
+    expect(decodeUserPageIndex(r, 2)).toEqual({ index: 0x1234 });
+    expect(r.remaining).toBe(0);
+  }
+});
+
+test('C→S 103 mypage cmd decodes u8×2', () => {
+  const r = new Reader(concat([
+    writeScalar(103, 2, 2), writeScalar(7, 1, 2), writeScalar(3, 1, 2),
+  ]));
+  expect(readScalar(r, 2, 2)).toBe(103);
+  expect(decodeMyPageCmd103(r, 2)).toEqual({ a: 7, b: 3 });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 104 admin popup decodes u16 seq + u32 value + u8 option', () => {
+  const r = new Reader(concat([
+    writeScalar(104, 2, 2), writeScalar(0xabcd, 2, 2),
+    writeScalar(0xdeadbeef, 4, 2), writeScalar(2, 1, 2),
+  ]));
+  expect(readScalar(r, 2, 2)).toBe(104);
+  expect(decodeAdminPopup104(r, 2)).toEqual({ seq: 0xabcd, value: 0xdeadbeef, option: 2 });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 105 user-restrict submit decodes str+u16+u8+str+u8', () => {
+  const r = new Reader(concat([
+    writeScalar(105, 2, 2), encodeString('reason-a', 2),
+    writeScalar(99, 2, 2), writeScalar(1, 1, 2),
+    encodeString('', 2), writeScalar(0, 1, 2),
+  ]));
+  expect(readScalar(r, 2, 2)).toBe(105);
+  expect(decodeUserRestrict105(r, 2)).toEqual({ s1: 'reason-a', x: 99, y: 1, s2: '', z: 0 });
   expect(r.remaining).toBe(0);
 });
 

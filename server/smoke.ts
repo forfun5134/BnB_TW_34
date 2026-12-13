@@ -464,6 +464,50 @@ function makeMarket98(state: number): Uint8Array {
   return concat([writeScalar(98, 2, 2), writeScalar(state, 1, 2)]);
 }
 
+// --- r103 (C136–C139): user page / item state / exchange / dialogs --------------
+function makeUserPage64(index: number): Uint8Array {
+  // C→S 64 CUserMap list-A page request: u16 index
+  return concat([writeScalar(64, 2, 2), writeScalar(index, 2, 2)]);
+}
+function makeUserPage79(index: number): Uint8Array {
+  // C→S 79 CUserMap list-B page request: u16 index
+  return concat([writeScalar(79, 2, 2), writeScalar(index, 2, 2)]);
+}
+function makeItemState99(): Uint8Array {
+  // C→S 99 slot item-state list: u8 slot, u16 n, n×(u32×3)
+  return concat([
+    writeScalar(99, 2, 2), writeScalar(2, 1, 2), writeScalar(1, 2, 2),
+    writeScalar(7, 4, 2), writeScalar(8, 4, 2), writeScalar(9, 4, 2),
+  ]);
+}
+function makeExchange100(kind: number): Uint8Array {
+  // C→S 100 CExchangeStage action: u8 kind
+  return concat([writeScalar(100, 2, 2), writeScalar(kind, 1, 2)]);
+}
+function makeShopPass101(text: string): Uint8Array {
+  // C→S 101 shop pass-check submission: str
+  return concat([writeScalar(101, 2, 2), encodeString(text, 2)]);
+}
+function makeMyPage103(): Uint8Array {
+  // C→S 103 CMyPageDialog command: u8×2
+  return concat([writeScalar(103, 2, 2), writeScalar(1, 1, 2), writeScalar(2, 1, 2)]);
+}
+function makeAdminPopup104(): Uint8Array {
+  // C→S 104 CAdminPopupDlg option: u16 seq, u32 value, u8 option
+  return concat([
+    writeScalar(104, 2, 2), writeScalar(3, 2, 2),
+    writeScalar(0x11223344, 4, 2), writeScalar(1, 1, 2),
+  ]);
+}
+function makeUserRestrict105(): Uint8Array {
+  // C→S 105 CUserRestrictDlg Enter/OK: str, u16, u8, str, u8
+  return concat([
+    writeScalar(105, 2, 2), encodeString('restrict-a', 2),
+    writeScalar(5, 2, 2), writeScalar(1, 1, 2),
+    encodeString('restrict-b', 2), writeScalar(0, 1, 2),
+  ]);
+}
+
 async function run(): Promise<void> {
   // UDP side: probe first (establishes endpoint), expect echo; then after TCP login expect 00 02
   const udp = dgram.createSocket('udp4');
@@ -666,6 +710,23 @@ async function run(): Promise<void> {
   c3.send(c3sock, makePractice96());
   await Bun.sleep(100);
   c3.send(c3sock, makeMarket98(1));
+  await Bun.sleep(150);
+  // --- r103 (C136–C139): user page / item state / exchange / dialogs → silence ---
+  c3.send(c3sock, makeUserPage64(1));
+  await Bun.sleep(80);
+  c3.send(c3sock, makeUserPage79(0));
+  await Bun.sleep(80);
+  c3.send(c3sock, makeItemState99());
+  await Bun.sleep(80);
+  c3.send(c3sock, makeExchange100(5));
+  await Bun.sleep(80);
+  c3.send(c3sock, makeShopPass101('pass-42'));
+  await Bun.sleep(80);
+  c3.send(c3sock, makeMyPage103());
+  await Bun.sleep(80);
+  c3.send(c3sock, makeAdminPopup104());
+  await Bun.sleep(80);
+  c3.send(c3sock, makeUserRestrict105());
   await Bun.sleep(150);
   console.log('C3 after r101:', c3.seen.opcodes.join(','));
   console.log('C4 after r101:', c4.seen.opcodes.join(','));

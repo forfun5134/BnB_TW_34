@@ -1,7 +1,10 @@
 import { expect, test } from 'bun:test';
-import { Reader, concat, readScalar, writeScalar } from '../src/net/fieldCodec';
+import { Reader, concat, encodeString, readScalar, writeScalar } from '../src/net/fieldCodec';
 import {
   buildStartInit137,
+  decodeExchangeAction100,
+  decodeItemState99,
+  decodeShopPass101,
   decodeSpawn126,
   ipv4ToWireDword,
   PEER_SLOTS_137,
@@ -67,6 +70,38 @@ test('C→S 126 decode round-trips (4×u8, record-only)', () => {
     writeScalar(3, 1, 2), writeScalar(0xff, 1, 2),
   ]));
   expect(decodeSpawn126(r, 2)).toEqual({ a: 0, b: 1, slot: 3, c: 0xff });
+  expect(r.remaining).toBe(0);
+});
+
+// --- C→S 99 / 100 / 101 (C137 / C138) ------------------------------------------
+
+test('C→S 99 item-state decodes u8 slot + u16 n + n×(u32×3)', () => {
+  const r = new Reader(concat([
+    writeScalar(99, 2, 2), writeScalar(5, 1, 2), writeScalar(2, 2, 2),
+    writeScalar(1, 4, 2), writeScalar(2, 4, 2), writeScalar(3, 4, 2),
+    writeScalar(0x10, 4, 2), writeScalar(0x20, 4, 2), writeScalar(0x30, 4, 2),
+  ]));
+  expect(readScalar(r, 2, 2)).toBe(99);
+  expect(decodeItemState99(r, 2)).toEqual({
+    slot: 5,
+    triples: [{ a: 1, b: 2, c: 3 }, { a: 0x10, b: 0x20, c: 0x30 }],
+  });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 100 exchange action decodes a single u8 kind', () => {
+  const r = new Reader(concat([writeScalar(100, 2, 2), writeScalar(5, 1, 2)]));
+  expect(readScalar(r, 2, 2)).toBe(100);
+  expect(decodeExchangeAction100(r, 2)).toEqual({ kind: 5 });
+  expect(r.remaining).toBe(0);
+});
+
+test('C→S 101 shop pass decodes its str (degree 2)', () => {
+  const r = new Reader(concat([
+    writeScalar(101, 2, 2), encodeString('pass-42', 2),
+  ]));
+  expect(readScalar(r, 2, 2)).toBe(101);
+  expect(decodeShopPass101(r, 2)).toEqual({ text: 'pass-42' });
   expect(r.remaining).toBe(0);
 });
 

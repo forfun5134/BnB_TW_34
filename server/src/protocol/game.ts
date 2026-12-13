@@ -20,7 +20,7 @@
 // htonl(hostlong) → socket` — the receiver byte-swaps, so the wire value is the
 // big-endian form a<<24|b<<16|c<<8|d (same convention as config parseIpv4 /
 // S→C 7 redirect: 127.0.0.1 → 0x7F000001).
-import { Reader, concat, readScalar, writeScalar } from '../net/fieldCodec';
+import { Reader, concat, decodeString, readScalar, writeScalar } from '../net/fieldCodec';
 import type { Degree } from '../net/framing';
 
 /** Peer-entry count on the wire: 50CF08() + 2 = 8 + 2 (see header evidence). */
@@ -100,4 +100,56 @@ export function decodeSpawn126(r: Reader, degree: Degree): Spawn126 {
     slot: readScalar(r, 1, degree),
     c: readScalar(r, 1, degree),
   };
+}
+
+// --- C→S 99 / 100 / 101 (C137 / C138) -----------------------------------------
+
+export interface ItemState99 {
+  /** Local slot index (u8; sub_4D4213 writes the local player's slot). */
+  slot: number;
+  /** n × (u32, u32, u32) — 12-byte records copied from the queried container. */
+  triples: Array<{ a: number; b: number; c: number }>;
+}
+
+/** C→S `99` — slot item-state list: `u8 slot, u16 count, count×(u32×3)`
+ *  (sub_4D4213: `u8(v15)`, `u16((v14-v13)/12)`, per record three `u32`).
+ *  Trigger chain: object id lookup (container +31144) → type ∈ {4,5,6,10,12,19,28,29}
+ *  → item-DB key (61C8CF dword_8D1930) → this TX. No S→C 99 exists anywhere in
+ *  the receive index / dispatch matrix → record-only. */
+export function decodeItemState99(r: Reader, degree: Degree): ItemState99 {
+  const slot = readScalar(r, 1, degree);
+  const count = readScalar(r, 2, degree);
+  const triples: ItemState99['triples'] = [];
+  for (let i = 0; i < count; i++) {
+    triples.push({
+      a: readScalar(r, 4, degree),
+      b: readScalar(r, 4, degree),
+      c: readScalar(r, 4, degree),
+    });
+  }
+  return { slot, triples };
+}
+
+export interface ExchangeAction100 {
+  /** Action kind — evidenced senders pass 1 (slot check ok + value<10000),
+   *  2 (state 3/4 or dialog cancel), 5 (CExchangeDlg confirm ==3);
+   *  kind==3 takes an extra local side-effect branch (sub_5C8912). */
+  kind: number;
+}
+
+/** C→S `100` — CExchangeStage action: single `u8 kind`
+ *  (sub_5C37AD: `u8(a2)` + send; three call sites 5/2/v14). */
+export function decodeExchangeAction100(r: Reader, degree: Degree): ExchangeAction100 {
+  return { kind: readScalar(r, 1, degree) };
+}
+
+export interface ShopPass101 {
+  /** Text extracted from the CShopNexonPassCheckDlg input field. */
+  text: string;
+}
+
+/** C→S `101` — shop pass-check submission: single `str`
+ *  (sub_5C42F1 `str(v2)`; caller opens CShopNexonPassCheckDlg, IDOK==3 → extract). */
+export function decodeShopPass101(r: Reader, degree: Degree): ShopPass101 {
+  return { text: decodeString(r, degree) };
 }

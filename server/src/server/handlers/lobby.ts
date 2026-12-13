@@ -14,6 +14,8 @@ import {
   type SetPlayer103,
 } from '../../protocol/room';
 import { assignSlot, createRoom, findAutoJoinRoom, getRoom, joinRoom, type Room } from '../rooms';
+import { decodeUserPageIndex } from '../../protocol/channel';
+import { decodeAdminPopup104, decodeMyPageCmd103, decodeUserRestrict105 } from '../../protocol/dialog';
 
 // --- snapshot helpers ----------------------------------------------------------
 
@@ -134,4 +136,49 @@ onOpcode(77, (conn, _opcode, body) => {
   conn.send(buildFindEmpty84(conn.txDegree, 0, room));
   console.log(`[lobby] autojoin77 key=${room.key} → 84 result=0`);
   finishJoin(conn, room.key);
+});
+
+// --- CUserMap page requests (C136) --------------------------------------------
+// C→S 64/79 = u16 index into CUserMap list A/B (pending-flag handshake with
+// S→C 72/69). Page contents (UserSimpleInfo records) are E-domain — no offline
+// evidence of what the official server returns → record-only, no reply.
+
+/** C→S `64` — CUserMap list-A page request (`u16 index`; answers S→C 72). */
+onOpcode(64, (_conn, _opcode, body) => {
+  const req = decodeUserPageIndex(body, 2);
+  console.log(`[lobby] user page 64 index=${req.index} — recorded, no reply`);
+});
+
+/** C→S `79` — CUserMap list-B page request (`u16 index`; answers S→C 69).
+ *  NOT the channel-cache S→C 79 (stamp gate) — bidirectional same-number. */
+onOpcode(79, (_conn, _opcode, body) => {
+  const req = decodeUserPageIndex(body, 2);
+  console.log(`[lobby] user page 79 index=${req.index} — recorded, no reply`);
+});
+
+// --- Dialog submissions (C139) -------------------------------------------------
+// PUserInfoResult 頁面後續命令 family dialogs. Same-number S→C 103/104/105 are
+// the room snapshot builders (SET_PLAYER/REMOVE_PLAYER/SLOT_UPDATE) — unrelated;
+// these handlers only consume the C→S direction.
+
+/** C→S `103` — CMyPageDialog command `u8×2`. */
+onOpcode(103, (_conn, _opcode, body) => {
+  const req = decodeMyPageCmd103(body, 2);
+  console.log(`[lobby] mypage 103 a=${req.a} b=${req.b} — recorded, no reply`);
+});
+
+/** C→S `104` — CAdminPopupDlg option pick `u16 seq, u32 value, u8 option`. */
+onOpcode(104, (_conn, _opcode, body) => {
+  const req = decodeAdminPopup104(body, 2);
+  console.log(
+    `[lobby] admin popup 104 seq=${req.seq} value=${req.value} option=${req.option} — recorded, no reply`,
+  );
+});
+
+/** C→S `105` — CUserRestrictDlg Enter/OK submission `str,u16,u8,str,u8`. */
+onOpcode(105, (_conn, _opcode, body) => {
+  const req = decodeUserRestrict105(body, 2);
+  console.log(
+    `[lobby] user restrict 105 s1="${req.s1}" x=${req.x} y=${req.y} s2="${req.s2}" z=${req.z} — recorded, no reply`,
+  );
 });

@@ -184,7 +184,7 @@ localIPv4Value:u32
 
 帳號和密碼分別從 `0x662288 / 0x662516` 取出；固定 key 是欄位遮蔽，不是 modern password hash。`0x62F408` 的後兩個環境欄位來源為 `0x6E52B0` 回傳本機資料區與 `0x6E5470` 的本機環境分類；`0x661E64` 也可呼叫同 serializer，傳零的 16 bytes 和 code 0。`localIPv4Value` 自 `gethostname → gethostbyname` 的 `h_addr_list[0]`，x86 將四個 native bytes 當 dword 再透過 `720A80` 編碼；以封包數值和網路位址顯示分開記錄，不把它當遠端來源 IP。`decimal6` 由 `%06d` 產生，後一 byte 的實際業務身份尚未定。
 
-另見 Base **C→S `31`** (`0x661531`)：`u8 playerCount` 後每人 `keyStr accountId, keyStr password`，與 `2` 不同，沒有 client 資料尾。這個函式存在但在匯出中未找到正常直接 caller；記為備用候選，不聲稱 TW 必走。C→S `33` (`0x5CCB9B`) 為另一套登入相關組裝並顯式選 degree 2；不要和 `2/31` 合併。
+另見 Base **C→S `31`** (`0x661531`)：`u8 playerCount` 後每人 `keyStr accountId, keyStr password`，與 `2` 不同，沒有 client 資料尾。這個函式存在但在匯出中未找到正常直接 caller；記為備用候選，不聲稱 TW 必走。C→S `33` (`0x5CCB9B`) 為另一套登入相關組裝並顯式選 degree 2；不要和 `2/31` 合併。**死 builder 勘驗（r103，PE 全映像掃描）**：對 `0x661531` 與 Base **C→S `106`** [`sub_4BB968`](../CA.exe.c#L166569)（send-index 空 payload）各掃 `.text` 的 `E8/E9 rel32` 直接呼叫與映像指標引用（vtable 槽），兩者皆 **0 命中**（對照組 `sub_4DAB2E`＝4 個直接呼叫，掃描器有效）；`sub_4BB968` 於 CA.exe.c 亦僅有定義行。故 `31` 與 `106` 同屬「存在但本版無任何引用」的死建包器——`106` 不是 TW 可達路徑，Server 不設 handler；此為 r103 補記（此前僅有 send-index／ledger 站列）。
 
 ### Login stage S→C `4`
 
