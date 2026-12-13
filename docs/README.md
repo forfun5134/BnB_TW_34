@@ -50,7 +50,7 @@
 | `audit_packet_inventory.py` | opcode inventory 與 census 交叉 |
 | `audit_config_helpers.py` | cfg/mask helper literal census |
 | `audit_vtable_manifest.py` | vtable manifest |
-| `verify_packet_codecs.py` | Unicorn 跑原生 codec（CRC/XOR/field）272 組 |
+| `verify_packet_codecs.py` | Unicorn 原生行為驗證（codec／分派／字串／房間等）66 組 |
 | `build_dispatch_ledger.py` | 生成 dispatch-ledger.md（勿手改） |
 
 ## 4. Server 實作（`server/`）
@@ -61,10 +61,10 @@
 server/src/
 ├── index.ts            # 薄入口：config + db + listen + 斷線離房
 ├── config.ts           # TW profile（port 3838、version 34）
-├── net/                # 純 codec：crc / frameXor / fieldCodec / framing / prefix
+├── net/                # 純 codec：crc / frameXor / fieldCodec / framing / prefix / udpFraming
 ├── assets/edtables.ts  # E/D 替換表（PE VA 0x8CE480/0x8CF480，16×256）
-├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare/game
-├── server/             # connection 管線、registry 分派、handlers（session/lobby/prepare/room/game）、rooms、udp
+├── protocol/           # 每封包族 codec：connect/login/channel/select/udp/room/prepare/game＋opcodes 對照表
+├── server/             # connection 管線、registry 分派、router 入口、handlers（session/lobby/prepare/room/game）、rooms、udp
 └── db/schema.ts        # SQLite DDL
 ```
 
